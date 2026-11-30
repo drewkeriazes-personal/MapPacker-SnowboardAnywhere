@@ -3,17 +3,17 @@
 The pack format is the contract between this repo (the producer) and SnowboardAnywhere (the reader); its spec is
 docs/pack-format.md here, and its Contract section lists every value both sides must agree on. FEAT-420: the
 values a reader shares live in contract/pack-contract.json (schema beside it), loaded here as SHARED; the pipeline
-reads them from SHARED and holds no copy. This module also reads the game's side of the values a test can compare
-and says where they disagree.
+reads them from SHARED and holds no copy. FEAT-421 (SnowboardAnywhere#895): the game reads its own copy of that file,
+game/src/pack/contract.json (its tools/sync_contract.mjs; its CI fails on a copy that differs from this repo's main),
+and this module compares the two key by key.
 
 The game's side comes from its `main` on GitHub (raw.githubusercontent.com), which is what a published pack has to
-load in. `game_repo` (--game-repo, or SBA_GAME_REPO) reads a checkout's working files instead: point it at the
-game's format PR to check the pair before either lands.
+load in. `game_repo` (--game-repo, or SBA_GAME_REPO) reads a checkout's working file instead: point it at the
+game's contract PR to check the pair before either lands. A contract change lands in the game first or together.
 
     python pipeline/contract.py [--game-repo DIR]      one line per value; exit 1 on a mismatch, 2 offline
 """
-import argparse, json, os, re, sys, urllib.error, urllib.request
-import numpy as np
+import argparse, json, os, sys, urllib.error, urllib.request
 from functools import lru_cache
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,10 +24,7 @@ with open(CONTRACT, encoding="utf-8") as _f:
     SHARED = json.load(_f)
 
 GAME_MAIN_RAW = GAME_REPO_URL.replace("https://github.com/", "https://raw.githubusercontent.com/") + "/main/"
-FORMAT_TS = "game/src/pack/format.ts"
-SPECIES_TS = "game/src/world/trees/species.ts"
-TREELINE_TS = "game/src/pack/treeline.ts"
-WIDTHS_TS = "game/src/world/trees/widths.ts"
+GAME_CONTRACT = "game/src/pack/contract.json"   # FEAT-421: the game's copy of contract/pack-contract.json
 
 
 class GameUnreachable(Exception):
@@ -60,53 +57,6 @@ def _fetch_main(rel: str, timeout: float) -> str:
         raise GameUnreachable(f"{url}: {getattr(e, 'reason', e)}") from e
 
 
-# ------------------------------------------------------------------ the game's side, parsed from its source
-def pack_format(format_ts: str) -> int:
-    """PACK_FORMAT in game/src/pack/format.ts"""
-    m = re.search(r"export const PACK_FORMAT\s*=\s*(\d+)", format_ts)
-    if not m:
-        raise ValueError("no `export const PACK_FORMAT = <n>` in format.ts")
-    return int(m.group(1))
-
-
-def species_radii(species_ts: str) -> list[float]:
-    """SPECIES[].radius in game/src/world/trees/species.ts, by id; the ids must be 0..n-1 in order"""
-    table = species_ts[species_ts.index("export const SPECIES"):]
-    table = table[:table.index("];")]
-    rows = re.findall(r"\{\s*id:\s*(\d+),[^\n]*?\bradius:\s*([\d.]+)", table)
-    if [int(i) for i, _ in rows] != list(range(len(rows))):
-        raise ValueError("species.ts SPECIES ids are not 0..n-1 in order")
-    return [float(r) for _, r in rows]
-
-
-def width_step(widths_ts: str) -> int:
-    """FEAT-298: WIDTH_STEP in game/src/world/trees/widths.ts (a stand image's width byte per unit of factor)"""
-    m = re.search(r"export const WIDTH_STEP\s*=\s*(\d+)", widths_ts)
-    if not m:
-        raise ValueError("no `export const WIDTH_STEP = <n>` in widths.ts")
-    return int(m.group(1))
-
-
-def drawn_clamp(species_ts: str) -> tuple[float, float]:
-    """FEAT-298: the multiples of the natural radius crownRadius keeps a pack's drawn radius within (species.ts)"""
-    m = re.search(r"drawn\s*\?\s*nat\s*\*\s*Math\.max\(([\d.]+),\s*Math\.min\(([\d.]+)", species_ts)
-    if not m:
-        raise ValueError("no `drawn ? nat * Math.max(lo, Math.min(hi, k))` in species.ts crownRadius")
-    return float(m.group(1)), float(m.group(2))
-
-
-def value_mismatch(name: str, ours, game) -> str | None:
-    return None if tuple(np.atleast_1d(ours).astype(float)) == tuple(np.atleast_1d(game).astype(float)) else f"{name} {ours} here, {game} in the game"
-
-
-def default_treeline(treeline_ts: str) -> float:
-    """DEFAULT_TREELINE in game/src/pack/treeline.ts"""
-    m = re.search(r"export const DEFAULT_TREELINE\s*=\s*([\d.]+)", treeline_ts)
-    if not m:
-        raise ValueError("no `export const DEFAULT_TREELINE = <m>` in treeline.ts")
-    return float(m.group(1))
-
-
 # ------------------------------------------------------------------ comparisons: None when they agree
 def format_mismatch(ours: int, game: int) -> str | None:
     """the bump rule (docs/pack-format.md > formatVersion): the game reads a new format first or together"""
@@ -114,55 +64,44 @@ def format_mismatch(ours: int, game: int) -> str | None:
         return None
     if ours > game:
         return (f"this pipeline writes pack format {ours}, the game's main reads {game}: land the game's format PR "
-                f"first (PACK_FORMAT in {FORMAT_TS}), or test the pair with --game-repo / SBA_GAME_REPO")
+                f"first (formatVersion in {GAME_CONTRACT}), or test the pair with --game-repo / SBA_GAME_REPO")
     return (f"the game's main reads pack format {game}, this pipeline writes {ours}: every pack built here would show "
-            f"'needs rebuild'; land this repo's format PR (FORMAT_VERSION in pipeline/packwriter.py)")
+            f"'needs rebuild'; land this repo's format PR (formatVersion in contract/pack-contract.json)")
 
 
-def radii_mismatch(ours, game) -> str | None:
-    ours, game = [round(float(x), 6) for x in ours], [round(float(x), 6) for x in game]
+def value_mismatch(key: str, ours, game) -> str | None:
     if ours == game:
         return None
-    if len(ours) != len(game):
-        return f"the game has {len(game)} species, the pipeline's CROWN_RATIO {len(ours)}"
-    bad = [f"id {i}: {a} here, {b} in the game" for i, (a, b) in enumerate(zip(ours, game)) if a != b]
-    return "crown radius / height differs: " + "; ".join(bad)
-
-
-def treeline_mismatch(ours: float, game: float) -> str | None:
-    return None if float(ours) == float(game) else f"default treeline {ours} m here, {game} m in the game"
+    return f"{key} {json.dumps(ours)} here, {json.dumps(game)} in the game's {GAME_CONTRACT}: run node tools/sync_contract.mjs in the game"
 
 
 def check(game_repo: str | None = None) -> list[tuple[str, str | None, str]]:
-    """[(value, mismatch or None, where the game's side came from)] for every contract value a check can compare.
-    Raises GameUnreachable when the game's main can't be read."""
-    from packwriter import FORMAT_VERSION
-    from species import COLORADO_TREELINE
+    """[(value, mismatch or None, where the game's side came from)], one row per top-level key of the contract.
+    Raises GameUnreachable when the game's main can't be read, FileNotFoundError when it has no copy."""
+    src, where = game_source(GAME_CONTRACT, game_repo)
+    game = json.loads(src)
     out = []
-    src, where = game_source(FORMAT_TS, game_repo)
-    out.append(("formatVersion", format_mismatch(FORMAT_VERSION, pack_format(src)), where))
-    src, where = game_source(SPECIES_TS, game_repo)
-    radii = species_radii(src)
-    # the species ids (0..7 since DATA-020) are the table's rows: species_radii checks the ids, these the count
-    sp = SHARED["species"]
-    out.append(("crown radius per species", radii_mismatch(sp["crownRatio"], radii), where))
-    out.append(("drawn crown radius clamp", value_mismatch("clamp", sp["drawnClamp"], drawn_clamp(src)), where))
-    src, where = game_source(TREELINE_TS, game_repo)
-    out.append(("default treeline", treeline_mismatch(COLORADO_TREELINE, default_treeline(src)), where))
-    src, where = game_source(WIDTHS_TS, game_repo)
-    out.append(("stand width factor step", value_mismatch("WIDTH_STEP", SHARED["widthStep"], width_step(src)), where))
+    for key in sorted((set(SHARED) | set(game)) - {"$schema"}):
+        if key == "formatVersion":
+            bad = format_mismatch(SHARED[key], game.get(key, 0))
+        else:
+            bad = value_mismatch(key, SHARED.get(key), game.get(key))
+        out.append((key, bad, where))
     return out
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--game-repo", help="read this game checkout's working files instead of the game's main on GitHub")
+    ap.add_argument("--game-repo", help="read this game checkout's working file instead of the game's main on GitHub")
     a = ap.parse_args(argv)
     try:
         rows = check(a.game_repo)
     except GameUnreachable as e:
         print(f"can't read the game's main ({e}); offline? --game-repo checks against a local checkout")
         return 2
+    except FileNotFoundError as e:
+        print(f"FAIL  no {GAME_CONTRACT} in the game ({e}): the game's FEAT-421 PR lands first")
+        return 1
     for name, bad, where in rows:
         print(f"{'FAIL' if bad else 'ok  '}  {name}" + (f": {bad}" if bad else ""))
     print(f"game side: {a.game_repo or os.environ.get('SBA_GAME_REPO') or GAME_MAIN_RAW}")

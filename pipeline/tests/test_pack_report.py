@@ -191,15 +191,6 @@ def test_course_thresholds_scale_with_the_hill():
     assert pr.course_thresholds(0.0) == (100.0, 20.0)
 
 
-def test_course_rule_matches_the_game(game_file):
-    import re
-    ts = open(game_file("game", "src", "sim", "Courses.ts"), encoding="utf-8").read()
-    val = lambda k: float(re.search(rf"const {k} = (\d+(?:\.\d+)?)", ts).group(1))
-    assert (val("MIN_LENGTH"), val("MIN_DROP"), val("MIN_DROP_FLOOR")) == \
-        (pr.COURSE_MIN_LENGTH, pr.COURSE_MIN_DROP, pr.COURSE_MIN_DROP_FLOOR)
-    assert "Math.max(MIN_DROP_FLOOR, maxDrop / 2)" in ts and "drop * LENGTH_PER_DROP" in ts
-
-
 def run(name, length, drop):
     return {"name": name, "points": [[0.0, 0.0, drop], [length, 0.0, 0.0]]}
 
