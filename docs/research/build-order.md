@@ -342,7 +342,8 @@ to. Two more checks:
 
 Shot with the game's `tools/compare.mjs` on the RTX 2070 SUPER (ANGLE D3D11), both sides the game's `main` (ce9bb75),
 left `main`'s pack, right the candidate's (copied in with `npm run get -- --from`); cameras matched exactly. The
-sliders are in the game worktree, `game/shots/compare/fe389-*/index.html`; reduced pairs here.
+sliders are in the game worktree, `game/shots/compare/fe389-*/index.html`; reduced pairs here. These are TS-game
+stills only; the Unity stills of the same spots belong to the behaviour cards ([Unity port](#unity-port-added-2026-11-30)).
 
 - Steep and Deep from 200 m (`--at 1650,-3900,14,-35,50,200`): no difference you can see from the air at this
   height; the lines are under the canopy.
@@ -413,6 +414,32 @@ What the recommendation changes in the game (SnowboardAnywhere), and what FEAT-3
   A run after a move PR rebuilds 18 in the cloud and Vail on Drew's PC (`runner.json`: too big; about 10 minutes) and
   publishes nothing. So: no refresh after move PRs; one refresh after the three behaviour cards are all in, not one
   per card.
+
+### Unity port (added 2026-11-30)
+
+This document was written on 2026-11-25, before the game's port to Unity (EPIC-19,
+[SnowboardAnywhere#906](https://github.com/drewkeriazes-personal/SnowboardAnywhere/issues/906), the C# game in
+[SnowboardAnywhere_Unity](https://github.com/drewkeriazes-personal/SnowboardAnywhere_Unity)). The pipeline findings
+above are unchanged: the order, the rough pass at 7b, the Q5 split and its byte proofs. The game-side effects above
+name only the TS game; the Unity side is
+[SnowboardAnywhere_Unity#184](https://github.com/drewkeriazes-personal/SnowboardAnywhere_Unity/issues/184) (FEAT-518),
+filed under FEAT-517's rule (pipeline work that only makes sense for the TS game gets a Unity follow-up).
+
+- **Tree lines and stems.** Unity reads `treeLines.json` (`pack/Runtime/BakedTreeLines.cs`,
+  `Game/Trees/Generation/TreeLineIndex.cs`) and moves stems out of the trenches as the TS game does. It has no planner
+  of its own for packs without baked lines (FEAT-476 closed), so the seeds change Unity directly.
+- **Moguls.** Unity reads `mogulScore` (`pack/Runtime/Features.cs`, `UI/Map/ResortMap.cs`) and paints bumps from
+  `moguls/` in the terrain and the sim's ground, so the mogul term changes the ride there too.
+- **Old tracks.** Not drawn in Unity yet (FEAT-484); built against the new `traffic/`.
+- **`buildStages`.** Unity's `PackMeta.Parse` reads `meta.json` by key, so it ignores the new field today. Unity's
+  typed JSON (FEAT-498) must keep ignoring unknown keys, with a test.
+- **Checks.** The checks above are the TS game's (`treelinecheck.mjs`, `mogulcheck.mjs`, `compare.mjs`). The behaviour
+  cards also shoot Unity stills at the same spots (Steep and Deep, Champagne Glade) with `tools/unity_spots.mjs`, both
+  sides on the same pack version. Whether the tree line and mogul checks need Unity ports is Unity's FEAT-469 (parity
+  audit).
+- **FEAT-391** is split: the pipeline side (#260, P1 to P17 and P11) is active; the TS game side
+  ([#872](https://github.com/drewkeriazes-personal/SnowboardAnywhere/issues/872), G1 to G21) is on the backburner
+  while the port runs. A game PR named above (G5) applies only if the TS game moves forward.
 
 ## Follow-ups for Drew to pick from (none filed)
 
