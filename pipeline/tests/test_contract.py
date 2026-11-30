@@ -1,5 +1,6 @@
 """FEAT-239: the pack format contract (docs/pack-format.md > Contract) against the game's main: FEAT-421, its copy
-of contract/pack-contract.json (game/src/pack/contract.json); FEAT-422, every consumer in contract/consumers.json.
+of contract/pack-contract.json (game/src/pack/contract.json); FEAT-422, every consumer in contract/consumers.json;
+FEAT-423, the pack formats each one reads and a synth for every format in use.
 
 The live checks read the game's main on GitHub (SBA_GAME_REPO: a checkout's working files instead) and skip with
 a warning offline. The rest test the comparisons on made-up sources, so the bump rule is checked without a network.
@@ -66,10 +67,12 @@ def test_the_contract_follows_its_schema():
     assert conforms({**C.SHARED, "extra": 1}, schema) == ["contract: extra not in the schema"]
 
 
-def test_format_equal_passes_ahead_says_land_the_game_first_behind_says_land_ours():
+def test_format_in_range_passes_ahead_says_land_the_game_first_behind_says_land_ours():
     assert C.format_mismatch(1, 1) is None
+    assert C.format_mismatch(2, 1, 3) is None and C.format_mismatch(3, 1, 3) is None
     ahead = C.format_mismatch(2, 1)
-    assert "land the game's format PR first" in ahead and "--checkout" in ahead
+    assert "land the game's format PR first" in ahead and "--checkout" in ahead and "reads.json" in ahead
+    assert "reads 1 to 3" in C.format_mismatch(4, 1, 3)
     behind = C.format_mismatch(1, 2)
     assert "needs rebuild" in behind and "contract/pack-contract.json" in behind
 
@@ -92,6 +95,15 @@ def copy(root, consumer=C.TS, **change):
     p = root.joinpath(*consumer["contract"].split("/"))
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps({**C.SHARED, "$schema": "elsewhere", **change}), encoding="utf-8")
+    return str(root)
+
+
+def reads(root, consumer=C.TS, value=(FORMAT_VERSION, FORMAT_VERSION)):
+    """write `consumer`'s declared formats (FEAT-423) into the made-up checkout `root`"""
+    import json
+    p = root.joinpath(*consumer["reads"].split("/"))
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"reads": list(value) if isinstance(value, tuple) else value}), encoding="utf-8")
     return str(root)
 
 
@@ -124,11 +136,12 @@ def test_a_blocking_game_without_a_copy_fails(tmp_path, capsys):
 
 def test_the_registry_names_each_game_once_ts_blocking_unity_advisory():
     """FEAT-422: contract/consumers.json; Unity turns blocking with M-9"""
-    keys = {"name", "repo", "contract", "checkoutEnv", "sync", "blocking"}
+    keys = {"name", "repo", "contract", "reads", "checkoutEnv", "sync", "blocking"}
     assert all(set(c) == keys for c in C.CONSUMERS)
     assert len({c["name"] for c in C.CONSUMERS}) == len(C.CONSUMERS)
     assert {c["name"]: c["blocking"] for c in C.CONSUMERS} == {"ts": True, "unity": False}
     assert C.TS["contract"] == "game/src/pack/contract.json"
+    assert all(c["reads"].rsplit("/", 1)[0] == c["contract"].rsplit("/", 1)[0] for c in C.CONSUMERS)   # beside it
 
 
 def test_an_advisory_mismatch_warns_and_passes_a_blocking_one_fails(tmp_path, capsys, monkeypatch):
@@ -177,6 +190,135 @@ def test_offline_is_game_unreachable_not_a_failure(monkeypatch):
         with pytest.raises(C.GameUnreachable):
             C.game_source(timeout=1)
         assert C.main([]) == 2
-        assert C.check_consumer(UNITY) == 0   # an advisory game offline only warns
+        assert C.check_consumer(UNITY) == (0, None)   # an advisory game offline only warns
     finally:
         C._fetch.cache_clear()
+
+
+# ------------------------------------------------------------------ FEAT-423: the formats each game reads
+def test_a_game_without_a_reads_file_reads_exactly_its_copys_format(tmp_path):
+    ts = copy(tmp_path / "ts")
+    lo, hi, where = C.readable(C.TS, ts)
+    assert (lo, hi) == (FORMAT_VERSION, FORMAT_VERSION) and "no game/src/pack/reads.json yet" in where
+    reads(tmp_path / "ts", value=(1, FORMAT_VERSION + 2))
+    assert C.readable(C.TS, ts)[:2] == (1, FORMAT_VERSION + 2)
+
+
+@pytest.mark.parametrize("bad", [[2, 1], [0, 1], [1], [1, 2, 3], [1.0, 2], [True, 1], "1", None])
+def test_a_malformed_reads_file_is_a_value_error(tmp_path, bad):
+    ts = reads(tmp_path / "ts", value=bad)
+    with pytest.raises(ValueError, match="want"):
+        C.readable(C.TS, ts)
+    tmp_path.joinpath("ts", *C.TS["reads"].split("/")).write_text("{ half-written", encoding="utf-8")
+    with pytest.raises(ValueError, match="not valid"):
+        C.readable(C.TS, ts)
+
+
+def test_a_declared_range_replaces_the_format_equality(tmp_path, capsys):
+    """M-3's done-when: FORMAT_VERSION inside a blocking game's range passes, even with the game's copy still on an
+    older formatVersion (it syncs after the bump lands here); outside it fails"""
+    ts, unity = copy(tmp_path / "ts", formatVersion=FORMAT_VERSION - 1), copy(tmp_path / "unity", UNITY)
+    reads(tmp_path / "ts", value=(max(1, FORMAT_VERSION - 1), FORMAT_VERSION))
+    assert {name: bad for name, bad, _ in C.check(C.TS, ts)}["formatVersion"] is None
+    code, out = run(capsys, ts, unity)
+    assert code == 0 and any("ts (blocking) side:" in l and "reads.json" in l for l in out)
+    reads(tmp_path / "ts", value=(FORMAT_VERSION + 1, FORMAT_VERSION + 2))   # the game no longer reads ours
+    code, out = run(capsys, ts, unity)
+    assert code == 1 and any(l.startswith("FAIL  ts: ") and "needs rebuild" in l for l in out)
+
+
+def test_format_version_past_a_blocking_range_fails_past_an_advisory_one_warns(tmp_path, capsys, monkeypatch):
+    """a bump to FORMAT_VERSION + 1: only Unity's range short of it warns (and the new synth, which only main can
+    publish, warns); the TS game's short of it fails"""
+    new = FORMAT_VERSION + 1
+    monkeypatch.setattr(C, "SHARED", {**C.SHARED, "formatVersion": new})
+    old = {"formatVersion": FORMAT_VERSION}   # both copies as synced from main before the bump
+    ts, unity = copy(tmp_path / "ts", **old), copy(tmp_path / "unity", UNITY, **old)
+    reads(tmp_path / "ts", value=(FORMAT_VERSION, new))
+    code, out = run(capsys, ts, unity)
+    assert code == 0, out
+    assert any(l.startswith("WARN  unity: this pipeline writes pack format") for l in out)
+    assert any(l.startswith(f"WARN  synth: no synth at pack format {new}") for l in out)
+    assert not any(l.startswith("FAIL") for l in out)
+    reads(tmp_path / "ts", value=(FORMAT_VERSION, FORMAT_VERSION))
+    reads(tmp_path / "unity", UNITY, value=(FORMAT_VERSION, new))
+    code, out = run(capsys, ts, unity)
+    assert code == 1 and any(l.startswith("FAIL  ts: this pipeline writes pack format") for l in out)
+
+
+def test_a_malformed_reads_file_fails_a_blocking_game_and_warns_an_advisory_one(tmp_path, capsys):
+    ts, unity = copy(tmp_path / "ts"), copy(tmp_path / "unity", UNITY)
+    reads(tmp_path / "unity", UNITY, value=[2, 1])
+    code, out = run(capsys, ts, unity)
+    assert code == 0 and any(l.startswith("WARN  unity: ") and "want" in l for l in out)
+    reads(tmp_path / "ts", value=[2, 1])
+    assert run(capsys, ts, unity)[0] == 1
+
+
+# ------------------------------------------------------------------ FEAT-423: a synth for every format in use
+def synth(fmt, tag):
+    """a catalog test entry, as publish_pack.py --synth writes it"""
+    return {"slug": "synth", "status": "test", "pack": {"formatVersion": fmt, "url":
+            f"https://github.com/{C.RESORTS_REPO}/releases/download/{tag}/synth.zip"}}
+
+
+def release(tag, draft=False, assets=("synth.zip", "meta.json")):
+    """a record as releases.list_releases gives it"""
+    return {"tag_name": tag, "draft": draft, "assets": [{"name": a, "size": 1} for a in assets]}
+
+
+CATALOG = {"resorts": [], "test": [synth(1, "synth/v5"), synth(2, "synth/v7"), synth(3, "synth/v9")]}
+RELEASES = [release("synth/v5"), release("synth/v7"), release("synth/v9"), release("vail/v4", assets=("vail.zip",))]
+
+
+def problems(ranges, catalog=CATALOG, newest=3, releases=None):
+    return {f: (level, bad) for f, level, bad, _ in C.synth_problems(ranges, catalog, newest, releases)}
+
+
+def test_formats_in_use_are_every_format_some_game_reads_up_to_ours():
+    ranges = {"ts": (2, 3, True), "unity": (1, 5, False)}
+    assert C.formats_in_use(ranges, 3) == {1: ["unity"], 2: ["ts", "unity"], 3: ["ts", "unity"]}
+    assert C.formats_in_use({"ts": (4, 5, True)}, 3) == {}   # nothing is built in a format past ours
+    assert C.release_of(CATALOG["test"][0]["pack"]["url"]) == "synth/v5" and C.release_of(None) is None
+
+
+def test_every_format_in_use_has_its_synth_offline_and_live():
+    ranges = {"ts": (1, 3, True), "unity": (2, 2, False)}
+    assert all(bad is None for _, bad in problems(ranges).values())
+    assert all(bad is None for _, bad in problems(ranges, releases=RELEASES).values())
+
+
+def test_a_missing_synth_fails_for_a_blocking_game_warns_for_an_advisory_one_or_the_newest_format():
+    got = problems({"ts": (2, 3, True), "unity": (1, 1, False)}, {"test": [synth(3, "synth/v9")]})
+    assert got[1][0] == "WARN" and "unity reads it" in got[1][1]   # only the advisory game reads 1
+    assert got[2][0] == "FAIL" and "ts reads it" in got[2][1]      # a blocking game reads 2
+    assert got[3] == ("WARN", None)
+    got = problems({"ts": (2, 3, True)}, {"test": [synth(2, "synth/v7")]})
+    assert got[3][0] == "WARN" and "publish_pack.py --synth from main" in got[3][1]   # the bump's own synth
+
+
+def test_live_a_draft_or_zipless_synth_release_is_not_published():
+    ranges = {"ts": (1, 2, True)}
+    got = problems(ranges, newest=2, releases=[release("synth/v5", draft=True), release("synth/v7", assets=())])
+    assert got[1] == ("FAIL", "the catalog's synth at pack format 1 is release synth/v5, which is not published")
+    assert got[2][0] == "WARN" and "no synth.zip" in got[2][1]
+    assert "not published" in problems(ranges, newest=2, releases=[])[1][1]
+
+
+def test_check_synth_prints_and_fails_on_a_blocking_gap(capsys, monkeypatch):
+    monkeypatch.setattr(C, "SHARED", {**C.SHARED, "formatVersion": 3})
+    assert C.check_synth({"ts": (1, 3, True)}, catalog=CATALOG) == 0
+    assert "ok    synth: pack format 2 (synth/v7)" in capsys.readouterr().out
+    monkeypatch.setattr(C, "list_releases", lambda repo, run: RELEASES[:1])
+    assert C.check_synth({"ts": (1, 3, True)}, live=True, catalog=CATALOG) == 1
+    assert "FAIL  synth: the catalog's synth at pack format 2 is release synth/v7" in capsys.readouterr().out
+
+
+def test_this_repos_catalog_has_the_synth_of_every_format_in_use():
+    """the done-when, offline: every game reads exactly FORMAT_VERSION today (no reads file yet), and catalog.json's
+    test list has its synth"""
+    import json
+    ranges = {c["name"]: (FORMAT_VERSION, FORMAT_VERSION, c["blocking"]) for c in C.CONSUMERS}
+    with open(os.path.join(C.REPO, "catalog.json"), encoding="utf-8") as f:
+        catalog = json.load(f)
+    assert [bad for _, _, bad, _ in C.synth_problems(ranges, catalog, FORMAT_VERSION)] == [None]
