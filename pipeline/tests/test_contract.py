@@ -1,4 +1,5 @@
-"""FEAT-239: the pack format contract (docs/pack-format.md > Contract) against the game's main.
+"""FEAT-239: the pack format contract (docs/pack-format.md > Contract) against the game's main: FEAT-421, its copy
+of contract/pack-contract.json (game/src/pack/contract.json).
 
 The live checks read the game's main on GitHub (SBA_GAME_REPO: a checkout's working files instead) and skip with
 a warning offline. The rest test the comparisons on made-up sources, so the bump rule is checked without a network.
@@ -7,7 +8,6 @@ import os
 import sys
 import warnings
 
-import numpy as np
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -28,32 +28,15 @@ def game():
 
 
 # ------------------------------------------------------------------ live: this pipeline against the game's main
-def test_the_game_reads_the_format_the_pipeline_writes(game):
-    bad = C.format_mismatch(FORMAT_VERSION, C.pack_format(game(C.FORMAT_TS)))
-    assert bad is None, bad
+def test_the_game_copy_is_the_contract(game):
+    """FEAT-421: the game's game/src/pack/contract.json equals contract/pack-contract.json, key by key (formatVersion by
+    the bump rule)"""
+    game(C.GAME_CONTRACT)   # skips offline
+    bad = [b for _, b, _ in C.check()]
+    assert [b for b in bad if b] == []
 
 
-def test_crown_ratio_matches_the_game_species(game):
-    """the contract's species.crownRatio and SPECIES[].radius in species.ts: same ids, same values"""
-    bad = C.radii_mismatch(C.SHARED["species"]["crownRatio"], C.species_radii(game(C.SPECIES_TS)))
-    assert bad is None, bad
-
-
-def test_crown_widths_match_the_game(game):
-    """FEAT-298: the stand image's width byte and the drawn radius clamp, as the game reads them"""
-    from cover import DRAWN_CLAMP
-    from widths import WIDTH_STEP
-    assert C.width_step(game(C.WIDTHS_TS)) == WIDTH_STEP
-    assert C.drawn_clamp(game(C.SPECIES_TS)) == tuple(DRAWN_CLAMP)
-
-
-def test_default_treeline_matches_the_game(game):
-    from species import COLORADO_TREELINE
-    bad = C.treeline_mismatch(COLORADO_TREELINE, C.default_treeline(game(C.TREELINE_TS)))
-    assert bad is None, bad
-
-
-# ------------------------------------------------------------------ the comparisons and parsers, offline
+# ------------------------------------------------------------------ the comparisons, offline
 def conforms(v, s, at="contract"):
     """the problems with v against the JSON schema subset pack-contract.schema.json uses"""
     t = {"object": dict, "array": list, "string": str, "integer": int, "number": (int, float)}[s["type"]]
@@ -88,51 +71,39 @@ def test_format_equal_passes_ahead_says_land_the_game_first_behind_says_land_our
     ahead = C.format_mismatch(2, 1)
     assert "land the game's format PR first" in ahead and "--game-repo" in ahead
     behind = C.format_mismatch(1, 2)
-    assert "needs rebuild" in behind and "FORMAT_VERSION" in behind
+    assert "needs rebuild" in behind and "contract/pack-contract.json" in behind
 
 
-def test_parsers_read_the_game_sources():
-    assert C.pack_format("/** doc PACK_FORMAT = 9 */\nexport const PACK_FORMAT = 3;\n") == 3
-    assert C.default_treeline("export const DEFAULT_TREELINE = 3480;") == 3480.0
-    ts = ("export const SPECIES: Species[] = [\n"
-          "  { id: 0, name: 'a', form: 'spruce', radius: 0.13, needles: [1, 2] },\n"
-          "  { id: 1, name: 'b', form: 'aspen', radius: 0.17, needles: [1, 2] },\n];\n")
-    assert C.species_radii(ts) == [0.13, 0.17]
-    with pytest.raises(ValueError):
-        C.species_radii(ts.replace("id: 1", "id: 2"))
-    with pytest.raises(ValueError):
-        C.pack_format("export const OTHER = 1;")
-
-
-def test_radii_mismatch_names_the_species():
-    assert C.radii_mismatch(np.array([0.13, 0.17]), [0.13, 0.17]) is None
-    assert "id 1" in C.radii_mismatch([0.13, 0.2], [0.13, 0.17])
-    assert "3 species" in C.radii_mismatch([0.13, 0.17], [0.13, 0.17, 1.1])
+def test_value_mismatch_names_the_key_and_the_sync():
+    assert C.value_mismatch("widthStep", 100, 100) is None
+    bad = C.value_mismatch("course", {"minDrop": 60.0}, {"minDrop": 50.0})
+    assert "course" in bad and "50.0" in bad and "sync_contract.mjs" in bad
 
 
 def test_game_repo_reads_a_checkout_and_check_reports_each_value(tmp_path):
-    """--game-repo: the pair can be checked before either PR lands; a one-off format mismatch fails"""
-    from cover import CROWN_RATIO
-    from species import COLORADO_TREELINE
+    """--game-repo: the pair can be checked before either PR lands; a one-off format or value mismatch fails"""
+    import json
+    p = tmp_path.joinpath(*C.GAME_CONTRACT.split("/"))
+    p.parent.mkdir(parents=True)
 
-    def write(rel, text):
-        p = tmp_path.joinpath(*rel.split("/"))
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text, encoding="utf-8")
+    def write(**change):
+        p.write_text(json.dumps({**C.SHARED, "$schema": "elsewhere", **change}), encoding="utf-8")
 
-    from cover import DRAWN_CLAMP
-    from widths import WIDTH_STEP
-    rows = ",\n".join(f"  {{ id: {i}, name: 's', radius: {r} }}" for i, r in enumerate(CROWN_RATIO))
-    write(C.SPECIES_TS, f"export const SPECIES: Species[] = [\n{rows},\n];\n"
-                        f"  return drawn ? nat * Math.max({DRAWN_CLAMP[0]}, Math.min({DRAWN_CLAMP[1]:g}, k)) : 0;\n")
-    write(C.WIDTHS_TS, f"export const WIDTH_STEP = {WIDTH_STEP};\n")
-    write(C.TREELINE_TS, f"export const DEFAULT_TREELINE = {COLORADO_TREELINE:g};\n")
-    write(C.FORMAT_TS, f"export const PACK_FORMAT = {FORMAT_VERSION};\n")
-    assert all(bad is None for _, bad, _ in C.check(str(tmp_path)))
+    write()
+    rows = C.check(str(tmp_path))
+    assert {name for name, _, _ in rows} == set(C.SHARED) - {"$schema"}
+    assert all(bad is None for _, bad, _ in rows)
     assert C.main(["--game-repo", str(tmp_path)]) == 0
-    write(C.FORMAT_TS, f"export const PACK_FORMAT = {FORMAT_VERSION - 1};\n")
+    write(formatVersion=FORMAT_VERSION - 1)
     res = {name: bad for name, bad, _ in C.check(str(tmp_path))}
     assert "land the game's format PR first" in res["formatVersion"]
+    assert C.main(["--game-repo", str(tmp_path)]) == 1
+    write(shadowH=C.SHARED["shadowH"] + 1, extra=1)
+    res = {name: bad for name, bad, _ in C.check(str(tmp_path))}
+    assert res["shadowH"] and res["extra"] and res["formatVersion"] is None
+
+
+def test_a_game_without_a_copy_fails(tmp_path):
     assert C.main(["--game-repo", str(tmp_path)]) == 1
 
 
@@ -144,7 +115,7 @@ def test_offline_is_game_unreachable_not_a_failure(monkeypatch):
     C._fetch_main.cache_clear()
     try:
         with pytest.raises(C.GameUnreachable):
-            C.game_source(C.FORMAT_TS, timeout=1)
+            C.game_source(C.GAME_CONTRACT, timeout=1)
         assert C.main([]) == 2
     finally:
         C._fetch_main.cache_clear()

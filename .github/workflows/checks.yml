@@ -5,8 +5,8 @@
 #   format-check      the pack format contract (FEAT-239: pipeline/contract.py,      pipeline/ changed
 #                     docs/pack-format.md > Contract) against the game's main on
 #                     GitHub, then the tests marked `game` (pipeline/tests/conftest.py)
-#                     against a checkout of it: the contract tests, the course rule,
-#                     get_pack.mjs
+#                     against a checkout of it: the contract tests (the game's
+#                     game/src/pack/contract.json, FEAT-421), get_pack.mjs
 #   synth-pack        the synthetic pack (pipeline/synth_pack.py), cached on          pipeline/ changed
 #                     tools/ci/synth_key.sh
 #   render-budgets    the game's main, built once, draws the synthetic pack from      PRs, pipeline/ changed
