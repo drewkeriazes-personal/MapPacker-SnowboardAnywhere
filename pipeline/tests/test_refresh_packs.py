@@ -218,6 +218,7 @@ def test_the_build_paths_skip_tests_and_docs_and_name_the_sources(tmp_path):
     assert "contract" in specs   # FEAT-420: the shared contract shapes the pack too
     assert {"resorts/ohio-hills", "manifests/ohio-hills.json", "resorts/boston-mills",
             "manifests/boston-mills.json"} <= set(specs)
+    assert ":(exclude)resorts/ohio-hills/compare" in specs    # FEAT-426: a new compare spot rebuilds nothing
 
 
 def test_the_real_catalog_plans_without_error():

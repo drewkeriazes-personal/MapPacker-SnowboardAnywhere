@@ -1,0 +1,62 @@
+{
+  "name": "Base of Madison 8",
+  "proposed": "FEAT-175 tools/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with tools/gmaps2game.py --spot base-of-madison-8/<view> --add",
+  "latlon": [
+    45.3120988,
+    -111.4369318
+  ],
+  "maps": "https://www.google.com/maps/@45.3120988,-111.4369318,17z",
+  "game": {
+    "x": -2049,
+    "y": 3164
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 177.5,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -2049.4,
+      "y": 3164.4,
+      "h": 177.8,
+      "game": "http://localhost:5173/?pack=bigsky&x=-2049.4&y=3164.4&h=177.8&pitch=6.0&fov=75.0&cam=eye&spot=base-of-madison-8/up"
+    },
+    {
+      "id": "across",
+      "heading": 267.5,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -2049.4,
+      "y": 3164.4,
+      "h": 267.8,
+      "game": "http://localhost:5173/?pack=bigsky&x=-2049.4&y=3164.4&h=267.8&pitch=0.0&fov=75.0&cam=eye&spot=base-of-madison-8/across"
+    },
+    {
+      "id": "sv-south",
+      "heading": 189.9,
+      "pitch": 15.6,
+      "fov": 75.0,
+      "streetview": "https://www.google.com/maps/@45.3132301,-111.4374248,3a,75y,189.92h,105.64t/data=!3m8!1e1!3m6!1sCIHM0ogKEICAgICuz8fBxQE!2e10",
+      "x": -2087.4,
+      "y": 3290.3,
+      "h": 190.2,
+      "game": "http://localhost:5173/?pack=bigsky&x=-2087.4&y=3290.3&h=190.2&pitch=15.6&fov=75.0&cam=eye&spot=base-of-madison-8/sv-south"
+    },
+    {
+      "id": "photo-north",
+      "heading": 13.0,
+      "pitch": 0.0,
+      "fov": 39.6,
+      "x": -2030.2,
+      "y": 2525.3,
+      "h": 13.3,
+      "game": "http://localhost:5173/?pack=bigsky&x=-2030.2&y=2525.3&h=13.3&pitch=0.0&fov=39.6&cam=eye&spot=base-of-madison-8/photo-north",
+      "photo": "PXL_20260210_182652955.MP.jpg",
+      "photo_capture": "2026:02:10 11:26:52",
+      "declination": 11.0
+    }
+  ],
+  "streetview_capture": "Street View Jun 2022, contributor Visit Big Sky (summer); photo Drew, Feb 2026"
+}

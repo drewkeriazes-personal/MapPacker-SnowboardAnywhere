@@ -4,14 +4,16 @@
                                                       EPT node lists it names and <slug>-plan.md; resort.py
                                                       writes them, every stage reads them. Hand content (FEAT-243,
                                                       pack_content.py copies it into the pack): landmarks.json,
-                                                      start.json, attract/ (the menu, once the game's tools save here);
+                                                      start.json, attract/ (the menu, once the game's tools save here),
+                                                      compare/ (FEAT-426: the compare spots, <spot>/spot.json);
                                                       runner.json (FEAT-342) when the free runner can't build it
     manifests/<slug>.json                             download lists (gen_manifest.py)
     packs/<slug>/                                     built packs (this checkout's; gitignored)
     raw/<slug>/                                       raw data: SBA_RAW_ROOT, else raw/ in the main checkout,
                                                       which every worktree shares
-    ../SnowboardAnywhere                              the game, for the headless ride, pack_report.py's game-side
-                                                      lines: --game-repo or SBA_GAME_REPO (contract.py reads
+    ../SnowboardAnywhere                              the game, for the headless ride, the menu stage and a
+                                                      hand-made menu still in the game (pack_report.py line 17):
+                                                      --game-repo or SBA_GAME_REPO (contract.py reads
                                                       the game's main on GitHub unless one is given)
 """
 import os, subprocess
@@ -51,6 +53,12 @@ def landmarks_path(slug, resorts=None) -> str:
 def start_path(slug, resorts=None) -> str:
     """resorts/<slug>/start.json, a hand-placed Free ride start for a resort whose start is not a landmark (FEAT-243)"""
     return os.path.join(resort_dir(slug, resorts), "start.json")
+
+
+def compare_dir(slug, resorts=None) -> str:
+    """resorts/<slug>/compare/, the compare spots (FEAT-426): <spot>/spot.json and notes.md. Both games shoot their own
+    stills from these; the stills and the real photos stay out of git (.gitignore)"""
+    return os.path.join(resort_dir(slug, resorts), "compare")
 
 
 def runner_path(slug, resorts=None) -> str:

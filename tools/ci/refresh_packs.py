@@ -10,7 +10,7 @@ current pipeline, by starting one Build pack run per pack.
 Pick: every resort in catalog.json (and its test packs, which are always left out: `publish_pack.py --synth`
 builds and publishes the synthetic pack after a pipeline merge). In *needs updating* a pack is picked when its
 catalog `pipeline` stamp is behind --base in a path its build reads (BUILD_PATHS: pipeline/ without its tests and
-Markdown, contract/ (FEAT-420), the resort's own resorts/<slug>/ and manifests/<slug>.json, and those of the resorts it builds on, its
+Markdown, contract/ (FEAT-420), the resort's own resorts/<slug>/ (not its compare/ spots) and manifests/<slug>.json, and those of the resorts it builds on, its
 `raw_from` and relocate sources); a stamp git can't find (a pack built before the move to this repo, FEAT-238)
 counts as behind. A wrong pick only costs runner time: publish_pack.py publishes nothing when the content is the
 published version's.
@@ -80,10 +80,11 @@ def has_commit(sha: str, git=git) -> bool:
 
 
 def build_paths(slug: str, resorts=None) -> list[str]:
-    """the git pathspecs a pack's build reads: BUILD_PATHS plus its resort folder and manifest and its sources'"""
+    """the git pathspecs a pack's build reads: BUILD_PATHS plus its resort folder (not its compare spots, FEAT-426:
+    the pack does not carry them) and manifest and its sources'"""
     out = list(BUILD_PATHS)
     for s in build_pack_ci.deps(slug, resorts) + [slug]:
-        out += [f"resorts/{s}", f"manifests/{s}.json"]
+        out += [f"resorts/{s}", f":(exclude)resorts/{s}/compare", f"manifests/{s}.json"]
     return out
 
 
