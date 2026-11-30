@@ -108,11 +108,12 @@ def file_sha(path) -> str | None:
 NOT_BUILD = ("pipeline/tests", "pipeline/resorts", "pipeline/manifests", "pipeline/build_resort.py",
              "pipeline/resort.py", "pipeline/publish_pack.py", "pipeline/pack_report.py", "pipeline/contract.py",
              "pipeline/prep_textures.py", "pipeline/gen_content.py", "pipeline/published.py",
-             "pipeline/pack_content.py")
+             "pipeline/pack_content.py", "contract/consumers.json")
 # FEAT-175 step 4: gen_content.py is its own stage (content) after the build, with its own fingerprint; FEAT-243:
 # pack_content.py (the hand content) runs in it too
 NOT_BUILD_SPEC = [f":!{p}" for p in NOT_BUILD]
-# FEAT-420: contract/pack-contract.json holds values the build reads (contract.py's SHARED)
+# FEAT-420: contract/pack-contract.json holds values the build reads (contract.py's SHARED); FEAT-422: its
+# consumers.json (the games contract.py checks) shapes no pack, so it is in NOT_BUILD
 BUILD_TREES = ["pipeline/", "contract/"]
 
 

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "search.schema.json",
+  "title": "resort.py search --json (FEAT-279, FEAT-428)",
+  "description": "What `python pipeline/resort.py search --json -- <name>` prints: the ski areas a typed name finds. The games' Find a resort box reads it (README > Interfaces the games read); pipeline/tests/test_game_interfaces.py checks real output against it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["query", "matches", "skipped", "closest"],
+  "properties": {
+    "query": {"type": "string", "description": "the name searched for, as typed"},
+    "matches": {
+      "type": "array",
+      "description": "the areas build-pack can build, lifts first, then by match quality",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["openskidata_id", "osm_id", "name", "region", "country", "lat", "lon", "runs", "lifts", "status", "slug", "configured", "sold_with"],
+        "properties": {
+          "openskidata_id": {"type": "string"},
+          "osm_id": {"type": "string", "pattern": "((way|relation|skimap)/)?[1-9][0-9]{0,15}", "description": "build-pack's osm_id input (tools/ci/build_pack_ci.py OSM_RE)"},
+          "name": {"type": "string", "description": "build-pack's name input"},
+          "region": {"type": ["string", "null"]},
+          "country": {"type": ["string", "null"], "description": "ISO 3166-1 alpha-2"},
+          "lat": {"type": "number"},
+          "lon": {"type": "number"},
+          "runs": {"type": "integer", "minimum": 0},
+          "lifts": {"type": "integer", "minimum": 0},
+          "status": {"type": ["string", "null"], "description": "OpenSkiData's status: operating, abandoned, ..."},
+          "slug": {"type": "string", "pattern": "[a-z0-9]+(-[a-z0-9]+)*", "description": "build-pack's slug input"},
+          "configured": {"type": "boolean", "description": "resorts/<slug>/ exists"},
+          "sold_with": {"type": ["string", "null"], "description": "the matched area this one is sold with (same website, nearby), else null"}
+        }
+      }
+    },
+    "skipped": {"type": "integer", "minimum": 0, "description": "areas found but left out: nothing build-pack can build"},
+    "closest": {"type": "array", "items": {"type": "string"}, "description": "the nearest names, only when nothing matched"}
+  }
+}

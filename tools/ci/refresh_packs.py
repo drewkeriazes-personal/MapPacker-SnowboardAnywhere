@@ -56,7 +56,8 @@ REQUESTED_BY = "refresh-packs"
 # what a build reads besides the resorts' own folders; pipeline/resorts and pipeline/manifests are where the configs
 # lived before the move (build_resort.py NOT_BUILD)
 BUILD_PATHS = ["pipeline", ":(exclude)pipeline/tests", ":(exclude,glob)pipeline/**/*.md",
-               ":(exclude)pipeline/resorts", ":(exclude)pipeline/manifests", "contract"]
+               ":(exclude)pipeline/resorts", ":(exclude)pipeline/manifests", "contract",
+               ":(exclude)contract/consumers.json"]   # FEAT-422: the games contract.py checks, not a build input
 REASONS = {
     "test_pack": "a test pack: publish_pack.py --synth builds and publishes it",
     "no_config": "no config in resorts/ that Build pack can rebuild",

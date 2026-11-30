@@ -6,7 +6,8 @@
 #                     docs/pack-format.md > Contract) against the game's main on
 #                     GitHub, then the tests marked `game` (pipeline/tests/conftest.py)
 #                     against a checkout of it: the contract tests (the game's
-#                     game/src/pack/contract.json, FEAT-421), get_pack.mjs
+#                     game/src/pack/contract.json, FEAT-421), get_pack.mjs; the
+#                     contract check covers contract/consumers.json (FEAT-422)
 #   synth-pack        the synthetic pack (pipeline/synth_pack.py), cached on          pipeline/ changed
 #                     tools/ci/synth_key.sh
 #   render-budgets    the game's main, built once, draws the synthetic pack from      PRs, pipeline/ changed
@@ -23,6 +24,10 @@
 #                     the PR build the same pack (tools/ci/pack_content_key.py), or
 #                     when an earlier commit of the PR passed with the same two packs,
 #                     game commit and tools: that run's report is reused
+#   pack-conformance  FEAT-424 (Unity port M-4): conformance/run.sh, the Unity repo's  pipeline/ or conformance/
+#                     C# PackReader (pinned ref) against conformance/golden.py's      changed
+#                     samples of the synthetic pack: heights within 1/256 m, mask
+#                     bytes, equal counts. Advisory: a mismatch is a warning
 #   publish-check     the changed catalog entry's draft zip: size, sha256,            PRs, catalog.json changed
 #                     pack_lint.py; scripts from main
 #   repo-rules        no em dashes in added Markdown, plain commit messages,          always (PRs)
@@ -81,6 +86,7 @@ jobs:
     outputs:
       pipeline: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.f.outputs.pipeline }}
       catalog: ${{ steps.f.outputs.catalog }}
+      conformance: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.f.outputs.conformance }}
     steps:
       - uses: actions/checkout@v6
       - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
@@ -94,6 +100,8 @@ jobs:
               - 'contract/**'
             catalog:
               - 'catalog.json'
+            conformance:
+              - 'conformance/**'
 
   # A publish PR (FEAT-272) adds a catalog entry whose zip sits in a draft release. Downloads it and checks it against
   # the entry. The token can write, so nothing from the PR runs: scripts come from main/, the PR's catalog.json is data.
@@ -163,8 +171,9 @@ jobs:
           cache: pip
           cache-dependency-path: pipeline/requirements.txt
       - run: pip install -r pipeline/requirements.txt pytest pyyaml
-      # exit 1 on a mismatch, 2 when GitHub can't be reached: either fails the job
-      - name: Pack format contract (pipeline/contract.py, the game's main on GitHub)
+      # every game in contract/consumers.json (FEAT-422): exit 1 on a blocking game's mismatch, 2 when its main can't be
+      # read, either fails the job; an advisory game's problems are warning annotations and pass
+      - name: Pack format contract (pipeline/contract.py, each game's main on GitHub)
         run: python pipeline/contract.py
       - name: pytest -m game (the game's main, checked out)
         env:
@@ -202,6 +211,45 @@ jobs:
         run: |
           pip install -r pipeline/requirements.txt
           python pipeline/synth_pack.py packs/synth
+
+  # FEAT-424 (Unity port M-4): the Unity repo's C# PackReader reads the synthetic pack as the pipeline's readers do
+  # (conformance/run.sh; .NET 8, no Unity license). The pack comes from synth-pack's cache, or is built the same way on
+  # a miss. Advisory for now, like the Unity consumer's format check (FEAT-422): a mismatch or a failed run is a
+  # warning and the job passes. At M-9 make it blocking: set CONFORMANCE_BLOCKING to 'true' below.
+  pack-conformance:
+    needs: [changes, synth-pack]
+    if: >-
+      !cancelled() && (needs.changes.outputs.pipeline == 'true' || needs.changes.outputs.conformance == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CONFORMANCE_BLOCKING: 'false'
+    steps:
+      - uses: actions/checkout@v6
+      - id: key
+        run: echo "key=$(bash tools/ci/synth_key.sh pipeline)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: packs/synth
+          key: ${{ steps.key.outputs.key }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: pip install -r pipeline/requirements.txt
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: python pipeline/synth_pack.py packs/synth
+      - name: C# PackReader against the Python golden samples (conformance/run.sh)
+        run: |
+          if bash conformance/run.sh packs/synth "$RUNNER_TEMP/conformance"; then exit 0; fi
+          msg="the Unity port's C# PackReader conformance check did not pass: a mismatch with the pipeline's reads of the synthetic pack, or a failed run (conformance/run.sh, log above)"
+          if [ "$CONFORMANCE_BLOCKING" = "true" ]; then echo "::error::$msg"; exit 1; fi
+          echo "::warning::$msg; advisory until M-9"
 
   render-budgets:
     needs: [changes, synth-pack]

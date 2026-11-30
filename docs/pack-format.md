@@ -642,6 +642,33 @@ then here.
 | `terrain.coarse` (FEAT-229) | `pipeline/coarse_set.py`, `pipeline/build_pack.py` stage 1 | `game/src/pack/Pack.ts` `coarse`, `skipFine`; `game/src/terrain/Terrain.ts` `update` | not checked across repos |
 | Terrarium heights | `pipeline/packwriter.py:17` `encode_terrarium` | `game/src/pack/HeightSet.ts:88` | not checked across repos |
 
-`python pipeline/contract.py` prints the checked lines against the game's `main` (`--game-repo <dir>` for a
-checkout). Add a new value both sides hold to the JSON and its schema, a line here, and a check where the game's
-copy can be read.
+`python pipeline/contract.py` prints the checked lines against each game's `main` (`--game-repo <dir>` for a TS
+checkout, `--checkout <name>=<dir>` for any consumer). Add a new value both sides hold to the JSON and its schema, a
+line here, and a check where the game's copy can be read.
+
+### Consumers
+
+FEAT-422. [`contract/consumers.json`](../contract/consumers.json) lists every game that reads packs, and
+`pipeline/contract.py` checks each one's copy of the JSON in turn (`CONSUMERS`). A **blocking** consumer's mismatch,
+or a missing copy, fails the check (exit 1; exit 2 when its `main` can't be read). An **advisory** consumer's
+mismatch, missing copy or unreachable `main` prints `WARN` (in GitHub Actions also a `::warning` annotation, so it
+shows on the run) and passes: a missing copy says "no copy yet". The file holds no pack values, so it is not a
+build input (`build_resort.py` `NOT_BUILD`, `refresh_packs.py` `BUILD_PATHS`, `synth_key.sh`).
+
+| Field | Meaning |
+|---|---|
+| `name` | short id, used in the output and by `--checkout <name>=<dir>` |
+| `repo` | the game's GitHub repo; its copy is read from `main` there |
+| `contract` | where that repo keeps its copy of `pack-contract.json` |
+| `checkoutEnv` | the variable that points the check at a local checkout instead (`SBA_GAME_REPO`, `SBA_UNITY_REPO`) |
+| `sync` | the command, run in that repo, that refreshes its copy (named in a mismatch), or `null` |
+| `blocking` | `true`: a mismatch fails; `false`: it warns |
+
+| Consumer | Repo | Copy | Level |
+|---|---|---|---|
+| `ts` | drewkeriazes-personal/SnowboardAnywhere | `game/src/pack/contract.json` (FEAT-421) | blocking |
+| `unity` | drewkeriazes-personal/SnowboardAnywhere_Unity | `dotnet/SnowboardAnywhere.Pack/contract.json` (no copy yet: its code still holds some values as constants, e.g. `Game/Lifts`, `Game/Buildings`) | advisory until M-9 (SnowboardAnywhere#882, Unity port plan Phase 7) makes it blocking |
+
+Next, M-3 (the format range policy): each consumer gets the range of `formatVersion` it reads, a new field in its
+entry here, and `check` compares `formatVersion` against that range instead of the equality above (the comment at
+the `formatVersion` line in `pipeline/contract.py` marks the place).

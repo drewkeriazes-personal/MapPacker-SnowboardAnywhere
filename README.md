@@ -49,6 +49,22 @@ Or in the Actions tab: **Build pack > Run workflow**, then pick the pack in **Re
 - **Publishing** uses the publish App's token, minted just before the publish step; the PR gets `automerge` when the run's triggering actor is in `.github/maintainers.txt`, and `publish-merge.yml` releases and merges it as usual.
 - **Limits:** the free runner has about 14 GB of disk (the workflow removes unused toolsets first and uses `/mnt` when it is bigger), 16 GB of RAM and 6 hours a job. A resort too big for it is built with `build_on: pc` (`gh workflow run build-pack.yml -f rebuild=vail -f build_on=pc`): the build job runs on the self-hosted runner on Drew's PC, on the raw data already there, with the game's `main` checked out for the attract stage, and ends in the same publish PR. The repo is public, so that runner takes only Build pack from `main`, dispatched by someone in `.github/maintainers.txt`, never PR code; the setup, the security locks, how it shares the queue with cloud builds and the split-build design for later are in [`docs/pc-runner.md`](docs/pc-runner.md). Setup: the secret `LANDFIRE_EMAIL` in the environment `publish` (passed to the fetch step's environment only, BUG-111; BUG-113: only a run on `main` can read it), plus the publish App's secrets and variable below.
 
+### Interfaces the games read
+
+The games start and follow builds by these names and read the search output as below (FEAT-428): the TS game's Build it and build progress (`game/tools/resort_build_routes.mjs`, `game/tools/build_progress.mjs`) and Find a resort box (`game/src/ui/ResortPicker.ts`), and the Unity port's Build it companion (U-75) when it lands. `pipeline/tests/test_game_interfaces.py` pins each one, so renaming one here fails a test; change the games first. Its `game` tests check the TS game's copies against the game's `main` in `format-check`.
+
+| What | The name | How a game reads it |
+|---|---|---|
+| Workflow file | `build-pack.yml` | `gh workflow run build-pack.yml`, `gh run list --workflow build-pack.yml` |
+| Dispatch inputs | `slug`, `name`, `osm_id`, `requested_by` (strings) | `-f <input>=<value>` from Build it |
+| Run name | `Build pack <slug>` (`run-name: Build pack ${{ inputs.slug \|\| inputs.rebuild }}`) | `displayTitle` of `gh run list --json`, matched as `^Build pack (<slug>)$` |
+| Jobs, in order | `queue`, `probe`, `build` (no `name:` on any, so gh reports the job id) | `name` of `gh run view --json jobs`: queued, probe, building |
+| Build job's stage steps, in order | `resolve`, `fetch`, `build`, `report`, `publish` | `steps[].name` of the `build` job: the stage shown |
+| Publish PR | head `publish/<slug>-v<N>` (`publish_pack.publish_branch`), label `publish` | `gh pr list --label publish --json headRefName`: publishing, published |
+| `resort.py search --json -- <name>` | the JSON schema [`pipeline/tests/search.schema.json`](pipeline/tests/search.schema.json) | the Find a resort matches; `slug`, `name` and `osm_id` go to Build it |
+
+The schema lives with the tests, not in `contract/`, since a change in `contract/` rebuilds every pack.
+
 ### Refresh packs
 
 `refresh-packs.yml` (FEAT-342) brings every published pack up to what `main` builds, so nobody rebuilds packs by hand after pipeline PRs. Run it by hand, for example once at the end of a day after several PRs merged (not on every merge, which would pile up builds):
@@ -131,9 +147,10 @@ Every PR gets the jobs in `.github/workflows/checks.yml` (FEAT-240), each its ow
 | Check | Runs when | What |
 |---|---|---|
 | `pipeline-tests` | `pipeline/` changed | pytest, without the game |
-| `format-check` | `pipeline/` changed | the pack format contract (`python pipeline/contract.py`, [`docs/pack-format.md`](docs/pack-format.md) > Contract) against the game's `main`, then the `game` tests against a checkout of it: the contract tests (the game's `game/src/pack/contract.json` against `contract/pack-contract.json`, FEAT-421) and `get_pack.mjs` |
+| `format-check` | `pipeline/` changed | the pack format contract (`python pipeline/contract.py`, [`docs/pack-format.md`](docs/pack-format.md) > Contract) against the game's `main`, then the `game` tests against a checkout of it: the contract tests (the game's `game/src/pack/contract.json` against `contract/pack-contract.json`, FEAT-421) and `get_pack.mjs`. FEAT-422: every game in `contract/consumers.json`; an advisory one (the Unity game) only warns |
 | `render-budgets` | PRs, `pipeline/` changed | the game's `main` draws the synthetic pack from this repo's `main` and from the PR (its `cishot.mjs`, on SwiftShader): shader compile and scene budgets, more than 10% over `main` fails. The report goes on the PR as a comment. Add the `stills` label for before / after stills. Nothing is drawn when the PR builds the same synthetic pack as `main` (by content, `tools/ci/pack_content_key.py`), or when an earlier commit of the PR passed with the same two packs, game commit and tools: that run's report is reused, with a line saying so (FEAT-251) |
 | `publish-check` | catalog changed | a publish PR's draft zip: size, sha256 and `pack_lint.py`, and the entry's slug, version and `pack.url` (600 MB, 5,000 files, 80,000 trees per km2); scripts from `main` |
+| `pack-conformance` | `pipeline/` or `conformance/` changed | FEAT-424 (Unity port M-4): `conformance/run.sh` fetches the Unity repo's C# PackReader at a pinned ref and reads the synthetic pack with it; `conformance/golden.py` reads the same pack with the pipeline's readers. Heights within 1/256 m at seeded points in every height set, mask bytes in every mask set, equal instance, feature and tree line counts. .NET 8, no Unity license. Advisory until M-9: a mismatch is a warning and the job passes (set `CONFORMANCE_BLOCKING` to `'true'` in the job to make it fail). Locally: `bash conformance/run.sh <pack_dir> <work_dir>` |
 | `repo-rules` | every PR | no em dashes in added Markdown, plain commit messages; warns when a new script or flag comes with no docs change |
 | `public-guards` | every PR | no `.env` files, no packs, raw data or data files in git, files up to 2 MB, images up to 1 MB under `docs/` or `reports/`, gitleaks |
 | `rebuild-list` | every PR, and `main` | Build pack's rebuild list in `build-pack.yml` is the one `tools/ci/rebuild_choices.py` gives from `catalog.json` (BUG-166). A `publish/` PR only warns, so a new resort's publish still merges; `main` and every PR after it then fail until a PR runs `rebuild_choices.py --write` |
