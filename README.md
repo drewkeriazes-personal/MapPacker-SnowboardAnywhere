@@ -49,6 +49,22 @@ Or in the Actions tab: **Build pack > Run workflow**, then pick the pack in **Re
 - **Publishing** uses the publish App's token, minted just before the publish step; the PR gets `automerge` when the run's triggering actor is in `.github/maintainers.txt`, and `publish-merge.yml` releases and merges it as usual.
 - **Limits:** the free runner has about 14 GB of disk (the workflow removes unused toolsets first and uses `/mnt` when it is bigger), 16 GB of RAM and 6 hours a job. A resort too big for it is built with `build_on: pc` (`gh workflow run build-pack.yml -f rebuild=vail -f build_on=pc`): the build job runs on the self-hosted runner on Drew's PC, on the raw data already there, with the game's `main` checked out for the attract and spots stages, and ends in the same publish PR. The repo is public, so that runner takes only Build pack from `main`, dispatched by someone in `.github/maintainers.txt`, never PR code; the setup, the security locks, how it shares the queue with cloud builds and the split-build design for later are in [`docs/pc-runner.md`](docs/pc-runner.md). Setup: the secret `LANDFIRE_EMAIL` in the environment `publish` (passed to the fetch step's environment only, BUG-111; BUG-113: only a run on `main` can read it), plus the publish App's secrets and variable below.
 
+### Interfaces the games read
+
+The games start and follow builds by these names and read the search output as below (FEAT-428): the TS game's Build it and build progress (`game/tools/resort_build_routes.mjs`, `game/tools/build_progress.mjs`) and Find a resort box (`game/src/ui/ResortPicker.ts`), and the Unity port's Build it companion (U-75) when it lands. `pipeline/tests/test_game_interfaces.py` pins each one, so renaming one here fails a test; change the games first. Its `game` tests check the TS game's copies against the game's `main` in `format-check`.
+
+| What | The name | How a game reads it |
+|---|---|---|
+| Workflow file | `build-pack.yml` | `gh workflow run build-pack.yml`, `gh run list --workflow build-pack.yml` |
+| Dispatch inputs | `slug`, `name`, `osm_id`, `requested_by` (strings) | `-f <input>=<value>` from Build it |
+| Run name | `Build pack <slug>` (`run-name: Build pack ${{ inputs.slug \|\| inputs.rebuild }}`) | `displayTitle` of `gh run list --json`, matched as `^Build pack (<slug>)$` |
+| Jobs, in order | `queue`, `probe`, `build` (no `name:` on any, so gh reports the job id) | `name` of `gh run view --json jobs`: queued, probe, building |
+| Build job's stage steps, in order | `resolve`, `fetch`, `build`, `report`, `publish` | `steps[].name` of the `build` job: the stage shown |
+| Publish PR | head `publish/<slug>-v<N>` (`publish_pack.publish_branch`), label `publish` | `gh pr list --label publish --json headRefName`: publishing, published |
+| `resort.py search --json -- <name>` | the JSON schema [`pipeline/tests/search.schema.json`](pipeline/tests/search.schema.json) | the Find a resort matches; `slug`, `name` and `osm_id` go to Build it |
+
+The schema lives with the tests, not in `contract/`, since a change in `contract/` rebuilds every pack.
+
 ### Refresh packs
 
 `refresh-packs.yml` (FEAT-342) brings every published pack up to what `main` builds, so nobody rebuilds packs by hand after pipeline PRs. Run it by hand, for example once at the end of a day after several PRs merged (not on every merge, which would pile up builds):
