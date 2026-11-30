@@ -37,7 +37,8 @@ import stands
 import widths
 import tiers
 import tier_sources as ts
-from lift_towers import spaced_towers
+from lift_towers import AERIAL, SPACING, spaced_towers
+from contract import SHARED
 from species import evt_luts
 
 slug = sys.argv[1]
@@ -525,7 +526,7 @@ treeline_none = treeline_m is None and _tl.forested_to_top(dem2, canopy, have2)
 if treeline_none:
     log("  treeline none: forested to the top of the box (meta treeline null, no snow-ghost band)")
 elif treeline_m is None:
-    log("  treeline none found (no forest belt in the box); the client uses its 3,480 m default")
+    log(f"  treeline none found (no forest belt in the box); the client uses its {spc.COLORADO_TREELINE:,.0f} m default")
 else:
     log(f"  treeline {treeline_m} m ({'config' if cfg.get('treeline_m') else 'from the canopy by elevation'})")
 # R carries rock the imagery saw, nothing else (FEAT-020): full weight on steep bare ground, half on
@@ -888,7 +889,7 @@ for el in ski["elements"]:
         nt = nodes_by_id.get(nid, {}).get("tags", {})
         if nt.get("aerialway") == "pylon":
             z = ground(*p)
-            towers.append([p[0], p[1], z, 11.0 if aw in ("chair_lift", "gondola", "mixed_lift", "cable_car") else 7.0])
+            towers.append([p[0], p[1], z, 11.0 if aw in AERIAL else 7.0])
     lift = {"name": t.get("name"), "type": aw, "capacity": int(t["aerialway:capacity"]) if t.get("aerialway:capacity", "").isdigit() else None,
             "stations": [[pts[0][0], pts[0][1], ground(*pts[0])], [pts[-1][0], pts[-1][1], ground(*pts[-1])]],
             "towers": towers, "cable": [], "osmId": el["id"]}
@@ -898,10 +899,10 @@ for el in ski["elements"]:
             lift["towersSpaced"] = True
     lifts.append(lift)
 spaced = [l["name"] or str(l["osmId"]) for l in lifts if l.get("towersSpaced")]
-log(f"  lifts {len(lifts)}" + (f"; towers spaced every 140 m on {len(spaced)} with no OSM pylons: {', '.join(spaced)}" if spaced else ""))
+log(f"  lifts {len(lifts)}" + (f"; towers spaced every {SPACING:g} m on {len(spaced)} with no OSM pylons: {', '.join(spaced)}" if spaced else ""))
 
 buildings, roads, water = [], [], []
-BIG_LODGE_M2 = 1500  # BUG-024: named buildings bigger than this get a lodge height when OSM has none
+BIG_LODGE = SHARED["bigLodge"]  # BUG-024: named buildings over minArea m2 get its height when OSM has none
 
 
 def polygon_area(pts):
@@ -926,8 +927,8 @@ for el in built["elements"]:
             h = 9.0 if t.get("building") in ("hotel", "apartments", "commercial", "retail") else 5.5
             h_default = True
             # BUG-024: a big named lodge with no height or levels in OSM (Eagle's Nest) is 3 to 4 storeys
-            if t.get("name") and polygon_area(pts) > BIG_LODGE_M2:
-                h = 12.0
+            if t.get("name") and polygon_area(pts) > BIG_LODGE["minArea"]:
+                h = BIG_LODGE["height"]
                 h_default = False
         # BUG-024: the highest ground under the footprint too (corners and centre), so the client can put
         # the roof above the uphill side before any height tiles have loaded

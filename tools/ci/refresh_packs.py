@@ -10,7 +10,7 @@ current pipeline, by starting one Build pack run per pack.
 Pick: every resort in catalog.json (and its test packs, which are always left out: `publish_pack.py --synth`
 builds and publishes the synthetic pack after a pipeline merge). In *needs updating* a pack is picked when its
 catalog `pipeline` stamp is behind --base in a path its build reads (BUILD_PATHS: pipeline/ without its tests and
-Markdown, the resort's own resorts/<slug>/ and manifests/<slug>.json, and those of the resorts it builds on, its
+Markdown, contract/ (FEAT-420), the resort's own resorts/<slug>/ and manifests/<slug>.json, and those of the resorts it builds on, its
 `raw_from` and relocate sources); a stamp git can't find (a pack built before the move to this repo, FEAT-238)
 counts as behind. A wrong pick only costs runner time: publish_pack.py publishes nothing when the content is the
 published version's.
@@ -56,7 +56,7 @@ REQUESTED_BY = "refresh-packs"
 # what a build reads besides the resorts' own folders; pipeline/resorts and pipeline/manifests are where the configs
 # lived before the move (build_resort.py NOT_BUILD)
 BUILD_PATHS = ["pipeline", ":(exclude)pipeline/tests", ":(exclude,glob)pipeline/**/*.md",
-               ":(exclude)pipeline/resorts", ":(exclude)pipeline/manifests"]
+               ":(exclude)pipeline/resorts", ":(exclude)pipeline/manifests", "contract"]
 REASONS = {
     "test_pack": "a test pack: publish_pack.py --synth builds and publishes it",
     "no_config": "no config in resorts/ that Build pack can rebuild",

@@ -1,8 +1,10 @@
 """FEAT-239: the pack format contract, checked against the game.
 
 The pack format is the contract between this repo (the producer) and SnowboardAnywhere (the reader); its spec is
-docs/pack-format.md here, and its Contract section lists every value both sides must agree on. This module reads
-the game's side of the values a test can compare and says where they disagree.
+docs/pack-format.md here, and its Contract section lists every value both sides must agree on. FEAT-420: the
+values a reader shares live in contract/pack-contract.json (schema beside it), loaded here as SHARED; the pipeline
+reads them from SHARED and holds no copy. This module also reads the game's side of the values a test can compare
+and says where they disagree.
 
 The game's side comes from its `main` on GitHub (raw.githubusercontent.com), which is what a published pack has to
 load in. `game_repo` (--game-repo, or SBA_GAME_REPO) reads a checkout's working files instead: point it at the
@@ -10,13 +12,16 @@ game's format PR to check the pair before either lands.
 
     python pipeline/contract.py [--game-repo DIR]      one line per value; exit 1 on a mismatch, 2 offline
 """
-import argparse, os, re, sys, urllib.error, urllib.request
+import argparse, json, os, re, sys, urllib.error, urllib.request
 import numpy as np
 from functools import lru_cache
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from paths import GAME_REPO_URL  # noqa: E402
+from paths import CONTRACT, GAME_REPO_URL  # noqa: E402
+
+with open(CONTRACT, encoding="utf-8") as _f:
+    SHARED = json.load(_f)
 
 GAME_MAIN_RAW = GAME_REPO_URL.replace("https://github.com/", "https://raw.githubusercontent.com/") + "/main/"
 FORMAT_TS = "game/src/pack/format.ts"
@@ -132,8 +137,6 @@ def check(game_repo: str | None = None) -> list[tuple[str, str | None, str]]:
     """[(value, mismatch or None, where the game's side came from)] for every contract value a check can compare.
     Raises GameUnreachable when the game's main can't be read."""
     from packwriter import FORMAT_VERSION
-    from cover import CROWN_RATIO as COVER_RATIO
-    from stands import CROWN_RATIO as STANDS_RATIO
     from species import COLORADO_TREELINE
     out = []
     src, where = game_source(FORMAT_TS, game_repo)
@@ -141,15 +144,13 @@ def check(game_repo: str | None = None) -> list[tuple[str, str | None, str]]:
     src, where = game_source(SPECIES_TS, game_repo)
     radii = species_radii(src)
     # the species ids (0..7 since DATA-020) are the table's rows: species_radii checks the ids, these the count
-    out.append(("crown radius per species (cover.py)", radii_mismatch(COVER_RATIO, radii), where))
-    out.append(("crown radius per species (stands.py)", radii_mismatch(STANDS_RATIO, radii), where))
-    from cover import DRAWN_CLAMP
-    out.append(("drawn crown radius clamp (cover.py)", value_mismatch("clamp", DRAWN_CLAMP, drawn_clamp(src)), where))
+    sp = SHARED["species"]
+    out.append(("crown radius per species", radii_mismatch(sp["crownRatio"], radii), where))
+    out.append(("drawn crown radius clamp", value_mismatch("clamp", sp["drawnClamp"], drawn_clamp(src)), where))
     src, where = game_source(TREELINE_TS, game_repo)
     out.append(("default treeline", treeline_mismatch(COLORADO_TREELINE, default_treeline(src)), where))
-    from widths import WIDTH_STEP
     src, where = game_source(WIDTHS_TS, game_repo)
-    out.append(("stand width factor step (widths.py)", value_mismatch("WIDTH_STEP", WIDTH_STEP, width_step(src)), where))
+    out.append(("stand width factor step", value_mismatch("WIDTH_STEP", SHARED["widthStep"], width_step(src)), where))
     return out
 
 

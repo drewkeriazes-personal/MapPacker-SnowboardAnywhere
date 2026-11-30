@@ -112,15 +112,17 @@ NOT_BUILD = ("pipeline/tests", "pipeline/resorts", "pipeline/manifests", "pipeli
 # FEAT-175 step 4: gen_content.py is its own stage (content) after the build, with its own fingerprint; FEAT-243:
 # pack_content.py (the hand content) runs in it too
 NOT_BUILD_SPEC = [f":!{p}" for p in NOT_BUILD]
+# FEAT-420: contract/pack-contract.json holds values the build reads (contract.py's SHARED)
+BUILD_TREES = ["pipeline/", "contract/"]
 
 
 def pipeline_code(repo=REPO) -> str | None:
-    """a fingerprint of the code that builds the pack: the git tree of pipeline/ without NOT_BUILD, plus the
+    """a fingerprint of the code that builds the pack: the git tree of BUILD_TREES without NOT_BUILD, plus the
     contents of any uncommitted change to it (an edited build script builds again); None outside git"""
     try:
-        tree = subprocess.run(["git", "ls-tree", "-r", "HEAD", "pipeline/"], cwd=repo, capture_output=True,
+        tree = subprocess.run(["git", "ls-tree", "-r", "HEAD"] + BUILD_TREES, cwd=repo, capture_output=True,
                               text=True, check=True).stdout
-        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all", "--", "pipeline"]
+        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all", "--"] + BUILD_TREES
                                + NOT_BUILD_SPEC, cwd=repo, capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError):
         return None
@@ -134,7 +136,7 @@ def same_code(commit, repo=REPO) -> bool:
     """True when the pipeline code at `commit` (a pack's meta.json `pipeline`) is this checkout's"""
     if not commit or commit.endswith("+dirty"):
         return False
-    r = subprocess.run(["git", "diff", "--quiet", commit, "HEAD", "--", "pipeline"] + NOT_BUILD_SPEC, cwd=repo,
+    r = subprocess.run(["git", "diff", "--quiet", commit, "HEAD", "--"] + BUILD_TREES + NOT_BUILD_SPEC, cwd=repo,
                        capture_output=True)
     return r.returncode == 0 and not (pipeline_code(repo) or "").endswith("+dirty")
 

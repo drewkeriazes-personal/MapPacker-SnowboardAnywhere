@@ -34,12 +34,9 @@ def test_the_game_reads_the_format_the_pipeline_writes(game):
 
 
 def test_crown_ratio_matches_the_game_species(game):
-    """cover.py and stands.py CROWN_RATIO are hand copies of SPECIES[].radius in species.ts: same ids, same values"""
-    from cover import CROWN_RATIO as cover_ratio
-    from stands import CROWN_RATIO as stands_ratio
-    radii = C.species_radii(game(C.SPECIES_TS))
-    assert C.radii_mismatch(cover_ratio, radii) is None, C.radii_mismatch(cover_ratio, radii)
-    assert C.radii_mismatch(stands_ratio, radii) is None, C.radii_mismatch(stands_ratio, radii)
+    """the contract's species.crownRatio and SPECIES[].radius in species.ts: same ids, same values"""
+    bad = C.radii_mismatch(C.SHARED["species"]["crownRatio"], C.species_radii(game(C.SPECIES_TS)))
+    assert bad is None, bad
 
 
 def test_crown_widths_match_the_game(game):
@@ -57,6 +54,35 @@ def test_default_treeline_matches_the_game(game):
 
 
 # ------------------------------------------------------------------ the comparisons and parsers, offline
+def conforms(v, s, at="contract"):
+    """the problems with v against the JSON schema subset pack-contract.schema.json uses"""
+    t = {"object": dict, "array": list, "string": str, "integer": int, "number": (int, float)}[s["type"]]
+    if not isinstance(v, t) or isinstance(v, bool):
+        return [f"{at}: not {s['type']}"]
+    out = []
+    if t is dict:
+        out += [f"{at}: no {k}" for k in s.get("required", []) if k not in v]
+        for k, x in v.items():   # every object in the schema is additionalProperties: false
+            out += conforms(x, s["properties"][k], f"{at}.{k}") if k in s["properties"] else [f"{at}: {k} not in the schema"]
+    elif t is list:
+        if not s.get("minItems", 0) <= len(v) <= s.get("maxItems", len(v)):
+            out.append(f"{at}: {len(v)} items")
+        out += [p for i, x in enumerate(v) for p in conforms(x, s["items"], f"{at}[{i}]")]
+    elif t is not str and (v <= s.get("exclusiveMinimum", float("-inf")) or not s.get("minimum", v) <= v <= s.get("maximum", v)):
+        out.append(f"{at}: {v} out of range")
+    return out
+
+
+def test_the_contract_follows_its_schema():
+    """FEAT-420: contract/pack-contract.json against its schema, and one crown ratio per species name"""
+    import json
+    with open(C.CONTRACT.replace(".json", ".schema.json"), encoding="utf-8") as f:
+        schema = json.load(f)
+    assert conforms(C.SHARED, schema) == []
+    assert len(C.SHARED["species"]["crownRatio"]) == len(C.SHARED["species"]["names"])
+    assert conforms({**C.SHARED, "extra": 1}, schema) == ["contract: extra not in the schema"]
+
+
 def test_format_equal_passes_ahead_says_land_the_game_first_behind_says_land_ours():
     assert C.format_mismatch(1, 1) is None
     ahead = C.format_mismatch(2, 1)

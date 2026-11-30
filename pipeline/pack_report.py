@@ -36,8 +36,10 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from canopy_spots import run_half_width  # noqa: E402
+from contract import SHARED  # noqa: E402
+import lift_towers  # noqa: E402
 from packwriter import FORMAT_VERSION, decode_terrarium  # noqa: E402
-from species import UNKNOWN_WARN  # noqa: E402
+from species import COLORADO_TREELINE, UNKNOWN_WARN  # noqa: E402
 import paths  # noqa: E402
 import published  # noqa: E402
 import tiers  # noqa: E402
@@ -245,7 +247,8 @@ def steepest_pitch(pts, window=PITCH_M):
     return float(np.degrees(np.arctan2(dz, d[j[ok]] - d[i])).max()) if len(i) else 0.0
 
 
-COURSE_MIN_LENGTH, COURSE_MIN_DROP, COURSE_MIN_DROP_FLOOR = 300.0, 60.0, 20.0   # sim/Courses.ts
+_COURSE = SHARED["course"]   # sim/Courses.ts's rule (contract/pack-contract.json, FEAT-420)
+COURSE_MIN_LENGTH, COURSE_MIN_DROP, COURSE_MIN_DROP_FLOOR = _COURSE["minLength"], _COURSE["minDrop"], _COURSE["minDropFloor"]
 
 
 def course_thresholds(max_drop):
@@ -698,7 +701,7 @@ class Report:
         no_diff = sum(1 for r in self.runs if not r.get("difficulty"))
         if self.runs and no_diff / len(self.runs) > 0.05:
             notes.append(f"{no_diff} runs without a difficulty")
-        towers = [l for l in self.lifts if l.get("type") in ("chair_lift", "gondola", "cable_car", "mixed_lift")]
+        towers = [l for l in self.lifts if l.get("type") in lift_towers.AERIAL]
         bare = sum(1 for l in towers if not l.get("towers"))
         if bare:
             notes.append(f"{bare} of {len(towers)} chairs and gondolas without towers")
@@ -815,7 +818,7 @@ class Report:
         tl_none = "treeline" in meta and tl is None   # FEAT-234: measured, the box is forest to the top
         parts = [f"treeline {tl:.0f} m measured" if tl else
                  "no treeline: forested to the top of the box (measured)" if tl_none else
-                 "no measured treeline (client uses Colorado's 3,480 m)"]
+                 f"no measured treeline (client uses Colorado's {COLORADO_TREELINE:,.0f} m)"]
         parts += [f"{k} {v}" for k, v in sorted(derived.items()) if k != "relocated" and v is not None]
         parts += [f"{r['name']} relocated (turned {r.get('turnDeg', 0):+.0f} deg, height shift {r.get('dzM') or 0:+.1f} m)"
                   for r in derived.get("relocated", [])]     # FEAT-249

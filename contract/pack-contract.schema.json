@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pack-contract.schema.json",
+  "title": "Pack contract (FEAT-420)",
+  "description": "The values the pipeline and every game that reads its packs must agree on (docs/pack-format.md > Contract). Lengths in metres.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "species", "widthStep", "defaultTreeline", "course", "liftTowers", "bigLodge", "shadowH"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "formatVersion": {"type": "integer", "minimum": 1, "description": "meta.json formatVersion the pipeline writes and a game reads (docs/pack-format.md > formatVersion)"},
+    "species": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "names", "crownRatio", "drawnClamp"],
+      "properties": {
+        "version": {"type": "integer", "description": "meta.json treeSpecies"},
+        "names": {"type": "array", "items": {"type": "string"}, "description": "species names by id (field 5 of trees/*.bin), id = index"},
+        "crownRatio": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}, "description": "drawn crown radius / height by id, one per name"},
+        "drawnClamp": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "description": "FEAT-298: a pack's drawn radius stays within these multiples of the natural one"}
+      }
+    },
+    "widthStep": {"type": "integer", "minimum": 1, "maximum": 255, "description": "FEAT-298: a stand image's width byte per unit of factor"},
+    "defaultTreeline": {"type": "number", "description": "m, the treeline when meta.treeline is absent (null is none, FEAT-234)"},
+    "course": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minLength", "minDrop", "minDropFloor"],
+      "description": "FEAT-232 time trial rule: drop = min(minDrop, max(minDropFloor, biggest run drop / 2)), length = drop * minLength / minDrop",
+      "properties": {"minLength": {"type": "number"}, "minDrop": {"type": "number"}, "minDropFloor": {"type": "number"}}
+    },
+    "liftTowers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spacing", "gondolaHeight", "chairHeight", "gondolaTypes"],
+      "description": "BUG-102: towers on an aerial lift with no OSM pylons, one per spacing m on the line between the end stations",
+      "properties": {
+        "spacing": {"type": "number"},
+        "gondolaHeight": {"type": "number"},
+        "chairHeight": {"type": "number"},
+        "gondolaTypes": {"type": "array", "items": {"type": "string"}, "description": "OSM aerialway values drawn as a gondola"}
+      }
+    },
+    "bigLodge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minArea", "height"],
+      "description": "BUG-024: a named building over minArea m2 with no OSM height is a lodge of this height (BIG_LODGE_M2)",
+      "properties": {"minArea": {"type": "number"}, "height": {"type": "number"}}
+    },
+    "shadowH": {"type": "number", "description": "FEAT-168: m, the tree height the terrain shader's shadow length stands for (TREE_SHADOW_H)"}
+  }
+}

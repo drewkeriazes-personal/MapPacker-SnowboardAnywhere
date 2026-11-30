@@ -215,6 +215,7 @@ def test_the_build_paths_skip_tests_and_docs_and_name_the_sources(tmp_path):
     config(tmp_path, "ohio-hills", raw_from="boston-mills")
     specs = rp.build_paths("ohio-hills", str(tmp_path))
     assert specs[:3] == ["pipeline", ":(exclude)pipeline/tests", ":(exclude,glob)pipeline/**/*.md"]
+    assert "contract" in specs   # FEAT-420: the shared contract shapes the pack too
     assert {"resorts/ohio-hills", "manifests/ohio-hills.json", "resorts/boston-mills",
             "manifests/boston-mills.json"} <= set(specs)
 
