@@ -118,6 +118,9 @@ def check_consumer(consumer: dict, checkout: str | None = None) -> int:
         report(level, consumer, f"no {consumer['contract']} in {consumer['repo']} ({e}): "
                                 + ("the game's contract PR lands first" if blocking else "no copy yet"))
         return int(blocking)
+    except json.JSONDecodeError as e:
+        report(level, consumer, f"{consumer['contract']} in {consumer['repo']} is not valid JSON: {e}")
+        return int(blocking)
     for name, bad, _ in rows:
         if bad:
             report(level, consumer, bad)
