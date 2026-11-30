@@ -285,7 +285,7 @@ def test_a_pc_build_gets_one_free_retry_for_a_real_cause(monkeypatch, tmp_path):
 def test_a_pc_build_is_not_re_run_for_a_cause_a_re_run_cannot_change(monkeypatch, tmp_path):
     monkeypatch.setenv("BUILD_ON", "pc")
     setup = "\n".join(["##[group]Run python tools/ci/build_pack_ci.py pc-setup",
-                       "**Refused:** no game checkout at C:/x (GAME_CHECKOUT): the attract and spots stages need it",
+                       "**Refused:** no game checkout at C:/x (GAME_CHECKOUT): the attract stage needs it",
                        "##[error]Process completed with exit code 1."])
     for conclusion, log, reason in (("failure", setup, "bad-input"),
                                     ("failure", "No space left on device\n##[error]x", "out-of-disk"),

@@ -18,9 +18,10 @@
 #   build    tools/ci/build_pack_ci.py, one step per stage (resolve, fetch, build, report, publish; the game reads
 #            the step names for progress, FEAT-247, and the run summary has a line per stage). A new slug is
 #            resolved and planned from the OSM id (resort.py add --osm, --alone); an existing one is rebuilt from
-#            resorts/<slug>/, never skipped for being in the catalog. No ride. On the free runner attract and
-#            spots skip: there is no game (publish design section 5); on Drew's PC (build_on: pc) they run, on the
-#            GPU, against a checkout of the game's main. publish_pack.py opens the publish PR with the
+#            resorts/<slug>/, never skipped for being in the catalog. No ride. On the free runner attract
+#            skips: there is no game (publish design section 5); on Drew's PC (build_on: pc) it runs, on the
+#            GPU, against a checkout of the game's main. The spots stage needs no game (FEAT-426): a new resort's
+#            proposed compare spots go in its publish PR. publish_pack.py opens the publish PR with the
 #            App token, labelled automerge when the run's triggering actor is in .github/maintainers.txt, and
 #            publishes nothing when the pack's content equals the published version's or an open publish PR's.
 #            Never a push to main.
@@ -284,7 +285,7 @@ jobs:
           ref: main
           fetch-depth: 0
           persist-credentials: false
-      # FEAT-344: on Drew's PC the game's main, for the attract and spots stages (the game's own tools, on the GPU);
+      # FEAT-344: on Drew's PC the game's main, for the attract stage (the game's own tool, on the GPU);
       # never Drew's own checkout, which may be on any branch. Removed with the rest by the next run's checkout.
       - uses: actions/checkout@v6
         if: runner.os == 'Windows'
@@ -381,15 +382,6 @@ jobs:
         run: python tools/ci/build_pack_ci.py build
       - name: report
         run: python tools/ci/build_pack_ci.py report
-      # FEAT-344: the spots stage's proposed compare spots land in the game checkout's docs/compare/<slug>/ (only for
-      # a resort with none on the game's main); here for Drew to add to the game with their Street View links
-      - uses: actions/upload-artifact@v4
-        if: always() && runner.os == 'Windows'
-        with:
-          name: compare-spots-${{ github.run_attempt }}
-          path: sba-game/docs/compare/${{ steps.inputs.outputs.slug }}
-          if-no-files-found: ignore
-          retention-days: 30
 
       - name: the App is set up
         env:

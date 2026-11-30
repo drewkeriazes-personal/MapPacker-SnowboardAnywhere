@@ -49,3 +49,8 @@ desktop.ini
 
 # FEAT-344: the game checkout the Build pack job makes on Drew's PC (build-pack.yml)
 sba-game/
+
+# FEAT-426: the compare spots (resorts/<slug>/compare/<spot>/spot.json) are shared; each game keeps its own stills,
+# and Street View or photo images never go in git (public repo)
+resorts/*/compare/**/*.png
+resorts/*/compare/**/*.jpg

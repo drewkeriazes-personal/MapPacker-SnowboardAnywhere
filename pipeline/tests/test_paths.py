@@ -45,13 +45,15 @@ def test_require_game_says_where_it_looked(tmp_path):
 def test_publish_commits_the_resorts_own_files(tmp_path):
     for f in ("resorts/demo/demo.json", "resorts/demo/demo-plan.md", "resorts/demo/demo_ept_nodes.txt",
               "resorts/demo/demo_ept_far_nodes.txt", "manifests/demo.json", "reports/demo.md",
-              "resorts/demox/demox.json", "resorts/other/other_ept_nodes.txt", "resorts/demo.json"):
+              "resorts/demox/demox.json", "resorts/other/other_ept_nodes.txt", "resorts/demo.json",
+              "resorts/demo/compare/top/spot.json", "resorts/demo/compare/top/notes.md"):
         os.makedirs(tmp_path / os.path.dirname(f), exist_ok=True)
         (tmp_path / f).write_text("x")
     assert resort_files("demo", str(tmp_path)) == ["resorts/demo/demo.json", "resorts/demo/demo-plan.md",
                                                    "manifests/demo.json", "reports/demo.md",
                                                    "resorts/demo/demo_ept_far_nodes.txt",
-                                                   "resorts/demo/demo_ept_nodes.txt"]   # not a stray flat resorts/demo.json
+                                                   "resorts/demo/demo_ept_nodes.txt",
+                                                   "resorts/demo/compare/top/spot.json"]   # not a stray flat resorts/demo.json
 
 
 def test_every_resort_has_its_own_folder_with_the_node_lists_it_names():
