@@ -8,11 +8,13 @@ from PIL import Image
 
 TILE = 512
 
+from contract import SHARED
+
 # FEAT-222: the pack format's version, written to meta.json as `formatVersion` by every full build and to the
-# catalog by publish_pack.py. Bump it on any change a current game can't read, after or with PACK_FORMAT in the
-# game's game/src/pack/format.ts (the same number; tests/test_contract.py checks against the game's main), and add
-# a line to docs/pack-format.md > formatVersion.
-FORMAT_VERSION = 1
+# catalog by publish_pack.py. Bump it (contract/pack-contract.json, FEAT-420) on any change a current game can't
+# read, after or with PACK_FORMAT in the game's game/src/pack/format.ts (the same number; tests/test_contract.py
+# checks against the game's main), and add a line to docs/pack-format.md > formatVersion.
+FORMAT_VERSION = SHARED["formatVersion"]
 
 def encode_terrarium(h: np.ndarray) -> np.ndarray:
     """float32 heights (NaN = void) -> uint8 RGB (H,W,3)."""

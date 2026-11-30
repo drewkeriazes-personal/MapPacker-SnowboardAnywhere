@@ -609,16 +609,27 @@ FEAT-239. Every value the pipeline and the game must agree on, with where each s
 encodings above are the rest of the contract; these are the numbers and shapes that are written down twice.
 Lines are as of 2026-11-11 (the game at `51efba2`); search for the name if they have moved.
 
+FEAT-420: the shared numbers live once, in [`contract/pack-contract.json`](../contract/pack-contract.json) (its
+schema, with what each key means and its unit, is `contract/pack-contract.schema.json` beside it). The pipeline
+reads them from there (`pipeline/contract.py` `SHARED`) and holds no copy; the names in the MapPacker column below
+are where it reads each key. Change a value in the JSON only, with the game's side in the same pair of PRs. Until
+the game vendors the JSON (SnowboardAnywhere#895), it keeps its own copies, and the checks in the last column
+compare them with the JSON.
+
 | Value | MapPacker (writes) | SnowboardAnywhere (reads) | Checked by |
 |---|---|---|---|
-| `formatVersion` | `pipeline/packwriter.py:15` `FORMAT_VERSION`, written to `meta.json` (`pipeline/build_pack.py:1056`) and `catalog.json` (`pipeline/publish_pack.py:149`, `:169`) | `game/src/pack/format.ts:7` `PACK_FORMAT`; `game/tools/get_pack.mjs:67` `formatProblem`; `game/src/ui/ResortPicker.ts:32`, `:42` ("needs rebuild") | `tests/test_contract.py` against the game's `main` |
-| Species ids 0..9 (`treeSpecies` 3) | `pipeline/species.py:20` (ids), `:26` `TREE_SPECIES_VERSION` | `game/src/world/trees/species.ts:46` `SPECIES` (one row per id, in order), `:77` `speciesFor` (packs without `treeSpecies`: ids 0..2; an unknown id draws as 0); `game/src/pack/types.ts:106` | `tests/test_contract.py` (the ids are the rows of the crown radius table) |
-| Drawn crown radius / height per id | `pipeline/cover.py:67` and `pipeline/stands.py:31` `CROWN_RATIO` (the crowns the game will draw, for the cover and the stem chance) | `game/src/world/trees/species.ts:47`-`58` `SPECIES[].radius` | `tests/test_contract.py`: must be equal |
+| `formatVersion` | JSON `formatVersion`; `pipeline/packwriter.py` `FORMAT_VERSION`, written to `meta.json` (`pipeline/build_pack.py:1056`) and `catalog.json` (`pipeline/publish_pack.py:149`, `:169`) | `game/src/pack/format.ts:7` `PACK_FORMAT`; `game/tools/get_pack.mjs:67` `formatProblem`; `game/src/ui/ResortPicker.ts:32`, `:42` ("needs rebuild") | `tests/test_contract.py` against the game's `main` |
+| Species ids 0..9 (`treeSpecies` 3) | JSON `species.names` (id = index), `species.version`; `pipeline/species.py` `SPECIES_NAMES`, `TREE_SPECIES_VERSION` | `game/src/world/trees/species.ts:46` `SPECIES` (one row per id, in order), `:77` `speciesFor` (packs without `treeSpecies`: ids 0..2; an unknown id draws as 0); `game/src/pack/types.ts:106` | `tests/test_contract.py` (the ids are the rows of the crown radius table) |
+| Drawn crown radius / height per id | JSON `species.crownRatio`; `pipeline/cover.py` and `pipeline/stands.py` `CROWN_RATIO` (the crowns the game will draw, for the cover and the stem chance) | `game/src/world/trees/species.ts:47`-`58` `SPECIES[].radius` | `tests/test_contract.py`: must be equal |
 | Record crown radius / height per id | `pipeline/species.py:29` `CROWN_K` (field 4 of `trees/*.bin`, the table under Instances) | `game/src/world/trees/species.ts:92` `crownRadius`: the drawn radius nudged by record / natural, clamped to 0.85..1.25 | not checked: it need not equal `SPECIES[].radius` |
-| Crown widths (FEAT-298): field 4 as the drawn radius, its clamp | `pipeline/build_pack.py` stage 8, `pipeline/far_trees.py`; `pipeline/cover.py` `DRAWN_CLAMP` (0.5, 3) | `game/src/world/trees/species.ts` `crownRadius(..., drawn)` | `tests/test_contract.py`: the clamp must be equal |
-| Stand image width byte (FEAT-298) | `pipeline/widths.py` `WIDTH_STEP` (100), `encode_factor`; `pipeline/stands.py` `encode`, `width_factor` | `game/src/world/trees/widths.ts` `WIDTH_STEP`; `game/src/world/trees/stands.ts` `generateStems` | `tests/test_contract.py`: must be equal |
+| Crown widths (FEAT-298): field 4 as the drawn radius, its clamp | JSON `species.drawnClamp`; `pipeline/build_pack.py` stage 8, `pipeline/far_trees.py`; `pipeline/cover.py` `DRAWN_CLAMP` | `game/src/world/trees/species.ts` `crownRadius(..., drawn)` | `tests/test_contract.py`: the clamp must be equal |
+| Stand image width byte (FEAT-298) | JSON `widthStep`; `pipeline/widths.py` `WIDTH_STEP`, `encode_factor`; `pipeline/stands.py` `encode`, `width_factor` | `game/src/world/trees/widths.ts` `WIDTH_STEP`; `game/src/world/trees/stands.ts` `generateStems` | `tests/test_contract.py`: must be equal |
 | `instances.crownWidths` | `pipeline/widths.py` `meta_block` | `game/src/world/trees/widths.ts` `CrownWidthsMeta`, `crownWidthsOf`; the stems' draw is the game's own (`widthDraw`, `jitter` from the block) | not checked across repos |
-| Default treeline (`treeline` absent; `null` is none, FEAT-234) | `pipeline/species.py:23` `COLORADO_TREELINE` (3,480 m, what the species bands were tuned for) | `game/src/pack/treeline.ts:4` `DEFAULT_TREELINE`; `game/src/pack/types.ts:111` | `tests/test_contract.py`: must be equal |
+| Default treeline (`treeline` absent; `null` is none, FEAT-234) | JSON `defaultTreeline`; `pipeline/species.py` `COLORADO_TREELINE` (what the species bands were tuned for) | `game/src/pack/treeline.ts:4` `DEFAULT_TREELINE`; `game/src/pack/types.ts:111` | `tests/test_contract.py`: must be equal |
+| Time trial course rule (FEAT-232) | JSON `course`; `pipeline/pack_report.py` `course_thresholds` (the report's course count) | `game/src/sim/Courses.ts` `MIN_LENGTH`, `MIN_DROP`, `MIN_DROP_FLOOR`, `courseThresholds` | `tests/test_pack_report.py` (marked `game`): must be equal |
+| Towers on a lift with no OSM pylons (BUG-102) | JSON `liftTowers`; `pipeline/lift_towers.py` `spaced_towers` (`towersSpaced` lifts) | `game/src/world/Lifts.ts` (its fallback for a lift with `towers: []`, and the gondola kind) | `tests/test_lift_towers.py` (marked `game`): must be equal |
+| Big lodge height (BUG-024) | JSON `bigLodge`; `pipeline/build_pack.py` buildings | `game/src/world/Buildings.ts` `BIG_LODGE_M2` (packs without `zMax` only) | not checked across repos |
+| Tree shadow height (FEAT-168) | JSON `shadowH`; `pipeline/cover.py` `SHADOW_H` (the shade raster's weight) | `game/src/terrain/TerrainMaterial.ts` `TREE_SHADOW_H` | not checked across repos |
 | `packs/index.json` `{"packs", "names"}` | `pipeline/packwriter.py:100` `index_packs` | `game/tools/get_pack.mjs:59` `writePackIndex` (rewrites it after an install); `game/src/resorts.ts:14` `PackIndex` | `tests/test_publish_pack.py` round trip through `get_pack.mjs` (needs the game checkout and node) |
 | `meta.landmarks` (the `Landmark` shape) and `meta.start` `source` / `label` (FEAT-243) | `pipeline/pack_content.py` `read_landmarks`, `resolve_start` (from `resorts/<slug>/landmarks.json`, `start.json`) | `game/src/world/Landmarks.ts` `Landmark`, `game/src/pack/types.ts` `PackMeta.landmarks`, `start.label` (from SnowboardAnywhere's FEAT-243 PR) | `tests/test_pack_content.py` (the writer's side only) |
 | `catalog.json` | `pipeline/publish_pack.py:141` `catalog_entry`, `:156` `update_catalog` | `game/tools/get_pack.mjs:19` `CATALOG_URL`, `:75` `getPack`; `game/src/ui/ResortPicker.ts:42` | `tests/test_publish_pack.py` round trip |
@@ -628,4 +639,5 @@ Lines are as of 2026-11-11 (the game at `51efba2`); search for the name if they 
 | Terrarium heights | `pipeline/packwriter.py:17` `encode_terrarium` | `game/src/pack/HeightSet.ts:88` | not checked across repos |
 
 `python pipeline/contract.py` prints the checked lines against the game's `main` (`--game-repo <dir>` for a
-checkout). Add a line here, and to `contract.py` where it can be parsed, for any new value both sides hold.
+checkout). Add a new value both sides hold to the JSON and its schema, a line here, and a check where the game's
+copy can be read.

@@ -29,6 +29,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths  # noqa: E402
+from contract import SHARED  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None   # the burn rasters are up to 10,240 px square
 
@@ -73,14 +74,12 @@ CROWN_FULL = 0.2
 CROWN_SIGMA = 10.0
 CROWN_LO, CROWN_HI = 0.05, 0.14
 STAND_MIN_R = 20.0
-# FEAT-168: the tree height (m) the shader's shadow length stands for (TerrainMaterial TREE_SHADOW_H)
-SHADOW_H = 12.0
-# natural crown radius / height per species id, as game/src/world/trees/species.ts SPECIES[].radius
-# (tests/test_contract.py parses the game's species.ts and fails if they drift apart; docs/pack-format.md > Contract)
-CROWN_RATIO = np.array([0.13, 0.17, 1.1, 0.1, 0.09, 0.17, 0.35, 0.05, 0.26, 0.16])
+# FEAT-168: the tree height (m) the shader's shadow length stands for (TerrainMaterial TREE_SHADOW_H). It, the crown
+# ratios and the clamp are contract/pack-contract.json's (FEAT-420; docs/pack-format.md > Contract)
+SHADOW_H = SHARED["shadowH"]
+CROWN_RATIO = np.array(SHARED["species"]["crownRatio"])   # natural crown radius / height per species id
 # FEAT-298: in a pack with crown widths the game draws a record's radius within these multiples of the natural one
-# (species.ts crownRadius; tests/test_contract.py)
-DRAWN_CLAMP = (0.5, 3.0)
+DRAWN_CLAMP = tuple(SHARED["species"]["drawnClamp"])
 HEIGHT_SIGMA = 3.0     # cells: canopy height is averaged over the forested cells around (it only lifts coarse chunks)
 WC_TREE, WC_BUILT, WC_BARE = 10, 50, 60
 ETH_NODATA = 255

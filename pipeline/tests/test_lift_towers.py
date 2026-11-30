@@ -29,6 +29,8 @@ def test_chair_height_and_short_and_surface_lifts():
 
 def test_rule_matches_the_game(game_file):
     ts = open(game_file("game", "src", "world", "Lifts.ts"), encoding="utf-8").read()
-    assert "kind === 'gondola' ? 14 : 11" in ts
-    assert re.search(r"kind === 'surface' \? 60 : 140\)", ts)
-    assert "type === 'gondola' || type === 'cable_car' || type === 'mixed_lift'" in ts
+    r = lt.RULE
+    assert f"kind === 'gondola' ? {r['gondolaHeight']:g} : {r['chairHeight']:g}" in ts
+    assert re.search(rf"kind === 'surface' \? 60 : {r['spacing']:g}\)", ts)
+    kinds = re.search(r"if \((type === '[a-z_]+'(?: \|\| type === '[a-z_]+')*)\) return 'gondola'", ts).group(1)
+    assert sorted(re.findall(r"'([a-z_]+)'", kinds)) == sorted(r["gondolaTypes"])

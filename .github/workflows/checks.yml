@@ -91,6 +91,7 @@ jobs:
               - '.github/workflows/checks.yml'
               - 'tools/ci/**'
               - 'pipeline/**'
+              - 'contract/**'
             catalog:
               - 'catalog.json'
 

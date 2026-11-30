@@ -17,13 +17,16 @@ import numpy as np
 from scipy import ndimage
 from PIL import Image
 
-SPRUCE, ASPEN, KRUMMHOLZ, FIR, LODGEPOLE, DOUGLAS, LIMBER, SNAG, HARDWOOD, HEMLOCK = range(10)
-# the treeline (m) the elevation bands below were tuned for (Vail; game/src/pack/treeline.ts DEFAULT_TREELINE);
-# build_pack.py passes elevations relative to a resort's own treeline (DATA-021)
-COLORADO_TREELINE = 3480.0
-SPECIES_NAMES = ["spruce", "aspen", "krummholz", "fir", "lodgepole", "douglas-fir", "limber", "snag", "hardwood", "hemlock"]
+from contract import SHARED
+
+# the ids (names by id) and the treeSpecies version are the contract's (contract/pack-contract.json, FEAT-420)
+SPECIES_NAMES = SHARED["species"]["names"]
 N_SPECIES = len(SPECIES_NAMES)
-TREE_SPECIES_VERSION = 3
+TREE_SPECIES_VERSION = SHARED["species"]["version"]
+SPRUCE, ASPEN, KRUMMHOLZ, FIR, LODGEPOLE, DOUGLAS, LIMBER, SNAG, HARDWOOD, HEMLOCK = range(N_SPECIES)
+# the treeline (m) the elevation bands below were tuned for (Vail; the contract's defaultTreeline, the game's
+# DEFAULT_TREELINE); build_pack.py passes elevations relative to a resort's own treeline (DATA-021)
+COLORADO_TREELINE = SHARED["defaultTreeline"]
 # crown radius / height per species (the card's table); lodgepole carries its crown in the top third; a forest
 # grown oak or maple spreads about a quarter of its height, hemlock a little wider than spruce
 CROWN_K = np.array([0.13, 0.20, 0.50, 0.10, 0.09, 0.17, 0.35, 0.05, 0.28, 0.17], np.float32)

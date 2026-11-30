@@ -24,6 +24,7 @@ import numpy as np
 from scipy import ndimage
 
 import stands
+from contract import SHARED
 
 OPEN_RATIO = 0.16
 COVER_OPEN, COVER_CLOSED = 0.1, 0.5
@@ -31,7 +32,7 @@ JITTER = 0.35
 # spruce, subalpine fir, Douglas-fir, eastern hemlock: low crown bases. Lodgepole (crown base 0.64 h), aspen and the
 # other high-crown forms stay at the species radius: widened, they read as a wide cap on a bare pole.
 WIDEN = (0, 3, 5, 9)
-WIDTH_STEP = 100
+WIDTH_STEP = SHARED["widthStep"]   # contract/pack-contract.json (FEAT-420)
 NEIGHBOUR_R = 10.0
 # m: the stems are thinned per block of this side so its crown area stays what it was at the species radii
 BLOCK = 24.0

@@ -21,6 +21,7 @@ REPO = os.path.dirname(HERE)
 RESORTS = os.path.join(REPO, "resorts")
 MANIFESTS = os.path.join(REPO, "manifests")
 PACKS = os.path.join(REPO, "packs")
+CONTRACT = os.path.join(REPO, "contract", "pack-contract.json")   # FEAT-420: the values every reader shares
 GAME_NAME = "SnowboardAnywhere"
 GAME_REPO_URL = "https://github.com/drewkeriazes-personal/SnowboardAnywhere"
 

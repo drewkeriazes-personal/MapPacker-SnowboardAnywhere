@@ -213,11 +213,11 @@ export function runCheck(ctx) {
   }
 
   // ---- synthetic packs -----------------------------------------------------------------------------------
-  /** the synth key of <sha>'s pipeline/ as CI computes it: synth_key.sh on an LF copy */
+  /** the synth key of <sha>'s pipeline/ as CI computes it: synth_key.sh on an LF copy (with contract/, FEAT-420) */
   function synthKey(sha) {
     const src = path.join(cache, 'src', sha);
     if (!fs.existsSync(path.join(src, '.done'))) {
-      unpack(repo, sha, src, ['pipeline']);
+      unpack(repo, sha, src, tryOut('git', ['cat-file', '-e', `${sha}:contract`], { cwd: repo }) === null ? ['pipeline'] : ['pipeline', 'contract']);
       fs.writeFileSync(path.join(src, '.done'), '');
     }
     return { key: out(BASH, ['tools/ci/synth_key.sh', posix(path.join(src, 'pipeline'))], { cwd: repo }), src };
