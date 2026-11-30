@@ -83,7 +83,10 @@ def readable(consumer: dict = TS, checkout: str | None = None) -> tuple[int, int
         text, where = game_source(consumer, checkout)
         v = json.loads(text).get("formatVersion", 0)
         return v, v, f"its copy's formatVersion, no {consumer['reads']} yet"
-    r = json.loads(text).get("reads")
+    try:
+        r = json.loads(text).get("reads")
+    except (json.JSONDecodeError, AttributeError) as e:
+        raise ValueError(f'{where}: want {{"reads": [lo, hi]}}, not valid: {e}') from None
     if not (isinstance(r, list) and len(r) == 2 and all(type(x) is int for x in r) and 1 <= r[0] <= r[1]):
         raise ValueError(f'{where}: want {{"reads": [lo, hi]}}, whole numbers, 1 <= lo <= hi; got {json.dumps(r)}')
     return r[0], r[1], where
@@ -154,7 +157,10 @@ def check_consumer(consumer: dict, checkout: str | None = None) -> tuple[int, tu
         report(level, name, f"no {consumer['contract']} in {consumer['repo']} ({e}): "
                             + ("the game's contract PR lands first" if blocking else "no copy yet"))
         return int(blocking), None
-    except ValueError as e:
+    except json.JSONDecodeError as e:
+        report(level, name, f"{consumer['contract']} in {consumer['repo']} is not valid JSON: {e}")
+        return int(blocking), None
+    except ValueError as e:   # a malformed reads file (readable)
         report(level, name, str(e))
         return int(blocking), None
     for key, bad, _ in rows:

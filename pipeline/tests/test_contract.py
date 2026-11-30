@@ -169,6 +169,16 @@ def test_an_advisory_game_without_a_copy_warns_no_copy_yet(tmp_path, capsys, mon
     assert not any(l.startswith("::warning") for l in out)   # annotations only in Actions
 
 
+def test_an_advisory_game_with_bad_json_warns_instead_of_crashing(tmp_path, capsys, monkeypatch):
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    p = tmp_path.joinpath("unity", *UNITY["contract"].split("/"))
+    p.parent.mkdir(parents=True)
+    p.write_text("{ half-written", encoding="utf-8")
+    code, out = run(capsys, copy(tmp_path / "ts"), str(tmp_path / "unity"))
+    assert code == 0
+    assert any(l.startswith("WARN  unity: ") and "is not valid JSON" in l for l in out)
+
+
 def test_offline_is_game_unreachable_not_a_failure(monkeypatch):
     for c in C.CONSUMERS:
         monkeypatch.delenv(c["checkoutEnv"], raising=False)
@@ -198,6 +208,9 @@ def test_a_game_without_a_reads_file_reads_exactly_its_copys_format(tmp_path):
 def test_a_malformed_reads_file_is_a_value_error(tmp_path, bad):
     ts = reads(tmp_path / "ts", value=bad)
     with pytest.raises(ValueError, match="want"):
+        C.readable(C.TS, ts)
+    tmp_path.joinpath("ts", *C.TS["reads"].split("/")).write_text("{ half-written", encoding="utf-8")
+    with pytest.raises(ValueError, match="not valid"):
         C.readable(C.TS, ts)
 
 

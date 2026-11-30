@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- FEAT-424 (Unity port M-4): the Unity repo's C# PackReader against conformance/golden.py's samples.
+       UnityRepo: a checkout of SnowboardAnywhere_Unity at the ref conformance/run.sh pins. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(UnityRepo)/dotnet/SnowboardAnywhere.Pack/SnowboardAnywhere.Pack.csproj" />
+  </ItemGroup>
+</Project>
