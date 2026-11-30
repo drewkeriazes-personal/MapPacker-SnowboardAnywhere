@@ -1,10 +1,11 @@
 {
-  "$comment": "FEAT-422: every game that reads packs, and where its copy of pack-contract.json lives. pipeline/contract.py checks each one against pack-contract.json: a blocking consumer's mismatch fails, an advisory one's warns. Fields: docs/pack-format.md > Contract > Consumers.",
+  "$comment": "FEAT-422: every game that reads packs, and where its copy of pack-contract.json lives. pipeline/contract.py checks each one against pack-contract.json: a blocking consumer's mismatch fails, an advisory one's warns. FEAT-423: `reads` is the file where the game declares the pack formats it reads, {\"reads\": [lo, hi]}. Fields: docs/pack-format.md > Contract > Consumers.",
   "consumers": [
     {
       "name": "ts",
       "repo": "drewkeriazes-personal/SnowboardAnywhere",
       "contract": "game/src/pack/contract.json",
+      "reads": "game/src/pack/reads.json",
       "checkoutEnv": "SBA_GAME_REPO",
       "sync": "node game/tools/sync_contract.mjs",
       "blocking": true
@@ -13,6 +14,7 @@
       "name": "unity",
       "repo": "drewkeriazes-personal/SnowboardAnywhere_Unity",
       "contract": "dotnet/SnowboardAnywhere.Pack/contract.json",
+      "reads": "dotnet/SnowboardAnywhere.Pack/reads.json",
       "checkoutEnv": "SBA_UNITY_REPO",
       "sync": null,
       "blocking": false

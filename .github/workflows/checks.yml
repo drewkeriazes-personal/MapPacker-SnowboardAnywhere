@@ -8,6 +8,7 @@
 #                     against a checkout of it: the contract tests (the game's
 #                     game/src/pack/contract.json, FEAT-421), get_pack.mjs; the
 #                     contract check covers contract/consumers.json (FEAT-422)
+#                     and each game's readable formats and their synths (FEAT-423)
 #   synth-pack        the synthetic pack (pipeline/synth_pack.py), cached on          pipeline/ changed
 #                     tools/ci/synth_key.sh
 #   render-budgets    the game's main, built once, draws the synthetic pack from      PRs, pipeline/ changed
@@ -164,7 +165,8 @@ jobs:
           cache: pip
           cache-dependency-path: pipeline/requirements.txt
       - run: pip install -r pipeline/requirements.txt pytest pyyaml
-      # every game in contract/consumers.json (FEAT-422): exit 1 on a blocking game's mismatch, 2 when its main can't be
+      # every game in contract/consumers.json (FEAT-422): exit 1 on a blocking game's mismatch (FEAT-423: a format
+      # outside its declared range, or a format it reads with no synth in catalog.json), 2 when its main can't be
       # read, either fails the job; an advisory game's problems are warning annotations and pass
       - name: Pack format contract (pipeline/contract.py, each game's main on GitHub)
         run: python pipeline/contract.py

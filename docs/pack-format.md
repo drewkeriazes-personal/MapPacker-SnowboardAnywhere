@@ -582,13 +582,14 @@ before FEAT-234 reads `null` as absent (`meta.treeline ?? 3480`), so `null` need
 
 ## formatVersion
 
-FEAT-222. `meta.json` `formatVersion` is the pack format a build wrote: `FORMAT_VERSION` in `pipeline/packwriter.py`, which must equal `PACK_FORMAT` in the game's `game/src/pack/format.ts` (see [Contract](#contract)). `publish_pack.py` copies it into this repo's `catalog.json`; `get_pack.mjs` installs only a pack of the game's own format, and the resort picker shows an older one as "needs rebuild" (still loadable when it is on disk). Packs built before FEAT-222 have no field and count as 0.
+FEAT-222. `meta.json` `formatVersion` is the pack format a build wrote: `FORMAT_VERSION` in `pipeline/packwriter.py`, which must be in the range of formats each game reads (FEAT-423, [Readable formats](#readable-formats); today the TS game reads exactly `PACK_FORMAT` in its `game/src/pack/format.ts`, see [Contract](#contract)). `publish_pack.py` copies it into this repo's `catalog.json`; `get_pack.mjs` installs only a pack of the game's own format, and the resort picker shows an older one as "needs rebuild" (still loadable when it is on disk). Packs built before FEAT-222 have no field and count as 0.
 
 **Bump rule** (FEAT-239):
 
 1. Any change a current game can't read bumps `formatVersion`: a new required layer, a changed encoding, or a field the game now relies on. Optional layers the game already treats as absent don't need a bump.
-2. It takes a PR here (`FORMAT_VERSION`, a line in the table below) and a PR in the game (`PACK_FORMAT` and the reader). The game's PR lands first or together: `tests/test_contract.py` fails here while this repo is ahead of the game's `main` ("land the game's format PR first"); the number is `formatVersion` in `contract/pack-contract.json` and the game's copy of it (FEAT-421). To check the pair before either lands, point it at the game PR's checkout: `SBA_GAME_REPO=<game worktree> python -m pytest pipeline/tests/test_contract.py`, or `python pipeline/contract.py --game-repo <game worktree>`.
-3. Every catalog pack on an older format shows "needs rebuild" in the resort picker, and `npm run get` refuses it, until it is rebuilt and republished (`publish_pack.py` refuses a pack that is not on this pipeline's format).
+2. It takes a PR here (`FORMAT_VERSION`, a line in the table below) and a PR in each blocking game (its reader, and its declared range widened to the new format, [Readable formats](#readable-formats)). The games' PRs land first or together: `tests/test_contract.py` fails here while this repo writes a format outside a blocking game's range on its `main` ("land the game's format PR first"; an advisory game's only warns); the number is `formatVersion` in `contract/pack-contract.json` and the game's copy of it (FEAT-421). To check the pair before either lands, point it at the game PR's checkout: `SBA_GAME_REPO=<game worktree> python -m pytest pipeline/tests/test_contract.py`, or `python pipeline/contract.py --game-repo <game worktree>`.
+3. Every catalog pack on a format a game no longer reads shows "needs rebuild" in its resort picker, and `npm run get` refuses it, until it is rebuilt and republished (`publish_pack.py` refuses a pack that is not on this pipeline's format).
+4. After the bump merges, `python pipeline/publish_pack.py --synth` from `main` publishes the new format's synth beside the old one; `contract.py` warns until it is in the catalog, and fails for an older format a blocking game still reads whose synth is gone ([Readable formats](#readable-formats)).
 
 | formatVersion | Since | What |
 |---|---|---|
@@ -622,7 +623,7 @@ then here.
 
 | Value | MapPacker (writes) | SnowboardAnywhere (reads) | Checked by |
 |---|---|---|---|
-| `formatVersion` | JSON `formatVersion`; `pipeline/packwriter.py` `FORMAT_VERSION`, written to `meta.json` (`pipeline/build_pack.py:1056`) and `catalog.json` (`pipeline/publish_pack.py:149`, `:169`) | `game/src/pack/format.ts:7` `PACK_FORMAT`; `game/tools/get_pack.mjs:67` `formatProblem`; `game/src/ui/ResortPicker.ts:32`, `:42` ("needs rebuild") | `pipeline/contract.py`: the game's `contract.json` must equal the JSON |
+| `formatVersion` | JSON `formatVersion`; `pipeline/packwriter.py` `FORMAT_VERSION`, written to `meta.json` (`pipeline/build_pack.py:1056`) and `catalog.json` (`pipeline/publish_pack.py:149`, `:169`) | `game/src/pack/format.ts:7` `PACK_FORMAT`; `game/tools/get_pack.mjs:67` `formatProblem`; `game/src/ui/ResortPicker.ts:32`, `:42` ("needs rebuild"); the range it reads, `game/src/pack/reads.json` (FEAT-423, not there yet) | `pipeline/contract.py`: in the game's declared range (without one, equal to its `contract.json`'s) |
 | Species ids 0..9 (`treeSpecies` 3) | JSON `species.names` (id = index), `species.version`; `pipeline/species.py` `SPECIES_NAMES`, `TREE_SPECIES_VERSION` | `game/src/world/trees/species.ts:46` `SPECIES` (one row per id, in order), `:77` `speciesFor` (packs without `treeSpecies`: ids 0..2; an unknown id draws as 0); `game/src/pack/types.ts:106` | `pipeline/contract.py`: the game's `contract.json` must equal the JSON |
 | Drawn crown radius / height per id | JSON `species.crownRatio`; `pipeline/cover.py` and `pipeline/stands.py` `CROWN_RATIO` (the crowns the game will draw, for the cover and the stem chance) | `game/src/world/trees/species.ts:47`-`58` `SPECIES[].radius` | `pipeline/contract.py`: the game's `contract.json` must equal the JSON |
 | Record crown radius / height per id | `pipeline/species.py:29` `CROWN_K` (field 4 of `trees/*.bin`, the table under Instances) | `game/src/world/trees/species.ts:92` `crownRadius`: the drawn radius nudged by record / natural, clamped to 0.85..1.25 | not checked: it need not equal `SPECIES[].radius` |
@@ -660,6 +661,7 @@ build input (`build_resort.py` `NOT_BUILD`, `refresh_packs.py` `BUILD_PATHS`, `s
 | `name` | short id, used in the output and by `--checkout <name>=<dir>` |
 | `repo` | the game's GitHub repo; its copy is read from `main` there |
 | `contract` | where that repo keeps its copy of `pack-contract.json` |
+| `reads` | FEAT-423: where that repo declares the pack formats it reads, beside its copy ([Readable formats](#readable-formats)) |
 | `checkoutEnv` | the variable that points the check at a local checkout instead (`SBA_GAME_REPO`, `SBA_UNITY_REPO`) |
 | `sync` | the command, run in that repo, that refreshes its copy (named in a mismatch), or `null` |
 | `blocking` | `true`: a mismatch fails; `false`: it warns |
@@ -669,6 +671,34 @@ build input (`build_resort.py` `NOT_BUILD`, `refresh_packs.py` `BUILD_PATHS`, `s
 | `ts` | drewkeriazes-personal/SnowboardAnywhere | `game/src/pack/contract.json` (FEAT-421) | blocking |
 | `unity` | drewkeriazes-personal/SnowboardAnywhere_Unity | `dotnet/SnowboardAnywhere.Pack/contract.json` (no copy yet: its code still holds some values as constants, e.g. `Game/Lifts`, `Game/Buildings`) | advisory until M-9 (SnowboardAnywhere#882, Unity port plan Phase 7) makes it blocking |
 
-Next, M-3 (the format range policy): each consumer gets the range of `formatVersion` it reads, a new field in its
-entry here, and `check` compares `formatVersion` against that range instead of the equality above (the comment at
-the `formatVersion` line in `pipeline/contract.py` marks the place).
+### Readable formats
+
+FEAT-423 (M-3 of the Unity port plan). Each game declares the pack formats it reads in its own repo, in the file its
+entry's `reads` names, beside its copy of the JSON (the TS game's `game/src/pack/reads.json`, Unity's
+`dotnet/SnowboardAnywhere.Pack/reads.json`):
+
+```json
+{ "reads": [1, 1] }
+```
+
+`[lo, hi]`, both ends included, whole numbers, `1 <= lo <= hi`. The game's reader accepts a pack whose `meta.json`
+`formatVersion` is in the range and refuses the rest, and its own code reads the range from that file (no second
+copy). The file is the game's, not a copy of anything here: `sync_contract.mjs` never touches it. A game without the
+file reads exactly its copy's `formatVersion` (the rule before FEAT-423; both games today). The declaration lives in
+the game, not in `consumers.json`, so the range MapPacker checks is the one on the game's `main`: the game's PR that
+reads a new format lands first, and only then can this repo write it.
+
+`pipeline/contract.py` checks, per consumer:
+
+- `FORMAT_VERSION` (the JSON's `formatVersion`) in the game's range. Outside a blocking game's range fails, outside an
+  advisory one's warns. Inside it, the copy's own `formatVersion` may lag (it syncs from `main` after the bump lands).
+  So MapPacker bumps only when every blocking game reads the new format; Unity starts advisory. A malformed `reads`
+  file fails a blocking game and warns for an advisory one.
+- A synth for every format in use: each format up to `FORMAT_VERSION` that some game reads (by the ranges above)
+  needs a `synth` entry at that `formatVersion` in `catalog.json`'s `test` list (the pack the game's CI runs on; one
+  per format, `publish_pack.py --synth`). A gap fails when a blocking game reads the format and warns otherwise, and
+  warns for `FORMAT_VERSION` itself, whose synth only `main` can build (step 4 of the bump rule). `--releases` also
+  asks GitHub (`gh`) that each such entry's release `synth/v<N>` is published with `synth.zip` in it. A synth for a
+  format no game reads any more may stay; nothing needs it.
+
+To check a game's PR that changes its range before it lands, point the check at its checkout (`--checkout`).
