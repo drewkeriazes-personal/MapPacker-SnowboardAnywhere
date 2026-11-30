@@ -18,8 +18,8 @@ packs/<slug>). The config is resorts/<slug>/<slug>.json, the manifest manifests/
             pack_content.py (FEAT-243): the hand content in resorts/<slug>/ (landmarks, a placed start, a menu) over them
   attract   the game's tools/auto_attract.mjs: the menu still and ghost takes down the start run (on the GPU; skipped
             without a SnowboardAnywhere checkout that has the tool, paths.game_repo)
-  spots     the game's tools/propose_spots.py: 10 proposed compare spots with game stills in the game checkout's
-            docs/compare/<slug>/, for Drew to add Street View links (once, while the resort has no spots there)
+  spots     propose_spots.py (FEAT-426): 10 proposed compare spots in resorts/<slug>/compare/, for Drew to add Street
+            View links (once, while the resort has none there; no game needed: each game shoots its own stills)
   index     packs/index.json lists the pack
   published published.py (FEAT-293): the resort's published figures and trail list, resorts/<slug>/<slug>-published.json,
             for the report's line 21, and (FEAT-296) the resort's own runs and lifts OpenSkiData has outside the box (Wikidata and Wikipedia; when they can't be reached the line skips, the build
@@ -587,7 +587,8 @@ def build_run(r, ctx):
     print(f"  built in {time.time() - t:.0f} s, build {m.get('build')}")
 
 
-# FEAT-175 step 4: the generated start, menu shots, still, ghosts and compare spots (gen_content.py, the game's tools);
+# FEAT-175 step 4: the generated start, menu shots, still, ghosts and compare spots (gen_content.py, the game's
+# auto_attract.mjs, propose_spots.py);
 # FEAT-243: the hand content from resorts/<slug>/ over them (pack_content.py)
 def hand_content(r):
     """FEAT-243: the resort's hand content (pack_content.py copies it into the pack): names and bytes"""
@@ -679,21 +680,16 @@ def attract_run(r, ctx):
         raise Failed(f"auto_attract.mjs exited {code} (above)")
 
 
-def compare_dir(r):
-    return os.path.join(paths.game_repo(), "docs", "compare", r.slug)
-
-
 def spots_inputs(r):
     return sha(r.slug)            # once: the proposals are a start; Drew's own spots then live there
 
 
 def spots_present(r):
-    return bool(glob.glob(os.path.join(compare_dir(r), "*", "spot.json")))
+    return bool(glob.glob(os.path.join(paths.compare_dir(r.slug, r.resorts), "*", "spot.json")))
 
 
 def spots_run(r, ctx):
-    tool = game_tool("tools/propose_spots.py")
-    code = with_packs(r, lambda: ctx.run([sys.executable, tool, r.slug, "--shoot"], paths.game_repo()))
+    code = ctx.run([sys.executable, os.path.join(HERE, "propose_spots.py"), r.out, "--out", paths.compare_dir(r.slug, r.resorts)])
     if code:
         raise Failed(f"propose_spots.py exited {code} (above)")
 
@@ -755,7 +751,7 @@ def report_run(r, ctx):
 
 STAGE_FN = {s: (globals()[f"{s}_inputs"], globals()[f"{s}_present"], globals()[f"{s}_run"]) for s in STAGES}
 ADOPT = {"build": build_adoptable}     # stricter than "present" for outputs this tool did not record
-GAME_TOOL = {"attract": "game/tools/auto_attract.mjs", "spots": "tools/propose_spots.py"}   # stages that need the game
+GAME_TOOL = {"attract": "game/tools/auto_attract.mjs"}   # stages that need the game
 
 
 # ------------------------------------------------------------------------------------------------ runner

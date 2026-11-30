@@ -5,13 +5,13 @@
                                                 a workflow_dispatch on main by a maintainer (the probe job's output)
     python tools/ci/build_pack_ci.py pc-setup   FEAT-344, on Drew's PC only: the raw root that already holds the
                                                 resort's data (SBA_RAW_ROOTS) and the game checkout (GAME_CHECKOUT)
-                                                for the attract and spots stages, into $GITHUB_ENV
+                                                for the attract stage, into $GITHUB_ENV
     python tools/ci/build_pack_ci.py inputs     the same, then write the step outputs and the summary's heading
     python tools/ci/build_pack_ci.py resolve    new slug: resort.py add --osm ... --stop-after plan; rebuild: skip
     python tools/ci/build_pack_ci.py fetch      build_resort.py data stages, for the raw data it builds on first
-    python tools/ci/build_pack_ci.py build      build_resort.py build to index (attract and spots skip on the free
+    python tools/ci/build_pack_ci.py build      build_resort.py build to index (attract skips on the free
                                                 runner, which has no game, and the published menu riders are
-                                                carried over instead, FEAT-345 below; on Drew's PC they run, on the GPU)
+                                                carried over instead, FEAT-345 below; on Drew's PC it runs, on the GPU)
     python tools/ci/build_pack_ci.py report     build_resort.py report (the DATA-022 scorecard, not a gate here)
     python tools/ci/build_pack_ci.py publish    publish_pack.py: a draft release and a publish PR, or nothing when
                                                 the pack is the same as the one published (or already in a PR)
@@ -310,7 +310,7 @@ def pc_setup(cfg, env, resorts_dir=None):
     root, note = pick_raw_root(roots, cfg, resorts_dir)
     game = os.path.abspath(env.get("GAME_CHECKOUT") or ".")
     if not paths.has_game(game):
-        raise Refused(f"no game checkout at {game} (GAME_CHECKOUT): the attract and spots stages need it")
+        raise Refused(f"no game checkout at {game} (GAME_CHECKOUT): the attract stage needs it")
     # the OpenSkiData index (about 800 MB) stays in one place whichever root the raw data is in; it is a cache, so a
     # missing one is made, or, when its parent is gone too (a moved root), made in the first root that is there
     index, fallback = env.get("SBA_INDEX_DIR"), os.path.join(roots[0], "_index")

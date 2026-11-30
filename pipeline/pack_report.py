@@ -8,11 +8,11 @@ raw-data lines). The pack is **playable** when no MVP line (F and 1 to 14) is fa
 `publish_pack.py` reads that. `--gate` exits 1 when it is not.
 
 Reads only the pack, the resort config, the raw folder when given (file presence, no decoding), the catalog, the
-resort's published figures (`resorts/<slug>/<slug>-published.json`, published.py, FEAT-293: line 21), and the
-two pieces of hand content still in the game checkout (../SnowboardAnywhere, or --game-repo / SBA_GAME_REPO): the
-compare spots (`docs/compare/<slug>/`, line 19) and a hand-made menu in `game/public/attract/<slug>/` (line 17, which
-else reads the pack's `attract/`). The landmarks, the start and the picker (lines 10, 11, 18) are the pack's own
-(FEAT-243: pack_content.py). Without the game line 19 says so and skips. About a minute on Vail. The numbers it measures, besides the checklist:
+resort's published figures (`resorts/<slug>/<slug>-published.json`, published.py, FEAT-293: line 21), the compare
+spots (`resorts/<slug>/compare/`, FEAT-426: line 19), and, when there is a game checkout (../SnowboardAnywhere, or
+--game-repo / SBA_GAME_REPO), a hand-made menu still in `game/public/attract/<slug>/` (line 17, which else reads the
+pack's `attract/`). The landmarks, the start and the picker (lines 10, 11, 18) are the pack's own (FEAT-243:
+pack_content.py). No line needs the game. About a minute on Vail. The numbers it measures, besides the checklist:
 - surface: rock share (mask R at least half), canopy share, canopy left on run centre lines (trail cuts should
   be near 0), groomed share, the groomed mask along the groomed runs (BUG-115: line 14 fails under 50%);
 - trees: crowns + stems per km2 over the bounds and per 100 m elevation band, crowns and stems on lift lines,
@@ -373,7 +373,7 @@ class Report:
         self.features = load_json(fpath) if os.path.isfile(fpath) else {}
         self.cfg, self.raw, self.repo = cfg, raw, repo
         self.resorts = resorts or os.path.join(repo, "resorts")   # FEAT-293: <slug>-published.json is in the resort's folder
-        self.game = game or paths.game_repo(repo=repo)      # the SnowboardAnywhere checkout, for the hand content
+        self.game = game or paths.game_repo(repo=repo)      # the SnowboardAnywhere checkout: line 17's hand-made menu
         self.has_game = paths.has_game(self.game)
         self.ref = reference or REFERENCE
         self.slug = self.meta["slug"]
@@ -509,7 +509,7 @@ class Report:
             self.numbers["mogulScoreByDifficulty"] = {k: round(float(np.mean(v)), 2) for k, v in sorted(mog.items())}
 
         # compare spots
-        for p in sorted(glob.glob(os.path.join(self.game, "docs", "compare", self.slug, "*", "spot.json"))):
+        for p in sorted(glob.glob(os.path.join(paths.compare_dir(self.slug, self.resorts), "*", "spot.json"))):
             spec = load_json(p)
             g = spec.get("game", {})
             if "x" in g:
@@ -804,15 +804,11 @@ class Report:
         self.line("18", "Landmark", PASS if lms else FAIL,
                   f"{len(lms)} in the pack ({', '.join(m.get('name') or m.get('id', '?') for m in lms)})" if lms else
                   f"none (optional: resorts/{self.slug}/landmarks.json)", mvp=False)
-        if self.has_game:
-            paired = sum(1 for sp in self.spots if sp["paired"])
-            proposed = len(self.spots) - paired
-            self.line("19", "Compare spots against photos", PASS if paired else WARN if proposed else FAIL,
-                      f"{paired} spots with a Street View or photo in docs/compare/{self.slug}" +
-                      (f", {proposed} proposed waiting for a Street View link or photo (propose_spots.py)" if proposed else ""), mvp=False)
-        else:
-            why = f"no SnowboardAnywhere checkout at {self.game} (--game-repo or SBA_GAME_REPO)"
-            self.line("19", "Compare spots against photos", SKIP, why, mvp=False)
+        paired = sum(1 for sp in self.spots if sp["paired"])
+        proposed = len(self.spots) - paired
+        self.line("19", "Compare spots against photos", PASS if paired else WARN if proposed else FAIL,
+                  f"{paired} spots with a Street View or photo in resorts/{self.slug}/compare" +
+                  (f", {proposed} proposed waiting for a Street View link or photo (propose_spots.py)" if proposed else ""), mvp=False)
         derived = meta.get("derived") or {}
         tl = meta.get("treeline")
         tl_none = "treeline" in meta and tl is None   # FEAT-234: measured, the box is forest to the top

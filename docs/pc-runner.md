@@ -14,11 +14,10 @@ steps, the same publish PR, the `outcome` job), so the game's build progress and
 usual. On the PC the build job:
 
 - checks out this repo's `main` (as in the cloud) and the game's `main` into `sba-game/` in the job's folder, then
-  `npm ci` and the Playwright Chromium there. The attract and spots stages (`build_resort.py`, the game's
-  `tools/auto_attract.mjs` and `tools/propose_spots.py`) run against that checkout, on the GPU, instead of
-  skipping. Drew's own game checkout, which may be on any branch, is never used. Proposed compare spots (only for a
-  resort with none on the game's `main`) are uploaded as the `compare-spots-<attempt>` artifact, to add to the
-  game's `docs/compare/<slug>/` with their Street View links.
+  `npm ci` and the Playwright Chromium there. The attract stage (`build_resort.py`, the game's
+  `tools/auto_attract.mjs`) runs against that checkout, on the GPU, instead of skipping. Drew's own game checkout,
+  which may be on any branch, is never used. The spots stage needs no game (FEAT-426): a new resort's proposed
+  compare spots go in its publish PR, in `resorts/<slug>/compare/`, on either runner.
 - uses the PC's own `python` (the packages `pipeline/requirements.txt` lists are already installed; the step
   installs only what is missing) and node, and Git for Windows' bash for the shell steps. That bash must be on the runner's PATH
   (`C:\Program Files\Git\bin`; Git's installer adds only `Git\cmd` by default), or the first shell step fails with

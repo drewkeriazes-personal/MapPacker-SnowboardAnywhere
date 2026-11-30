@@ -10,7 +10,7 @@ pack build (`RUN_HALF_WIDTH`), plus the whole-disc figure for reference.
 The table uses --radius; the targets below use their own radius per spot. Exits 1 if a target fails.
 
 Reads `meta.json`, `features.json` and the mask alpha (canopy cover) of each pack, and the spots in
-`docs/compare/<slug>/*/spot.json`. Prints a markdown table and checks the BUG-028 targets. Where the pack has
+`resorts/<slug>/compare/*/spot.json` (FEAT-426). Prints a markdown table and checks the BUG-028 targets. Where the pack has
 tree instances (`trees/*.bin`), the table also gives the detected crowns per hectare of the disc's off-run ground
 (snags, species 7, left out), the crown count DATA-011 compares between lidar densities.
 """
@@ -25,6 +25,7 @@ import shapely
 from shapely.geometry import LineString, Polygon
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import paths  # noqa: E402
 from piste_dir import read_mask_channel  # noqa: E402
 
 # half width (m) of the corridor a run is cut through the forest, by difficulty; build_pack.py stage 7 uses it
@@ -91,9 +92,9 @@ def spot_canopy(cover, mask_meta, cleared, x, y, radius):
     return whole, float(off.mean()), (float(vals[off].mean()) if off.any() else float("nan"))
 
 
-def load_spots(slug, repo):
+def load_spots(slug, resorts=None):
     spots = {}
-    for p in sorted(glob.glob(os.path.join(repo, "docs", "compare", slug, "*", "spot.json"))):
+    for p in sorted(glob.glob(os.path.join(paths.compare_dir(slug, resorts), "*", "spot.json"))):
         with open(p, encoding="utf-8") as f:
             g = json.load(f)["game"]
         spots[os.path.basename(os.path.dirname(p))] = (float(g["x"]), float(g["y"]))
@@ -165,14 +166,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("pack", help="pack directory, for example packs/vail")
     ap.add_argument("--before", help="a second pack to compare against (for example main's build)")
-    ap.add_argument("--slug", help="compare spots folder under docs/compare (default: the pack folder name)")
+    ap.add_argument("--slug", help="compare spots of resorts/<slug>/compare (default: the pack folder name)")
     ap.add_argument("--radius", type=float, default=80.0)
     a = ap.parse_args()
-    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     slug = a.slug or os.path.basename(os.path.normpath(a.pack))
-    spots = load_spots(slug, repo)
+    spots = load_spots(slug)
     if not spots:
-        sys.exit(f"no spots in docs/compare/{slug}; pass --slug")
+        sys.exit(f"no spots in resorts/{slug}/compare; pass --slug")
     after_pack = PackCanopy(a.pack)
     before_pack = PackCanopy(a.before) if a.before else None
     after = {n: after_pack.at(x, y, a.radius) for n, (x, y) in spots.items()}

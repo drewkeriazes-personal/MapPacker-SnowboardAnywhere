@@ -120,7 +120,15 @@ def test_hand_content_lines_read_the_pack_not_the_game(tmp_path):
     assert line(rep, "18")["status"] == pr.PASS and "The Gate" in line(rep, "18")["detail"]
     assert "Starts at The Gate (landmark, resorts/demo/landmarks.json)" in line(rep, "10")["detail"]
     assert line(rep, "17")["status"] == pr.PASS and "resorts/demo/attract/" in line(rep, "17")["detail"]
-    assert line(rep, "19")["status"] == pr.SKIP                    # the compare spots are still the game's
+    assert line(rep, "19")["status"] == pr.FAIL                    # FEAT-426: no spots in resorts/demo/compare
+    for spot, link in (("top", "https://www.google.com/maps/@1,2"), ("base", "")):
+        (tmp_path / "resorts" / "demo" / "compare" / spot).mkdir(parents=True)
+        (tmp_path / "resorts" / "demo" / "compare" / spot / "spot.json").write_text(json.dumps(
+            {"game": {"x": 0, "y": 0}, "views": [{"id": "n", "streetview": link}]}))
+    rep = pr.build_report(str(pack), repo=str(tmp_path), game=str(tmp_path / "no-game"))
+    assert line(rep, "19")["status"] == pr.PASS
+    assert line(rep, "19")["detail"] == ("1 spots with a Street View or photo in resorts/demo/compare, "
+                                         "1 proposed waiting for a Street View link or photo (propose_spots.py)")
 
 
 def test_line_20_passes_on_a_measured_treeline_or_a_measured_none(tmp_path):
