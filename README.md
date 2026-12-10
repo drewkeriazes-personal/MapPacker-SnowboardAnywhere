@@ -84,6 +84,10 @@ Or in the Actions tab: **Refresh packs > Run workflow**, then pick the mode. `py
 - **Publishing:** a build started by the workflow token has `github-actions[bot]` as its triggering actor, so the publish PR names the refresh run (`Refresh:`), `publish_pack.py` labels it `automerge`, and `publish-merge.yml` trusts that label only when the refresh run is `refresh-packs.yml` on `main`, started by a maintainer, and the build was created while it ran. A PC build is started as Drew, so its publish PR is trusted as his, however long it waited in the queue.
 - **Setup:** the `publish` environment secret `PC_DISPATCH_TOKEN` (`docs/pc-runner.md` > The dispatch token), and the repository variable `BUILD_SLOTS` (Settings > Secrets and variables > Actions > Variables), 3 to start; raise it once the data hosts' retry log on the `metrics` branch shows they cope.
 
+### Public mirror
+
+Every pack `catalog.json` points at (the resorts and the `test` list's synth) and the catalog itself are mirrored to the public repo [drewkeriazes/releases](https://github.com/drewkeriazes/releases) (FEAT-641, EPIC-35), so shipped games keep their resorts if this repo goes private: packs as releases `snowboardanywhere/packs/<slug>/v<N>` (not latest), the catalog at `snowboardanywhere/catalog.json` on its `main`, with each `pack.url` pointing at the mirror and no `report`. `mirror-releases.yml` runs on each push to `main` that changes `catalog.json` (publish-merge has released the draft by then; a hand-merged draft is waited for up to 20 minutes) and copies only the missing ones: download, check `bytes` and `sha256`, upload, delete. An entry it could not copy keeps the mirror's previous entry for that slug, or is left out. Backfill or retry: **Actions > Mirror releases > Run workflow** (`gh workflow run mirror-releases.yml`); `python tools/ci/mirror_releases.py --dry-run` prints what it would copy and the catalog diff, writing nothing. It writes as the releases App (org secrets `RELEASES_APP_ID`, `RELEASES_APP_KEY`, installed only on drewkeriazes/releases).
+
 ### Add a resort yourself, step by step
 
 Without Claude, on Windows:

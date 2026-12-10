@@ -5,6 +5,11 @@ The pack format is the contract between this repo, which builds packs, and Snowb
 this repo's, except those under `game/`, which are the game's. [Contract](#contract) lists the values both sides
 must agree on, [formatVersion](#formatversion) the bump rule.
 
+Published packs are releases `<slug>/v<N>` here, listed in `catalog.json`. A public mirror (FEAT-641, README >
+Public mirror) holds the same packs in [drewkeriazes/releases](https://github.com/drewkeriazes/releases) as releases
+`snowboardanywhere/packs/<slug>/v<N>`, and the catalog at `snowboardanywhere/catalog.json` on its `main`, each
+`pack.url` pointing there and no `report`.
+
 A pack is a static folder served over HTTP. Everything is in **local metres**: x east, y north, z up,
 relative to `meta.origin` (a UTM easting/northing). The client never touches lat/lon.
 
