@@ -1,0 +1,58 @@
+# Mirror releases (FEAT-641, EPIC-35): copy every pack catalog.json points at, and the catalog, to the public repo
+# drewkeriazes/releases (packs tagged snowboardanywhere/packs/<slug>/v<N>, the catalog at
+# snowboardanywhere/catalog.json on its main), so shipped games keep their resorts if this repo goes private.
+# tools/ci/mirror_releases.py does the work and says what it skips and why.
+#
+# When: on each push to main that changes catalog.json, and by hand for the backfill (Actions > Mirror releases >
+# Run workflow, or `gh workflow run mirror-releases.yml`). A publish PR reaches main through publish-merge.yml,
+# which publishes the draft release before it merges (publish_merge.py release_then_merge), so the release is out by
+# the time this push runs; that merge is the publisher App's, and an App's push starts workflows. A publish PR merged
+# by hand while its release was still a draft is released by publish-merge's sweep within 15 minutes, so the script
+# waits up to 20 minutes for a draft before it reports it and keeps the mirror's previous entry for that slug.
+#
+# Security: writes go through the releases App (org secrets RELEASES_APP_ID / RELEASES_APP_KEY, installed only on
+# drewkeriazes/releases) with a token narrowed to Contents; only on main, checking out main. No input reaches a shell
+# line.
+
+name: Mirror releases
+
+on:
+  push:
+    branches: [main]
+    paths: [catalog.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    if: github.ref == 'refs/heads/main'
+    concurrency:
+      group: mirror-releases
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 240   # the backfill: about 20 packs of 40-300 MB, each downloaded, checked and uploaded
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main      # the newest catalog, even for a run that waited behind another
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install numpy pillow   # the zip check is publish_check.py's, which imports packwriter
+      - id: app
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.RELEASES_APP_ID }}
+          private-key: ${{ secrets.RELEASES_APP_KEY }}
+          owner: drewkeriazes
+          repositories: releases
+          permission-contents: write
+      - name: mirror_releases.py
+        env:
+          GH_TOKEN: ${{ github.token }}                      # reads of this repo's releases
+          RELEASES_TOKEN: ${{ steps.app.outputs.token }}     # writes to drewkeriazes/releases
+          WAIT_DRAFTS: ${{ github.event_name == 'push' && '20' || '0' }}
+        run: python tools/ci/mirror_releases.py --wait-drafts "$WAIT_DRAFTS"
