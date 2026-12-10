@@ -10,9 +10,9 @@
 # by hand while its release was still a draft is released by publish-merge's sweep within 15 minutes, so the script
 # waits up to 20 minutes for a draft before it reports it and keeps the mirror's previous entry for that slug.
 #
-# Security: writes go through the releases App (org secrets RELEASES_APP_ID / RELEASES_APP_KEY, installed only on
-# drewkeriazes/releases) with a token narrowed to Contents; only on main, checking out main. No input reaches a shell
-# line.
+# Security: writes go through the releases App (installed only on drewkeriazes/releases; RELEASES_APP_ID /
+# RELEASES_APP_KEY in the main-only environment `releases`) with a token narrowed to Contents; only on main,
+# checking out main. No input reaches a shell line.
 
 name: Mirror releases
 
@@ -32,6 +32,8 @@ jobs:
       group: mirror-releases
       cancel-in-progress: false
     runs-on: ubuntu-latest
+    # FEAT-641 follow-up: the releases App's key is an environment secret, readable only by runs on main
+    environment: releases
     timeout-minutes: 240   # the backfill: about 20 packs of 40-300 MB, each downloaded, checked and uploaded
     steps:
       - uses: actions/checkout@v6
