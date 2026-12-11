@@ -83,7 +83,7 @@ def test_value_mismatch_names_the_key_and_the_sync():
     assert "course" in bad and "50.0" in bad and "sync_contract.mjs" in bad
     unity = next(c for c in C.CONSUMERS if c["name"] == "unity")
     bad = C.value_mismatch("shadowH", 9, 8, unity)
-    assert "SnowboardAnywhere_Unity" in bad and "sync" not in bad
+    assert "SnowboardAnywhere_Unity" in bad and "tools/sync_contract.mjs" in bad
 
 
 UNITY = next(c for c in C.CONSUMERS if c["name"] == "unity")

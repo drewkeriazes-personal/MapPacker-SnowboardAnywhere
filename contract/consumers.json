@@ -13,10 +13,10 @@
     {
       "name": "unity",
       "repo": "drewkeriazes-personal/SnowboardAnywhere_Unity",
-      "contract": "dotnet/SnowboardAnywhere.Pack/contract.json",
-      "reads": "dotnet/SnowboardAnywhere.Pack/reads.json",
+      "contract": "unity/Assets/StreamingAssets/pack/contract.json",
+      "reads": "unity/Assets/StreamingAssets/pack/reads.json",
       "checkoutEnv": "SBA_UNITY_REPO",
-      "sync": null,
+      "sync": "node tools/sync_contract.mjs",
       "blocking": false
     }
   ]

@@ -14,7 +14,8 @@ unity="$work/unity"
 if [ "$(git -C "$unity" rev-parse HEAD 2>/dev/null)" != "$UNITY_REF" ]; then
   rm -rf "$unity"
   git init -q "$unity"
-  git -C "$unity" sparse-checkout set unity/Packages/com.snowboardanywhere.pack/Runtime dotnet/SnowboardAnywhere.Pack
+  git -C "$unity" sparse-checkout set unity/Packages/com.snowboardanywhere.pack/Runtime dotnet/SnowboardAnywhere.Pack \
+    unity/Assets/StreamingAssets/pack
   git -C "$unity" fetch -q --depth 1 "$UNITY_URL" "$UNITY_REF"
   git -C "$unity" checkout -q FETCH_HEAD
 fi
