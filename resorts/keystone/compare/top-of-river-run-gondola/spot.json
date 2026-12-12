@@ -1,0 +1,38 @@
+{
+  "name": "Top of River Run Gondola",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-river-run-gondola/<view> --add",
+  "latlon": [
+    39.5798545,
+    -105.9411824
+  ],
+  "maps": "https://www.google.com/maps/@39.5798545,-105.9411824,17z",
+  "game": {
+    "x": -680,
+    "y": 850
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 359.3,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -680.0,
+      "y": 849.9,
+      "h": 359.9,
+      "game": "http://localhost:5173/?pack=keystone&x=-680.0&y=849.9&h=359.9&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-river-run-gondola/down"
+    },
+    {
+      "id": "across",
+      "heading": 269.3,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -680.0,
+      "y": 849.9,
+      "h": 269.9,
+      "game": "http://localhost:5173/?pack=keystone&x=-680.0&y=849.9&h=269.9&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-river-run-gondola/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
