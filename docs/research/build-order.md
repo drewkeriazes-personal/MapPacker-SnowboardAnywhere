@@ -453,7 +453,7 @@ Marked where FEAT-390's plan (#875) already covers one.
 4. One cat-track rule shared by `moguls.py` and `traffic.py` (name and geometry). Not in FEAT-390: the two rules
    differ, so sharing one changes output.
 5. Run stage 12 beside 9b / 10 / 11 (about 100 s off a Vail build), after the split and a memory check. Not in
-   FEAT-390.
+   FEAT-390. **Built**: FEAT-608 (#303), a child process before the split (`pipeline/tree_lines_job.py`).
 6. Delete `piste_polys` and `snowfield` from `build_pack.py`. **Covered**: FEAT-390's P11.0, before the moves.
 7. Fix `tree_lines.py`'s docstring ("after the canopy grid": it reads none of it). **Covered**: FEAT-390's P13, the
    `routes/` comment pass (its 54-line docstring is moved to `docs/` and cut).
