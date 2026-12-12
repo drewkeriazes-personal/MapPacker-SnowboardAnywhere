@@ -37,6 +37,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths  # noqa: E402
+import release_zip  # noqa: E402
 from pack_report import nearest_run  # noqa: E402
 from packwriter import write_meta  # noqa: E402
 
@@ -91,11 +92,13 @@ def resolve_start(base, landmarks, placed):
 
 
 def attract_files(idx):
-    """the files a resort's attract/index.json lists (besides itself)"""
-    files = list(idx.get("ghosts") or []) + [f"{s}.jpg" for s in idx.get("stills") or []]
-    if idx.get("shots"):
-        files.append("shots.json")
-    return list(dict.fromkeys(files))
+    """the files a resort's attract/index.json lists (besides itself): release_zip.attract_files' takes and every
+    engine layer's stills, and shots.json when it says so; raises SystemExit on a name that is not a file there"""
+    try:
+        files = release_zip.attract_files(idx)
+    except ValueError as e:
+        raise SystemExit(str(e))
+    return [f for f in files if f != "index.json" and (f != "shots.json" or idx.get("shots"))]
 
 
 def copy_attract(slug, pack_dir, resorts=None):
@@ -112,12 +115,13 @@ def copy_attract(slug, pack_dir, resorts=None):
     idx = _load(ip)
     files = attract_files(idx)
     for f in files:
-        if os.path.basename(f) != f or not os.path.isfile(os.path.join(src, f)):
+        if not os.path.isfile(os.path.join(src, f)):
             raise SystemExit(f"{f} is listed in resorts/{slug}/attract/index.json but is not in that folder")
     if os.path.isdir(dst):
         shutil.rmtree(dst)        # a take dropped from the index must not linger in the pack
     os.makedirs(dst)
     for f in files:
+        os.makedirs(os.path.dirname(os.path.join(dst, f)), exist_ok=True)
         shutil.copyfile(os.path.join(src, f), os.path.join(dst, f))
     idx = {k: v for k, v in idx.items() if k != "generated"}
     idx["hand"] = True

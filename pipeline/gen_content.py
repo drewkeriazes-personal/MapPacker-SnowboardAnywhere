@@ -52,6 +52,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pack_report import (AERIAL, START_CLEAR_M, START_STAND_MAX, distance_to_polyline, grid_top,  # noqa: E402
                          load_json, polyline_length, read_heights, read_instances, read_mask, read_stands, resample)
 from packwriter import decode_terrarium, write_meta  # noqa: E402
+import attract_engines  # noqa: E402
 from PIL import Image  # noqa: E402
 from osm_filter import is_downhill  # noqa: E402
 
@@ -651,13 +652,15 @@ def drop_ghost(index, name):
 
 
 def stale_stills(pack_dir):
-    """the generated attract/'s stills the game would not show for this pack: rendered from another build
-    (`looks[shot].pack` is not `meta.build`, AttractShots.ts `shippedStill`)"""
+    """the generated attract/'s stills, in every engine layer (`<shot>`, `unity/<shot>`: attract_engines), the game
+    would not show for this pack: rendered from another build (`looks[shot].pack` is not `meta.build`, AttractShots.ts
+    `shippedStill`)"""
     index = read_index(pack_dir)
     if not index or not index.get("generated"):
         return []
     build = load_json(os.path.join(pack_dir, "meta.json")).get("build") or ""
-    return [s for s in index.get("stills") or [] if ((index.get("looks") or {}).get(s) or {}).get("pack") != build]
+    looks = {e: layer.get("looks") or {} for e, layer in attract_engines.layers(index)}
+    return [n for e, s, n in attract_engines.stills(index) if (looks[e].get(s) or {}).get("pack") != build]
 
 
 def drop_stills(pack_dir, why, only=None, log=print):
@@ -666,18 +669,17 @@ def drop_stills(pack_dir, why, only=None, log=print):
     `looks[shot].pack` is the pack's `meta.build`), so a pack published from another build would list a still it
     never shows. -> the stills dropped"""
     index = read_index(pack_dir)
-    if not index or not index.get("generated") or not index.get("stills"):
+    if not index or not index.get("generated"):
         return []
     d = os.path.join(pack_dir, "attract")
-    stills = [s for s in index["stills"] if only is None or s in only]
+    stills = [n for _, _, n in attract_engines.stills(index) if only is None or n in only]
     if not stills:
         return []
     for s in stills:
-        p = os.path.join(d, f"{os.path.basename(s)}.jpg")
+        p = attract_engines.still_path(d, s)
         if os.path.isfile(p):
             os.remove(p)
-        (index.get("looks") or {}).pop(s, None)
-    index["stills"] = [s for s in index["stills"] if s not in stills]
+        attract_engines.drop_still(index, s)
     save_index(pack_dir, index)
     log(f"  menu still(s) {', '.join(stills)} dropped: {why}")
     return stills
@@ -688,11 +690,10 @@ def check_kept(pack_dir, index, log=print):
     take that rides off this pack's heights (FEAT-345, TAKE_OFF_M). Rewrites index.json when it drops one. -> changed?"""
     d = os.path.join(pack_dir, "attract")
     changed = False
-    for s in list(index.get("stills") or []):
-        if not os.path.isfile(os.path.join(d, f"{os.path.basename(s)}.jpg")):
+    for _, _, s in attract_engines.stills(index):
+        if not os.path.isfile(attract_engines.still_path(d, s)):
             log(f"  still {s} is listed but its jpg is missing: dropped from index.json")
-            index["stills"].remove(s)
-            (index.get("looks") or {}).pop(s, None)
+            attract_engines.drop_still(index, s)
             changed = True
     ghosts = list(index.get("ghosts") or [])
     meta_p = os.path.join(pack_dir, "meta.json")
@@ -738,10 +739,12 @@ def write_attract(pack_dir, shots, log=print):
         check_kept(pack_dir, old, log=log)
         return True
     # new shots: the stills and takes rendered for the old ones go (they belong to the old cameras)
-    for f in (old or {}).get("ghosts", []) + [f"{s}.jpg" for s in (old or {}).get("stills", [])]:
-        p = os.path.join(d, os.path.basename(f))
+    for p in [os.path.join(d, os.path.basename(f)) for f in (old or {}).get("ghosts", [])] + \
+            [attract_engines.still_path(d, s) for _, _, s in attract_engines.stills(old or {})]:
         if os.path.isfile(p):
             os.remove(p)
+    for e in (old or {}).get("engines") or {}:              # the other engines' folders go with their stills
+        shutil.rmtree(os.path.join(d, e), ignore_errors=True)
     with open(sp, "w", encoding="utf-8") as f:
         json.dump(shots, f, indent=2)
         f.write("\n")
