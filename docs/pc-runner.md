@@ -15,7 +15,9 @@ usual. On the PC the build job:
 
 - checks out this repo's `main` (as in the cloud) and the game's `main` into `sba-game/` in the job's folder, then
   `npm ci` and the Playwright Chromium there. The attract stage (`build_resort.py`, the game's
-  `tools/auto_attract.mjs`) runs against that checkout, on the GPU, instead of skipping. Drew's own game checkout,
+  `tools/auto_attract.mjs`) runs against that checkout, on the GPU, instead of skipping. It renders per engine
+  (FEAT-425): the TS game's still and takes here, and a `unity: skipped: ...` line until the Unity game has a menu
+  still tool and this runner a Unity checkout (FEAT-470). Drew's own game checkout,
   which may be on any branch, is never used. The spots stage needs no game (FEAT-426): a new resort's proposed
   compare spots go in its publish PR, in `resorts/<slug>/compare/`, on either runner.
 - uses the PC's own `python` (the packages `pipeline/requirements.txt` lists are already installed; the step

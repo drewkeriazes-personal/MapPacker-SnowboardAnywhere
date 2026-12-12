@@ -652,8 +652,9 @@ def drop_ghost(index, name):
 
 
 def stale_stills(pack_dir):
-    """the generated attract/'s stills (names, attract_engines) the game would not show for this pack: rendered
-    from another build (`looks[shot].pack` is not `meta.build`, AttractShots.ts `shippedStill`), in every layer"""
+    """the generated attract/'s stills, in every engine layer (`<shot>`, `unity/<shot>`: attract_engines), the game
+    would not show for this pack: rendered from another build (`looks[shot].pack` is not `meta.build`, AttractShots.ts
+    `shippedStill`)"""
     index = read_index(pack_dir)
     if not index or not index.get("generated"):
         return []
@@ -738,15 +739,11 @@ def write_attract(pack_dir, shots, log=print):
         check_kept(pack_dir, old, log=log)
         return True
     # new shots: the stills and takes rendered for the old ones go (they belong to the old cameras)
-    for f in (old or {}).get("ghosts", []):
-        p = os.path.join(d, os.path.basename(f))
+    for p in [os.path.join(d, os.path.basename(f)) for f in (old or {}).get("ghosts", [])] + \
+            [attract_engines.still_path(d, s) for _, _, s in attract_engines.stills(old or {})]:
         if os.path.isfile(p):
             os.remove(p)
-    for _, _, s in attract_engines.stills(old or {}):
-        p = attract_engines.still_path(d, s)
-        if os.path.isfile(p):
-            os.remove(p)
-    for e in (old or {}).get("engines") or {}:
+    for e in (old or {}).get("engines") or {}:              # the other engines' folders go with their stills
         shutil.rmtree(os.path.join(d, e), ignore_errors=True)
     with open(sp, "w", encoding="utf-8") as f:
         json.dump(shots, f, indent=2)

@@ -482,6 +482,17 @@ from `resorts/<slug>/attract/` (the same layout, only the files its `index.json`
 copied `index.json` `"hand": true` and sets `meta.attract` to `{"generated": false}`. Optional and ignored by an older
 game: no format bump.
 
+Stills per engine (FEAT-425, optional, no format bump): the shots, the ghost takes and `shotGhosts` are one set for
+every game, but each game renders its own still. The TS game's stay as above, `attract/<shot>.jpg` in the top-level
+`stills` and `looks`, so TS packs are unchanged. Any other game in `contract/consumers.json` (today `unity`) has its
+layer under `"engines": {"unity": {"stills": [<shot id>], "looks": {<shot id>: {"code", "pack": <meta.build>}}}}`
+and its jpgs in `attract/unity/<shot>.jpg` (`pipeline/attract_engines.py`). A layer follows the same rule as the TS
+one: a still is shown and kept only while its `looks.<id>.pack` is the pack's `build`, and new shots drop every
+layer's stills. Shot ids are the game's (`[a-z0-9][a-z0-9_-]*`); `engines.ts`, a name that is not a consumer or a
+layer that is not an object is refused (the carry and the hand copy stop on it). A game that reads no `engines`
+ignores it. `build_resort.py`'s attract stage renders each engine that has a still tool and names why the others
+are skipped (the Unity game has none yet: FEAT-470, MapPacker#282).
+
 ## Landmarks and the start (optional, FEAT-243)
 
 `meta.landmarks` lists a resort's hand-placed landmarks, the game's `Landmark` (`game/src/world/Landmarks.ts`):

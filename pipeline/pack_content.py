@@ -36,8 +36,8 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import attract_engines  # noqa: E402
 import paths  # noqa: E402
+import release_zip  # noqa: E402
 from pack_report import nearest_run  # noqa: E402
 from packwriter import write_meta  # noqa: E402
 
@@ -92,19 +92,13 @@ def resolve_start(base, landmarks, placed):
 
 
 def attract_files(idx):
-    """the files a resort's attract/index.json lists (besides itself): the takes, every engine layer's stills
-    (`unity/<shot>.jpg`, attract_engines) and shots.json; raises SystemExit on a name that is not a file there"""
+    """the files a resort's attract/index.json lists (besides itself): release_zip.attract_files' takes and every
+    engine layer's stills, and shots.json when it says so; raises SystemExit on a name that is not a file there"""
     try:
-        stills = [f"{n}.jpg" for _, _, n in attract_engines.stills(idx)]
+        files = release_zip.attract_files(idx)
     except ValueError as e:
         raise SystemExit(str(e))
-    files = list(idx.get("ghosts") or []) + stills
-    bad = [f for f in idx.get("ghosts") or [] if not isinstance(f, str) or os.path.basename(f) != f]
-    if bad:
-        raise SystemExit(f"{bad[0]!r} is listed in attract/index.json but is not a file name")
-    if idx.get("shots"):
-        files.append("shots.json")
-    return list(dict.fromkeys(files))
+    return [f for f in files if f != "index.json" and (f != "shots.json" or idx.get("shots"))]
 
 
 def copy_attract(slug, pack_dir, resorts=None):

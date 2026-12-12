@@ -56,6 +56,7 @@ def test_still_names_cover_every_layer(menu):
     {"engines": ["unity"]},
     {"engines": {"unity": {"stills": ["../meta"]}}},     # a path, not a shot id
     {"stills": ["../../meta"]},
+    {"ghosts": ["../../meta.json"]},
 ])
 def test_a_bad_layer_or_still_name_is_refused(index):
     with pytest.raises(ValueError):
