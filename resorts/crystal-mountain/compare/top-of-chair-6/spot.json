@@ -1,0 +1,38 @@
+{
+  "name": "Top of Chair 6",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-chair-6/<view> --add",
+  "latlon": [
+    46.9281576,
+    -121.5043946
+  ],
+  "maps": "https://www.google.com/maps/@46.9281576,-121.5043946,17z",
+  "game": {
+    "x": -1244,
+    "y": -534
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 163.6,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1244.3,
+      "y": -533.8,
+      "h": 162.5,
+      "game": "http://localhost:5173/?pack=crystal-mountain&x=-1244.3&y=-533.8&h=162.5&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-chair-6/down"
+    },
+    {
+      "id": "across",
+      "heading": 73.6,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1244.3,
+      "y": -533.8,
+      "h": 72.5,
+      "game": "http://localhost:5173/?pack=crystal-mountain&x=-1244.3&y=-533.8&h=72.5&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-chair-6/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
