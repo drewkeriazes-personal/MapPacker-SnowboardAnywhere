@@ -1535,38 +1535,40 @@ if REL:
             meta["attribution"] = meta["attribution"] + [note]
 write_meta(out, meta)
 
-# ------------------------------------------------------------------ 9b. the far tree ring (BUG-081)
-# the lidar crowns on the ridges round the resort (far_trees.py), before the cover, whose land cover levels take
-# their forest from them; needs lidar.far in the config and its nodes in raw/<slug>/ept_far/ (ept_select.py).
-# FEAT-257: without lidar, crowns generated on the ETH canopy height and WorldCover tree cover the stands use.
-if not LIDAR or ((cfg.get("lidar") or {}).get("far") and glob.glob(os.path.join(raw, "ept_far", "*.laz"))):
-    log("far tree ring")
-    import far_trees
-    far_trees.main([slug, raw, out])
-    meta = json.load(open(os.path.join(out, "meta.json"), encoding="utf-8"))
-else:
-    log("  no far tree ring (lidar.far and raw/<slug>/ept_far/): the ridges round the resort keep the land cover alone")
-
-# ------------------------------------------------------------------ 10. forest cover levels for the far terrain (FEAT-153)
-log("cover")
-from cover import build_cover
-meta["cover"] = build_cover(out, raw, cfg, log=log)
-if any(lv["name"] in ("mid", "far") for lv in meta["cover"]["levels"]):   # DATA-019 land cover
-    from cover import ATTRIBUTION as COVER_ATTRIBUTION
-    meta["attribution"] = meta["attribution"] + [a for a in COVER_ATTRIBUTION if a not in meta["attribution"]]
-
-# ------------------------------------------------------------------ 11. canopy density grid (FEAT-331)
-# how thick and tall the drawn canopy is per 10 m, for the game's glade darkness (FEAT-330); from the trees and stands
-log("canopy")
-from canopy import build_canopy
-meta["canopy"] = build_canopy(out, meta, log=log)
-
 # ------------------------------------------------------------------ 12. glade tree lines (FEAT-334)
 # the lines riders wear through the trees beside the black and gladed runs, traced on a cost field over the pack's
-# ground and detected trunks (tree_lines.py); the game loads them in place of its own plan from the runs (FEAT-333)
-log("tree lines")
-from tree_lines import build_tree_lines
-tl_meta = build_tree_lines(out, meta, {"runs": runs}, log=log)
+# ground and detected trunks (tree_lines.py); the game loads them in place of its own plan from the runs (FEAT-333).
+# FEAT-608: in a child process beside 9b to 11, which it reads nothing of (tree_lines_job.py); its log comes at the join
+log("tree lines, beside the far tree ring, the cover and the canopy grid")
+from tree_lines_job import TreeLinesJob
+with TreeLinesJob(out, meta, runs, log=log) as tree_lines_job:
+    # ------------------------------------------------------------------ 9b. the far tree ring (BUG-081)
+    # the lidar crowns on the ridges round the resort (far_trees.py), before the cover, whose land cover levels take
+    # their forest from them; needs lidar.far in the config and its nodes in raw/<slug>/ept_far/ (ept_select.py).
+    # FEAT-257: without lidar, crowns generated on the ETH canopy height and WorldCover tree cover the stands use.
+    if not LIDAR or ((cfg.get("lidar") or {}).get("far") and glob.glob(os.path.join(raw, "ept_far", "*.laz"))):
+        log("far tree ring")
+        import far_trees
+        far_trees.main([slug, raw, out])
+        meta = json.load(open(os.path.join(out, "meta.json"), encoding="utf-8"))
+    else:
+        log("  no far tree ring (lidar.far and raw/<slug>/ept_far/): the ridges round the resort keep the land cover alone")
+
+    # ------------------------------------------------------------------ 10. forest cover levels for the far terrain (FEAT-153)
+    log("cover")
+    from cover import build_cover
+    meta["cover"] = build_cover(out, raw, cfg, log=log)
+    if any(lv["name"] in ("mid", "far") for lv in meta["cover"]["levels"]):   # DATA-019 land cover
+        from cover import ATTRIBUTION as COVER_ATTRIBUTION
+        meta["attribution"] = meta["attribution"] + [a for a in COVER_ATTRIBUTION if a not in meta["attribution"]]
+
+    # ------------------------------------------------------------------ 11. canopy density grid (FEAT-331)
+    # how thick and tall the drawn canopy is per 10 m, for the game's glade darkness (FEAT-330); from the trees and stands
+    log("canopy")
+    from canopy import build_canopy
+    meta["canopy"] = build_canopy(out, meta, log=log)
+
+    tl_meta = tree_lines_job.result()
 if tl_meta:
     meta["treeLines"] = tl_meta
 
