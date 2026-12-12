@@ -17,7 +17,8 @@ packs/<slug>). The config is resorts/<slug>/<slug>.json, the manifest manifests/
   content   gen_content.py (FEAT-175 step 4): the default start and the main menu shots, from the pack; then
             pack_content.py (FEAT-243): the hand content in resorts/<slug>/ (landmarks, a placed start, a menu) over them
   attract   the game's tools/auto_attract.mjs: the menu still and ghost takes down the start run (on the GPU; skipped
-            without a SnowboardAnywhere checkout that has the tool, paths.game_repo)
+            without a SnowboardAnywhere checkout that has the tool, paths.game_repo); FEAT-425: per engine, each game
+            in contract/consumers.json renders its own still or says why it can't (the Unity game has no tool yet)
   spots     propose_spots.py (FEAT-426): 10 proposed compare spots in resorts/<slug>/compare/, for Drew to add Street
             View links (once, while the resort has none there; no game needed: each game shoots its own stills)
   index     packs/index.json lists the pack
@@ -53,6 +54,7 @@ import argparse, glob, hashlib, json, os, re, shutil, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import attract_engines  # noqa: E402
 import fetch_index  # noqa: E402
 import osm_check  # noqa: E402
 import paths  # noqa: E402
@@ -642,10 +644,16 @@ def attract_inputs(r):
 
 
 def attract_present(r):
+    """a generated menu is done when it has its ghost takes and stills in the TS layer and in the layer of every
+    other engine that has a still tool here (attract_engines), so a game that gains a tool gets its stills"""
     idx = attract_index(r)
     if idx is None:                     # done when gen_content.py found no camera spot: nothing to render
         return ((meta(r) or {}).get("generated") or {}).get("shots") == 0
-    return bool(idx) and (not idx.get("generated") or (bool(idx.get("stills")) and bool(idx.get("ghosts"))))
+    if not idx or not idx.get("generated"):
+        return bool(idx)
+    layers = dict(attract_engines.layers(idx))
+    want = {attract_engines.ROOT} | {e for e, (find, _) in ATTRACT_TOOLS.items() if find()}
+    return bool(idx.get("ghosts")) and all((layers.get(e) or {}).get("stills") for e in want)
 
 
 def with_packs(r, fn):
@@ -664,6 +672,7 @@ def with_packs(r, fn):
 
 
 def attract_run(r, ctx):
+    """FEAT-425: each engine (attract_engines.ENGINES) renders its stills with its tool, or is skipped with why"""
     idx = attract_index(r)
     if idx is not None and not idx.get("generated"):
         print("  the pack's attract/ is hand-made: left alone")
@@ -671,7 +680,20 @@ def attract_run(r, ctx):
     if not os.path.isfile(os.path.join(r.out, "attract", "shots.json")):
         print("  no generated shots (gen_content.py found no camera spot): no menu still or ghosts")
         return
-    game = os.path.dirname(os.path.dirname(game_tool("game/tools/auto_attract.mjs")))
+    for engine in attract_engines.ENGINES:
+        find, render = ATTRACT_TOOLS.get(engine, (lambda: None, None))
+        tool = find()
+        if tool:
+            print(f"  {engine}: {tool}")
+            render(r, ctx, tool)
+        else:
+            print(f"  {engine}: skipped: " + (f"no {TS_ATTRACT} in a game checkout at {paths.game_repo()}"
+                                              if engine in ATTRACT_TOOLS else NO_ATTRACT_TOOL))
+
+
+def ts_attract(r, ctx, tool):
+    """the TS game's tools/auto_attract.mjs: the root layer's still and the ghost takes, after `npx vite build`"""
+    game = os.path.dirname(os.path.dirname(tool))
     if ctx.run([shutil.which("npx") or "npx", "vite", "build"], game):
         raise Failed("the game did not build (cd game && npx vite build)")
     code = with_packs(r, lambda: ctx.run(["node", os.path.join("tools", "auto_attract.mjs"), r.slug], game))
@@ -752,7 +774,12 @@ def report_run(r, ctx):
 
 STAGE_FN = {s: (globals()[f"{s}_inputs"], globals()[f"{s}_present"], globals()[f"{s}_run"]) for s in STAGES}
 ADOPT = {"build": build_adoptable}     # stricter than "present" for outputs this tool did not record
-GAME_TOOL = {"attract": "game/tools/auto_attract.mjs"}   # stages that need the game
+TS_ATTRACT = "game/tools/auto_attract.mjs"
+GAME_TOOL = {"attract": TS_ATTRACT}   # stages that need the game: the TS tool also rides the engine-neutral takes
+# FEAT-425: the engines that can render menu stills here, each (find its tool or None, render); the others skip
+ATTRACT_TOOLS = {"ts": (lambda: game_tool(TS_ATTRACT), ts_attract)}
+NO_ATTRACT_TOOL = ("no attract still tool for this game yet (FEAT-470, MapPacker#282: its StillCapture shoots "
+                   "compare spots, not menu shots)")
 
 
 # ------------------------------------------------------------------------------------------------ runner
