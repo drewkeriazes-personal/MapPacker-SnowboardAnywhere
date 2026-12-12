@@ -1,19 +1,14 @@
-"""Stage 12, the glade tree lines (tree_lines.py), in a child process, so build_pack.py runs it beside the far tree
-ring, the cover and the canopy grid (FEAT-608). It reads none of their output (the fine heights, the trunks in
-trees/ and the runs only), and it is Python loops under the GIL, so a thread would not overlap with them.
-
-    with TreeLinesJob(out, meta, runs, log) as job:
-        ...                          # stages 9b to 11
-        entry = job.result()         # the meta entry build_tree_lines returns, or None
-
-A plain child process, not multiprocessing: under spawn the child re-runs the parent's main file, and build_pack.py is
-module-level code. The child gets a snapshot of the meta and the runs, since 9b to 11 rewrite meta.json while it runs,
-writes treeLines.json as build_tree_lines does and never touches meta.json; its log is replayed through `log` at the
-join. Leaving the `with` before the join (a failed stage, Ctrl-C) kills it.
+"""Stage 12, the glade tree lines (tree_lines.py), in a child process, so build_pack.py runs it beside stages 9b to 11
+(FEAT-608): it reads none of their output, and its Python loops hold the GIL, so a thread would not overlap. Not
+multiprocessing: under spawn the child re-runs the parent's main file, and build_pack.py is module-level code. The
+child gets a snapshot of the meta and the runs (9b to 11 rewrite meta.json meanwhile) and never writes meta.json; its
+log is replayed at the join, and leaving the `with` before the join (a failed stage, Ctrl-C) kills it.
 
 python pipeline/tree_lines_job.py <pack_dir> <work_dir>   (the child: work_dir holds meta.json and features.json)
 """
 import json, os, shutil, subprocess, sys, tempfile
+
+from tree_lines import build_tree_lines
 
 ENTRY, LOG = "entry.json", "log.txt"
 
@@ -53,8 +48,6 @@ class TreeLinesJob:
 
 def main(argv):
     pack_dir, work = argv
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from tree_lines import build_tree_lines
     with open(os.path.join(work, "meta.json"), encoding="utf-8") as f:
         meta = json.load(f)
     with open(os.path.join(work, "features.json"), encoding="utf-8") as f:
