@@ -1,6 +1,6 @@
 # Pack report: Big Sky (`bigsky`)
 
-Build `20261125T171011Z-b5534c`, pipeline `fe446d9`, format 1. Report 2026-11-25T17:10:50Z by `pipeline/pack_report.py`.
+Build `20261212T190333Z-3788bd`, pipeline `783096c`, format 1. Report 2026-12-12T19:03:55Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -24,18 +24,18 @@ Build `20261125T171011Z-b5534c`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | 7 | Trees and shrubs with species | ✅ | 0.46 M crowns + 2.54 M stems = 26.0 k per km2 (66% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.66 M crowns in 212 cells |
-| 9 | features.json | ✅ | 40 lifts, 602 runs, 1367 buildings, 1443 roads, 43 water, 513 peaks, 58 labels (3 lifts with towers spaced by the pipeline, no OSM pylons) |
+| 9 | features.json | ✅ | 40 lifts, 602 runs, 1367 buildings, 1443 roads, 43 water, 513 peaks, 58 labels (1 lifts with towers spaced by the pipeline, no OSM pylons) |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on Morningstar, top of Powder Seeker 6 |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 217 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 9 lines |
-| 14 | Validated | ⚠️ | 15 advanced+ runs never over 15 deg; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | 15 advanced+ runs never over 15 deg; 11 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
 | 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 10% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM) |
 | 16 | Place names | ✅ | GNIS ID, MT, WY; 513 peaks, 58 town labels |
 | 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them) |
 | 18 | Landmark | ❌ | none (optional: resorts/bigsky/landmarks.json) |
-| 19 | Compare spots against photos | ➖ | no SnowboardAnywhere checkout at /home/runner/work/MapPacker-SnowboardAnywhere/SnowboardAnywhere (--game-repo or SBA_GAME_REPO) |
+| 19 | Compare spots against photos | ✅ | 10 spots with a Street View or photo in resorts/bigsky/compare, 1 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 2700 m measured; canopy.grow_ndvi 0.15; canopy.leaf_ndvi 0.5135; canopy.veg_ndvi 0.3615; rock.bare_ndvi 0.3615; rock.dark 35.0; rock.grey_sat 0.0833; rock.ndvi 0.18; treeline 2700 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Big Sky Resort; table below) |
 
@@ -92,20 +92,36 @@ Build `20261125T171011Z-b5534c`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | 3100 | 0.57 | 0 | 0 | 0 |
 | 3200 | 0.29 | 0 | 0 | 0 |
 
+## Compare spots: trees per hectare within 100 m
+
+| Spot | Trees per ha |
+|---|---:|
+| base-of-madison-8 | 121 |
+| base-of-southern-comfort | 137 |
+| base-of-swift-current-6 | 5 |
+| castle-rock | 0 |
+| mount-chipperfield | 8 |
+| top-of-dakota-3 | 11 |
+| top-of-explorer-gondola | 7 |
+| top-of-headwaters-2 | 0 |
+| top-of-lone-peak-tram | 0 |
+| top-of-powder-seeker-6 | 1 |
+| top-of-shedhorn-4-high-speed | 1 |
+
 ## Layers
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 462 | 125.9 | 2026-11-25 |
-| mid heights | yes | 25 | 11.6 | 2026-11-25 |
-| far heights | yes | 16 | 2.5 | 2026-11-25 |
-| mask | yes | 121 | 18.7 | 2026-11-25 |
-| AO | yes | 121 | 8.8 | 2026-11-25 |
-| piste directions | yes | 121 | 0.1 | 2026-11-25 |
-| moguls | yes | 121 | 0.8 | 2026-11-25 |
-| cover | yes | 4 | 19.8 | 2026-11-25 |
-| trees (crowns) | yes | 121 | 11.0 | 2026-11-25 |
-| stands (stems) | yes | 121 | 16.6 | 2026-11-25 |
-| far tree ring | yes | 212 | 15.9 | 2026-11-25 |
-| shrubs | yes | 121 | 1.8 | 2026-11-25 |
-| rocks | yes | 121 | 2.0 | 2026-11-25 |
+| fine heights | yes | 462 | 125.9 | 2026-12-12 |
+| mid heights | yes | 25 | 11.6 | 2026-12-12 |
+| far heights | yes | 16 | 2.5 | 2026-12-12 |
+| mask | yes | 121 | 18.7 | 2026-12-12 |
+| AO | yes | 121 | 8.8 | 2026-12-12 |
+| piste directions | yes | 121 | 0.1 | 2026-12-12 |
+| moguls | yes | 121 | 0.8 | 2026-12-12 |
+| cover | yes | 4 | 19.8 | 2026-12-12 |
+| trees (crowns) | yes | 121 | 11.0 | 2026-12-12 |
+| stands (stems) | yes | 121 | 16.6 | 2026-12-12 |
+| far tree ring | yes | 212 | 15.9 | 2026-12-12 |
+| shrubs | yes | 121 | 1.8 | 2026-12-12 |
+| rocks | yes | 121 | 2.0 | 2026-12-12 |
