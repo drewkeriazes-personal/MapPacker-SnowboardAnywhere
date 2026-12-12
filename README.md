@@ -2,13 +2,13 @@
 
 Written by `tools/ci/build_failures.py record` on every Build pack attempt; the rows are in `build-failures.jsonl`.
 
-153 attempts logged, 84 failed. Recovered inline: 195 calls; job re-runs: 29; real failures: 45. Retried runs: 16, of them passed in the end: 1 (6%).
+154 attempts logged, 85 failed. Recovered inline: 198 calls; job re-runs: 29; real failures: 45. Retried runs: 16, of them passed in the end: 1 (6%).
 
 **Inline retries by host** (a host that needs more and more of them is getting worse)
 
 | host | calls | retried | recovered | failed |
 |---|---|---|---|---|
-| overpass-api.de | 374 | 153 | 117 | 36 |
+| overpass-api.de | 377 | 156 | 120 | 36 |
 | elevation.nationalmap.gov | 1701 | 63 | 63 | 0 |
 | libdrive.ethz.ch | 235 | 38 | 1 | 37 |
 | tnmaccess.nationalmap.gov | 105 | 17 | 7 | 10 |
@@ -21,13 +21,13 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 
 | host | failures |
 |---|---|
-| (none) | 84 |
+| (none) | 85 |
 
 **By reason**
 
 | reason | failures |
 |---|---|
-| log-unreadable (transient) | 39 |
+| log-unreadable (transient) | 40 |
 | unknown (real) | 28 |
 | cancelled (real) | 17 |
 
@@ -35,7 +35,7 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 
 | job / step | failures |
 |---|---|
-| build / build | 27 |
+| build / build | 28 |
 | build / fetch | 25 |
 | queue / wait for the builds started before this one | 17 |
 | probe / data hosts | 10 |
