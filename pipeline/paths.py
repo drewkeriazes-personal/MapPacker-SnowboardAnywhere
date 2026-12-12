@@ -15,8 +15,9 @@
                                                       hand-made menu still in the game (pack_report.py line 17):
                                                       --game-repo or SBA_GAME_REPO (contract.py reads
                                                       the game's main on GitHub unless one is given)
+    ../SnowboardAnywhere_Unity                        the Unity game, for its menu still (FEAT-470): SBA_UNITY_REPO
 """
-import os, subprocess
+import os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -26,6 +27,7 @@ PACKS = os.path.join(REPO, "packs")
 CONTRACT = os.path.join(REPO, "contract", "pack-contract.json")   # FEAT-420: the values every reader shares
 GAME_NAME = "SnowboardAnywhere"
 GAME_REPO_URL = "https://github.com/drewkeriazes-personal/SnowboardAnywhere"
+UNITY_NAME = "SnowboardAnywhere_Unity"
 
 
 def resort_dir(slug, resorts=None) -> str:
@@ -90,6 +92,25 @@ def game_repo(override=None, repo=REPO) -> str:
     checkout (C:\\Users\\Drew\\git\\SnowboardAnywhere on Drew's PC). The path, whether or not it is there."""
     p = override or os.environ.get("SBA_GAME_REPO") or os.path.join(os.path.dirname(main_checkout(repo)), GAME_NAME)
     return os.path.abspath(p)
+
+
+def unity_repo(repo=REPO) -> str:
+    """the Unity game's checkout: SBA_UNITY_REPO (its checkoutEnv in contract/consumers.json), else
+    SnowboardAnywhere_Unity next to the main checkout. The path, whether or not it is there."""
+    p = os.environ.get("SBA_UNITY_REPO") or os.path.join(os.path.dirname(main_checkout(repo)), UNITY_NAME)
+    return os.path.abspath(p)
+
+
+def unity_editor(version: str) -> str:
+    """the Unity Editor for `version`: UNITY_EDITOR, else Unity Hub's default install path (as the Unity repo's
+    tools/unity_spots.mjs finds it). The path, whether or not it is there."""
+    if os.environ.get("UNITY_EDITOR"):
+        return os.environ["UNITY_EDITOR"]
+    if sys.platform == "darwin":
+        return f"/Applications/Unity/Hub/Editor/{version}/Unity.app/Contents/MacOS/Unity"
+    if sys.platform == "win32":
+        return rf"C:\Program Files\Unity\Hub\Editor\{version}\Editor\Unity.exe"
+    return os.path.expanduser(f"~/Unity/Hub/Editor/{version}/Editor/Unity")
 
 
 def has_game(path) -> bool:

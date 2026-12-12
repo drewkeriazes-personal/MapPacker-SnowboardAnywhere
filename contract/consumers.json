@@ -17,7 +17,7 @@
       "reads": "unity/Assets/StreamingAssets/pack/reads.json",
       "checkoutEnv": "SBA_UNITY_REPO",
       "sync": "node tools/sync_contract.mjs",
-      "blocking": false
+      "blocking": true
     }
   ]
 }

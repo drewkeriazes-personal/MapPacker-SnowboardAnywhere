@@ -157,7 +157,8 @@ def test_the_stage_renders_ts_and_says_why_unity_is_skipped(resort, monkeypatch,
     go(resort, f)
     assert f.calls[-7:-3] == ["build_pack.py", "gen_content.py", "vite", "auto_attract.mjs"]
     out = capsys.readouterr().out
-    assert "  ts: " in out and f"  unity: skipped: {B.NO_ATTRACT_TOOL}" in out
+    assert "  ts: " in out
+    assert "  unity: skipped: no unity/Assets/Game/Editor/StillCapture.cs in a Unity checkout at " in out
 
 
 def test_an_engine_that_gains_a_tool_gets_its_stills(resort, monkeypatch, tmp_path):  # noqa: F811
@@ -165,7 +166,8 @@ def test_an_engine_that_gains_a_tool_gets_its_stills(resort, monkeypatch, tmp_pa
     go(resort, Fake(resort))
     assert B.attract_present(resort)                   # TS rendered: done while TS is the only engine with a tool
     renders = []
-    monkeypatch.setitem(B.ATTRACT_TOOLS, "unity", (lambda: "unity-tool", lambda r, ctx, tool: renders.append(tool)))
+    stub = (lambda: ("unity-tool", None), lambda r, ctx, tool: renders.append(tool))
+    monkeypatch.setitem(B.ATTRACT_TOOLS, "unity", stub)
     assert not B.attract_present(resort)               # the Unity layer has no still yet: the stage runs again
     idx = B.attract_index(resort)
     idx["engines"] = {"unity": {"stills": ["a"], "looks": {}}}
