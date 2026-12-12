@@ -1,0 +1,38 @@
+{
+  "name": "Base of Centennial Express Lift",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-centennial-express-lift/<view> --add",
+  "latlon": [
+    39.6033976,
+    -106.5161848
+  ],
+  "maps": "https://www.google.com/maps/@39.6033976,-106.5161848,17z",
+  "game": {
+    "x": 1230,
+    "y": 388
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 165.9,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1230.4,
+      "y": 387.8,
+      "h": 166.9,
+      "game": "http://localhost:5173/?pack=beaver-creek-resort-arrowhead-mountain&x=1230.4&y=387.8&h=166.9&pitch=6.0&fov=75.0&cam=eye&spot=base-of-centennial-express-lift/up"
+    },
+    {
+      "id": "across",
+      "heading": 255.9,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1230.4,
+      "y": 387.8,
+      "h": 256.9,
+      "game": "http://localhost:5173/?pack=beaver-creek-resort-arrowhead-mountain&x=1230.4&y=387.8&h=256.9&pitch=0.0&fov=75.0&cam=eye&spot=base-of-centennial-express-lift/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

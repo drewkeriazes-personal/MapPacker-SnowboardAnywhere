@@ -37,15 +37,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 3,
+    "version": 4,
     "formatVersion": 1,
-    "build": "20261125T043538Z-181ecf",
-    "built": "2026-11-25",
-    "pipeline": "3a50d0c",
-    "bytes": 184715246,
-    "sha256": "d99b0f687671391195fe484109e7c39504e92275be55396253567fc6a5547ebb",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/beaver-creek-resort-arrowhead-mountain/v3/beaver-creek-resort-arrowhead-mountain.zip",
-    "content": "d6888437c977a695"
+    "build": "20261212T190220Z-8bc5ae",
+    "built": "2026-12-12",
+    "pipeline": "783096c",
+    "bytes": 184760164,
+    "sha256": "50cf8430238f900e59f3d614ce391be85b3fe11772eb1bda743fa856cbe59f64",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/beaver-creek-resort-arrowhead-mountain/v4/beaver-creek-resort-arrowhead-mountain.zip",
+    "content": "881a0fd5bf11d217"
    },
    "report": "reports/beaver-creek-resort-arrowhead-mountain.md"
   },
