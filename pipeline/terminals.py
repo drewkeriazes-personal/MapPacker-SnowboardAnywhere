@@ -164,7 +164,7 @@ def match(lifts, lines, classes, buildings, ground, roofs=None):
         if i is not None:
             b, poly = buildings[i], polys[i]
             centre, length, width, yaw = rectangle(poly, u)
-            under = [tuple(p) for p in b["points"]]
+            under = b["points"]
         elif cls in SIZE:
             centre, length, width, yaw, under = class_rectangle(s, u, SIZE[cls])
         else:
