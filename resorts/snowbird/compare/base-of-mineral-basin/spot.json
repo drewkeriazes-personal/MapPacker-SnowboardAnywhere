@@ -1,0 +1,38 @@
+{
+  "name": "Base of Mineral Basin",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-mineral-basin/<view> --add",
+  "latlon": [
+    40.5574742,
+    -111.635441
+  ],
+  "maps": "https://www.google.com/maps/@40.5574742,-111.6354410,17z",
+  "game": {
+    "x": 1252,
+    "y": -922
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 291.4,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1252.4,
+      "y": -921.6,
+      "h": 291.8,
+      "game": "http://localhost:5173/?pack=snowbird&x=1252.4&y=-921.6&h=291.8&pitch=6.0&fov=75.0&cam=eye&spot=base-of-mineral-basin/up"
+    },
+    {
+      "id": "across",
+      "heading": 21.4,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1252.4,
+      "y": -921.6,
+      "h": 21.8,
+      "game": "http://localhost:5173/?pack=snowbird&x=1252.4&y=-921.6&h=21.8&pitch=0.0&fov=75.0&cam=eye&spot=base-of-mineral-basin/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
