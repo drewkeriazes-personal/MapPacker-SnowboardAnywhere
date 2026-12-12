@@ -491,7 +491,13 @@ one: a still is shown and kept only while its `looks.<id>.pack` is the pack's `b
 layer's stills. Shot ids are the game's (`[a-z0-9][a-z0-9_-]*`); `engines.ts`, a name that is not a consumer or a
 layer that is not an object is refused (the carry and the hand copy stop on it). A game that reads no `engines`
 ignores it. `build_resort.py`'s attract stage renders each engine that has a still tool and names why the others
-are skipped (the Unity game has none yet: FEAT-470, MapPacker#282).
+are skipped. FEAT-470: the Unity layer is shot by the Unity repo's batchmode `StillCapture`
+(`pipeline/unity_attract.py`), the menu's shot only (the first, as the TS still), at 1920 x 1080 in the shot's
+`clouds`, `timeOfDay`, `month`, `cloudTime` and `valleyFog` (it always draws new snow `none` and snow day `mid`, and
+warns for a shot that asks for others), with `looks.<id>.code` the Unity checkout's commit (16 hex digits). It
+needs the Unity checkout (`SBA_UNITY_REPO`, else `SnowboardAnywhere_Unity` beside this repo's main checkout), its
+Editor version (`UNITY_EDITOR`, else Unity Hub's path), an active licence and the GPU, with the project closed in
+the Editor; without them it is skipped with why. The Editor log is `<Unity checkout>/unity/Logs/attract-<slug>.log`.
 
 ## Landmarks and the start (optional, FEAT-243)
 
@@ -685,7 +691,7 @@ build input (`build_resort.py` `NOT_BUILD`, `refresh_packs.py` `BUILD_PATHS`, `s
 | Consumer | Repo | Copy | Level |
 |---|---|---|---|
 | `ts` | drewkeriazes-personal/SnowboardAnywhere | `game/src/pack/contract.json` (FEAT-421) | blocking |
-| `unity` | drewkeriazes-personal/SnowboardAnywhere_Unity | `unity/Assets/StreamingAssets/pack/contract.json` (SnowboardAnywhere_Unity#104: shipped with the player and read by `PackContract`; its `tools/sync_contract.mjs`) | advisory until M-9 (SnowboardAnywhere#882, Unity port plan Phase 7) makes it blocking |
+| `unity` | drewkeriazes-personal/SnowboardAnywhere_Unity | `unity/Assets/StreamingAssets/pack/contract.json` (SnowboardAnywhere_Unity#104: shipped with the player and read by `PackContract`; its `tools/sync_contract.mjs`) | blocking (FEAT-470, M-9 of the Unity port plan: a format bump needs both games) |
 
 ### Readable formats
 
@@ -708,7 +714,7 @@ reads a new format lands first, and only then can this repo write it.
 
 - `FORMAT_VERSION` (the JSON's `formatVersion`) in the game's range. Outside a blocking game's range fails, outside an
   advisory one's warns. Inside it, the copy's own `formatVersion` may lag (it syncs from `main` after the bump lands).
-  So MapPacker bumps only when every blocking game reads the new format; Unity starts advisory. A malformed `reads`
+  So MapPacker bumps only when every blocking game reads the new format: both games since FEAT-470 (Unity started advisory). A malformed `reads`
   file fails a blocking game and warns for an advisory one.
 - A synth for every format in use: each format up to `FORMAT_VERSION` that some game reads (by the ranges above)
   needs a `synth` entry at that `formatVersion` in `catalog.json`'s `test` list (the pack the game's CI runs on; one

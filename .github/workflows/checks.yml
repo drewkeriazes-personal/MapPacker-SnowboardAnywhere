@@ -216,8 +216,8 @@ jobs:
 
   # FEAT-424 (Unity port M-4): the Unity repo's C# PackReader reads the synthetic pack as the pipeline's readers do
   # (conformance/run.sh; .NET 8, no Unity license). The pack comes from synth-pack's cache, or is built the same way on
-  # a miss. Advisory for now, like the Unity consumer's format check (FEAT-422): a mismatch or a failed run is a
-  # warning and the job passes. At M-9 make it blocking: set CONFORMANCE_BLOCKING to 'true' below.
+  # a miss. Blocking since M-9 (FEAT-470), like the Unity consumer's format check: a mismatch or a failed run fails
+  # the job. CONFORMANCE_BLOCKING 'false' below turns it back into a warning.
   pack-conformance:
     needs: [changes, synth-pack]
     if: >-
@@ -225,7 +225,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      CONFORMANCE_BLOCKING: 'false'
+      CONFORMANCE_BLOCKING: 'true'
     steps:
       - uses: actions/checkout@v6
       - id: key
@@ -251,7 +251,7 @@ jobs:
           if bash conformance/run.sh packs/synth "$RUNNER_TEMP/conformance"; then exit 0; fi
           msg="the Unity port's C# PackReader conformance check did not pass: a mismatch with the pipeline's reads of the synthetic pack, or a failed run (conformance/run.sh, log above)"
           if [ "$CONFORMANCE_BLOCKING" = "true" ]; then echo "::error::$msg"; exit 1; fi
-          echo "::warning::$msg; advisory until M-9"
+          echo "::warning::$msg; advisory (CONFORMANCE_BLOCKING is false)"
 
   render-budgets:
     needs: [changes, synth-pack]

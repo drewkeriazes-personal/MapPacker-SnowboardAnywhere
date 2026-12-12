@@ -18,7 +18,8 @@ packs/<slug>). The config is resorts/<slug>/<slug>.json, the manifest manifests/
             pack_content.py (FEAT-243): the hand content in resorts/<slug>/ (landmarks, a placed start, a menu) over them
   attract   the game's tools/auto_attract.mjs: the menu still and ghost takes down the start run (on the GPU; skipped
             without a SnowboardAnywhere checkout that has the tool, paths.game_repo); FEAT-425: per engine, each game
-            in contract/consumers.json renders its own still or says why it can't (the Unity game has no tool yet)
+            in contract/consumers.json renders its own still or says why it can't; FEAT-470: the Unity game's
+            StillCapture shoots its still (unity_attract.py; skipped without a Unity checkout, paths.unity_repo)
   spots     propose_spots.py (FEAT-426): 10 proposed compare spots in resorts/<slug>/compare/, for Drew to add Street
             View links (once, while the resort has none there; no game needed: each game shoots its own stills)
   index     packs/index.json lists the pack
@@ -58,6 +59,7 @@ import attract_engines  # noqa: E402
 import fetch_index  # noqa: E402
 import osm_check  # noqa: E402
 import paths  # noqa: E402
+import unity_attract  # noqa: E402
 
 STAGES = ["nodes", "manifest", "fetch", "landfire", "grooming", "build", "content", "attract", "spots", "index", "published", "report"]
 STATE = "build_resort.json"
@@ -652,16 +654,22 @@ def attract_present(r):
     if not idx or not idx.get("generated"):
         return bool(idx)
     layers = dict(attract_engines.layers(idx))
-    want = {attract_engines.ROOT} | {e for e, (find, _) in ATTRACT_TOOLS.items() if find()}
+    want = {attract_engines.ROOT} | {e for e, (find, _) in ATTRACT_TOOLS.items() if find()[0]}
     return bool(idx.get("ghosts")) and all((layers.get(e) or {}).get("stills") for e in want)
+
+
+def packs_folder(r):
+    """the folder that holds the pack; the games read <folder>/<slug>/, so the pack's folder must be its slug"""
+    if os.path.basename(os.path.normpath(r.out)) != r.slug:
+        raise Failed(f"the game serves packs by slug: {r.out} must be named {r.slug}")
+    return os.path.dirname(os.path.normpath(r.out))
 
 
 def with_packs(r, fn):
     """run fn() with SHOT_PACKS at the folder that holds the pack (the game's tools serve /packs/<slug>/ from it)"""
-    if os.path.basename(os.path.normpath(r.out)) != r.slug:
-        raise Failed(f"the game serves packs by slug: {r.out} must be named {r.slug}")
+    folder = packs_folder(r)
     old = os.environ.get("SHOT_PACKS")
-    os.environ["SHOT_PACKS"] = os.path.dirname(os.path.normpath(r.out))
+    os.environ["SHOT_PACKS"] = folder
     try:
         return fn()
     finally:
@@ -681,14 +689,13 @@ def attract_run(r, ctx):
         print("  no generated shots (gen_content.py found no camera spot): no menu still or ghosts")
         return
     for engine in attract_engines.ENGINES:
-        find, render = ATTRACT_TOOLS.get(engine, (lambda: None, None))
-        tool = find()
+        find, render = ATTRACT_TOOLS.get(engine, (lambda: (None, NO_ATTRACT_TOOL), None))
+        tool, why = find()
         if tool:
             print(f"  {engine}: {tool}")
             render(r, ctx, tool)
         else:
-            print(f"  {engine}: skipped: " + (f"no {TS_ATTRACT} in a game checkout at {paths.game_repo()}"
-                                              if engine in ATTRACT_TOOLS else NO_ATTRACT_TOOL))
+            print(f"  {engine}: skipped: {why}")
 
 
 def ts_attract(r, ctx, tool):
@@ -701,6 +708,20 @@ def ts_attract(r, ctx, tool):
         print("  warning: auto_attract.mjs has things to look at (above); the still and takes are written")
     elif code:
         raise Failed(f"auto_attract.mjs exited {code} (above)")
+
+
+def unity_attract_run(r, ctx, repo):
+    """FEAT-470: the Unity game's menu still (unity_attract.py), after the TS tool wrote its layer and the takes"""
+    packs_folder(r)
+    try:
+        unity_attract.shoot(r.out, r.slug, repo, ctx.run)
+    except unity_attract.ShootFailed as e:
+        raise Failed(f"unity: {e}")
+
+
+def ts_find():
+    tool = game_tool(TS_ATTRACT)
+    return tool, None if tool else f"no {TS_ATTRACT} in a game checkout at {paths.game_repo()}"
 
 
 def spots_inputs(r):
@@ -776,10 +797,9 @@ STAGE_FN = {s: (globals()[f"{s}_inputs"], globals()[f"{s}_present"], globals()[f
 ADOPT = {"build": build_adoptable}     # stricter than "present" for outputs this tool did not record
 TS_ATTRACT = "game/tools/auto_attract.mjs"
 GAME_TOOL = {"attract": TS_ATTRACT}   # stages that need the game: the TS tool also rides the engine-neutral takes
-# FEAT-425: the engines that can render menu stills here, each (find its tool or None, render); the others skip
-ATTRACT_TOOLS = {"ts": (lambda: game_tool(TS_ATTRACT), ts_attract)}
-NO_ATTRACT_TOOL = ("no attract still tool for this game yet (FEAT-470, MapPacker#282: its StillCapture shoots "
-                   "compare spots, not menu shots)")
+# FEAT-425: the engines that can render menu stills here, each (find: (its tool, None) or (None, why), render)
+ATTRACT_TOOLS = {"ts": (ts_find, ts_attract), "unity": (unity_attract.find, unity_attract_run)}
+NO_ATTRACT_TOOL = "no attract still tool for this game in build_resort.py ATTRACT_TOOLS"
 
 
 # ------------------------------------------------------------------------------------------------ runner

@@ -89,6 +89,13 @@ def test_value_mismatch_names_the_key_and_the_sync():
 UNITY = next(c for c in C.CONSUMERS if c["name"] == "unity")
 
 
+@pytest.fixture
+def advisory_unity(monkeypatch):
+    """Unity as an advisory game: the advisory path stays for a game that has not turned blocking (FEAT-470 made
+    Unity blocking)"""
+    monkeypatch.setitem(UNITY, "blocking", False)
+
+
 def copy(root, consumer=C.TS, **change):
     """write `consumer`'s contract copy into the made-up checkout `root`, with `change` on top of the contract"""
     import json
@@ -134,20 +141,21 @@ def test_a_blocking_game_without_a_copy_fails(tmp_path, capsys):
     assert code == 1 and any(l.startswith("FAIL  ts: no ") for l in out)
 
 
-def test_the_registry_names_each_game_once_ts_blocking_unity_advisory():
-    """FEAT-422: contract/consumers.json; Unity turns blocking with M-9"""
+def test_the_registry_names_each_game_once_both_blocking():
+    """FEAT-422: contract/consumers.json; FEAT-470 (M-9): Unity is blocking too, so a format bump needs both games"""
     keys = {"name", "repo", "contract", "reads", "checkoutEnv", "sync", "blocking"}
     assert all(set(c) == keys for c in C.CONSUMERS)
     assert len({c["name"] for c in C.CONSUMERS}) == len(C.CONSUMERS)
-    assert {c["name"]: c["blocking"] for c in C.CONSUMERS} == {"ts": True, "unity": False}
+    assert {c["name"]: c["blocking"] for c in C.CONSUMERS} == {"ts": True, "unity": True}
     assert C.TS["contract"] == "game/src/pack/contract.json"
     assert all(c["reads"].rsplit("/", 1)[0] == c["contract"].rsplit("/", 1)[0] for c in C.CONSUMERS)   # beside it
 
 
-def test_an_advisory_mismatch_warns_and_passes_a_blocking_one_fails(tmp_path, capsys, monkeypatch):
-    """FEAT-422's done-when: the same stale value fails on the TS game and only warns on Unity (an annotation in
-    Actions)"""
+def test_an_advisory_mismatch_warns_and_passes_a_blocking_one_fails(advisory_unity, tmp_path, capsys, monkeypatch):
+    """FEAT-422's done-when: the same stale value fails on a blocking game and only warns on an advisory one (an
+    annotation in Actions); Unity stands in for an advisory game here (FEAT-470 made it blocking)"""
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setitem(UNITY, "blocking", False)
     ts, good = copy(tmp_path / "ts"), copy(tmp_path / "good", UNITY)
     stale = copy(tmp_path / "stale", UNITY, shadowH=C.SHARED["shadowH"] + 1, formatVersion=FORMAT_VERSION - 1)
     code, out = run(capsys, ts, stale)
@@ -161,7 +169,7 @@ def test_an_advisory_mismatch_warns_and_passes_a_blocking_one_fails(tmp_path, ca
     assert not any(l.startswith("::warning") for l in out)
 
 
-def test_an_advisory_game_without_a_copy_warns_no_copy_yet(tmp_path, capsys, monkeypatch):
+def test_an_advisory_game_without_a_copy_warns_no_copy_yet(advisory_unity, tmp_path, capsys, monkeypatch):
     monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     code, out = run(capsys, copy(tmp_path / "ts"), str(tmp_path / "unity"))
     assert code == 0
@@ -169,7 +177,7 @@ def test_an_advisory_game_without_a_copy_warns_no_copy_yet(tmp_path, capsys, mon
     assert not any(l.startswith("::warning") for l in out)   # annotations only in Actions
 
 
-def test_an_advisory_game_with_bad_json_warns_instead_of_crashing(tmp_path, capsys, monkeypatch):
+def test_an_advisory_game_with_bad_json_warns_instead_of_crashing(advisory_unity, tmp_path, capsys, monkeypatch):
     monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     p = tmp_path.joinpath("unity", *UNITY["contract"].split("/"))
     p.parent.mkdir(parents=True)
@@ -179,7 +187,7 @@ def test_an_advisory_game_with_bad_json_warns_instead_of_crashing(tmp_path, caps
     assert any(l.startswith("WARN  unity: ") and "is not valid JSON" in l for l in out)
 
 
-def test_offline_is_game_unreachable_not_a_failure(monkeypatch):
+def test_offline_is_game_unreachable_not_a_failure(advisory_unity, monkeypatch):
     for c in C.CONSUMERS:
         monkeypatch.delenv(c["checkoutEnv"], raising=False)
     def no_network(*a, **k):
@@ -227,7 +235,7 @@ def test_a_declared_range_replaces_the_format_equality(tmp_path, capsys):
     assert code == 1 and any(l.startswith("FAIL  ts: ") and "needs rebuild" in l for l in out)
 
 
-def test_format_version_past_a_blocking_range_fails_past_an_advisory_one_warns(tmp_path, capsys, monkeypatch):
+def test_format_version_past_a_blocking_range_fails_past_an_advisory_one_warns(advisory_unity, tmp_path, capsys, monkeypatch):
     """a bump to FORMAT_VERSION + 1: only Unity's range short of it warns (and the new synth, which only main can
     publish, warns); the TS game's short of it fails"""
     new = FORMAT_VERSION + 1
@@ -246,7 +254,7 @@ def test_format_version_past_a_blocking_range_fails_past_an_advisory_one_warns(t
     assert code == 1 and any(l.startswith("FAIL  ts: this pipeline writes pack format") for l in out)
 
 
-def test_a_malformed_reads_file_fails_a_blocking_game_and_warns_an_advisory_one(tmp_path, capsys):
+def test_a_malformed_reads_file_fails_a_blocking_game_and_warns_an_advisory_one(advisory_unity, tmp_path, capsys):
     ts, unity = copy(tmp_path / "ts"), copy(tmp_path / "unity", UNITY)
     reads(tmp_path / "unity", UNITY, value=[2, 1])
     code, out = run(capsys, ts, unity)
@@ -322,3 +330,38 @@ def test_this_repos_catalog_has_the_synth_of_every_format_in_use():
     with open(os.path.join(C.REPO, "catalog.json"), encoding="utf-8") as f:
         catalog = json.load(f)
     assert [bad for _, _, bad, _ in C.synth_problems(ranges, catalog, FORMAT_VERSION)] == [None]
+
+
+def test_a_format_bump_needs_both_games(tmp_path, capsys, monkeypatch):
+    """FEAT-470's done-when: this repo bumps the format and the TS game reads it, Unity does not yet: fails"""
+    bumped = FORMAT_VERSION + 1
+    ts = reads(tmp_path / "ts", value=(FORMAT_VERSION, bumped))
+    unity = copy(tmp_path / "unity", UNITY)                 # no reads.json: exactly its copy's formatVersion
+    copy(tmp_path / "ts")
+    monkeypatch.setitem(C.SHARED, "formatVersion", bumped)
+    code, out = run(capsys, ts, unity)
+    assert code == 1
+    assert any(l.startswith(f"FAIL  unity: this pipeline writes pack format {bumped}") for l in out)
+    assert not any(l.startswith("FAIL  ts: this pipeline writes") for l in out)
+    reads(tmp_path / "unity", UNITY, (FORMAT_VERSION, bumped))            # Unity's format PR landed
+    code, out = run(capsys, ts, unity)
+    assert not any(l.startswith("FAIL  unity: this pipeline writes") for l in out)
+
+
+def test_a_stale_unity_value_fails(tmp_path, capsys):
+    code, out = run(capsys, copy(tmp_path / "ts"), copy(tmp_path / "unity", UNITY, shadowH=C.SHARED["shadowH"] + 1))
+    assert code == 1 and any(l.startswith("FAIL  unity: shadowH") for l in out)
+
+
+def test_unity_main_unreachable_is_exit_2(monkeypatch, capsys):
+    def down(*a, **k):
+        raise C.GameUnreachable("offline")
+    monkeypatch.setattr(C, "game_source", down)
+    code, _ = C.check_consumer(UNITY)
+    assert code == 2 and "FAIL  unity: can't read" in capsys.readouterr().out
+
+
+def test_a_format_only_unity_reads_needs_its_synth():
+    """an older format only Unity reads, with no synth in the catalog, fails now that Unity is blocking"""
+    probs = C.synth_problems({"unity": (1, 1, UNITY["blocking"])}, {"test": []}, 2)
+    assert [(f, level) for f, level, bad, _ in probs if bad] == [(1, "FAIL")]
