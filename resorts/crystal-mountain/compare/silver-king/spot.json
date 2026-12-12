@@ -1,0 +1,38 @@
+{
+  "name": "Silver King",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot silver-king/<view> --add",
+  "latlon": [
+    46.9158222,
+    -121.503947
+  ],
+  "maps": "https://www.google.com/maps/@46.9158222,-121.5039470,17z",
+  "game": {
+    "x": -1184,
+    "y": -1904
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 33.5,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1184.0,
+      "y": -1903.9,
+      "h": 32.4,
+      "game": "http://localhost:5173/?pack=crystal-mountain&x=-1184.0&y=-1903.9&h=32.4&pitch=-6.0&fov=75.0&cam=eye&spot=silver-king/resort"
+    },
+    {
+      "id": "away",
+      "heading": 213.5,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1184.0,
+      "y": -1903.9,
+      "h": 212.4,
+      "game": "http://localhost:5173/?pack=crystal-mountain&x=-1184.0&y=-1903.9&h=212.4&pitch=-3.0&fov=75.0&cam=eye&spot=silver-king/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

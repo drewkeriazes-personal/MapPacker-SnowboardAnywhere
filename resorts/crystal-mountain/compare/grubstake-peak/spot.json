@@ -1,0 +1,38 @@
+{
+  "name": "Grubstake Peak",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot grubstake-peak/<view> --add",
+  "latlon": [
+    46.9393164,
+    -121.499447
+  ],
+  "maps": "https://www.google.com/maps/@46.9393164,-121.4994470,17z",
+  "game": {
+    "x": -891,
+    "y": 713
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 126.3,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -891.4,
+      "y": 713.4,
+      "h": 125.2,
+      "game": "http://localhost:5173/?pack=crystal-mountain&x=-891.4&y=713.4&h=125.2&pitch=-6.0&fov=75.0&cam=eye&spot=grubstake-peak/resort"
+    },
+    {
+      "id": "away",
+      "heading": 306.3,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -891.4,
+      "y": 713.4,
+      "h": 305.2,
+      "game": "http://localhost:5173/?pack=crystal-mountain&x=-891.4&y=713.4&h=305.2&pitch=-3.0&fov=75.0&cam=eye&spot=grubstake-peak/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
