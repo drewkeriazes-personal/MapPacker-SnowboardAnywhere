@@ -9,7 +9,7 @@ each run line, and fills the open snow riders use between and beside the lines:
      `lam` is a speed proxy, the path's own drop per metre relaxed over V_RELAX m (speed carries out of a pitch), times
      a per-rider lognormal (SKILL_SIG: ski length, ability), scaled so a 25 degree pitch gives Bahr's 5.7 m, and
      clamped to the game's 4 to 7 m bump spacing.
-  2. Count. Turns per traffic cell, blurred with the traffic map's KERNEL, upsampled to the mask grid.
+  2. Count. Turns per traffic cell, blurred over TURN_KERNEL, upsampled to the mask grid.
   3. Strength. Saturated like the traffic density: 1 - exp(-sqrt(c / c_ref)), c_ref the REF_PCT percentile over the
      ridden cells that could bump. Times the caller's ground (the slope window and the open snow), and inside each
      run's ridden width that run's term (moguls.run_turn_term), fading to all of it over FIELD_FADE past the width.
@@ -34,6 +34,10 @@ TAN_REF = math.tan(math.radians(25.0))   # ... taken at a 25 degree pitch
 V_RELAX = 30.0                # m of path over which the speed proxy relaxes to the local pitch
 SKILL_SIG = 0.15              # per-rider lognormal sigma of the turn length
 APEX_OFF = 0.2                # an apex sits this share of lam off the path, alternating edge
+# m: sigma of the turn count's blur. The sim's 10,000 riders sample a season of traffic, and at the traffic map's 5 m
+# a bowl's quiet side shows each of its few riders as a rut of bumps; 8 m (about 1.5 bump spacings) merges them
+# into a field and keeps the run shapes (Vail: 332 ha to 398 ha over 0.05, nearly all of it under 0.1)
+TURN_KERNEL = 8.0
 REF_PCT = 90.0                # c_ref: this percentile of the ridden cells that could bump reads 0.63
 COULD_BUMP = 0.5              # ground (slope window times open snow) over which a cell could bump, for c_ref
 LIFT_MAZE = 30.0              # m round a lift's bottom station kept smooth (the queue), fading over LIFT_MAZE_FADE
@@ -78,11 +82,11 @@ def lay_turns(F, paths, seed=SEED):
 
 
 def turn_count(g, ax, ay):
-    """turns per traffic cell, blurred with the traffic map's kernel"""
+    """turns per traffic cell, blurred over TURN_KERNEL"""
     rr, cc = g.cell(ax, ay)
     ok = g.inside(rr, cc)
     c = np.bincount(rr[ok] * g.W + cc[ok], None, g.H * g.W).reshape(g.H, g.W).astype(np.float32)
-    return ndimage.gaussian_filter(c, T.KERNEL / T.RES)
+    return ndimage.gaussian_filter(c, TURN_KERNEL / T.RES)
 
 
 def run_term_grid(F, terms):
