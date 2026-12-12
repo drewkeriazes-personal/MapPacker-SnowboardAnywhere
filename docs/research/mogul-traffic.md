@@ -231,3 +231,44 @@ Level a. Proposed cards, filed once Drew picks:
    height set) and a linked Unity card (read the set in `PackBumps` and the shader, creep by shift).
 
 Level b gets no card: nothing in it carries signal today.
+
+## Built: FEAT-687 (level a in the pipeline)
+
+`pipeline/mogul_turns.py`, stage 14 of the pack build, on the riders stage 13 already walks (`traffic.simulate`
+records their paths without drawing from the rng). Measured on a Vail build from this repo's `main` (61ee98e) against
+the same build with the change, both on 2026-12-12; only `moguls/` and `meta.json`'s build stamp differ.
+
+What changed from the prototype above:
+
+- Turn count blurred over 8 m, not the traffic map's 5 m: at 5 m a bowl's quiet side showed each of its few
+  simulated riders as a rut of bumps (the riders are a sample of a season's traffic, not its lines). It adds area
+  in the faint fringe: 332 ha to 398 ha over 0.05, 98 ha to 110 ha over 0.3.
+- Each run's term (`moguls.run_turn_term`, grooming term times difficulty, blue 0.5 of a black) holds inside the
+  run's ridden width and gives way to the open snow's over 9 m past it, so a groomer's shoulders bump while its
+  corduroy stays smooth. Greens, cat tracks (the traffic map's own track call and road names), terrain parks,
+  other piste types and a lift's queue (30 m round its bottom station) keep none. No grooming reports: blues keep
+  none (FEAT-149's Atzmannig comment).
+
+| Vail | main | FEAT-687 |
+|---|---|---|
+| fields (over 0.05) | 100.1 ha, mean 0.43 | 397.9 ha, mean 0.24 |
+| over 0.3 | 66.5 ha | 110.5 ha |
+| between runs | 0.4 ha | 164.4 ha |
+| groomed steep blue and black shoulders (4 to 20 m off the corduroy) | 2.0 ha | 32.6 ha |
+| cat tracks / greens / lift queues | 6.1 / 0.0 / 0.2 ha | 0.2 / 0.0 / 0.0 ha |
+| ungroomed blue / black / double black, mean over cells at 20 degrees or more | 0.07 / 0.14 / 0.18 | 0.16 / 0.22 / 0.13 |
+
+Share of each area's open, ungroomed snow at 20 degrees or more that is a field: Sun Down Bowl 0.14 to 0.67, Milt's
+Face 0.14 to 0.74, Inner Mongolia 0.11 to 0.46, Steep and Deep 0.12 to 0.62, Prima 0.33 to 0.61.
+
+![Steep and Deep, main left](../images/feat-687-steep-and-deep.jpg)
+![Milt's Face, main left](../images/feat-687-milts-face.jpg)
+![Prima, main left](../images/feat-687-prima.jpg)
+![Inner Mongolia Bowl, main left](../images/feat-687-inner-mongolia.jpg)
+![Sun Down Bowl, main left](../images/feat-687-sun-down-bowl.jpg)
+
+Quiet runs are weaker than `main` painted them: The Divide 0.32 to 0.09 and Lover's Leap 0.24 to 0.10 along their
+lines (few simulated riders against `c_ref`, the 90th percentile), and double blacks as a group sit under the
+blues. Steep and Deep's own OSM line runs through trees at 10 degrees, so neither field has bumps on it. Lowering
+`mogul_turns.REF_PCT` lifts every field, not only these: 75 gives The Divide 0.13 and 431 ha, 60 gives 0.17 and
+453 ha. Left at 90 (what the FEAT-684 pack Drew rode used) until the game stills.
