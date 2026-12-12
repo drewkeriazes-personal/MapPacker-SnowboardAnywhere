@@ -2,7 +2,7 @@
 
 Written by `tools/ci/build_failures.py record` on every Build pack attempt; the rows are in `build-failures.jsonl`.
 
-147 attempts logged, 78 failed. Recovered inline: 179 calls; job re-runs: 26; real failures: 45. Retried runs: 16, of them passed in the end: 1 (6%).
+148 attempts logged, 79 failed. Recovered inline: 179 calls; job re-runs: 27; real failures: 45. Retried runs: 16, of them passed in the end: 1 (6%).
 
 **Inline retries by host** (a host that needs more and more of them is getting worse)
 
@@ -21,13 +21,13 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 
 | host | failures |
 |---|---|
-| (none) | 78 |
+| (none) | 79 |
 
 **By reason**
 
 | reason | failures |
 |---|---|
-| log-unreadable (transient) | 33 |
+| log-unreadable (transient) | 34 |
 | unknown (real) | 28 |
 | cancelled (real) | 17 |
 
@@ -35,7 +35,7 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 
 | job / step | failures |
 |---|---|
-| build / build | 24 |
+| build / build | 25 |
 | build / fetch | 23 |
 | queue / wait for the builds started before this one | 17 |
 | probe / data hosts | 9 |
