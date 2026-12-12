@@ -36,6 +36,7 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import paths  # noqa: E402
 import tiers  # noqa: E402
+from ride import ENGINES, ride  # noqa: E402
 
 RESORTS_DIR = paths.RESORTS
 UA = "SnowboardAnywhere-pipeline/1.0"
@@ -1612,38 +1613,6 @@ def default_runner(cmd, cwd, env=None):
     return subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
-def ride(slug, raw_dir, out_dir, runner=default_runner, log=print, game_repo=None):
-    """the headless ride from the pack's start (game/tools/shoot.mjs, on the real GPU on Drew's PC): the game must
-    load the pack, ride and fly without a page error. Recorded per pack build in <raw_dir>/shots/ride.json, so a
-    re-run of the same build skips it. The game is the SnowboardAnywhere checkout next to this repo (paths.game_repo:
-    `game_repo`, --game-repo or SBA_GAME_REPO)."""
-    import shutil
-    # absolute: shoot.mjs runs in game/, where a relative SHOT_PACKS finds no pack and the game never starts
-    raw_dir, out_dir = os.path.abspath(raw_dir), os.path.abspath(out_dir)
-    meta = load_json(os.path.join(out_dir, "meta.json"))
-    shots = os.path.join(raw_dir, "shots")
-    rec = os.path.join(shots, "ride.json")
-    if os.path.isfile(rec) and load_json(rec).get("build") == meta.get("build"):
-        log(f"  ride already passed for build {meta.get('build')}")
-        return False
-    game = os.path.join(paths.require_game("the ride stage", game_repo), "game")
-    r = runner([shutil.which("npx") or "npx", "vite", "build"], game)
-    if r.returncode:
-        log((r.stdout or "")[-2000:] + (r.stderr or "")[-2000:])
-        raise SystemExit("ride: the game did not build (cd game && npx vite build)")
-    env = {**os.environ, "SHOT_PACKS": os.path.dirname(os.path.normpath(out_dir))}
-    r = runner(["node", os.path.join("tools", "shoot.mjs"), slug, shots], game, env)
-    out = (r.stdout or "") + (r.stderr or "")
-    log("\n".join("  " + l for l in out.strip().splitlines()[-25:]))
-    errors = [l.strip() for l in out.splitlines() if "pageerror" in l]
-    if r.returncode or errors:
-        raise SystemExit(f"ride: shoot.mjs {'exited ' + str(r.returncode) if r.returncode else 'saw page errors'}; "
-                         f"stills in {shots}")
-    os.makedirs(shots, exist_ok=True)
-    write_json(rec, {"build": meta.get("build"), "at": datetime.datetime.now().isoformat(timespec="seconds")})
-    return True
-
-
 def published(slug, pack_dir, repo_dir=None, runner=default_runner):
     """True when the catalog already has this pack's build. Publishes land on main through pull requests, so the
     catalog read is origin/main's (git fetch, git show); offline, the main checkout's catalog.json is the fallback"""
@@ -1701,7 +1670,8 @@ def cmd_add(a, hosts, publish=None, br=None):
     if first > last:
         print("--from comes after --stop-after")
         return 2
-    todo = [s for s in ADD_STAGES[first:last + 1] if s != "ride" or getattr(a, "ride", False)]   # the ride is on request
+    a.engine = list(dict.fromkeys(getattr(a, "engine", None) or []))   # --engine alone asks for the ride too
+    todo = [s for s in ADD_STAGES[first:last + 1] if s != "ride" or getattr(a, "ride", False) or a.engine]
     forced = set(getattr(a, "force_list", None) or [])
     slug = a.slug or slugify(a.name)
 
@@ -1761,9 +1731,11 @@ def cmd_add(a, hosts, publish=None, br=None):
         for i, item, detail in bad:
             print(f"  {i} {item}: {detail}")
     if "ride" in todo:
-        head("ride", "game/tools/shoot.mjs from the start")
+        engines = a.engine or ["ts"]
+        head("ride", f"from the start in {', '.join(engines)}")
         try:
-            ride(slug, raw, out, game_repo=getattr(a, "game_repo", None))
+            ride(slug, raw, out, engines, game_repo=getattr(a, "game_repo", None),
+                 unity_repo=getattr(a, "unity_repo", None))
         except SystemExit as e:
             print(f"\nstopped at ride: {e}")
             return 1
@@ -1837,8 +1809,12 @@ def main(argv=None):
     d.add_argument("--game-repo", help="the SnowboardAnywhere checkout for the ride stage (default "
                    "../SnowboardAnywhere, or SBA_GAME_REPO)")
     d.add_argument("--email", help="email for the LANDFIRE service (or LANDFIRE_EMAIL)")
-    d.add_argument("--ride", action="store_true", help="also run the headless ride (needs the game and a GPU; "
-                   "off by default)")
+    d.add_argument("--ride", action="store_true", help="also run the headless ride (in ts unless --engine; off by "
+                   "default)")
+    d.add_argument("--engine", action="append", choices=ENGINES, help="ride in this game (repeat for both; implies "
+                   "--ride): ts needs the game and a GPU, unity its checkout and Unity.exe; a missing one is skipped")  # FEAT-427
+    d.add_argument("--unity-repo", help="the SnowboardAnywhere_Unity checkout for --engine unity (default "
+                   "../SnowboardAnywhere_Unity, or SBA_UNITY_REPO)")
     d.add_argument("--no-publish", action="store_true", help="everything but the release")
     d.add_argument("--review-plan", action="store_true", help="stop after a plan that was just written, to read it "
                    "before the fetch (add_resort.cmd passes it)")

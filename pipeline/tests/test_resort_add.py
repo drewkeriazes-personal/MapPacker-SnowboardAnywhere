@@ -47,9 +47,11 @@ class World:
             (world.resorts / "demo" / "demo-plan.md").write_text("# plan")
             return 0
 
-        def ride(slug, raw, out, runner=None, log=print, game_repo=None):
-            world.calls.append(("ride", slug))
-            return True
+        def ride(slug, raw, out, engines=("ts",), runner=None, log=print, game_repo=None, unity_repo=None):
+            world.calls.append(("ride", slug, tuple(engines)))
+            if world.ride_fails:
+                raise SystemExit("ride: unity exited 1")
+            return {e: "rode" for e in engines}
 
         monkeypatch.setattr(R, "resolve_and_write", resolve_and_write)
         monkeypatch.setattr(R, "cmd_plan", cmd_plan)
@@ -59,6 +61,7 @@ class World:
         self.pending = None
         monkeypatch.setattr(R, "publish_pending", lambda slug, build, runner=None: world.pending)
         self.fail_at = None
+        self.ride_fails = False
 
         class Failed(Exception):
             pass
@@ -84,7 +87,7 @@ class World:
     def add(self, **kw):
         a = argparse.Namespace(name="Demo", id=None, with_=None, alone=False, slug=None, first=None, last=None,
                                force=False, force_list=[], raw_root=str(self.tmp / "raw"), out=str(self.out),
-                               email=None, no_publish=False, ride=False, resorts_dir=str(self.resorts))
+                               email=None, no_publish=False, ride=False, engine=None, resorts_dir=str(self.resorts))
         for k, v in kw.items():
             setattr(a, k, v)
         return R.cmd_add(a, None, publish=self.publish, br=self.br)
@@ -111,7 +114,21 @@ def test_add_skips_the_ride_unless_asked(world):
     assert "ride" not in [c[0] for c in world.calls]
     world.calls.clear()
     world.add(ride=True)
-    assert "ride" in [c[0] for c in world.calls]
+    assert ("ride", "demo", ("ts",)) in world.calls                 # --ride alone rides the TS game, as before
+
+
+def test_engine_picks_the_games_and_implies_the_ride(world, capsys):
+    world.add(engine=["unity"])
+    assert ("ride", "demo", ("unity",)) in world.calls and world.calls[-1][0] == "publish"
+    world.calls.clear()
+    world.add(ride=True, engine=["ts", "unity", "ts"])
+    assert ("ride", "demo", ("ts", "unity")) in world.calls        # in order, once each
+    assert "== ride: from the start in ts, unity" in capsys.readouterr().out
+    world.calls.clear()
+    world.ride_fails = True
+    assert world.add(engine=["unity"]) == 1
+    assert world.calls[-1][0] == "ride" and "stopped at ride: ride: unity exited 1" in capsys.readouterr().out
+    assert R.ENGINES == ["ts", "unity"]                             # the choices: contract/consumers.json
 
 
 def test_an_open_publish_pr_for_this_build_skips_publish(world, capsys):
@@ -215,65 +232,6 @@ def test_a_hand_written_config_is_kept_unless_forced(tmp_path, monkeypatch, caps
     assert "skip: demo.json is hand-written" in capsys.readouterr().out
     assert w.add(force=True, force_list=["resolve"], last="plan") == 0
     assert ("plan", "demo") in w.calls
-
-
-def fake_game(tmp_path):
-    game = tmp_path / "SnowboardAnywhere"
-    (game / "game").mkdir(parents=True)
-    (game / "game" / "package.json").write_text("{}")
-    return str(game)
-
-
-def test_ride_builds_the_game_shoots_and_records_the_build(tmp_path):
-    game = fake_game(tmp_path)
-    out = tmp_path / "packs" / "demo"
-    out.mkdir(parents=True)
-    json.dump({"build": "b1"}, open(out / "meta.json", "w"))
-    raw = tmp_path / "raw" / "demo"
-    seen = []
-
-    def runner(cmd, cwd, env=None):
-        seen.append((os.path.basename(cmd[0]).split(".")[0], cmd[1:3], (env or {}).get("SHOT_PACKS")))
-        assert cwd == os.path.join(game, "game")
-        text = "first frame ms 900\nconsole issues: 1\n   warning: slow" if "shoot.mjs" in " ".join(cmd) else "built"
-        return types.SimpleNamespace(returncode=0, stdout=text, stderr="")
-    assert R.ride("demo", str(raw), str(out), runner, log=lambda *a: None, game_repo=game) is True
-    assert seen[0][0] == "npx" and seen[0][1] == ["vite", "build"]
-    assert seen[1][1] == [os.path.join("tools", "shoot.mjs"), "demo"] and seen[1][2] == str(tmp_path / "packs")
-    assert json.load(open(raw / "shots" / "ride.json"))["build"] == "b1"
-    assert R.ride("demo", str(raw), str(out), runner, log=lambda *a: None, game_repo=game) is False  # same build
-    json.dump({"build": "b2"}, open(out / "meta.json", "w"))
-
-    def bad(cmd, cwd, env=None):
-        return types.SimpleNamespace(returncode=0, stdout="console issues: 1\n   pageerror: x is undefined", stderr="")
-    with pytest.raises(SystemExit, match="page errors"):
-        R.ride("demo", str(raw), str(out), bad, log=lambda *a: None, game_repo=game)
-
-
-def test_ride_serves_packs_by_absolute_path(tmp_path, monkeypatch):
-    game = fake_game(tmp_path)
-    out = tmp_path / "packs" / "demo"
-    out.mkdir(parents=True)
-    json.dump({"build": "b1"}, open(out / "meta.json", "w"))
-    monkeypatch.chdir(tmp_path)
-    seen = []
-
-    def runner(cmd, cwd, env=None):
-        seen.append((env or {}).get("SHOT_PACKS"))
-        return types.SimpleNamespace(returncode=0, stdout="console issues: 0", stderr="")
-    R.ride("demo", os.path.join("raw", "demo"), os.path.join("packs", "demo"), runner, log=lambda *a: None,
-           game_repo=game)
-    assert seen[-1] == str(tmp_path / "packs")           # not "packs", which shoot.mjs would read from game/
-    assert (tmp_path / "raw" / "demo" / "shots" / "ride.json").exists()
-
-
-def test_ride_without_the_game_says_where_it_looked(tmp_path):
-    out = tmp_path / "packs" / "demo"
-    out.mkdir(parents=True)
-    json.dump({"build": "b1"}, open(out / "meta.json", "w"))
-    with pytest.raises(SystemExit, match="ride stage needs the game: no SnowboardAnywhere checkout at .*--game-repo"):
-        R.ride("demo", str(tmp_path / "raw" / "demo"), str(out), log=lambda *a: None,
-               game_repo=str(tmp_path / "nowhere"))
 
 
 def test_gate_lines_and_published(tmp_path):
