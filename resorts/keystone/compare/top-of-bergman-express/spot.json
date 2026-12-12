@@ -1,0 +1,38 @@
+{
+  "name": "Top of Bergman Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-bergman-express/<view> --add",
+  "latlon": [
+    39.5632013,
+    -105.914903
+  ],
+  "maps": "https://www.google.com/maps/@39.5632013,-105.9149030,17z",
+  "game": {
+    "x": 1558,
+    "y": -1022
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 273.7,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1558.2,
+      "y": -1021.7,
+      "h": 274.3,
+      "game": "http://localhost:5173/?pack=keystone&x=1558.2&y=-1021.7&h=274.3&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-bergman-express/down"
+    },
+    {
+      "id": "across",
+      "heading": 183.7,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1558.2,
+      "y": -1021.7,
+      "h": 184.3,
+      "game": "http://localhost:5173/?pack=keystone&x=1558.2&y=-1021.7&h=184.3&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-bergman-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

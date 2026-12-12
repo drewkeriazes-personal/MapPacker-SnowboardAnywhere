@@ -1,6 +1,6 @@
 # Pack report: Copper Mountain (`copper-mountain`)
 
-Build `20261125T165624Z-95c149`, pipeline `fe446d9`, format 1. Report 2026-11-25T16:56:42Z by `pipeline/pack_report.py`.
+Build `20261212T185737Z-ddfaed`, pipeline `783096c`, format 1. Report 2026-12-12T18:57:52Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -29,13 +29,13 @@ Build `20261125T165624Z-95c149`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 115 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 9 lines |
-| 14 | Validated | ⚠️ | 1 advanced+ runs never over 15 deg; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | 1 advanced+ runs never over 15 deg; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
 | 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 4% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM) |
 | 16 | Place names | ✅ | GNIS CO; 1331 peaks, 154 town labels |
 | 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them) |
 | 18 | Landmark | ❌ | none (optional: resorts/copper-mountain/landmarks.json) |
-| 19 | Compare spots against photos | ➖ | no SnowboardAnywhere checkout at /home/runner/work/MapPacker-SnowboardAnywhere/SnowboardAnywhere (--game-repo or SBA_GAME_REPO) |
+| 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/copper-mountain/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 3550 m measured; canopy.grow_ndvi 0.155; canopy.leaf_ndvi 0.4074; canopy.veg_ndvi 0.3; rock.bare_ndvi 0.3; rock.dark 53.6667; rock.grey_sat 0.2; rock.ndvi 0.1939; treeline 3550 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Copper Mountain (Colorado); table below) |
 
@@ -48,11 +48,11 @@ Build `20261125T165624Z-95c149`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | Rock share | 1.2% | 1.1% |
 | Canopy share | 56% | 66% |
 | Canopy on run centre lines | 4.8% | 3.7% |
-| Groomed share | 0.2% |  |
+| Groomed share | 0.3% |  |
 | Crowns per km within 5 m of lift lines | 6.2 |  |
 | Stems per km within 5 m of lift lines | 0.0 |  |
 | Runs with a grooming record | 0% |  |
-| Runs groomed in OSM | 2% |  |
+| Runs groomed in OSM | 3% |  |
 | Green and blue run length groomed | 4% |  |
 | Groomed mask on groomed run centre lines | 100% |  |
 | Far ring crowns | 661,825 |  |
@@ -78,8 +78,8 @@ Build `20261125T165624Z-95c149`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
 | 2900 | 2.59 | 3,519 | 24,882 | 10,974 |
-| 3000 | 5.55 | 18,928 | 178,945 | 35,679 |
-| 3100 | 9.46 | 38,780 | 351,149 | 41,238 |
+| 3000 | 5.55 | 18,928 | 178,944 | 35,678 |
+| 3100 | 9.46 | 38,780 | 351,141 | 41,237 |
 | 3200 | 8.42 | 39,068 | 332,466 | 44,139 |
 | 3300 | 6.92 | 34,006 | 280,975 | 45,526 |
 | 3400 | 6.79 | 29,451 | 229,587 | 38,148 |
@@ -89,20 +89,35 @@ Build `20261125T165624Z-95c149`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | 3800 | 0.68 | 0 | 0 | 0 |
 | 3900 | 0.25 | 6 | 0 | 24 |
 
+## Compare spots: trees per hectare within 100 m
+
+| Spot | Trees per ha |
+|---|---:|
+| base-of-american-flyer | 14 |
+| base-of-pitchfork | 81 |
+| base-of-woodward-express | 205 |
+| copper-mountain | 0 |
+| jacque-peak | 1 |
+| top-of-blackjack | 1 |
+| top-of-excelerator | 3 |
+| top-of-mountain-chief | 0 |
+| top-of-storm-king | 0 |
+| top-of-three-bears | 0 |
+
 ## Layers
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 224 | 56.7 | 2026-11-25 |
-| mid heights | yes | 25 | 11.6 | 2026-11-25 |
-| far heights | yes | 16 | 2.8 | 2026-11-25 |
-| mask | yes | 56 | 3.7 | 2026-11-25 |
-| AO | yes | 56 | 3.9 | 2026-11-25 |
-| piste directions | yes | 56 | 0.0 | 2026-11-25 |
-| moguls | yes | 56 | 0.4 | 2026-11-25 |
-| cover | yes | 4 | 13.0 | 2026-11-25 |
-| trees (crowns) | yes | 56 | 4.4 | 2026-11-25 |
-| stands (stems) | yes | 55 | 7.0 | 2026-11-25 |
-| far tree ring | yes | 258 | 15.9 | 2026-11-25 |
-| shrubs | yes | 56 | 0.5 | 2026-11-25 |
-| rocks | yes | 55 | 0.3 | 2026-11-25 |
+| fine heights | yes | 224 | 56.7 | 2026-12-12 |
+| mid heights | yes | 25 | 11.6 | 2026-12-12 |
+| far heights | yes | 16 | 2.8 | 2026-12-12 |
+| mask | yes | 56 | 3.7 | 2026-12-12 |
+| AO | yes | 56 | 3.9 | 2026-12-12 |
+| piste directions | yes | 56 | 0.0 | 2026-12-12 |
+| moguls | yes | 56 | 0.4 | 2026-12-12 |
+| cover | yes | 4 | 13.0 | 2026-12-12 |
+| trees (crowns) | yes | 56 | 4.4 | 2026-12-12 |
+| stands (stems) | yes | 55 | 7.0 | 2026-12-12 |
+| far tree ring | yes | 258 | 15.9 | 2026-12-12 |
+| shrubs | yes | 56 | 0.5 | 2026-12-12 |
+| rocks | yes | 55 | 0.3 | 2026-12-12 |

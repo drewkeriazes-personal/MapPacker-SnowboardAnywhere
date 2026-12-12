@@ -1,6 +1,6 @@
 # Pack report: Keystone (`keystone`)
 
-Build `20261125T170004Z-b6cb8f`, pipeline `fe446d9`, format 1. Report 2026-11-25T17:00:20Z by `pipeline/pack_report.py`.
+Build `20261212T185835Z-f40058`, pipeline `783096c`, format 1. Report 2026-12-12T18:58:59Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -29,13 +29,13 @@ Build `20261125T170004Z-b6cb8f`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 125 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 9 lines |
-| 14 | Validated | ⚠️ | 7 advanced+ runs never over 15 deg; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | 7 advanced+ runs never over 15 deg; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
 | 15 | Grooming history | ✅ | 38% of runs with a grooming record, 24 reports in raw; 86% of the green and blue run length groomed |
 | 16 | Place names | ✅ | GNIS CO; 1326 peaks, 202 town labels |
 | 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them) |
 | 18 | Landmark | ❌ | none (optional: resorts/keystone/landmarks.json) |
-| 19 | Compare spots against photos | ➖ | no SnowboardAnywhere checkout at /home/runner/work/MapPacker-SnowboardAnywhere/SnowboardAnywhere (--game-repo or SBA_GAME_REPO) |
+| 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/keystone/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 3575 m measured; canopy.grow_ndvi 0.1067; canopy.leaf_ndvi 0.3659; canopy.veg_ndvi 0.2582; rock.bare_ndvi 0.2582; rock.dark 60.0; rock.grey_sat 0.2; rock.ndvi 0.1315; treeline 3575 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Keystone Resort; table below) |
 
@@ -88,20 +88,35 @@ Build `20261125T170004Z-b6cb8f`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | 3600 | 5.49 | 1,487 | 5,054 | 1,192 |
 | 3700 | 2.76 | 38 | 6 | 16 |
 
+## Compare spots: trees per hectare within 100 m
+
+| Spot | Trees per ha |
+|---|---:|
+| base-of-peru-express | 65 |
+| base-of-river-run-gondola | 91 |
+| base-of-santiago-express | 124 |
+| bear-mountain | 1 |
+| independence-mountain | 0 |
+| top-of-a-51 | 79 |
+| top-of-bergman-express | 0 |
+| top-of-outback-express | 48 |
+| top-of-river-run-gondola | 39 |
+| top-of-wayback | 256 |
+
 ## Layers
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 300 | 75.6 | 2026-11-25 |
-| mid heights | yes | 25 | 11.7 | 2026-11-25 |
-| far heights | yes | 16 | 2.7 | 2026-11-25 |
-| mask | yes | 80 | 5.3 | 2026-11-25 |
-| AO | yes | 80 | 4.8 | 2026-11-25 |
-| piste directions | yes | 80 | 0.2 | 2026-11-25 |
-| moguls | yes | 80 | 0.2 | 2026-11-25 |
-| cover | yes | 4 | 15.6 | 2026-11-25 |
-| trees (crowns) | yes | 80 | 7.1 | 2026-11-25 |
-| stands (stems) | yes | 78 | 10.4 | 2026-11-25 |
-| far tree ring | yes | 280 | 22.4 | 2026-11-25 |
-| shrubs | yes | 79 | 0.3 | 2026-11-25 |
-| rocks | yes | 77 | 0.3 | 2026-11-25 |
+| fine heights | yes | 300 | 75.6 | 2026-12-12 |
+| mid heights | yes | 25 | 11.7 | 2026-12-12 |
+| far heights | yes | 16 | 2.7 | 2026-12-12 |
+| mask | yes | 80 | 5.3 | 2026-12-12 |
+| AO | yes | 80 | 4.8 | 2026-12-12 |
+| piste directions | yes | 80 | 0.2 | 2026-12-12 |
+| moguls | yes | 80 | 0.2 | 2026-12-12 |
+| cover | yes | 4 | 15.6 | 2026-12-12 |
+| trees (crowns) | yes | 80 | 7.1 | 2026-12-12 |
+| stands (stems) | yes | 78 | 10.4 | 2026-12-12 |
+| far tree ring | yes | 280 | 22.4 | 2026-12-12 |
+| shrubs | yes | 79 | 0.3 | 2026-12-12 |
+| rocks | yes | 77 | 0.3 | 2026-12-12 |

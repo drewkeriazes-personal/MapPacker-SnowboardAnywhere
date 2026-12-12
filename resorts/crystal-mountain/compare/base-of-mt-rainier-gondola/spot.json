@@ -1,0 +1,38 @@
+{
+  "name": "Base of Mt. Rainier Gondola",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-mt-rainier-gondola/<view> --add",
+  "latlon": [
+    46.9346832,
+    -121.4745523
+  ],
+  "maps": "https://www.google.com/maps/@46.9346832,-121.4745523,17z",
+  "game": {
+    "x": 1013,
+    "y": 235
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 272.9,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1013.4,
+      "y": 235.1,
+      "h": 271.8,
+      "game": "http://localhost:5173/?pack=crystal-mountain&x=1013.4&y=235.1&h=271.8&pitch=6.0&fov=75.0&cam=eye&spot=base-of-mt-rainier-gondola/up"
+    },
+    {
+      "id": "across",
+      "heading": 2.9,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1013.4,
+      "y": 235.1,
+      "h": 1.8,
+      "game": "http://localhost:5173/?pack=crystal-mountain&x=1013.4&y=235.1&h=1.8&pitch=0.0&fov=75.0&cam=eye&spot=base-of-mt-rainier-gondola/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

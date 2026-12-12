@@ -1,0 +1,38 @@
+{
+  "name": "Base of Ram Quad",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-ram-quad/<view> --add",
+  "latlon": [
+    41.2833915,
+    -81.5507245
+  ],
+  "maps": "https://www.google.com/maps/@41.2833915,-81.5507245,17z",
+  "game": {
+    "x": 732,
+    "y": 1013
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 240.3,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 732.1,
+      "y": 1013.2,
+      "h": 240.7,
+      "game": "http://localhost:5173/?pack=boston-mills&x=732.1&y=1013.2&h=240.7&pitch=6.0&fov=75.0&cam=eye&spot=base-of-ram-quad/up"
+    },
+    {
+      "id": "across",
+      "heading": 330.3,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 732.1,
+      "y": 1013.2,
+      "h": 330.7,
+      "game": "http://localhost:5173/?pack=boston-mills&x=732.1&y=1013.2&h=330.7&pitch=0.0&fov=75.0&cam=eye&spot=base-of-ram-quad/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

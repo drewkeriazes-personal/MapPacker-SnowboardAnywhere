@@ -1,0 +1,38 @@
+{
+  "name": "Top of Mountain Dew Hoist",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-mountain-dew-hoist/<view> --add",
+  "latlon": [
+    47.3915967,
+    -88.0141596
+  ],
+  "maps": "https://www.google.com/maps/@47.3915967,-88.0141596,17z",
+  "game": {
+    "x": -287,
+    "y": 181
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 222.9,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -286.6,
+      "y": 180.9,
+      "h": 223.6,
+      "game": "http://localhost:5173/?pack=mount-bohemia&x=-286.6&y=180.9&h=223.6&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-mountain-dew-hoist/down"
+    },
+    {
+      "id": "across",
+      "heading": 312.9,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -286.6,
+      "y": 180.9,
+      "h": 313.6,
+      "game": "http://localhost:5173/?pack=mount-bohemia&x=-286.6&y=180.9&h=313.6&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-mountain-dew-hoist/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

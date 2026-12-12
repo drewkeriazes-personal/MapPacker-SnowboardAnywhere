@@ -1,0 +1,38 @@
+{
+  "name": "Little Killington",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot little-killington/<view> --add",
+  "latlon": [
+    43.5917354,
+    -72.8251023
+  ],
+  "maps": "https://www.google.com/maps/@43.5917354,-72.8251023,17z",
+  "game": {
+    "x": -3086,
+    "y": -2222
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 44.3,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -3086.1,
+      "y": -2222.5,
+      "h": 42.8,
+      "game": "http://localhost:5173/?pack=killington&x=-3086.1&y=-2222.5&h=42.8&pitch=-6.0&fov=75.0&cam=eye&spot=little-killington/resort"
+    },
+    {
+      "id": "away",
+      "heading": 224.3,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -3086.1,
+      "y": -2222.5,
+      "h": 222.8,
+      "game": "http://localhost:5173/?pack=killington&x=-3086.1&y=-2222.5&h=222.8&pitch=-3.0&fov=75.0&cam=eye&spot=little-killington/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

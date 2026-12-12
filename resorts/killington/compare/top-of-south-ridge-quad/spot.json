@@ -1,0 +1,38 @@
+{
+  "name": "Top of South Ridge Quad",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-south-ridge-quad/<view> --add",
+  "latlon": [
+    43.6052896,
+    -72.8138159
+  ],
+  "maps": "https://www.google.com/maps/@43.6052896,-72.8138159,17z",
+  "game": {
+    "x": -2215,
+    "y": -693
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 115.5,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -2214.7,
+      "y": -693.2,
+      "h": 114.0,
+      "game": "http://localhost:5173/?pack=killington&x=-2214.7&y=-693.2&h=114.0&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-south-ridge-quad/down"
+    },
+    {
+      "id": "across",
+      "heading": 25.5,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -2214.7,
+      "y": -693.2,
+      "h": 24.0,
+      "game": "http://localhost:5173/?pack=killington&x=-2214.7&y=-693.2&h=24.0&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-south-ridge-quad/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
