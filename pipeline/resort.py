@@ -28,7 +28,7 @@ TNM Access, the 3DEP elevation index (lidar work units), usgs.entwine.io, the EP
 Geofabrik and the Internet Archive. The big index files are cached in `<raw root>/_index/` (`--cache`, `SBA_INDEX_DIR`)
 and re-downloaded after 30 days or with `--refresh`. Pure helpers, tested offline in tests/test_resort_plan.py.
 """
-import argparse, copy, contextlib, copy, csv, datetime, difflib, io, json, math, os, re, subprocess, sys, tempfile, unicodedata
+import argparse, collections, copy, contextlib, copy, csv, datetime, difflib, io, json, math, os, re, subprocess, sys, tempfile, unicodedata
 import urllib.error, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -90,8 +90,13 @@ def norm(s):
 
 
 def short_name(name):
-    """the name without "Ski Resort", "Resort" and the like: "Big Sky Resort" -> "Big Sky" """
+    """the name without a trailing "(...)" and "Ski Resort", "Resort" and the like: "Big Sky Resort" -> "Big Sky",
+    "Beaver Creek Resort (Arrowhead Mountain)" -> "Beaver Creek". The parenthesis stays when nothing before it has a
+    letter or digit: OpenSkiData puts the Latin form of a Cyrillic name there ("Уязы-Тау (Uyazy-Tau)")."""
     n = (name or "").strip()
+    m = re.fullmatch(r"(.*\S)\s*\([^()]*\)", n)
+    if m and norm(m.group(1)):
+        n = m.group(1)
     for suf in SUFFIXES:
         if norm(n).endswith(" " + suf):
             words = n.split()
@@ -100,8 +105,9 @@ def short_name(name):
     return n
 
 
-def slugify(name):
-    return "-".join(norm(short_name(name)).split())
+def slugify(name, short=True):
+    """the slug of the short name, or of the whole name with `short=False`"""
+    return "-".join(norm(short_name(name) if short else name).split())
 
 
 def search(features, query):
@@ -485,32 +491,103 @@ def sold_with(features, hits):
     return out
 
 
+def buildable(props):
+    """build-pack can build the area: an id its `osm_id` input takes, and runs or lifts to put in a pack"""
+    return bool(build_source(props)) and sum(counts(props)) > 0
+
+
+def configs(resorts_dir=None):
+    """(slug, config) of every resorts/<slug>/<slug>.json, by slug"""
+    root = resorts_dir or paths.RESORTS
+    for slug in sorted(os.listdir(root)) if os.path.isdir(root) else []:
+        if os.path.isfile(paths.config_path(slug, resorts_dir)):
+            yield slug, load_json(paths.config_path(slug, resorts_dir))
+
+
+def area_slugs(features, resorts_dir=None):
+    """FEAT-289: {OpenSkiData id: slug} of every buildable ski area, so a slug names one ski area and Build it on
+    one area never rebuilds another's config. An area a config claims gets that config's slug: its
+    `openskidata.ids[0]` and the OpenSkiData twins of it in `ids` (same slug: Atzmännig's way and relation), else
+    the area of its `osm_ski_area_way` (the hand configs), else, as before, every area whose slug is the config's
+    (breckenridge). A sold-with neighbour in `ids` (Brandywine) is not claimed: build-pack builds it alone. Each
+    other area takes the first of these that no other area left wants and nobody holds: its slug, the slug of its
+    whole name (a twin keeps its "(...)" or "Ski Area"), plus its ISO 3166-2 subdivision (pine-crest-co), plus its
+    build source (pine-crest-way-11; the source alone for a name with no Latin letter or digit)."""
+    areas = {}
+    for f in features:
+        p = f.get("properties") or {}
+        if p.get("type") == "skiArea" and p.get("name") and buildable(p):
+            areas[p["id"]] = p
+    claims, held = {}, set()
+    for slug, cfg in configs(resorts_dir):
+        ids, way = (cfg.get("openskidata") or {}).get("ids") or [], cfg.get("osm_ski_area_way")
+        if ids:
+            first = areas.get(ids[0])
+            mine = [i for i in ids if first and i in areas and slugify(areas[i]["name"]) == slugify(first["name"])]
+        elif way:
+            mine = [i for i, p in areas.items() if osm_way(p) == way]
+        else:
+            mine = [i for i, p in areas.items() if slugify(p["name"]) == slug]
+        if ids or way:
+            held.add(slug)                    # even when its area left the index: no other area gets the slug
+        for i in mine:
+            claims.setdefault(i, []).append(slug)
+    out = {}
+    for i, slugs in claims.items():           # boston-mills and ohio-hills both start with Boston Mills
+        own = (slugify(areas[i]["name"]), slugify(areas[i]["name"], short=False))
+        out[i] = next((s for s in slugs if s in own), slugs[0])
+    held |= set(out.values())
+
+    def tries(p):
+        base, sub = slugify(p["name"]), slugify((place(p)[1] or "").partition("-")[2])
+        src = build_source(p).replace("/", "-")
+        return [base, slugify(p["name"], short=False), f"{base}-{sub}" if base and sub else "",
+                f"{base}-{src}" if base else src]
+    pending = [i for i in areas if i not in out]
+    for level in range(4):
+        want = {i: tries(areas[i])[level] for i in pending}
+        wanted = collections.Counter(want.values())
+        for i, s in want.items():
+            if s and wanted[s] == 1 and s not in held:
+                out[i] = s
+                held.add(s)
+        pending = [i for i in pending if i not in out]
+    for i in pending:                         # another area is named like this one's build source
+        out[i] = f"{tries(areas[i])[3]}-{i[:8]}"
+    return out
+
+
+def config_named(name, resorts_dir=None):
+    """the slug of the one config whose name or OpenSkiData names is `name`, else None"""
+    hits = [slug for slug, cfg in configs(resorts_dir)
+            if norm(name) in {norm(n) for n in [cfg.get("name")] + ((cfg.get("openskidata") or {}).get("names") or [])}]
+    return hits[0] if len(hits) == 1 else None
+
+
 def search_result(features, query, limit=SEARCH_LIMIT, resorts_dir=None):
     """the object `resort.py search --json` prints: {"query", "matches", "skipped", "closest"}. Matches with lifts
     first, then by match quality. `osm_id` is the id build-pack takes (build_source: the OSM way or relation, else
     the Skimap.org id, FEAT-286). An area build-pack cannot build (no such id, or no runs and no lifts in
     OpenSkiData, so nothing to put in a pack) is left out and counted in "skipped"; "closest" (names) only when
-    nothing matched. Pure apart from looking for resorts/<slug>/."""
+    nothing matched. Pure apart from reading resorts/ (area_slugs)."""
     hits = search(features, query)
     found = [(f, None) for f in hits] + sold_with(features, hits)
+    slugs = area_slugs(features, resorts_dir) if found else {}
 
     def row(f, ref):
         p = f["properties"]
         runs, lifts = counts(p)
         region, _, cc = place(p)
         b = bounds(geom_points(f["geometry"]))
-        slug = slugify(p["name"])
+        slug = slugs.get(p["id"]) or slugify(p["name"])
         return {"openskidata_id": p["id"], "osm_id": build_source(p), "name": p["name"], "region": region,
                 "country": cc, "lat": round((b[1] + b[3]) / 2, 6), "lon": round((b[0] + b[2]) / 2, 6),
                 "runs": runs, "lifts": lifts, "status": p.get("status"), "slug": slug,
                 "configured": bool(slug) and os.path.isdir(paths.resort_dir(slug, resorts_dir)),
                 "sold_with": ref["properties"]["name"] if ref else None}
 
-    rows = [row(f, ref) for f, ref in found]
-    def buildable(r):
-        return bool(r["osm_id"]) and r["runs"] + r["lifts"] > 0
-    skipped = sum(1 for r in rows if not buildable(r))
-    rows = [r for r in rows if buildable(r)]
+    rows = [row(f, ref) for f, ref in found if buildable(f["properties"])]
+    skipped = len(found) - len(rows)
     rows.sort(key=lambda r: (r["lifts"] == 0, r["sold_with"] is not None, -match_quality(query, r["name"]),
                              r["name"], r["openskidata_id"]))
     return {"query": query, "matches": rows[:max(0, limit)], "skipped": skipped,
@@ -1415,13 +1492,15 @@ def ask(prompt):
     return input(prompt)
 
 
-def earlier_choice(st, r, a):
+def earlier_choice(st, r, a, slugs):
     """BUG-103: (id, with ids, alone) from the config an earlier run wrote for one of these ski areas, so a rerun
-    of add (the second add_resort.cmd run, after the plan) goes on without asking again; None when there is none"""
+    of add (the second add_resort.cmd run, after the plan) goes on without asking again; None when there is none.
+    `slugs` is area_slugs()."""
     mains = [r["main"]] if st == "neighbours" else r["matches"]
     found = []
     for f in mains:
-        path = paths.config_path(a.slug or slugify(f["properties"]["name"]), a.resorts_dir)
+        p = f["properties"]
+        path = paths.config_path(a.slug or slugs.get(p["id"]) or slugify(p["name"]), a.resorts_dir)
         ids = (load_json(path).get("openskidata") or {}).get("ids") if os.path.isfile(path) else None
         if ids and ids[0] == f["properties"]["id"]:
             found.append((ids[0], ids[1:], True, path))
@@ -1454,6 +1533,7 @@ def resolve_and_write(a, hosts, keep_planned=False):
     again instead of asking. Several matches or unanswered neighbours ask at a console, else stop with the flags
     to pass."""
     feats = load_json(hosts.index("ski_areas.geojson"))["features"]
+    slugs = area_slugs(feats, a.resorts_dir)
     pick_id, with_, alone = a.id, list(a.with_ or ()), a.alone
     osm = getattr(a, "osm", None)
     if osm:                                   # FEAT-245: the area the game picked, so no "which one" question
@@ -1472,7 +1552,7 @@ def resolve_and_write(a, hosts, keep_planned=False):
                         pick_id=pick_id, with_=with_, alone=alone)
         if st not in ("many", "neighbours"):
             break
-        prev = earlier_choice(st, r, a) if keep_planned and not (pick_id or with_ or alone) else None
+        prev = earlier_choice(st, r, a, slugs) if keep_planned and not (pick_id or with_ or alone) else None
         if prev:
             pick_id, with_, alone, path = prev
             print(f"taking the ski areas and neighbours from {path} (--force resolve asks again)")
@@ -1513,7 +1593,7 @@ def resolve_and_write(a, hosts, keep_planned=False):
               " or --alone to leave their runs and lifts out.")
         return 3, None
     stub = r
-    slug = a.slug or stub["slug"]
+    slug = a.slug or slugs.get(stub["openskidata"]["ids"][0]) or stub["slug"]
     stub["slug"] = slug
     path = paths.config_path(slug, a.resorts_dir)
     if os.path.isfile(path):
@@ -1669,7 +1749,7 @@ def cmd_add(a, hosts, publish=None, br=None):
     a.engine = list(dict.fromkeys(getattr(a, "engine", None) or []))   # --engine alone asks for the ride too
     todo = [s for s in ADD_STAGES[first:last + 1] if s != "ride" or getattr(a, "ride", False) or a.engine]
     forced = set(getattr(a, "force_list", None) or [])
-    slug = a.slug or slugify(a.name)
+    slug = a.slug or config_named(a.name, a.resorts_dir) or slugify(a.name)   # resolve, when it runs, decides
 
     def head(stage, what):
         print(f"\n== {stage}: {what}", flush=True)

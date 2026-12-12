@@ -17,7 +17,7 @@ import build_pack_ci  # noqa: E402
 
 
 def area(i, name, lon, lat, lifts=1, runs=2, site=None, region="Ohio", cc="US", osm="way/1", status="operating",
-         skimap=7, point=False):
+         skimap=7, point=False, iso="XX"):
     d = 0.003
     return {"type": "Feature",
             "geometry": {"type": "Point", "coordinates": [lon, lat]} if point else
@@ -28,7 +28,8 @@ def area(i, name, lon, lat, lifts=1, runs=2, site=None, region="Ohio", cc="US", 
                 "sources": ([{"type": "openstreetmap", "id": osm}] if osm else [])
                            + ([{"type": "skimap.org", "id": skimap}] if skimap else []),
                 "websites": [site] if site else [],
-                "places": [{"iso3166_2": f"{cc}-XX", "iso3166_1Alpha2": cc, "localized": {"en": {"region": region}}}],
+                "places": [{"iso3166_2": f"{cc}-{iso}", "iso3166_1Alpha2": cc,
+                            "localized": {"en": {"region": region}}}],
                 "statistics": {"lifts": {"byType": {"chair_lift": {"count": lifts}}} if lifts else {"byType": {}},
                                "runs": {"byActivity": {"downhill": {"byDifficulty": {"easy": {"count": runs}}}}}}}}
 
@@ -44,8 +45,8 @@ FEATS = [
     area("bcn", "Beaver Creek Nordic Ski Area", -108.7, 42.55, lifts=0, runs=8, region="Wyoming", osm="way/666180090"),
     area("ghost", "Beaver Creek Ghost", -100.0, 40.0, lifts=0, runs=0, osm=None, skimap=None),   # nothing to build by
     area("bn", "Boston Nordic", -81.575, 41.262, lifts=0, runs=3, osm="relation/55"),
-    area("pc1", "Pine Crest", -105.0, 40.0, lifts=3, region="Colorado", osm="way/11"),
-    area("pc2", "Pine Crest", -89.0, 45.0, lifts=2, region="Wisconsin", osm="relation/22"),
+    area("pc1", "Pine Crest", -105.0, 40.0, lifts=3, region="Colorado", osm="way/11", iso="CO"),
+    area("pc2", "Pine Crest", -89.0, 45.0, lifts=2, region="Wisconsin", osm="relation/22", iso="WI"),
     area("far", "Far Away", -81.0, 41.9, lifts=2, site="https://www.bmbw.com/", osm="way/33"),   # same site, 70 km
     {"type": "Feature", "geometry": {"type": "Point", "coordinates": [0, 0]},
      "properties": {"id": "run", "name": "Boston Run", "type": "run"}},
@@ -113,7 +114,7 @@ def test_two_areas_of_one_name_are_both_listed_told_apart_by_region(index, capsy
     r = json.loads(run(index, capsys, "Pine Crest", "--json")[1])
     assert [(m["openskidata_id"], m["region"], m["osm_id"]) for m in r["matches"]] == \
         [("pc1", "Colorado", "way/11"), ("pc2", "Wisconsin", "relation/22")]   # same name, same quality: by id
-    assert {m["slug"] for m in r["matches"]} == {"pine-crest"}
+    assert [m["slug"] for m in r["matches"]] == ["pine-crest-co", "pine-crest-wi"]   # FEAT-289: one area per slug
 
 
 def test_no_hit_gives_the_closest_names(index, capsys):
@@ -166,7 +167,7 @@ def test_the_download_message_goes_to_stderr(index, capsys, tmp_path, monkeypatc
         def __exit__(self, *a):
             return False
     monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: Resp())
-    code = R.main(["--cache", str(tmp_path / "fresh"), "search", "boston", "--json"])
+    code = R.main(["--cache", str(tmp_path / "fresh"), "--resorts-dir", str(index[1]), "search", "boston", "--json"])
     out, err = capsys.readouterr()
     assert code == 0 and "downloading" in err and json.loads(out)["matches"][0]["slug"] == "boston-mills"
 
@@ -181,11 +182,14 @@ def test_osm_source_prefers_a_way():
 
 
 def test_a_skimap_only_area_is_listed_with_an_id_build_pack_takes(index, capsys):
-    """FEAT-286: "beaver creek" lists Beaver Creek (no OSM outline) by its Skimap.org id; only the area with no
-    runs and no lifts is skipped"""
+    """FEAT-286: "beaver creek" lists Beaver Creek (no OSM outline) by its Skimap.org id. FEAT-289: its short name
+    is "Beaver Creek", so it is the exact match and search lists it alone (only the best class), with a short slug"""
     r = json.loads(run(index, capsys, "beaver creek", "--json")[1])
-    assert [(m["openskidata_id"], m["osm_id"]) for m in r["matches"]] ==         [("bc", "skimap/497"), ("bcn", "way/666180090")]                   # lifts first
-    assert r["skipped"] == 1                                               # Beaver Creek Ghost
+    assert [(m["openskidata_id"], m["osm_id"], m["slug"]) for m in r["matches"]] == \
+        [("bc", "skimap/497", "beaver-creek")]
+    assert r["skipped"] == 0
+    r = json.loads(run(index, capsys, "beaver", "--json")[1])               # the Nordic area and the ghost still match
+    assert [m["openskidata_id"] for m in r["matches"]] == ["bc", "bcn"] and r["skipped"] == 1
     bc = r["matches"][0]
     got = build_pack_ci.check_inputs(bc["name"], bc["osm_id"], bc["slug"], "uid123", resorts_dir=str(index[1]))
     assert got["mode"] == "new" and got["osm_id"] == "skimap/497"
@@ -197,3 +201,76 @@ def test_build_source_falls_back_to_the_skimap_id():
     assert R.build_source({"sources": [{"type": "skimap.org", "id": 3}, {"type": "openstreetmap", "id": "way/9"}]})         == "way/9"                                                         # OSM first, as before
     assert R.build_source({"sources": [{"type": "skimap.org", "id": "x"}]}) is None
     assert R.build_source({}) is None
+
+
+# ------------------------------------------------------------------------------------------------ FEAT-289: slugs
+
+def cfg(resorts, slug, **c):
+    (resorts / slug).mkdir()
+    (resorts / slug / f"{slug}.json").write_text(json.dumps(c), encoding="utf-8")
+
+
+def slugs(feats, resorts):
+    return R.area_slugs(feats, str(resorts))
+
+
+def test_beaver_creek_gets_a_short_slug_and_name(index, capsys):
+    """done-when 1, on an index with no Beaver Creek config"""
+    r = json.loads(run(index, capsys, "--json", "--", "beaver creek")[1])
+    assert r["matches"][0]["slug"] == "beaver-creek" and not r["matches"][0]["configured"]
+    assert R.short_name(r["matches"][0]["name"]) == "Beaver Creek"
+
+
+def test_twins_take_the_full_name_then_the_region_then_the_build_source(tmp_path):
+    got = slugs([area("s1", "San Isidro (Sector Riopinos)", 0, 0, osm="way/1"),
+                 area("s2", "San Isidro (Sector Saliencias)", 0, 0, osm="way/2"),
+                 area("h1", "Hill Ski Area", 0, 0, osm="way/3", iso="CO"),
+                 area("h2", "Hill", 0, 0, osm="way/4", iso="CO"),
+                 area("h3", "Hill", 0, 0, osm="relation/5", iso="WI"),
+                 area("c1", "Crest", 0, 0, osm="way/6", iso="CO"),
+                 area("c2", "Crest", 0, 0, osm="relation/7", iso="CO"),
+                 area("u", "Уязы-Тау (Uyazy-Tau)", 0, 0, osm="way/8"),      # the parenthesis is the only Latin
+                 area("k", "Казань", 0, 0, osm="way/9"),                     # no Latin at all
+                 area("dead", "Hill", 0, 0, lifts=0, runs=0, osm="way/10")], tmp_path)   # not buildable: no slug
+    assert got == {"s1": "san-isidro-sector-riopinos", "s2": "san-isidro-sector-saliencias",
+                   "h1": "hill-ski-area", "h2": "hill-co", "h3": "hill-wi",
+                   "c1": "crest-way-6", "c2": "crest-relation-7", "u": "uyazy-tau", "k": "way-9"}
+
+
+def test_a_build_source_slug_another_area_holds_falls_back_to_the_id(tmp_path):
+    got = slugs([area("aaaaaaaa1", "Hill", 0, 0, osm="way/1"), area("b2", "Hill", 0, 0, osm="way/2"),
+                 area("c3", "Hill Way 1", 0, 0, osm="way/3")], tmp_path)
+    assert got == {"aaaaaaaa1": "hill-way-1-aaaaaaaa", "b2": "hill-way-2", "c3": "hill-way-1"}
+
+
+def test_configured_areas_keep_their_config_slug(index, capsys):
+    """done-when 3: the published Beaver Creek, hand configs by their OSM way, an OpenSkiData twin inside one
+    config, two configs of one area, and a config that names no area (as today)"""
+    resorts = index[1]
+    cfg(resorts, "beaver-creek-resort-arrowhead-mountain", openskidata={"ids": ["bc"]})
+    r = json.loads(run(index, capsys, "--json", "--", "beaver creek")[1])
+    assert [(m["slug"], m["configured"]) for m in r["matches"]] == [("beaver-creek-resort-arrowhead-mountain", True)]
+    cfg(resorts, "bigsky", osm_ski_area_way=9)
+    cfg(resorts, "atzmannig", openskidata={"ids": ["a1", "a2"]})
+    cfg(resorts, "boston-mills", openskidata={"ids": ["bm", "bw"]})
+    cfg(resorts, "ohio-hills", openskidata={"ids": ["bm", "bw"]})
+    cfg(resorts, "breckenridge")
+    got = slugs([area("big", "Big Sky Resort", 0, 0, osm="way/9"),
+                 area("a1", "Atzmännig", 0, 0, osm="way/1"), area("a2", "Atzmännig", 0, 0, osm="relation/2"),
+                 area("bm", "Boston Mills Ski Resort", 0, 0, osm="way/3"),
+                 area("bw", "Brandywine Ski Resort", 0, 0, osm="way/4"),     # sold with it, built alone
+                 area("br1", "Breckenridge", 0, 0, osm="way/5"), area("br2", "Breckenridge", 0, 0, osm="way/6")],
+                resorts)
+    assert got == {"big": "bigsky", "a1": "atzmannig", "a2": "atzmannig", "bm": "boston-mills", "bw": "brandywine",
+                   "br1": "breckenridge", "br2": "breckenridge"}
+
+
+def test_another_area_of_a_configured_name_never_gets_its_slug(tmp_path):
+    """the Michigan Crystal Mountain would rebuild the Washington pack; a config whose area left the index still
+    holds its slug"""
+    cfg(tmp_path, "crystal-mountain", openskidata={"ids": ["wa"]})
+    cfg(tmp_path, "vail", openskidata={"ids": ["gone"]})
+    got = slugs([area("wa", "Crystal Mountain", 0, 0, osm="relation/1", iso="WA"),
+                 area("mi", "Crystal Mountain", 0, 0, osm="way/2", iso="MI"),
+                 area("v", "Vail", 0, 0, osm="way/3", iso="CO")], tmp_path)
+    assert got == {"wa": "crystal-mountain", "mi": "crystal-mountain-mi", "v": "vail-co"}
