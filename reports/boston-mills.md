@@ -1,8 +1,8 @@
 # Pack report: Boston Mills / Brandywine (`boston-mills`)
 
-Build `20261125T043223Z-aae491`, pipeline `3a50d0c`, format 1. Report 2026-11-25T04:32:31Z by `pipeline/pack_report.py` (FEAT-175).
+Build `20261212T190043Z-16c981`, pipeline `783096c`, format 1. Report 2026-12-12T19:00:52Z by `pipeline/pack_report.py`.
 
-**Tier: gold** (FEAT-225: the weakest layer's)
+**Tier: gold** (the weakest layer's)
 
 | Layer | Source | Tier |
 |---|---|---|
@@ -10,7 +10,7 @@ Build `20261125T043223Z-aae491`, pipeline `3a50d0c`, format 1. Report 2026-11-25
 | trees | lidar crowns + stands | gold |
 | surface | NAIP | gold |
 
-**Playable**: every DATA-022 MVP line passes.
+**Playable**: every MVP line passes.
 
 | # | Item | | Detail |
 |---|---|---|---|
@@ -24,18 +24,18 @@ Build `20261125T043223Z-aae491`, pipeline `3a50d0c`, format 1. Report 2026-11-25
 | 7 | Trees and shrubs with species | ⚠️ | 0.01 M crowns + 0.03 M stems = 10.0 k per km2 (25% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.54 M crowns in 238 cells |
-| 9 | features.json | ⚠️ | 3 runs without a difficulty; 16 lifts, 20 runs, 84 buildings, 574 roads, 42 water, 68 peaks, 445 labels |
+| 9 | features.json | ⚠️ | 3 runs without a difficulty; 16 lifts, 20 runs, 85 buildings, 586 roads, 42 water, 68 peaks, 445 labels |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on Buttermilk, top of Lift 2 |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 11 runs of 150 m and 30 m drop or more |
 | 13 | Attribution for every data set | ✅ | 10 lines |
-| 14 | Validated | ⚠️ | 3 advanced+ runs never over 15 deg; 24 crowns per km within 5 m of lift lines; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | 3 advanced+ runs never over 15 deg; 24 crowns per km within 5 m of lift lines; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
-| 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 19% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM, FEAT-256) |
+| 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 19% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM) |
 | 16 | Place names | ✅ | GNIS MI, OH, PA, WV; 68 peaks, 445 town labels |
 | 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them) |
 | 18 | Landmark | ❌ | none (optional: resorts/boston-mills/landmarks.json) |
-| 19 | Compare spots against photos | ➖ | no SnowboardAnywhere checkout at /home/runner/work/MapPacker-SnowboardAnywhere/SnowboardAnywhere (--game-repo or SBA_GAME_REPO) |
+| 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/boston-mills/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | no treeline: forested to the top of the box (measured); canopy.grow_ndvi 0.25; canopy.leaf_ndvi 0.45; canopy.veg_ndvi 0.4276; rock.bare_ndvi 0.4276; rock.dark 67.6667; rock.grey_sat 0.1075; rock.ndvi 0.25; Brandywine relocated (turned -25 deg, height shift +3.0 m) |
 | 21 | Published figures | ✅ | 4 figures match (Wikipedia: Boston Mills/Brandywine Ski Resorts; table below) |
 
@@ -44,7 +44,7 @@ Build `20261125T043223Z-aae491`, pipeline `3a50d0c`, format 1. Report 2026-11-25
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 3.8 |  |
-| Trees (crowns + stems) per km2 | 9,956 | 39,201 |
+| Trees (crowns + stems) per km2 | 9,959 | 39,201 |
 | Rock share | 0.1% | 1.1% |
 | Canopy share | 70% | 66% |
 | Canopy on run centre lines | 0.6% | 3.7% |
@@ -75,23 +75,38 @@ Build `20261125T043223Z-aae491`, pipeline `3a50d0c`, format 1. Report 2026-11-25
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
-| 100 | 0.54 | 888 | 3,107 | 7,459 |
-| 200 | 3.26 | 8,446 | 25,392 | 10,391 |
+| 100 | 0.54 | 888 | 3,108 | 7,460 |
+| 200 | 3.26 | 8,446 | 25,405 | 10,395 |
+
+## Compare spots: trees per hectare within 100 m
+
+| Spot | Trees per ha |
+|---|---:|
+| base-of-lift-2 | 31 |
+| base-of-lift-5 | 5 |
+| base-of-ram-quad | 44 |
+| top-of-handle-tow | 4 |
+| top-of-lift-1 | 52 |
+| top-of-lift-2 | 86 |
+| top-of-lift-4-2 | 17 |
+| top-of-lift-4 | 62 |
+| top-of-lift-6 | 53 |
+| top-of-ram-quad | 32 |
 
 ## Layers
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 16 | 3.7 | 2026-11-25 |
-| mid heights | yes | 25 | 9.7 | 2026-11-25 |
-| far heights | yes | 16 | 1.3 | 2026-11-25 |
-| mask | yes | 4 | 0.3 | 2026-11-25 |
-| AO | yes | 4 | 0.3 | 2026-11-25 |
-| piste directions | yes | 4 | 0.0 | 2026-11-25 |
-| moguls | yes | 4 | 0.0 | 2026-11-25 |
-| cover | yes | 4 | 8.7 | 2026-11-25 |
-| trees (crowns) | yes | 4 | 0.2 | 2026-11-25 |
-| stands (stems) | yes | 4 | 0.5 | 2026-11-25 |
-| far tree ring | yes | 238 | 13.0 | 2026-11-25 |
-| shrubs | yes | 3 | 0.0 | 2026-11-25 |
-| rocks | yes | 4 | 0.0 | 2026-11-25 |
+| fine heights | yes | 16 | 3.7 | 2026-12-12 |
+| mid heights | yes | 25 | 9.7 | 2026-12-12 |
+| far heights | yes | 16 | 1.3 | 2026-12-12 |
+| mask | yes | 4 | 0.3 | 2026-12-12 |
+| AO | yes | 4 | 0.3 | 2026-12-12 |
+| piste directions | yes | 4 | 0.0 | 2026-12-12 |
+| moguls | yes | 4 | 0.0 | 2026-12-12 |
+| cover | yes | 4 | 8.7 | 2026-12-12 |
+| trees (crowns) | yes | 4 | 0.2 | 2026-12-12 |
+| stands (stems) | yes | 4 | 0.5 | 2026-12-12 |
+| far tree ring | yes | 238 | 13.0 | 2026-12-12 |
+| shrubs | yes | 3 | 0.0 | 2026-12-12 |
+| rocks | yes | 4 | 0.0 | 2026-12-12 |
