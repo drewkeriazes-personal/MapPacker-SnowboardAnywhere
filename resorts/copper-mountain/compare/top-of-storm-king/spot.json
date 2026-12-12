@@ -1,0 +1,38 @@
+{
+  "name": "Top of Storm King",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-storm-king/<view> --add",
+  "latlon": [
+    39.4719665,
+    -106.1571296
+  ],
+  "maps": "https://www.google.com/maps/@39.4719665,-106.1571296,17z",
+  "game": {
+    "x": 470,
+    "y": -308
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 7.0,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 469.9,
+      "y": -307.7,
+      "h": 7.7,
+      "game": "http://localhost:5173/?pack=copper-mountain&x=469.9&y=-307.7&h=7.7&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-storm-king/down"
+    },
+    {
+      "id": "across",
+      "heading": 277.0,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 469.9,
+      "y": -307.7,
+      "h": 277.7,
+      "game": "http://localhost:5173/?pack=copper-mountain&x=469.9&y=-307.7&h=277.7&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-storm-king/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

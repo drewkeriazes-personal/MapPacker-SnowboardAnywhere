@@ -1,0 +1,38 @@
+{
+  "name": "Copper Mountain",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot copper-mountain/<view> --add",
+  "latlon": [
+    39.4690021,
+    -106.1570851
+  ],
+  "maps": "https://www.google.com/maps/@39.4690021,-106.1570851,17z",
+  "game": {
+    "x": 469,
+    "y": -637
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 344.7,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 469.5,
+      "y": -636.8,
+      "h": 345.4,
+      "game": "http://localhost:5173/?pack=copper-mountain&x=469.5&y=-636.8&h=345.4&pitch=-6.0&fov=75.0&cam=eye&spot=copper-mountain/resort"
+    },
+    {
+      "id": "away",
+      "heading": 164.7,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 469.5,
+      "y": -636.8,
+      "h": 165.4,
+      "game": "http://localhost:5173/?pack=copper-mountain&x=469.5&y=-636.8&h=165.4&pitch=-3.0&fov=75.0&cam=eye&spot=copper-mountain/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

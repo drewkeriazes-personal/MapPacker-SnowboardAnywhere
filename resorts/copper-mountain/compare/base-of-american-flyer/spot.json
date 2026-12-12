@@ -1,0 +1,38 @@
+{
+  "name": "Base of American Flyer",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-american-flyer/<view> --add",
+  "latlon": [
+    39.4995285,
+    -106.1568234
+  ],
+  "maps": "https://www.google.com/maps/@39.4995285,-106.1568234,17z",
+  "game": {
+    "x": 535,
+    "y": 2751
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 202.8,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 535.5,
+      "y": 2750.9,
+      "h": 203.6,
+      "game": "http://localhost:5173/?pack=copper-mountain&x=535.5&y=2750.9&h=203.6&pitch=6.0&fov=75.0&cam=eye&spot=base-of-american-flyer/up"
+    },
+    {
+      "id": "across",
+      "heading": 292.8,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 535.5,
+      "y": 2750.9,
+      "h": 293.6,
+      "game": "http://localhost:5173/?pack=copper-mountain&x=535.5&y=2750.9&h=293.6&pitch=0.0&fov=75.0&cam=eye&spot=base-of-american-flyer/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
