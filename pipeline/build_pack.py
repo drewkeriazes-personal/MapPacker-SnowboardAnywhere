@@ -38,6 +38,7 @@ import widths
 import tiers
 import tier_sources as ts
 from lift_towers import AERIAL, SPACING, spaced_towers
+import terminals as term
 from contract import SHARED
 from species import evt_luts
 
@@ -874,6 +875,7 @@ else:
 # lifts: aerialway ways + pylon/station nodes
 nodes_by_id = {el["id"]: el for el in ski["elements"] if el.get("type") == "node"}
 lifts = []
+lift_lines, lift_classes = {}, {}   # FEAT-519: the way's points and the terminal class, by osmId
 for el in ski["elements"]:
     if el.get("type") != "way":
         continue
@@ -898,6 +900,8 @@ for el in ski["elements"]:
         if lift["towers"]:
             lift["towersSpaced"] = True
     lifts.append(lift)
+    lift_lines[el["id"]] = pts
+    lift_classes[el["id"]] = term.lift_class(aw, t, t.get("name"))
 spaced = [l["name"] or str(l["osmId"]) for l in lifts if l.get("towersSpaced")]
 log(f"  lifts {len(lifts)}" + (f"; towers spaced every {SPACING:g} m on {len(spaced)} with no OSM pylons: {', '.join(spaced)}" if spaced else ""))
 
@@ -1011,6 +1015,11 @@ if not labels:      # no Overpass places_far (dropped from the manifest): the Ce
 for l in labels:
     z = height_at(l["x"], l["y"])
     l["z"] = z if math.isfinite(z) else 0.0       # 0: the game samples the ground itself
+# FEAT-519: lift ends to their OSM footprints; those leave `buildings` (the built-up mask below still has them)
+terminals, drawn_buildings = term.match(lifts, lift_lines, lift_classes, buildings, ground,
+                                        term.roof_overrides(cfg.get("terminalRoofs"), lifts, log))
+log(f"  terminals {len(terminals)}: {sum(1 for t in terminals if 'footprint' in t)} on an OSM footprint, "
+    f"the rest sized by lift class")
 log(f"  buildings {len(buildings)} roads {len(roads)} water {len(water)} peaks {len(peaks)} labels {len(labels)}")
 def line_cells(pts):
     """distinct 2 m grid cells along a polyline, as (rows, cols) index arrays, clipped to the grid"""
@@ -1053,7 +1062,7 @@ del gx, gy
 scored = sorted((r for r in runs if r["mogulScore"] > 0), key=lambda r: -r["mogulScore"])
 log(f"  mogul runs: {sum(1 for r in runs if r['mogulScore'] >= 0.3)} of {len(runs)} score 0.3 or more; top: "
     + ", ".join(f"{r['name'] or 'unnamed'} {r['mogulScore']:.2f}" for r in scored[:15]))
-write_features(out, {"lifts": lifts, "runs": runs, "buildings": buildings, "roads": roads, "water": water, "peaks": peaks, "labels": labels})
+write_features(out, {"lifts": lifts, "runs": runs, "buildings": drawn_buildings, "terminals": terminals, "roads": roads, "water": water, "peaks": peaks, "labels": labels})
 Z_MIN, Z_MAX = float(np.nanmin(dem)), float(np.nanmax(dem))
 del dem   # 540 MB; everything from here works on the 2 m grid
 
