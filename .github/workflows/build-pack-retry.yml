@@ -5,7 +5,9 @@
 # The re-run keeps the run's actor (the maintainer who started it; the bot is only the triggering actor), so it
 # passes the PC runner's locks (docs/pc-runner.md).
 # Waits for that run to finish, then 5 minutes after attempt 1 and 15 after attempt 2, and re-runs its failed jobs
-# (`gh run rerun --failed`), unless someone re-ran it by hand meanwhile. A workflow_dispatch: the one event the
+# (`gh run rerun --failed`), unless someone re-ran it by hand meanwhile. The re-run call is retried on no answer or a
+# 5xx (pipeline/retry.json's `gh`, under a minute); one that still fails writes a summary line and a `retry failed` row
+# on the metrics branch and fails this run. A workflow_dispatch: the one event the
 # workflow token may start, and Build pack's own outcome job then judges the new attempt. By hand, rarely needed:
 #   gh workflow run build-pack-retry.yml -f run_id=<Build pack run id> -f attempt=<its latest attempt>
 
@@ -27,7 +29,7 @@ run-name: Retry Build pack run ${{ inputs.run_id }}
 
 permissions:
   actions: write
-  contents: read
+  contents: write          # the metrics branch only, for a re-run that did not start (build_failures.py pushes HEAD:metrics)
 
 jobs:
   retry:
@@ -47,4 +49,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RETRY_RUN_ID: ${{ inputs.run_id }}
           RETRY_ATTEMPT: ${{ inputs.attempt }}
-        run: python tools/ci/build_failures.py retry
+        run: |
+          gh auth setup-git
+          python tools/ci/build_failures.py retry

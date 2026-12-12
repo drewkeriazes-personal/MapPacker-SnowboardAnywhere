@@ -307,3 +307,108 @@ def test_the_summary_counts_the_pc_retry_as_a_re_run_and_a_real_failure():
     assert bf.retry_stats(rows) == (1, 1)
     text = bf.summary_md(rows, {})
     assert "job re-runs: 1 (the PC's free retry: 1); real failures: 1" in text and "| unknown (real) | 1 |" in text
+
+
+# ------------------------------------------------------------------------------------------------ the re-run call
+
+
+def fake_gh(monkeypatch, answers):
+    """subprocess.run for gh: each call takes the next (returncode, stderr); the calls and the sleeps are kept"""
+    calls, slept = [], []
+    it = iter(answers)
+
+    def run(cmd, **kw):
+        calls.append(cmd)
+        code, err = next(it)
+        return subprocess.CompletedProcess(cmd, code, "ok" if not code else "", err)
+    monkeypatch.setattr(bf.subprocess, "run", run)
+    monkeypatch.setattr(bf.time, "sleep", slept.append)
+    return calls, slept
+
+
+FAILED = {"path": ".github/workflows/build-pack.yml", "status": "completed", "conclusion": "failure",
+          "run_attempt": 1, "display_title": "Build pack vail"}
+HTTP_500 = (1, "failed to rerun: HTTP 500 (https://api.github.com/repos/o/r/actions/runs/42/rerun-failed-jobs)")
+
+
+def run_retry(monkeypatch, tmp_path, answers, views=None, save=None):
+    """retry() of run 42 attempt 1 with the shipped re-run call over fake_gh; `views` the run reads, in order, and a
+    read past them fails as gh does"""
+    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary.md"))
+    calls, slept = fake_gh(monkeypatch, answers)
+    views = iter(views or [FAILED] * 4)
+    saved = []
+
+    def view():
+        if (r := next(views, None)) is None:
+            raise RuntimeError("gh api: HTTP 502")
+        return r
+    code = bf.retry("42", 1, sleep=lambda s: None, view=view, save=save or saved.append)
+    summary = tmp_path / "summary.md"
+    return code, calls, slept, saved, summary.read_text(encoding="utf-8") if summary.exists() else ""
+
+
+def test_a_rerun_call_that_fails_twice_with_http_500_then_succeeds_reruns(monkeypatch, tmp_path):
+    code, calls, slept, saved, _ = run_retry(monkeypatch, tmp_path, [HTTP_500, HTTP_500, (0, "")])
+    assert code == 0 and saved == [] and len(calls) == 3
+    assert calls[-1][:4] == ["gh", "run", "rerun", "42"] and len(slept) == 2 and slept[0] < slept[1]
+
+
+def test_a_rerun_call_with_no_answer_is_retried_and_a_4xx_is_not(monkeypatch, tmp_path):
+    code, calls, _, _, _ = run_retry(monkeypatch, tmp_path, [(1, "error connecting to api.github.com"), (0, "")])
+    assert code == 0 and len(calls) == 2
+    code, calls, slept, saved, _ = run_retry(monkeypatch, tmp_path,
+                                             [(1, "failed to rerun: HTTP 403: This workflow run cannot be rerun")])
+    assert code == 1 and len(calls) == 1 and slept == []
+    assert (saved[0]["reason"], saved[0]["transient"], saved[0]["host"]) == ("http-4xx", False, "api.github.com")
+
+
+def test_the_other_gh_calls_still_retry_a_4xx(monkeypatch):
+    """a run's jobs read seconds after they end may lag; only the re-run call treats a 4xx as final"""
+    calls, _ = fake_gh(monkeypatch, [(1, "gh: Not Found (HTTP 404)"), (0, "")])
+    assert bf.gh("api", "x") == "ok" and len(calls) == 2
+
+
+def test_the_gh_retries_wait_under_a_minute():
+    assert bf.inline.worst_wait("gh") < 60 and bf.inline.RULES["gh"]["tries"] >= 3
+
+
+def test_a_rerun_that_still_fails_logs_a_retry_failed_row_and_fails_the_run(monkeypatch, tmp_path, capsys):
+    tries = bf.inline.RULES["gh"]["tries"]
+    code, calls, slept, saved, text = run_retry(monkeypatch, tmp_path, [HTTP_500] * tries)
+    assert code == 1 and len(calls) == tries and len(slept) == tries - 1
+    (row,) = saved
+    assert (row["run_id"], row["pack"], row["attempt"], row["job"], row["outcome"]) == (42, "vail", 1, "retry",
+                                                                                       "retry failed")
+    assert row["reason"] == "http-5xx" and row["transient"] and row["host"] == "api.github.com"
+    assert "### Retry failed" in text and "HTTP 500" in text and "gh run rerun 42 --failed" in text
+    assert "::error::Build pack retry failed" in capsys.readouterr().out
+
+
+def test_a_rerun_call_that_errored_after_github_started_it_is_a_rerun(monkeypatch, tmp_path):
+    started = dict(FAILED, run_attempt=2, status="queued")
+    code, _, _, saved, text = run_retry(monkeypatch, tmp_path, [HTTP_500] * bf.inline.RULES["gh"]["tries"],
+                                        views=[FAILED] * 3 + [started])
+    assert code == 0 and saved == [] and text == ""
+
+
+def test_a_failed_rerun_is_logged_when_the_check_view_fails_or_the_metrics_do(monkeypatch, tmp_path, capsys):
+    n = bf.inline.RULES["gh"]["tries"]
+    code, _, _, saved, _ = run_retry(monkeypatch, tmp_path, [HTTP_500] * n, views=[FAILED] * 3)   # 4th read raises
+    assert code == 1 and len(saved) == 1
+
+    def broken(row):
+        raise RuntimeError("could not push the metrics branch")
+    code, _, _, _, text = run_retry(monkeypatch, tmp_path, [HTTP_500] * n, save=broken)
+    assert code == 1 and "### Retry failed" in text and "::warning::metrics not saved" in capsys.readouterr().out
+
+
+def test_the_summary_does_not_count_a_rerun_that_failed_to_start():
+    rows = [{"run_id": 1, "attempt": 1, "job": "probe", "step": "data hosts", "host": "a.org", "reason": "timeout",
+             "transient": True, "outcome": "retrying"},
+            {"run_id": 1, "attempt": 1, "job": "retry", "step": "re-run the failed jobs", "host": "api.github.com",
+             "reason": "github-api", "transient": True, "outcome": "retry failed"}]
+    assert bf.retry_stats(rows) == (1, 0)
+    text = bf.summary_md(rows, {})
+    assert "job re-runs: 0; re-runs that failed to start: 1;" in text and "| retry / re-run the failed jobs | 1 |" in text
