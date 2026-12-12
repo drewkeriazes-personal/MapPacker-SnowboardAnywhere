@@ -108,8 +108,8 @@ def schema_problems(catalog, repo_dir: str, repo: str) -> list[str]:
             continue
         seen = set()
         for e in entries:
-            out += [f"{label(e, kind)}: {p}" for p in entry_problems(e, kind, repo_dir, repo)]
             key = label(e, kind)
+            out += [f"{key}: {p}" for p in entry_problems(e, kind, repo_dir, repo)]
             if key in seen:
                 out.append(f"{key}: slug: listed twice")
             seen.add(key)
