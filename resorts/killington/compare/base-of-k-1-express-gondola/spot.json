@@ -1,0 +1,38 @@
+{
+  "name": "Base of K-1 Express Gondola",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-k-1-express-gondola/<view> --add",
+  "latlon": [
+    43.6176851,
+    -72.8031295
+  ],
+  "maps": "https://www.google.com/maps/@43.6176851,-72.8031295,17z",
+  "game": {
+    "x": -1389,
+    "y": 706
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 221.1,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1388.7,
+      "y": 706.3,
+      "h": 219.6,
+      "game": "http://localhost:5173/?pack=killington&x=-1388.7&y=706.3&h=219.6&pitch=6.0&fov=75.0&cam=eye&spot=base-of-k-1-express-gondola/up"
+    },
+    {
+      "id": "across",
+      "heading": 311.1,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1388.7,
+      "y": 706.3,
+      "h": 309.6,
+      "game": "http://localhost:5173/?pack=killington&x=-1388.7&y=706.3&h=309.6&pitch=0.0&fov=75.0&cam=eye&spot=base-of-k-1-express-gondola/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

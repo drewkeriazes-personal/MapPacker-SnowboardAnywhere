@@ -1,0 +1,38 @@
+{
+  "name": "Base of Skyeship Express Gondola Stage 2",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-skyeship-express-gondola-stage-2/<view> --add",
+  "latlon": [
+    43.6154567,
+    -72.7866343
+  ],
+  "maps": "https://www.google.com/maps/@43.6154567,-72.7866343,17z",
+  "game": {
+    "x": -51,
+    "y": 494
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 232.4,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -51.0,
+      "y": 494.2,
+      "h": 230.8,
+      "game": "http://localhost:5173/?pack=killington&x=-51.0&y=494.2&h=230.8&pitch=6.0&fov=75.0&cam=eye&spot=base-of-skyeship-express-gondola-stage-2/up"
+    },
+    {
+      "id": "across",
+      "heading": 322.4,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -51.0,
+      "y": 494.2,
+      "h": 320.8,
+      "game": "http://localhost:5173/?pack=killington&x=-51.0&y=494.2&h=320.8&pitch=0.0&fov=75.0&cam=eye&spot=base-of-skyeship-express-gondola-stage-2/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

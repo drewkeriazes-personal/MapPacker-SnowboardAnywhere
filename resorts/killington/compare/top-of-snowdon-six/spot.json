@@ -1,0 +1,38 @@
+{
+  "name": "Top of Snowdon Six",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-snowdon-six/<view> --add",
+  "latlon": [
+    43.6168037,
+    -72.8197252
+  ],
+  "maps": "https://www.google.com/maps/@43.6168037,-72.8197252,17z",
+  "game": {
+    "x": -2725,
+    "y": 573
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 70.9,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -2725.2,
+      "y": 573.1,
+      "h": 69.4,
+      "game": "http://localhost:5173/?pack=killington&x=-2725.2&y=573.1&h=69.4&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-snowdon-six/down"
+    },
+    {
+      "id": "across",
+      "heading": 340.9,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -2725.2,
+      "y": 573.1,
+      "h": 339.4,
+      "game": "http://localhost:5173/?pack=killington&x=-2725.2&y=573.1&h=339.4&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-snowdon-six/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
