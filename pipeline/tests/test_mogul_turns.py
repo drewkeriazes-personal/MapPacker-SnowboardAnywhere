@@ -121,7 +121,8 @@ def run(**kw):
 
 def test_run_turn_term():
     # FEAT-149: ungroomed blues and blacks bump, blacks more; greens, roads, parks and other piste types never
-    assert run_turn_term(run(difficulty="advanced"), 0.0, False) > run_turn_term(run(difficulty="intermediate"), 0.0, False) > 0.3
+    black, blue = (run_turn_term(run(difficulty=d), 0.0, False) for d in ("advanced", "intermediate"))
+    assert black > blue > 0.3
     for r in (run(difficulty="easy"), run(difficulty="novice"), run(difficulty=None), run(name="Minnie's Mile Road"),
               run(name="Golden Peak Terrain Park", difficulty="intermediate"), run(pisteType="nordic")):
         assert run_turn_term(r, 0.0, False) == 0.0

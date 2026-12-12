@@ -3,9 +3,9 @@
 Moguls come from skier and rider traffic on ungroomed snow, so a run gets a score from how often the
 resort grooms it (the nightly reports), its difficulty, the slope along it, its aspect and how close it
 is to a lift top. Cat tracks, roads, glades and anything flatter than about 12 degrees never score.
-FEAT-687: the pack's field no longer paints that score: the strength comes from the traffic riders' turns
-(mogul_turns.py), times the per-cell slope window and each run's run_turn_term; the client turns that
-amplitude into bumps. `mogulScore` stays in features.json.
+The score goes in features.json (`mogulScore`); the pack's field comes from the traffic riders' turns
+(mogul_turns.py, FEAT-687), times the per-cell slope window and each run's run_turn_term, and the client
+turns that amplitude into bumps.
 
 Research in GitHub issue #92: bumps about 5.7 m apart, fields on north-facing and never-groomed
 steeps, groomed blues flat. OSM `piste:grooming=mogul` is a definite yes.
