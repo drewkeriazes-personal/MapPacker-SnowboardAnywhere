@@ -536,7 +536,7 @@ ground height, and `station` is the index of that end in the lift's `stations` (
 `class` is `gondola` (a gondola, cable car or mixed lift), `detachable` (`aerialway:detachable=yes`, or a high-speed
 name: Express, High Speed, SuperChair), `fixed` (other chairs) or `surface`. `roof` is `#rrggbb`: dark grey-blue
 `#2a2f3d` from the DATA-008 photos, unless the config's `terminalRoofs` names one with its photo. The rectangle is
-`centre`, `length` along the cable, `width` across it, and `yaw` in radians from north, clockwise, pointing from the
+`centre`, `length` along the cable, `width` across it, and `yaw` in radians from north, clockwise (0 to 2 pi), pointing from the
 station along the cable. `zBase` and `zMax` are the lowest and highest ground under it (corners and centre).
 `footprint` is the OSM building the end matched, with the fields it had in `buildings` (`name`, `points`, `height`,
 `heightDefault`, `kind`). That building is not in `buildings` any more, so nothing is drawn twice; the rectangle is

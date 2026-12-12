@@ -70,6 +70,11 @@ def ends(stations, line):
     return [(first, 0, a, d0), (last, 1, b, d1)]
 
 
+def heading(v):
+    """radians from north, clockwise, in [0, 2 pi)"""
+    return math.atan2(v[0], v[1]) % (2 * math.pi)
+
+
 def _terminal_name(name, lift_name):
     """a footprint's name allows it to be a terminal: none, the lift's own, or one with a station word"""
     name = (name or "").lower()
@@ -77,8 +82,8 @@ def _terminal_name(name, lift_name):
 
 
 def rectangle(poly, u):
-    """(centre, length along u, width across, yaw) of poly's minimum rotated rectangle; yaw in radians from north,
-    clockwise, along the rectangle axis nearer u and pointing with it"""
+    """(centre, length along u, width across, yaw) of poly's minimum rotated rectangle; yaw is the `heading` of
+    the rectangle axis nearer u, pointing with it"""
     rect = poly.minimum_rotated_rectangle
     c = list(rect.exterior.coords)
     e1, e2 = (c[1][0] - c[0][0], c[1][1] - c[0][1]), (c[2][0] - c[1][0], c[2][1] - c[1][1])
@@ -89,7 +94,7 @@ def rectangle(poly, u):
         along, length, width = e2, l2, l1
     if along[0] * u[0] + along[1] * u[1] < 0:
         along = (-along[0], -along[1])
-    return (rect.centroid.x, rect.centroid.y), length, width, math.atan2(along[0], along[1])
+    return (rect.centroid.x, rect.centroid.y), length, width, heading(along)
 
 
 def class_rectangle(station, u, size):
@@ -99,7 +104,7 @@ def class_rectangle(station, u, size):
     hl, hw = length / 2, width / 2
     corners = [(cx + u[0] * sl * hl - u[1] * sw * hw, cy + u[1] * sl * hl + u[0] * sw * hw)
                for sl, sw in ((1, 1), (1, -1), (-1, -1), (-1, 1))]
-    return (cx, cy), length, width, math.atan2(u[0], u[1]), corners
+    return (cx, cy), length, width, heading(u), corners
 
 
 def roof_overrides(entries, lifts, log=print):
