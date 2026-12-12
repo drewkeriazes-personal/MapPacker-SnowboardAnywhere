@@ -40,14 +40,14 @@ jobs:
         with:
           ref: main      # the newest catalog, even for a run that waited behind another
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
       - run: pip install numpy pillow   # the zip check is publish_check.py's, which imports packwriter
       - id: app
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ secrets.RELEASES_APP_ID }}
+          client-id: ${{ secrets.RELEASES_APP_ID }}
           private-key: ${{ secrets.RELEASES_APP_KEY }}
           owner: drewkeriazes
           repositories: releases
