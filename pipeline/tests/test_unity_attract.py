@@ -9,6 +9,7 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import build_resort as B  # noqa: E402
 import unity_attract as U  # noqa: E402
+from test_attract_engines import with_game  # noqa: E402
 from test_build_resort import Fake, go, resort  # noqa: E402,F401  (the resort fixture)
 
 SHOT = {"id": "top-of-lift-3", "x": 10.5, "y": -20, "h": 135, "pitch": -12, "fov": 75, "eye": 14, "place": "Top",
@@ -163,10 +164,6 @@ def test_a_shoot_that_leaves_no_still_fails_and_lists_nothing(checkout, tmp_path
 
 
 # ------------------------------------------------------------------ the attract stage
-def with_game(monkeypatch, tmp_path):
-    monkeypatch.setattr(B, "game_tool", lambda rel: str(tmp_path / "game" / rel))
-
-
 class Both(Fake):
     """the build's scripts, with Unity's StillCapture answered by an Editor"""
 

@@ -235,7 +235,8 @@ def test_a_declared_range_replaces_the_format_equality(tmp_path, capsys):
     assert code == 1 and any(l.startswith("FAIL  ts: ") and "needs rebuild" in l for l in out)
 
 
-def test_format_version_past_a_blocking_range_fails_past_an_advisory_one_warns(advisory_unity, tmp_path, capsys, monkeypatch):
+def test_format_version_past_a_blocking_range_fails_past_an_advisory_one_warns(advisory_unity, tmp_path, capsys,
+                                                                               monkeypatch):
     """a bump to FORMAT_VERSION + 1: only Unity's range short of it warns (and the new synth, which only main can
     publish, warns); the TS game's short of it fails"""
     new = FORMAT_VERSION + 1
