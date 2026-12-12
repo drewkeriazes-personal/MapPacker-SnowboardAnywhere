@@ -365,16 +365,17 @@ def test_the_raw_cache_runs_on_the_free_runner_around_the_fetch_and_never_fails_
 
 def test_build_pack_retry_reruns_a_run_from_env_only():
     """FEAT-314: the retry workflow is a workflow_dispatch (the one event the workflow token may start), its inputs
-    reach the step as env, and it can re-run runs but not push"""
+    reach the step as env, and it re-runs runs and pushes only the metrics row of a re-run that did not start"""
     wf = load(".github/workflows/build-pack-retry.yml")
     assert set(triggers(wf)["workflow_dispatch"]["inputs"]) == {"run_id", "attempt"}
-    assert wf["permissions"] == {"actions": "write", "contents": "read"}
+    assert wf["permissions"] == {"actions": "write", "contents": "write"}
     for step in all_steps(wf):
         assert "${{" not in step.get("run", "")
         if step.get("uses", "").startswith("actions/checkout"):
             assert step["with"]["ref"] == "main" and step["with"]["persist-credentials"] is False
     (run,) = [s for s in all_steps(wf) if "run" in s]
-    assert run["env"]["RETRY_RUN_ID"] == "${{ inputs.run_id }}" and run["run"] == "python tools/ci/build_failures.py retry"
+    assert run["env"]["RETRY_RUN_ID"] == "${{ inputs.run_id }}" and run["env"]["GH_TOKEN"] == "${{ github.token }}"
+    assert run["run"].split("\n")[:2] == ["gh auth setup-git", "python tools/ci/build_failures.py retry"]
 
 
 def test_build_pack_queues_with_the_build_slots_variable():
