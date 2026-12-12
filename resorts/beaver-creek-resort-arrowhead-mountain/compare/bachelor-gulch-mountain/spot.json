@@ -1,0 +1,38 @@
+{
+  "name": "Bachelor Gulch Mountain",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot bachelor-gulch-mountain/<view> --add",
+  "latlon": [
+    39.6057539,
+    -106.5459053
+  ],
+  "maps": "https://www.google.com/maps/@39.6057539,-106.5459053,17z",
+  "game": {
+    "x": -1317,
+    "y": 693
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 118.5,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1316.8,
+      "y": 692.8,
+      "h": 119.5,
+      "game": "http://localhost:5173/?pack=beaver-creek-resort-arrowhead-mountain&x=-1316.8&y=692.8&h=119.5&pitch=-6.0&fov=75.0&cam=eye&spot=bachelor-gulch-mountain/resort"
+    },
+    {
+      "id": "away",
+      "heading": 298.5,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1316.8,
+      "y": 692.8,
+      "h": 299.5,
+      "game": "http://localhost:5173/?pack=beaver-creek-resort-arrowhead-mountain&x=-1316.8&y=692.8&h=299.5&pitch=-3.0&fov=75.0&cam=eye&spot=bachelor-gulch-mountain/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

@@ -1,0 +1,38 @@
+{
+  "name": "Base of Birds of Prey Express Lift",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-birds-of-prey-express-lift/<view> --add",
+  "latlon": [
+    39.585492,
+    -106.5253717
+  ],
+  "maps": "https://www.google.com/maps/@39.5854920,-106.5253717,17z",
+  "game": {
+    "x": 408,
+    "y": -1586
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 137.6,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 407.9,
+      "y": -1586.2,
+      "h": 138.5,
+      "game": "http://localhost:5173/?pack=beaver-creek-resort-arrowhead-mountain&x=407.9&y=-1586.2&h=138.5&pitch=6.0&fov=75.0&cam=eye&spot=base-of-birds-of-prey-express-lift/up"
+    },
+    {
+      "id": "across",
+      "heading": 227.6,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 407.9,
+      "y": -1586.2,
+      "h": 228.5,
+      "game": "http://localhost:5173/?pack=beaver-creek-resort-arrowhead-mountain&x=407.9&y=-1586.2&h=228.5&pitch=0.0&fov=75.0&cam=eye&spot=base-of-birds-of-prey-express-lift/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
