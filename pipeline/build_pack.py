@@ -29,7 +29,7 @@ from pyproj import Transformer
 from packwriter import (FORMAT_VERSION, write_height_set, write_mask_set, write_instances, write_meta, write_features, decode_terrarium)
 from piste_dir import piste_direction
 from terrain_ao import sky_visibility
-from moguls import run_mogul_score, slope_window, paint_field, paint_polygon, corridor_extent, soften_mask, groomed_keep
+from moguls import run_mogul_score, run_turn_term, slope_window, soften_mask, groomed_keep
 from canopy_spots import run_half_width   # run corridor half widths, shared with the BUG-028 canopy measure
 import species as spc
 import paths
@@ -1032,6 +1032,7 @@ def line_cells(pts):
 # Grooming reports, difficulty, slope and aspect along the centre line, and lift-top traffic; see moguls.py.
 report_nights = len(reports)
 lift_tops = [(s[0], s[1]) for l in lifts for s in l["stations"]]
+run_turn_terms = []   # each run's share of the riders' turn field inside its ridden width (stage 14)
 for r in runs:
     tag = r.pop("mogulTag", False)
     pts = [(p[0], p[1]) for p in r["points"]]
@@ -1049,6 +1050,7 @@ for r in runs:
     top = max(r["points"], key=lambda p: p[2])
     near_top = any(math.hypot(top[0] - lx, top[1] - ly) < 150.0 for lx, ly in lift_tops)
     r["mogulScore"] = round(run_mogul_score(r, slope_med, aspect, groom_frac, tag, near_top), 2)
+    run_turn_terms.append(run_turn_term(r, groom_frac, tag))
 del gx, gy
 scored = sorted((r for r in runs if r["mogulScore"] > 0), key=lambda r: -r["mogulScore"])
 log(f"  mogul runs: {sum(1 for r in runs if r['mogulScore'] >= 0.3)} of {len(runs)} score 0.3 or more; top: "
@@ -1176,27 +1178,12 @@ log(f"  ao mean {ao.mean():.3f}, p5 {np.percentile(ao, 5):.3f}")
 ao_meta = write_mask_set(out, (np.clip(ao, 0, 1) * 255 + 0.5).astype(np.uint8), R2, X0 - OX, Y0 - OY, kind="ao")
 del ao
 
-# mogul amplitude (FEAT-059): each scoring run's corridor, fading in over FIELD_FADE (BUG-065), times the slope
-# window; none under canopy, on groomed corduroy, built-up ground or rock (canopy and buildings ramp it down over
-# MASK_SOFT). 0..1 m in the greyscale set.
-log("  moguls")
-mog = np.zeros((H2, W2), np.float32)
-for run in runs:
-    sc = run.get("mogulScore", 0.0)
-    if sc <= 0.05 or len(run["points"]) < 2:
-        continue
-    pts = [(p[0], p[1]) for p in run["points"]]
-    if run.get("area"):
-        paint_polygon(mog, pts, sc, R2, X0 - OX, Y1 - OY)
-    else:
-        half, edge = corridor_extent(run_half_width(run))
-        paint_field(mog, pts, half, sc, R2, X0 - OX, Y1 - OY, edge=edge, smooth=True)
-mog *= slope_window(slope2) * soften_mask(~canopy & ~built_any, R2) * (1 - np.clip(groomed, 0, 1)) * (1 - rock_w) * (1 - scree_w)
-mog = np.clip(mog, 0, 1)
-cells = mog > 0.05
-log(f"  mogul fields {cells.sum() * R2 * R2 / 1e4:.1f} ha, mean amplitude {mog[cells].mean() if cells.any() else 0:.2f} m")
-mog_meta = write_mask_set(out, (mog * 255 + 0.5).astype(np.uint8), R2, X0 - OX, Y0 - OY, kind="moguls", pad=0)
-del mog, cells
+# mogul ground (FEAT-059, FEAT-687): where bumps can form, 0..1: the slope window; none on groomed corduroy, built-up
+# ground or rock, canopy and buildings ramping it down over MASK_SOFT. The strength comes from the traffic riders'
+# turns (stage 14); float16 keeps it to 2 bytes a cell until then.
+mog_ground = (slope_window(slope2) * soften_mask(~canopy & ~built_any, R2) * (1 - np.clip(groomed, 0, 1))
+              * (1 - rock_w) * (1 - scree_w)).astype(np.float16)
+mog_meta = None   # stage 14
 
 # ------------------------------------------------------------------ 8. trees and rocks
 log("trees")
@@ -1575,8 +1562,17 @@ if tl_meta:
 # (traffic.py), for the game's old tracks (SnowboardAnywhere FEAT-380)
 log("traffic")
 from traffic import build_traffic
-tr_meta = build_traffic(out, meta, {"runs": runs, "lifts": lifts}, log=log)
+tr_meta, tr_field, tr_paths = build_traffic(out, meta, {"runs": runs, "lifts": lifts}, log=log, riders=True)
 if tr_meta:
     meta["traffic"] = tr_meta
+
+# ------------------------------------------------------------------ 14. moguls from the riders' turns (FEAT-687)
+# 0..1 strength in the greyscale set (the game reads it as metres of bump): turns laid along stage 13's riders,
+# saturated, times the mogul ground and each run's term (mogul_turns.py)
+log("moguls")
+from mogul_turns import build_moguls
+mog = build_moguls(tr_field, tr_paths, mog_ground, run_turn_terms, lifts, R2, log=log)
+meta["moguls"] = write_mask_set(out, (mog * 255 + 0.5).astype(np.uint8), R2, X0 - OX, Y0 - OY, kind="moguls", pad=0)
+del mog, mog_ground, tr_field, tr_paths
 write_meta(out, meta)
 log("done")
