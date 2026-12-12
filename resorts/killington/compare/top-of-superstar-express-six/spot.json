@@ -1,0 +1,38 @@
+{
+  "name": "Top of Superstar Express Six",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-superstar-express-six/<view> --add",
+  "latlon": [
+    43.6081281,
+    -72.8033753
+  ],
+  "maps": "https://www.google.com/maps/@43.6081281,-72.8033753,17z",
+  "game": {
+    "x": -1380,
+    "y": -356
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 6.5,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1380.4,
+      "y": -355.7,
+      "h": 5.0,
+      "game": "http://localhost:5173/?pack=killington&x=-1380.4&y=-355.7&h=5.0&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-superstar-express-six/down"
+    },
+    {
+      "id": "across",
+      "heading": 276.5,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1380.4,
+      "y": -355.7,
+      "h": 275.0,
+      "game": "http://localhost:5173/?pack=killington&x=-1380.4&y=-355.7&h=275.0&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-superstar-express-six/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
