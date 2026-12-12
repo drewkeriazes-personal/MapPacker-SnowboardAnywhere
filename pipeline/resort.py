@@ -36,7 +36,7 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import paths  # noqa: E402
 import tiers  # noqa: E402
-from ride import ENGINES, ride  # noqa: E402
+from ride import ENGINES, default_runner, ride  # noqa: E402
 
 RESORTS_DIR = paths.RESORTS
 UA = "SnowboardAnywhere-pipeline/1.0"
@@ -1607,10 +1607,6 @@ def gate_lines(pack_dir):
     bad = [(ln["id"], ln["item"], ln["detail"]) for ln in rep.get("lines", [])
            if ln.get("mvp") and ln["id"] in rep.get("failing", [])]
     return bool(rep.get("playable")), bad
-
-
-def default_runner(cmd, cwd, env=None):
-    return subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def published(slug, pack_dir, repo_dir=None, runner=default_runner):

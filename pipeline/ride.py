@@ -49,8 +49,10 @@ def ride(slug, raw_dir, out_dir, engines=("ts",), runner=default_runner, log=pri
             done[engine] = "recorded"
             continue
         try:
-            (ride_ts if engine == "ts" else ride_unity)(slug, out_dir, shots, rec, build, runner, log,
-                                                        game_repo if engine == "ts" else unity_repo)
+            if engine == "ts":
+                ride_ts(slug, out_dir, shots, rec, build, runner, log, game_repo)
+            else:
+                ride_unity(slug, out_dir, shots, rec, build, runner, log, unity_repo)
         except Skip as e:
             log(f"  {engine}: skipped: {e}")
             done[engine] = f"skipped: {e}"
