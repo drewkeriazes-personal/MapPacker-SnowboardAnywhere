@@ -5,7 +5,8 @@ REM a 1+ GB fetch; run it again to go on. Every stage is skipped when done, so i
 REM Several matches or neighbours (BUG-103): it asks here; the answer is kept for the second run.
 REM Optional: add_resort.cmd "<name>" [resort.py add options, e.g. --with Brandywine, --no-publish or --ride].
 REM Set LANDFIRE_EMAIL to skip the email prompt. Raw data goes to SBA_RAW_ROOT (else raw\ in this checkout); the
-REM headless ride (--ride only) needs the game checked out next to this repo (..\SnowboardAnywhere, or SBA_GAME_REPO).
+REM headless ride (--ride only) needs the game checked out next to this repo (..\SnowboardAnywhere, or SBA_GAME_REPO);
+REM --engine unity rides the Unity game instead (..\SnowboardAnywhere_Unity, or SBA_UNITY_REPO).
 REM More: python pipeline\resort.py add --help
 cd /d "%~dp0"
 set NAME=%~1
