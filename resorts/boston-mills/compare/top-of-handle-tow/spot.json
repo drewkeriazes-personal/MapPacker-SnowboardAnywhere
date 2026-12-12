@@ -1,0 +1,38 @@
+{
+  "name": "Top of Handle Tow",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-handle-tow/<view> --add",
+  "latlon": [
+    41.2842987,
+    -81.5560384
+  ],
+  "maps": "https://www.google.com/maps/@41.2842987,-81.5560384,17z",
+  "game": {
+    "x": 288,
+    "y": 1117
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 337.0,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 287.7,
+      "y": 1116.8,
+      "h": 337.3,
+      "game": "http://localhost:5173/?pack=boston-mills&x=287.7&y=1116.8&h=337.3&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-handle-tow/down"
+    },
+    {
+      "id": "across",
+      "heading": 247.0,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 287.7,
+      "y": 1116.8,
+      "h": 247.3,
+      "game": "http://localhost:5173/?pack=boston-mills&x=287.7&y=1116.8&h=247.3&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-handle-tow/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
