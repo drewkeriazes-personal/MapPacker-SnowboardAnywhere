@@ -1,0 +1,38 @@
+{
+  "name": "Base of Woodward Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-woodward-express/<view> --add",
+  "latlon": [
+    39.4993111,
+    -106.1634183
+  ],
+  "maps": "https://www.google.com/maps/@39.4993111,-106.1634183,17z",
+  "game": {
+    "x": -32,
+    "y": 2734
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 193.3,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -31.9,
+      "y": 2734.1,
+      "h": 194.1,
+      "game": "http://localhost:5173/?pack=copper-mountain&x=-31.9&y=2734.1&h=194.1&pitch=6.0&fov=75.0&cam=eye&spot=base-of-woodward-express/up"
+    },
+    {
+      "id": "across",
+      "heading": 283.3,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -31.9,
+      "y": 2734.1,
+      "h": 284.1,
+      "game": "http://localhost:5173/?pack=copper-mountain&x=-31.9&y=2734.1&h=284.1&pitch=0.0&fov=75.0&cam=eye&spot=base-of-woodward-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
