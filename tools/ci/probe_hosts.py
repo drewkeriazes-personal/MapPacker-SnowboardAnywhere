@@ -40,6 +40,7 @@ from urllib.parse import quote, urlencode, urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "pipeline"))
+from area_names import MAX_SLUG  # noqa: E402
 import gen_manifest  # noqa: E402
 import paths  # noqa: E402
 import placenames  # noqa: E402
@@ -238,7 +239,7 @@ def build_slug(env=None) -> str:
     env = os.environ if env is None else env
     rebuild = (env.get("REBUILD") or "").strip()
     slug = rebuild if SLUG_RE.fullmatch(rebuild) else (env.get("SLUG") or "").strip()   # NEW is "(new resort: ...)"
-    return slug if SLUG_RE.fullmatch(slug) and len(slug) <= 60 else ""
+    return slug if SLUG_RE.fullmatch(slug) and len(slug) <= MAX_SLUG else ""
 
 
 def naip_items(slug, resorts_dir=None, seen=None) -> list:

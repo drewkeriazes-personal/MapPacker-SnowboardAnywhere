@@ -98,14 +98,7 @@ def behind(stamp: str, base: str, pathspecs: list[str], git=git) -> list[str] | 
     return [ln for ln in p.stdout.splitlines() if ln.strip()]
 
 
-def runner(slug: str, resorts=None) -> dict:
-    """resorts/<slug>/runner.json (FEAT-342): {"cloud": false, "reason": <code>, "why": <text>} for a pack the free
-    runner can't build; {} when there is none"""
-    path = paths.runner_path(slug, resorts)
-    if not os.path.isfile(path):
-        return {}
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+runner = build_pack_ci.runner_file       # resorts/<slug>/runner.json (FEAT-342); Build pack reads it too (BUG-183)
 
 
 def needs_gpu(index: dict | None) -> bool:

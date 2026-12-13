@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "tools", "ci"))
 import resort as R  # noqa: E402
 import build_pack_ci  # noqa: E402
+from area_names import MAX_SLUG, cut  # noqa: E402
 
 
 def area(i, name, lon, lat, lifts=1, runs=2, site=None, region="Ohio", cc="US", osm="way/1", status="operating",
@@ -241,6 +242,29 @@ def test_a_build_source_slug_another_area_holds_falls_back_to_the_id(tmp_path):
     got = slugs([area("aaaaaaaa1", "Hill", 0, 0, osm="way/1"), area("b2", "Hill", 0, 0, osm="way/2"),
                  area("c3", "Hill Way 1", 0, 0, osm="way/3")], tmp_path)
     assert got == {"aaaaaaaa1": "hill-way-1-aaaaaaaa", "b2": "hill-way-2", "c3": "hill-way-1"}
+
+
+# ------------------------------------------------------------------------------- BUG-232: slugs build-pack takes
+
+LONG = "Estacion Invernal y de Montana San Isidro Sector Cebolledo y Requejines"     # 71 characters as a slug
+
+
+def test_a_long_name_is_cut_at_a_word_to_build_packs_limit():
+    assert MAX_SLUG == 60 and len("-".join(R.norm(LONG).split())) == 71
+    assert R.slugify(LONG) == "estacion-invernal-y-de-montana-san-isidro-sector-cebolledo-y"
+    assert R.slugify("A " + "x" * 70) == "a"                     # the last hyphen at or before 60, whole words
+    assert R.slugify("x" * 70) == "x" * 60                       # no hyphen there: hard cut
+    assert R.slugify("Hill Ski Area", short=False) == "hill-ski-area"   # at or under 60: as before
+
+
+def test_long_twins_stay_unique_and_keep_their_suffix_whole(tmp_path):
+    base = R.slugify(LONG)
+    tail = cut(base, "way-1")                       # what the first twin would want at its last try
+    got = slugs([area("aaaaaaaa1", LONG, 0, 0, osm="way/1"), area("b2", LONG + " Norte", 0, 0, osm="way/2"),
+                 area("c3", tail.replace("-", " "), 0, 0, osm="way/3")], tmp_path)
+    assert got == {"aaaaaaaa1": "estacion-invernal-y-de-montana-san-isidro-way-1-aaaaaaaa",
+                   "b2": "estacion-invernal-y-de-montana-san-isidro-sector-way-2", "c3": tail}
+    assert all(len(s) <= 60 for s in got.values()) and len(set(got.values())) == 3
 
 
 def test_configured_areas_keep_their_config_slug(index, capsys):

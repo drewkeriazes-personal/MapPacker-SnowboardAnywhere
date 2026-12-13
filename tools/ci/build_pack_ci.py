@@ -3,6 +3,7 @@
     python tools/ci/build_pack_ci.py check      check the run's inputs (the probe job, before anything runs)
     python tools/ci/build_pack_ci.py where      FEAT-344: cloud or Drew's PC (BUILD_ON); refuses a PC run that is not
                                                 a workflow_dispatch on main by a maintainer (the probe job's output)
+                                                and, BUG-183, a cloud run of a pack whose runner.json says cloud false
     python tools/ci/build_pack_ci.py pc-setup   FEAT-344, on Drew's PC only: the raw root that already holds the
                                                 resort's data (SBA_RAW_ROOTS) and the game checkout (GAME_CHECKOUT)
                                                 for the attract stage, into $GITHUB_ENV
@@ -38,6 +39,7 @@ PIPELINE = os.path.join(ROOT, "pipeline")
 CATALOG = os.path.join(ROOT, "catalog.json")
 sys.path.insert(0, PIPELINE)
 import paths  # noqa: E402
+from area_names import MAX_SLUG  # noqa: E402
 import release_zip  # noqa: E402
 from area_names import osm_key  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -68,7 +70,7 @@ def check_inputs(name, osm_id, slug, requested_by, resorts_dir=None, rebuild=Non
     if refresh_run and not RUN_ID_RE.fullmatch(refresh_run):
         raise Refused(f"refresh_run {refresh_run!r} is not a workflow run id")
     if rebuild and rebuild != rebuild_choices.NEW:
-        if not SLUG_RE.fullmatch(rebuild) or len(rebuild) > 60:
+        if not SLUG_RE.fullmatch(rebuild) or len(rebuild) > MAX_SLUG:
             raise Refused(f"rebuild {rebuild!r} is not a pack slug")
         if slug and slug != rebuild:
             raise Refused(f"the rebuild list picked {rebuild} but the slug typed is {slug}: pick one")
@@ -77,8 +79,8 @@ def check_inputs(name, osm_id, slug, requested_by, resorts_dir=None, rebuild=Non
         slug = rebuild
     if not slug:
         raise Refused("no pack: pick one in the rebuild list, or type a slug (with name and osm_id for a new resort)")
-    if not SLUG_RE.fullmatch(slug) or len(slug) > 60:
-        raise Refused(f"slug {slug!r} is not lower-case letters, digits and single hyphens (at most 60)")
+    if not SLUG_RE.fullmatch(slug) or len(slug) > MAX_SLUG:
+        raise Refused(f"slug {slug!r} is not lower-case letters, digits and single hyphens (at most {MAX_SLUG})")
     if len(name) > MAX_NAME or any(ord(c) < 32 or ord(c) == 127 for c in name) or name.startswith("-"):
         raise Refused(f"name is longer than {MAX_NAME} characters, has control characters or starts with -")
     if osm_id and not OSM_RE.fullmatch(osm_id):
@@ -230,18 +232,40 @@ def maintainers(repo_dir=ROOT):
         return {line.split("#")[0].strip() for line in f} - {""}
 
 
-def where(env, trusted):
+def runner_file(slug, resorts=None) -> dict:
+    """resorts/<slug>/runner.json (FEAT-342): {"cloud": false, "reason": <code>, "why": <text>} for a pack the free
+    runner can't build; {} when there is none. Raises Refused for one that is not a JSON object"""
+    path = paths.runner_path(slug, resorts)
+    if not os.path.isfile(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            got = json.load(f)
+    except ValueError as e:
+        raise Refused(f"{path} is not JSON ({e})")
+    if not isinstance(got, dict):
+        raise Refused(f"{path} is not a JSON object")
+    return got
+
+
+def where(env, trusted, slug=None, resorts=None):
     """FEAT-344: -> "cloud" or "pc", the runner the build job takes. Raises Refused for a PC run that is not a
-    workflow_dispatch on main started by a maintainer. The repo is public: the PC runner must never take a pull
-    request's code or a branch's edited workflow. The build job's `if:` checks the event and the ref again, and the
-    runner's own job-started hook on the PC (tools/pc-runner/job_started.ps1, copied outside any checkout) checks
-    all of it where no workflow edit can reach. A re-run by build-pack-retry.yml has github-actions[bot] as its
-    triggering actor; the person who started the run is then GITHUB_ACTOR, who must be a maintainer (as in
-    publish_pack.publisher_login)."""
+    workflow_dispatch on main started by a maintainer, and (BUG-183) for a cloud run of a pack whose runner.json says
+    the free runner can't build it (Vail, too_big), naming the command that starts it on the PC. The repo is public: the
+    PC runner must never take a pull request's code or a branch's edited workflow. The build job's `if:` checks the
+    event and the ref again, and the runner's own job-started hook on the PC (tools/pc-runner/job_started.ps1, copied
+    outside any checkout) checks all of it where no workflow edit can reach. A re-run by build-pack-retry.yml has
+    github-actions[bot] as its triggering actor; the person who started the run is then GITHUB_ACTOR, who must be a
+    maintainer (as in publish_pack.publisher_login)."""
     on = (env.get("BUILD_ON") or "cloud").strip()
     if on not in BUILD_ON:
         raise Refused(f"build_on {on!r} is not one of {', '.join(BUILD_ON)}")
     if on == "cloud":
+        rf = runner_file(slug, resorts) if slug else {}
+        if rf.get("cloud") is False:
+            raise Refused(f"{slug} builds only on Drew's PC (runner.json: {rf.get('reason') or 'no reason'}"
+                          + (f", {rf['why']}" if rf.get("why") else "") + "): start it with "
+                          f"`gh workflow run build-pack.yml -f slug={slug} -f build_on=pc`")
         return on
     actor = env.get("GITHUB_ACTOR", "")
     by = env.get("GITHUB_TRIGGERING_ACTOR") or actor
@@ -416,7 +440,7 @@ def main(argv=None, runner=stream, carry=None):
     if a.stage in ("where", "pc-setup"):
         try:
             if a.stage == "where":
-                on = where(os.environ, maintainers())
+                on = where(os.environ, maintainers(), cfg["slug"])
                 outputs({"runner": on})
                 print(f"{cfg['slug']}: builds on " + ("the free runner" if on == "cloud" else "Drew's PC"))
                 return 0
