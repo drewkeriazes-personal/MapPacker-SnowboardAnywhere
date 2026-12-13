@@ -114,7 +114,7 @@ jobs:
           fetch-depth: 1
 
       - if: steps.ack.outputs.go == 'true' && hashFiles('pipeline/requirements.txt') != ''
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: pip
