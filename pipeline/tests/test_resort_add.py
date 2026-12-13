@@ -256,3 +256,12 @@ def test_same_areas():
     assert not R.same_areas(old, {"openskidata": {"ids": ["a"]}, "exclude": [{"name": "Club"}]})
     assert not R.same_areas(old, {"openskidata": {"ids": ["a", "b"]}})
     assert not R.same_areas({"openskidata": {"ids": ["a"]}}, {"openskidata": {"ids": ["a"]}})     # not planned
+
+
+def test_add_after_resolve_finds_the_config_of_the_typed_name(world):
+    """FEAT-289: with resolve skipped and no --slug, a name a config holds (an OpenSkiData name whose short slug is
+    not the config's) gives that config's slug"""
+    json.dump({**PLANNED, "openskidata": {"ids": ["a"], "names": ["Big Hill Resort (North)"]}},
+              open(world.resorts / "demo" / "demo.json", "w"))
+    world.add(name="Big Hill Resort (North)", first="plan", last="plan")
+    assert world.calls == [("plan", "demo")]

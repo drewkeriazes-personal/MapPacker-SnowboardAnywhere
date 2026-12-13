@@ -36,6 +36,8 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import paths  # noqa: E402
 import tiers  # noqa: E402
+from area_names import (area_slugs, build_source, buildable, config_named, counts, norm,  # noqa: E402,F401
+                        osm_key, osm_source, osm_way, place, short_name, slugify, source_key)
 from ride import ENGINES, default_runner, ride  # noqa: E402
 
 RESORTS_DIR = paths.RESORTS
@@ -58,7 +60,6 @@ MAX_AGE_DAYS = 30
 
 NEIGHBOUR_M = 3000        # a named ski area closer than this to the resort's runs and lifts is asked about
 CANDIDATE_DEG = 0.2       # ski areas this far (about 15 to 20 km) are checked for being a neighbour
-SUFFIXES = ("ski resort", "ski area", "ski center", "ski centre", "ski hill", "resort")
 MID_RING = {"size_m": 40000, "res_m": 10}
 FAR_RING = {"size_m": 200000, "mapterhorn_zoom": 11}
 DEM = {"source": "3DEP ImageServer", "res_m": 1, "chunk_px": 1500}
@@ -81,28 +82,6 @@ LANDFIRE_BYTES = 2e6
 
 
 # ------------------------------------------------------------------------------------------------ names
-
-def norm(s):
-    """lower case, no accents, punctuation to spaces"""
-    s = unicodedata.normalize("NFKD", s or "")
-    s = "".join(c for c in s if not unicodedata.combining(c)).lower()
-    return " ".join(re.sub(r"[^a-z0-9]+", " ", s).split())
-
-
-def short_name(name):
-    """the name without "Ski Resort", "Resort" and the like: "Big Sky Resort" -> "Big Sky" """
-    n = (name or "").strip()
-    for suf in SUFFIXES:
-        if norm(n).endswith(" " + suf):
-            words = n.split()
-            n = " ".join(words[:len(words) - len(suf.split())])
-            break
-    return n
-
-
-def slugify(name):
-    return "-".join(norm(short_name(name)).split())
-
 
 def search(features, query):
     """Ski areas matching `query`: exact names (with or without "Resort") first, then every query word as a whole
@@ -137,46 +116,6 @@ def closest_names(features, query, n=5):
     return [by_norm[m] for m in difflib.get_close_matches(norm(query), list(by_norm), n=n, cutoff=0.5)]
 
 
-def counts(props):
-    """(runs, lifts) from an OpenSkiData ski area's statistics"""
-    st = props.get("statistics") or {}
-    runs = sum(d.get("count", 0) for a in (st.get("runs", {}).get("byActivity") or {}).values()
-               for d in (a.get("byDifficulty") or {}).values())
-    lifts = sum(d.get("count", 0) for d in (st.get("lifts", {}).get("byType") or {}).values())
-    return runs, lifts
-
-
-def place(props):
-    """(region, ISO 3166-2, country alpha-2) of the first place OpenSkiData gives"""
-    for p in props.get("places") or []:
-        loc = ((p.get("localized") or {}).get("en") or {})
-        return loc.get("region"), p.get("iso3166_2"), p.get("iso3166_1Alpha2")
-    return None, None, None
-
-
-def osm_way(props):
-    for s in props.get("sources") or []:
-        if s.get("type") == "openstreetmap" and str(s.get("id", "")).startswith("way/"):
-            return int(s["id"].split("/")[1])
-    return None
-
-
-def osm_key(osm):
-    """FEAT-245: "123", "way/123" or "relation/123" -> "way/123" / "relation/123" (a bare number is a way);
-    FEAT-286: "skimap/497" -> "skimap/497", a ski area OpenSkiData knows only from Skimap.org; None for anything else"""
-    m = re.fullmatch(r"(?:(way|relation|skimap)/)?(\d+)", str(osm).strip())
-    return f"{m.group(1) or 'way'}/{int(m.group(2))}" if m else None
-
-
-def source_key(src):
-    """an OpenSkiData `sources` entry in osm_key's form ("way/123", "relation/123", "skimap/497"), or None"""
-    if src.get("type") == "openstreetmap":
-        return osm_key(src.get("id", ""))
-    if src.get("type") == "skimap.org" and re.fullmatch(r"\d+", str(src.get("id", ""))):
-        return f"skimap/{int(src['id'])}"
-    return None
-
-
 def osm_pick(features, osm):
     """FEAT-245: the OpenSkiData ski area id built from OSM `osm` (that type and id exactly), or None. FEAT-286: a
     "skimap/<id>" key picks the area whose source is that Skimap.org id."""
@@ -194,21 +133,6 @@ def osm_ids(props):
     """OSM way ids a run or lift was built from"""
     return [int(s["id"].split("/")[1]) for s in props.get("sources") or []
             if s.get("type") == "openstreetmap" and str(s.get("id", "")).startswith("way/")]
-
-
-def osm_source(props):
-    """FEAT-279: the OSM way or relation the ski area is built from, in the form build-pack's `osm_id` input and
-    `resort.py add --osm` take ("way/123", "relation/123"); a way first; None for an area from skimap.org only"""
-    keys = [osm_key(s.get("id", "")) for s in props.get("sources") or [] if s.get("type") == "openstreetmap"]
-    keys = [k for k in keys if k]
-    return next((k for k in keys if k.startswith("way/")), keys[0] if keys else None)
-
-
-def build_source(props):
-    """FEAT-286: the id build-pack's `osm_id` input and `resort.py add --osm` take for this ski area: its OSM way or
-    relation (osm_source), else its Skimap.org id ("skimap/497": Beaver Creek, which has no OSM outline; the pack
-    is built on the box of its runs and lifts, which are in OSM). None when OpenSkiData names neither."""
-    return osm_source(props) or next((k for k in map(source_key, props.get("sources") or []) if k), None)
 
 
 # ------------------------------------------------------------------------------------------------ geometry
@@ -490,27 +414,25 @@ def search_result(features, query, limit=SEARCH_LIMIT, resorts_dir=None):
     first, then by match quality. `osm_id` is the id build-pack takes (build_source: the OSM way or relation, else
     the Skimap.org id, FEAT-286). An area build-pack cannot build (no such id, or no runs and no lifts in
     OpenSkiData, so nothing to put in a pack) is left out and counted in "skipped"; "closest" (names) only when
-    nothing matched. Pure apart from looking for resorts/<slug>/."""
+    nothing matched. Pure apart from reading resorts/ (area_slugs)."""
     hits = search(features, query)
     found = [(f, None) for f in hits] + sold_with(features, hits)
+    slugs = area_slugs(features, resorts_dir) if found else {}
 
     def row(f, ref):
         p = f["properties"]
         runs, lifts = counts(p)
         region, _, cc = place(p)
         b = bounds(geom_points(f["geometry"]))
-        slug = slugify(p["name"])
+        slug = slugs.get(p["id"]) or slugify(p["name"])
         return {"openskidata_id": p["id"], "osm_id": build_source(p), "name": p["name"], "region": region,
                 "country": cc, "lat": round((b[1] + b[3]) / 2, 6), "lon": round((b[0] + b[2]) / 2, 6),
                 "runs": runs, "lifts": lifts, "status": p.get("status"), "slug": slug,
                 "configured": bool(slug) and os.path.isdir(paths.resort_dir(slug, resorts_dir)),
                 "sold_with": ref["properties"]["name"] if ref else None}
 
-    rows = [row(f, ref) for f, ref in found]
-    def buildable(r):
-        return bool(r["osm_id"]) and r["runs"] + r["lifts"] > 0
-    skipped = sum(1 for r in rows if not buildable(r))
-    rows = [r for r in rows if buildable(r)]
+    rows = [row(f, ref) for f, ref in found if buildable(f["properties"])]
+    skipped = len(found) - len(rows)
     rows.sort(key=lambda r: (r["lifts"] == 0, r["sold_with"] is not None, -match_quality(query, r["name"]),
                              r["name"], r["openskidata_id"]))
     return {"query": query, "matches": rows[:max(0, limit)], "skipped": skipped,
@@ -1415,13 +1337,15 @@ def ask(prompt):
     return input(prompt)
 
 
-def earlier_choice(st, r, a):
+def earlier_choice(st, r, a, slugs):
     """BUG-103: (id, with ids, alone) from the config an earlier run wrote for one of these ski areas, so a rerun
-    of add (the second add_resort.cmd run, after the plan) goes on without asking again; None when there is none"""
+    of add (the second add_resort.cmd run, after the plan) goes on without asking again; None when there is none.
+    `slugs` is area_slugs()."""
     mains = [r["main"]] if st == "neighbours" else r["matches"]
     found = []
     for f in mains:
-        path = paths.config_path(a.slug or slugify(f["properties"]["name"]), a.resorts_dir)
+        p = f["properties"]
+        path = paths.config_path(a.slug or slugs.get(p["id"]) or slugify(p["name"]), a.resorts_dir)
         ids = (load_json(path).get("openskidata") or {}).get("ids") if os.path.isfile(path) else None
         if ids and ids[0] == f["properties"]["id"]:
             found.append((ids[0], ids[1:], True, path))
@@ -1454,6 +1378,7 @@ def resolve_and_write(a, hosts, keep_planned=False):
     again instead of asking. Several matches or unanswered neighbours ask at a console, else stop with the flags
     to pass."""
     feats = load_json(hosts.index("ski_areas.geojson"))["features"]
+    slugs = area_slugs(feats, a.resorts_dir)
     pick_id, with_, alone = a.id, list(a.with_ or ()), a.alone
     osm = getattr(a, "osm", None)
     if osm:                                   # FEAT-245: the area the game picked, so no "which one" question
@@ -1472,7 +1397,7 @@ def resolve_and_write(a, hosts, keep_planned=False):
                         pick_id=pick_id, with_=with_, alone=alone)
         if st not in ("many", "neighbours"):
             break
-        prev = earlier_choice(st, r, a) if keep_planned and not (pick_id or with_ or alone) else None
+        prev = earlier_choice(st, r, a, slugs) if keep_planned and not (pick_id or with_ or alone) else None
         if prev:
             pick_id, with_, alone, path = prev
             print(f"taking the ski areas and neighbours from {path} (--force resolve asks again)")
@@ -1513,7 +1438,7 @@ def resolve_and_write(a, hosts, keep_planned=False):
               " or --alone to leave their runs and lifts out.")
         return 3, None
     stub = r
-    slug = a.slug or stub["slug"]
+    slug = a.slug or slugs.get(stub["openskidata"]["ids"][0]) or stub["slug"]
     stub["slug"] = slug
     path = paths.config_path(slug, a.resorts_dir)
     if os.path.isfile(path):
@@ -1669,7 +1594,7 @@ def cmd_add(a, hosts, publish=None, br=None):
     a.engine = list(dict.fromkeys(getattr(a, "engine", None) or []))   # --engine alone asks for the ride too
     todo = [s for s in ADD_STAGES[first:last + 1] if s != "ride" or getattr(a, "ride", False) or a.engine]
     forced = set(getattr(a, "force_list", None) or [])
-    slug = a.slug or slugify(a.name)
+    slug = a.slug or config_named(a.name, a.resorts_dir) or slugify(a.name)   # resolve, when it runs, decides
 
     def head(stage, what):
         print(f"\n== {stage}: {what}", flush=True)

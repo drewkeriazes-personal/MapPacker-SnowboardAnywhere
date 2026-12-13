@@ -62,7 +62,7 @@ def ohio(tmp_path):
         area("bw", "Brandywine Ski Resort", poly(-81.5629, 41.2811, -81.5482, 41.2881), lifts=9,
              site="https://www.bmbw.com/", way=391698033),
         area("xc", "Boston Nordic", point(-81.575, 41.262), lifts=0),
-        area("far", "Mills Peak", point(-80.9, 41.9), lifts=3),
+        area("far", "Mills Peak", point(-80.9, 41.9), lifts=3, way=777),
         area("club", "Peninsula Club", point(-81.560, 41.270), lifts=2, site="https://club.example"),
         area("copper", "Copperish", point(-81.52, 41.26), lifts=4, site="https://copperish.example",
              skimap=497),                                   # skimap.org only, as Beaver Creek (FEAT-286)
@@ -88,6 +88,14 @@ def test_names_and_slugs():
     assert R.short_name("Copper Mountain") == "Copper Mountain"      # "Mountain" is part of the name
     assert R.slugify("Breckenridge Ski Resort") == "breckenridge"
     assert R.slugify("Boston Mills Ski Resort") == "boston-mills"
+    # FEAT-289: a trailing parenthesis goes before the suffix, unless nothing before it has a letter or digit
+    assert R.short_name("Beaver Creek Resort (Arrowhead Mountain)") == "Beaver Creek"
+    assert R.slugify("Beaver Creek Resort (Arrowhead Mountain)") == "beaver-creek"
+    assert R.slugify("Beaver Creek Resort (Arrowhead Mountain)", short=False) == \
+        "beaver-creek-resort-arrowhead-mountain"
+    assert R.short_name("Уязы-Тау (Uyazy-Tau)") == "Уязы-Тау (Uyazy-Tau)"
+    assert R.slugify("Уязы-Тау (Uyazy-Tau)") == "uyazy-tau"
+    assert R.short_name("Pine (Old) Crest") == "Pine (Old) Crest" and R.short_name("(Closed)") == "(Closed)"
 
 
 def test_search_prefers_exact_then_words_then_substrings(ohio):
@@ -236,6 +244,28 @@ def test_resolve_with_osm_picks_the_area_without_asking(ohio, tmp_path, monkeypa
     assert "no ski area in OpenSkiData built from OSM way/1" in capsys.readouterr().out
     a.osm, a.id = "391698033", "bw"
     assert R.resolve_and_write(a, hosts) == (2, None)              # --osm or --id, not both
+
+
+def test_resolve_again_writes_to_the_config_that_claims_the_area(ohio, tmp_path, monkeypatch):
+    """FEAT-289: Copperish's config has an older slug (as the published Beaver Creek's does): resolving it again
+    without --slug updates that config instead of writing a second one under the new short slug"""
+    _answers(monkeypatch, [], console=True)
+    old = tmp_path / "resorts" / "copperish-old"
+    old.mkdir(parents=True)
+    (old / "copperish-old.json").write_text(json.dumps({"openskidata": {"ids": ["copper"]}}), encoding="utf-8")
+    a = _resolve_args(tmp_path, "anything", alone=True)
+    a.osm = "skimap/497"
+    assert R.resolve_and_write(a, IndexHosts(tmp_path, ohio)) == (0, "copperish-old")
+    assert sorted(os.listdir(tmp_path / "resorts")) == ["copperish-old"]
+    # BUG-103's rerun of add: "mills" matches two areas, and the config of one of them, under its older slug, is
+    # the answer from last time
+    _answers(monkeypatch, [], console=False)
+    mills = tmp_path / "resorts" / "mills-old"
+    mills.mkdir()
+    (mills / "mills-old.json").write_text(json.dumps({"crs": "EPSG:32617", "openskidata": {"ids": ["far"]}}),
+                                          encoding="utf-8")
+    assert R.resolve_and_write(_resolve_args(tmp_path, "mills"), IndexHosts(tmp_path, ohio), keep_planned=True) == \
+        (0, "mills-old")
 
 
 def test_add_rerun_keeps_the_answer_without_asking(ohio, tmp_path, monkeypatch):
