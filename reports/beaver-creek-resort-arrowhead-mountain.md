@@ -1,6 +1,6 @@
 # Pack report: Beaver Creek Resort (Arrowhead Mountain) (`beaver-creek-resort-arrowhead-mountain`)
 
-Build `20261212T190220Z-8bc5ae`, pipeline `783096c`, format 1. Report 2026-12-12T19:02:44Z by `pipeline/pack_report.py`.
+Build `20261213T193004Z-ed68ad`, pipeline `6172cbb`, format 1. Report 2026-12-13T19:30:21Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -21,10 +21,10 @@ Build `20261212T190220Z-8bc5ae`, pipeline `783096c`, format 1. Report 2026-12-12
 | 4 | Raw: LANDFIRE | ✅ | EVT, EVC and EVH; 0.0% of the forest in EVT classes the species rules don't name (west rules) |
 | 5 | Heights fine, mid, far | ✅ | 2211 to 3617 m, void 0.00% inside the bounds |
 | 6 | Surface: mask, AO, directions, moguls, rocks | ✅ | rock 1.9% (reference 1.1%), canopy 60% |
-| 7 | Trees and shrubs with species | ✅ | 0.25 M crowns + 2.11 M stems = 30.4 k per km2 (78% of the reference) |
+| 7 | Trees and shrubs with species | ✅ | 0.25 M crowns + 2.11 M stems = 30.3 k per km2 (77% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.99 M crowns in 288 cells |
-| 9 | features.json | ✅ | 25 lifts, 313 runs, 2588 buildings, 1726 roads, 54 water, 1251 peaks, 100 labels |
+| 9 | features.json | ✅ | 25 lifts, 36 terminals, 1 boundary, 313 runs, 2557 buildings, 1726 roads, 54 water, 1251 peaks, 100 labels |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on Red Buffalo, top of Cinch Express Lift |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 125 runs of 300 m and 60 m drop or more |
@@ -44,7 +44,7 @@ Build `20261212T190220Z-8bc5ae`, pipeline `783096c`, format 1. Report 2026-12-12
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 77.6 |  |
-| Trees (crowns + stems) per km2 | 30,390 | 39,201 |
+| Trees (crowns + stems) per km2 | 30,342 | 39,201 |
 | Rock share | 1.9% | 1.1% |
 | Canopy share | 60% | 66% |
 | Canopy on run centre lines | 3.7% | 3.7% |
@@ -104,32 +104,32 @@ Build `20261212T190220Z-8bc5ae`, pipeline `783096c`, format 1. Report 2026-12-12
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
-| 2200 | 6.73 | 8,384 | 49,431 | 8,589 |
-| 2300 | 7.29 | 11,127 | 90,532 | 13,947 |
-| 2400 | 7.83 | 19,243 | 162,597 | 23,225 |
-| 2500 | 8.81 | 23,819 | 204,594 | 25,927 |
-| 2600 | 7.78 | 24,630 | 236,586 | 33,589 |
-| 2700 | 6.51 | 22,055 | 201,243 | 34,322 |
-| 2800 | 6.23 | 21,683 | 205,339 | 36,437 |
-| 2900 | 5.92 | 19,218 | 191,782 | 35,621 |
-| 3000 | 5.25 | 19,597 | 184,552 | 38,870 |
-| 3100 | 4.42 | 20,766 | 174,457 | 44,138 |
-| 3200 | 4.2 | 22,990 | 183,016 | 49,006 |
-| 3300 | 3.85 | 20,818 | 157,685 | 46,383 |
-| 3400 | 1.91 | 9,432 | 58,800 | 35,722 |
-| 3500 | 0.8 | 2,310 | 11,593 | 17,390 |
+| 2200 | 6.73 | 8,384 | 49,328 | 8,573 |
+| 2300 | 7.29 | 11,127 | 90,286 | 13,913 |
+| 2400 | 7.83 | 19,243 | 162,052 | 23,155 |
+| 2500 | 8.81 | 23,819 | 203,804 | 25,838 |
+| 2600 | 7.78 | 24,630 | 235,676 | 33,472 |
+| 2700 | 6.51 | 22,055 | 200,431 | 34,197 |
+| 2800 | 6.23 | 21,683 | 204,604 | 36,319 |
+| 2900 | 5.92 | 19,218 | 191,354 | 35,548 |
+| 3000 | 5.25 | 19,597 | 184,442 | 38,849 |
+| 3100 | 4.42 | 20,766 | 174,659 | 44,183 |
+| 3200 | 4.2 | 22,990 | 183,305 | 49,075 |
+| 3300 | 3.85 | 20,818 | 157,915 | 46,443 |
+| 3400 | 1.91 | 9,432 | 58,974 | 35,813 |
+| 3500 | 0.8 | 2,310 | 11,610 | 17,411 |
 
 ## Compare spots: trees per hectare within 100 m
 
 | Spot | Trees per ha |
 |---|---:|
-| arrowhead-mountain | 229 |
-| bachelor-gulch-mountain | 202 |
-| base-of-birds-of-prey-express-lift | 184 |
+| arrowhead-mountain | 228 |
+| bachelor-gulch-mountain | 201 |
+| base-of-birds-of-prey-express-lift | 183 |
 | base-of-centennial-express-lift | 12 |
 | base-of-mccoy-park-express-lift | 38 |
-| top-of-birds-of-prey-express-lift | 331 |
-| top-of-cinch-express-lift | 128 |
+| top-of-birds-of-prey-express-lift | 332 |
+| top-of-cinch-express-lift | 129 |
 | top-of-grouse-mountain-express-lift | 198 |
 | top-of-larkspur-express-lift | 287 |
 | top-of-rose-bowl-express-lift | 53 |
@@ -138,16 +138,16 @@ Build `20261212T190220Z-8bc5ae`, pipeline `783096c`, format 1. Report 2026-12-12
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 304 | 81.9 | 2026-12-12 |
-| mid heights | yes | 25 | 11.9 | 2026-12-12 |
-| far heights | yes | 16 | 2.8 | 2026-12-12 |
-| mask | yes | 80 | 8.3 | 2026-12-12 |
-| AO | yes | 80 | 5.5 | 2026-12-12 |
-| piste directions | yes | 80 | 0.4 | 2026-12-12 |
-| moguls | yes | 80 | 0.2 | 2026-12-12 |
-| cover | yes | 4 | 16.5 | 2026-12-12 |
-| trees (crowns) | yes | 80 | 5.9 | 2026-12-12 |
-| stands (stems) | yes | 80 | 11.4 | 2026-12-12 |
-| far tree ring | yes | 288 | 23.8 | 2026-12-12 |
-| shrubs | yes | 80 | 0.3 | 2026-12-12 |
-| rocks | yes | 80 | 0.7 | 2026-12-12 |
+| fine heights | yes | 304 | 81.9 | 2026-12-13 |
+| mid heights | yes | 25 | 11.9 | 2026-12-13 |
+| far heights | yes | 16 | 2.8 | 2026-12-13 |
+| mask | yes | 80 | 8.3 | 2026-12-13 |
+| AO | yes | 80 | 5.5 | 2026-12-13 |
+| piste directions | yes | 80 | 0.4 | 2026-12-13 |
+| moguls | yes | 80 | 0.5 | 2026-12-13 |
+| cover | yes | 4 | 16.5 | 2026-12-13 |
+| trees (crowns) | yes | 80 | 5.9 | 2026-12-13 |
+| stands (stems) | yes | 80 | 11.4 | 2026-12-13 |
+| far tree ring | yes | 288 | 23.8 | 2026-12-13 |
+| shrubs | yes | 80 | 0.3 | 2026-12-13 |
+| rocks | yes | 80 | 0.7 | 2026-12-13 |
