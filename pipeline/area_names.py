@@ -4,6 +4,7 @@ import collections, json, os, re, unicodedata
 
 import paths
 
+MAX_SLUG = 60   # the longest slug build-pack takes (build_pack_ci.check_inputs); the Unity game's ResortService.MaxSlug
 SUFFIXES = ("ski resort", "ski area", "ski center", "ski centre", "ski hill", "resort")
 
 
@@ -30,9 +31,18 @@ def short_name(name):
     return n
 
 
+def cut(slug, tail=""):
+    """BUG-232: `slug`, then "-" and `tail`, in at most MAX_SLUG characters: `slug` loses words from its end (cut at
+    its last hyphen at or before the limit, hard only when there is none) and `tail` stays whole"""
+    room = MAX_SLUG - (len(tail) + 1 if tail else 0)
+    if len(slug) > room:
+        slug = slug[:room + 1].rpartition("-")[0] or slug[:room]
+    return f"{slug}-{tail}" if slug and tail else slug or tail
+
+
 def slugify(name, short=True):
-    """the slug of the short name, or of the whole name with `short=False`"""
-    return "-".join(norm(short_name(name) if short else name).split())
+    """the slug of the short name, or of the whole name with `short=False`, cut to MAX_SLUG"""
+    return cut("-".join(norm(short_name(name) if short else name).split()))
 
 
 def counts(props):
@@ -141,8 +151,7 @@ def area_slugs(features, resorts_dir=None):
     def tries(p):
         base, sub = slugify(p["name"]), slugify((place(p)[1] or "").partition("-")[2])
         src = build_source(p).replace("/", "-")
-        return [base, slugify(p["name"], short=False), f"{base}-{sub}" if base and sub else "",
-                f"{base}-{src}" if base else src]
+        return [base, slugify(p["name"], short=False), cut(base, sub) if base and sub else "", cut(base, src)]
     pending = [i for i in areas if i not in out]
     for level in range(4):
         want = {i: tries(areas[i])[level] for i in pending}
@@ -153,7 +162,7 @@ def area_slugs(features, resorts_dir=None):
                 held.add(s)
         pending = [i for i in pending if i not in out]
     for i in pending:                         # another area is named like this one's build source
-        out[i] = f"{tries(areas[i])[3]}-{i[:8]}"
+        out[i] = cut(slugify(areas[i]["name"]), f"{build_source(areas[i]).replace('/', '-')}-{i[:8]}")
     return out
 
 
