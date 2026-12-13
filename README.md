@@ -2,21 +2,21 @@
 
 Written by `tools/ci/build_failures.py record` on every Build pack attempt; the rows are in `build-failures.jsonl`.
 
-216 attempts logged, 139 failed, 4 passed on a last good copy. Recovered inline: 240 calls; job re-runs: 65; real failures: 45. Retried runs: 35, of them passed in the end: 2 (5%).
+217 attempts logged, 139 failed, 4 passed on a last good copy. Recovered inline: 240 calls; job re-runs: 65; real failures: 45. Retried runs: 35, of them passed in the end: 2 (5%).
 
 **Inline retries by host** (a host that needs more and more of them is getting worse)
 
 | host | calls | retried | recovered | failed |
 |---|---|---|---|---|
-| overpass-api.de | 447 | 191 | 142 | 49 |
-| libdrive.ethz.ch | 301 | 104 | 1 | 103 |
-| elevation.nationalmap.gov | 1877 | 81 | 81 | 0 |
+| overpass-api.de | 449 | 191 | 142 | 49 |
+| libdrive.ethz.ch | 302 | 105 | 1 | 104 |
+| elevation.nationalmap.gov | 1878 | 81 | 81 | 0 |
 | overpass.private.coffee | 28 | 28 | 1 | 27 |
-| download.geofabrik.de | 165 | 23 | 0 | 23 |
+| download.geofabrik.de | 166 | 23 | 0 | 23 |
 | lz4.overpass-api.de | 27 | 19 | 3 | 16 |
-| tnmaccess.nationalmap.gov | 165 | 18 | 8 | 10 |
-| planetarycomputer.microsoft.com | 1067 | 4 | 4 | 126 |
-| web.archive.org | 165 | 4 | 0 | 4 |
+| tnmaccess.nationalmap.gov | 166 | 18 | 8 | 10 |
+| planetarycomputer.microsoft.com | 1070 | 4 | 4 | 126 |
+| web.archive.org | 166 | 4 | 0 | 4 |
 
 **Fallbacks by host** (items built on their last good copy: a host here keeps failing its fetches)
 
