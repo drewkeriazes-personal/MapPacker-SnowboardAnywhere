@@ -2,32 +2,32 @@
 
 Written by `tools/ci/build_failures.py record` on every Build pack attempt; the rows are in `build-failures.jsonl`.
 
-158 attempts logged, 89 failed. Recovered inline: 220 calls; job re-runs: 31; real failures: 45. Retried runs: 18, of them passed in the end: 1 (5%).
+159 attempts logged, 90 failed. Recovered inline: 220 calls; job re-runs: 32; real failures: 45. Retried runs: 19, of them passed in the end: 1 (5%).
 
 **Inline retries by host** (a host that needs more and more of them is getting worse)
 
 | host | calls | retried | recovered | failed |
 |---|---|---|---|---|
-| overpass-api.de | 384 | 160 | 124 | 36 |
-| elevation.nationalmap.gov | 1779 | 81 | 81 | 0 |
-| libdrive.ethz.ch | 239 | 42 | 1 | 41 |
-| tnmaccess.nationalmap.gov | 107 | 17 | 7 | 10 |
+| overpass-api.de | 385 | 160 | 124 | 36 |
+| elevation.nationalmap.gov | 1780 | 81 | 81 | 0 |
+| libdrive.ethz.ch | 240 | 43 | 1 | 42 |
+| tnmaccess.nationalmap.gov | 108 | 17 | 7 | 10 |
 | overpass.private.coffee | 16 | 16 | 1 | 15 |
-| download.geofabrik.de | 107 | 13 | 0 | 13 |
+| download.geofabrik.de | 108 | 13 | 0 | 13 |
 | lz4.overpass-api.de | 15 | 12 | 2 | 10 |
-| planetarycomputer.microsoft.com | 873 | 4 | 4 | 126 |
+| planetarycomputer.microsoft.com | 876 | 4 | 4 | 126 |
 
 **By host**
 
 | host | failures |
 |---|---|
-| (none) | 89 |
+| (none) | 90 |
 
 **By reason**
 
 | reason | failures |
 |---|---|
-| log-unreadable (transient) | 44 |
+| log-unreadable (transient) | 45 |
 | unknown (real) | 28 |
 | cancelled (real) | 17 |
 
@@ -38,7 +38,7 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 | build / build | 29 |
 | build / fetch | 26 |
 | queue / wait for the builds started before this one | 17 |
-| probe / data hosts | 12 |
+| probe / data hosts | 13 |
 | build / pc setup | 2 |
 | build / paths | 1 |
 | build /  | 1 |
