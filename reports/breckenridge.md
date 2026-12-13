@@ -1,8 +1,8 @@
 # Pack report: Breckenridge (`breckenridge`)
 
-Build `20261125T044721Z-4c9b5f`, pipeline `0352c25`, format 1. Report 2026-11-25T04:48:00Z by `pipeline/pack_report.py` (FEAT-175).
+Build `20261213T184703Z-37494f`, pipeline `8d71238`, format 1. Report 2026-12-13T18:47:28Z by `pipeline/pack_report.py`.
 
-**Tier: gold** (FEAT-225: the weakest layer's)
+**Tier: gold** (the weakest layer's)
 
 | Layer | Source | Tier |
 |---|---|---|
@@ -10,7 +10,7 @@ Build `20261125T044721Z-4c9b5f`, pipeline `0352c25`, format 1. Report 2026-11-25
 | trees | lidar crowns + stands | gold |
 | surface | NAIP | gold |
 
-**Playable**: every DATA-022 MVP line passes.
+**Playable**: every MVP line passes.
 
 | # | Item | | Detail |
 |---|---|---|---|
@@ -20,22 +20,22 @@ Build `20261125T044721Z-4c9b5f`, pipeline `0352c25`, format 1. Report 2026-11-25
 | 3 | Raw: land cover and pistes_wide | ✅ | all present |
 | 4 | Raw: LANDFIRE | ✅ | EVT, EVC and EVH; 0.0% of the forest in EVT classes the species rules don't name (west rules) |
 | 5 | Heights fine, mid, far | ✅ | 2829 to 4223 m, void 0.00% inside the bounds |
-| 6 | Surface: mask, AO, directions, moguls, rocks | ⚠️ | rock 3.5% (reference 1.1%), canopy 48% : more rock than the reference by over 3x, check the thresholds (FEAT-175 step 2) |
+| 6 | Surface: mask, AO, directions, moguls, rocks | ⚠️ | rock 3.5% (reference 1.1%), canopy 48% : more rock than the reference by over 3x, check the thresholds |
 | 7 | Trees and shrubs with species | ✅ | 0.32 M crowns + 2.50 M stems = 26.6 k per km2 (68% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 1.01 M crowns in 332 cells |
-| 9 | features.json | ✅ | 37 lifts, 375 runs, 5463 buildings, 2528 roads, 163 water, 1337 peaks, 168 labels |
+| 9 | features.json | ✅ | 37 lifts, 47 terminals, 2 boundary, 375 runs, 5450 buildings, 2528 roads, 163 water, 1337 peaks, 168 labels |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | Starts at the top of Imperial Bowl (placed, resorts/breckenridge/start.json), on Imperial Bowl |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 154 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 9 lines |
-| 14 | Validated | ⚠️ | 13 advanced+ runs never over 15 deg; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | 13 advanced+ runs never over 15 deg; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
 | 15 | Grooming history | ✅ | 32% of runs with a grooming record, 36 reports in raw; 94% of the green and blue run length groomed |
 | 16 | Place names | ✅ | GNIS CO; 1337 peaks, 168 town labels |
 | 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them) |
 | 18 | Landmark | ❌ | none (optional: resorts/breckenridge/landmarks.json) |
-| 19 | Compare spots against photos | ➖ | no SnowboardAnywhere checkout at /home/runner/work/MapPacker-SnowboardAnywhere/SnowboardAnywhere (--game-repo or SBA_GAME_REPO) |
+| 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/breckenridge/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 3525 m measured; canopy.grow_ndvi 0.1187; canopy.leaf_ndvi 0.3796; canopy.veg_ndvi 0.2575; rock.bare_ndvi 0.2575; rock.dark 60.0; rock.grey_sat 0.2; rock.ndvi 0.1523; treeline 3525 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Breckenridge Ski Resort; breckenridge.com terrain status, 2026-04-01; table below) |
 
@@ -44,7 +44,7 @@ Build `20261125T044721Z-4c9b5f`, pipeline `0352c25`, format 1. Report 2026-11-25
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 106.0 |  |
-| Trees (crowns + stems) per km2 | 26,584 | 39,201 |
+| Trees (crowns + stems) per km2 | 26,608 | 39,201 |
 | Rock share | 3.5% | 1.1% |
 | Canopy share | 48% | 66% |
 | Canopy on run centre lines | 4.8% | 3.7% |
@@ -86,35 +86,50 @@ Build `20261125T044721Z-4c9b5f`, pipeline `0352c25`, format 1. Report 2026-11-25
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
-| 2800 | 3.69 | 7,633 | 37,961 | 12,355 |
-| 2900 | 14.56 | 42,879 | 322,887 | 25,113 |
-| 3000 | 17.84 | 67,828 | 599,493 | 37,397 |
-| 3100 | 12.27 | 57,020 | 498,523 | 45,287 |
-| 3200 | 9.58 | 48,156 | 403,278 | 47,126 |
-| 3300 | 8.61 | 42,517 | 319,462 | 42,057 |
-| 3400 | 7.96 | 33,401 | 234,771 | 33,685 |
-| 3500 | 7.47 | 16,101 | 79,472 | 12,790 |
-| 3600 | 7.87 | 2,285 | 5,235 | 955 |
+| 2800 | 3.69 | 7,633 | 37,868 | 12,329 |
+| 2900 | 14.56 | 42,879 | 322,386 | 25,079 |
+| 3000 | 17.84 | 67,828 | 599,542 | 37,399 |
+| 3100 | 12.27 | 57,020 | 499,183 | 45,340 |
+| 3200 | 9.58 | 48,156 | 404,056 | 47,207 |
+| 3300 | 8.61 | 42,517 | 320,275 | 42,151 |
+| 3400 | 7.96 | 33,401 | 235,449 | 33,770 |
+| 3500 | 7.47 | 16,101 | 79,688 | 12,819 |
+| 3600 | 7.87 | 2,285 | 5,239 | 956 |
 | 3700 | 7.13 | 34 | 5 | 6 |
 | 3800 | 4.9 | 76 | 0 | 16 |
 | 3900 | 2.41 | 96 | 0 | 40 |
 | 4000 | 1.3 | 64 | 0 | 49 |
 | 4100 | 0.36 | 33 | 0 | 91 |
 
+## Compare spots: trees per hectare within 100 m
+
+| Spot | Trees per ha |
+|---|---:|
+| base-of-colorado-superchair | 3 |
+| base-of-peak-8-superconnect | 151 |
+| base-of-quicksilver-superchair | 142 |
+| crystal-peak | 3 |
+| peak-10 | 2 |
+| top-of-6-chair | 1 |
+| top-of-falcon-superchair | 235 |
+| top-of-horseshoe-bowl-t-bar | 0 |
+| top-of-imperial-superchair | 0 |
+| top-of-kensho-superchair | 0 |
+
 ## Layers
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 420 | 108.4 | 2026-11-25 |
-| mid heights | yes | 25 | 11.6 | 2026-11-25 |
-| far heights | yes | 16 | 2.7 | 2026-11-25 |
-| mask | yes | 110 | 10.5 | 2026-11-25 |
-| AO | yes | 110 | 7.7 | 2026-11-25 |
-| piste directions | yes | 110 | 0.4 | 2026-11-25 |
-| moguls | yes | 110 | 0.5 | 2026-11-25 |
-| cover | yes | 4 | 17.9 | 2026-11-25 |
-| trees (crowns) | yes | 120 | 7.6 | 2026-11-25 |
-| stands (stems) | yes | 111 | 12.5 | 2026-11-25 |
-| far tree ring | yes | 332 | 24.3 | 2026-11-25 |
-| shrubs | yes | 120 | 0.6 | 2026-11-25 |
-| rocks | yes | 111 | 1.5 | 2026-11-25 |
+| fine heights | yes | 420 | 108.4 | 2026-12-13 |
+| mid heights | yes | 25 | 11.6 | 2026-12-13 |
+| far heights | yes | 16 | 2.7 | 2026-12-13 |
+| mask | yes | 110 | 10.5 | 2026-12-13 |
+| AO | yes | 110 | 7.7 | 2026-12-13 |
+| piste directions | yes | 110 | 0.4 | 2026-12-13 |
+| moguls | yes | 110 | 0.6 | 2026-12-13 |
+| cover | yes | 4 | 17.9 | 2026-12-13 |
+| trees (crowns) | yes | 120 | 7.6 | 2026-12-13 |
+| stands (stems) | yes | 111 | 12.5 | 2026-12-13 |
+| far tree ring | yes | 332 | 24.3 | 2026-12-13 |
+| shrubs | yes | 120 | 0.6 | 2026-12-13 |
+| rocks | yes | 111 | 1.5 | 2026-12-13 |
