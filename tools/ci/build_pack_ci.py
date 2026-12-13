@@ -38,6 +38,7 @@ PIPELINE = os.path.join(ROOT, "pipeline")
 CATALOG = os.path.join(ROOT, "catalog.json")
 sys.path.insert(0, PIPELINE)
 import paths  # noqa: E402
+from area_names import MAX_SLUG  # noqa: E402
 import release_zip  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rebuild_choices  # noqa: E402
@@ -67,7 +68,7 @@ def check_inputs(name, osm_id, slug, requested_by, resorts_dir=None, rebuild=Non
     if refresh_run and not RUN_ID_RE.fullmatch(refresh_run):
         raise Refused(f"refresh_run {refresh_run!r} is not a workflow run id")
     if rebuild and rebuild != rebuild_choices.NEW:
-        if not SLUG_RE.fullmatch(rebuild) or len(rebuild) > 60:
+        if not SLUG_RE.fullmatch(rebuild) or len(rebuild) > MAX_SLUG:
             raise Refused(f"rebuild {rebuild!r} is not a pack slug")
         if slug and slug != rebuild:
             raise Refused(f"the rebuild list picked {rebuild} but the slug typed is {slug}: pick one")
@@ -76,8 +77,8 @@ def check_inputs(name, osm_id, slug, requested_by, resorts_dir=None, rebuild=Non
         slug = rebuild
     if not slug:
         raise Refused("no pack: pick one in the rebuild list, or type a slug (with name and osm_id for a new resort)")
-    if not SLUG_RE.fullmatch(slug) or len(slug) > 60:
-        raise Refused(f"slug {slug!r} is not lower-case letters, digits and single hyphens (at most 60)")
+    if not SLUG_RE.fullmatch(slug) or len(slug) > MAX_SLUG:
+        raise Refused(f"slug {slug!r} is not lower-case letters, digits and single hyphens (at most {MAX_SLUG})")
     if len(name) > MAX_NAME or any(ord(c) < 32 or ord(c) == 127 for c in name) or name.startswith("-"):
         raise Refused(f"name is longer than {MAX_NAME} characters, has control characters or starts with -")
     if osm_id and not OSM_RE.fullmatch(osm_id):
