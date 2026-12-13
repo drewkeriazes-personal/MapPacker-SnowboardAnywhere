@@ -1,0 +1,38 @@
+{
+  "name": "Base of Quincy Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-quincy-express/<view> --add",
+  "latlon": [
+    40.6191605,
+    -111.4914856
+  ],
+  "maps": "https://www.google.com/maps/@40.6191605,-111.4914856,17z",
+  "game": {
+    "x": -772,
+    "y": 848
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 223.6,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -771.8,
+      "y": 847.7,
+      "h": 224.0,
+      "game": "http://localhost:5173/?pack=deer-valley&x=-771.8&y=847.7&h=224.0&pitch=6.0&fov=75.0&cam=eye&spot=base-of-quincy-express/up"
+    },
+    {
+      "id": "across",
+      "heading": 313.6,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -771.8,
+      "y": 847.7,
+      "h": 314.0,
+      "game": "http://localhost:5173/?pack=deer-valley&x=-771.8&y=847.7&h=314.0&pitch=0.0&fov=75.0&cam=eye&spot=base-of-quincy-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
