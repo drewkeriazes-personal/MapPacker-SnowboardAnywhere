@@ -2,20 +2,20 @@
 
 Written by `tools/ci/build_failures.py record` on every Build pack attempt; the rows are in `build-failures.jsonl`.
 
-233 attempts logged, 147 failed, 6 passed on a last good copy. Recovered inline: 261 calls; job re-runs: 73; real failures: 45. Retried runs: 38, of them passed in the end: 2 (5%).
+234 attempts logged, 148 failed, 6 passed on a last good copy. Recovered inline: 265 calls; job re-runs: 73; real failures: 45. Retried runs: 38, of them passed in the end: 2 (5%).
 
 **Inline retries by host** (a host that needs more and more of them is getting worse)
 
 | host | calls | retried | recovered | failed |
 |---|---|---|---|---|
-| overpass-api.de | 492 | 217 | 160 | 57 |
-| libdrive.ethz.ch | 321 | 124 | 1 | 123 |
-| elevation.nationalmap.gov | 2081 | 82 | 82 | 0 |
+| overpass-api.de | 497 | 219 | 162 | 57 |
+| libdrive.ethz.ch | 325 | 128 | 1 | 127 |
+| elevation.nationalmap.gov | 2121 | 84 | 84 | 0 |
 | overpass.private.coffee | 30 | 30 | 1 | 29 |
 | download.geofabrik.de | 177 | 23 | 0 | 23 |
 | lz4.overpass-api.de | 29 | 20 | 4 | 16 |
 | tnmaccess.nationalmap.gov | 177 | 19 | 9 | 10 |
-| planetarycomputer.microsoft.com | 1167 | 4 | 4 | 126 |
+| planetarycomputer.microsoft.com | 1193 | 4 | 4 | 126 |
 | web.archive.org | 177 | 4 | 0 | 4 |
 
 **Fallbacks by host** (items built on their last good copy: a host here keeps failing its fetches)
@@ -28,13 +28,13 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 
 | host | failures |
 |---|---|
-| (none) | 147 |
+| (none) | 148 |
 
 **By reason**
 
 | reason | failures |
 |---|---|
-| log-unreadable (transient) | 102 |
+| log-unreadable (transient) | 103 |
 | unknown (real) | 28 |
 | cancelled (real) | 17 |
 
@@ -44,7 +44,7 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 |---|---|
 | probe / data hosts | 60 |
 | build / build | 35 |
-| build / fetch | 30 |
+| build / fetch | 31 |
 | queue / wait for the builds started before this one | 17 |
 | build / pc setup | 2 |
 | build / paths | 1 |
