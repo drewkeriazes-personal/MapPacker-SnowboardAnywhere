@@ -97,6 +97,7 @@ def resort(tmp_path, monkeypatch):
     monkeypatch.setattr(B, "pipeline_code", lambda repo=B.REPO: "code1")
     monkeypatch.setattr(B, "same_code", lambda commit, repo=B.REPO: commit == "abc1234")
     monkeypatch.setattr(B, "game_tool", lambda rel: None)     # no game checkout: attract skips
+    monkeypatch.setenv("SBA_UNITY_REPO", str(tmp_path / "no-unity"))   # never this PC's Unity checkout
     r = B.Resort("demo", str(tmp_path / "raw" / "demo"), str(tmp_path / "packs" / "demo"), str(res), str(man))
     return r
 
