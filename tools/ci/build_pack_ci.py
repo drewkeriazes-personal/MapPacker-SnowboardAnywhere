@@ -39,6 +39,7 @@ CATALOG = os.path.join(ROOT, "catalog.json")
 sys.path.insert(0, PIPELINE)
 import paths  # noqa: E402
 import release_zip  # noqa: E402
+from area_names import osm_key  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rebuild_choices  # noqa: E402
 
@@ -59,8 +60,8 @@ class Refused(Exception):
 def check_inputs(name, osm_id, slug, requested_by, resorts_dir=None, rebuild=None, refresh_run=None):
     """-> dict(mode, slug, name, osm_id, requested_by, refresh_run, tier, deps). Raises Refused on bad input. `mode`
     is "rebuild" when resorts/<slug>/<slug>.json exists (name and osm_id are then optional: the config already says
-    which ski area it is), else "new" (both needed). FEAT-297: `rebuild` is the form's pick from the rebuild list; a
-    pack picked there is the slug (a typed slug must then be the same one), and it must already have a config.
+    which ski area it is; FEAT-694: an osm_id given must be one of its config_sources), else "new" (both needed).
+    FEAT-297: `rebuild` is the form's pick from the rebuild list; a pack picked there is the slug (a typed slug must then be the same one), and it must already have a config.
     FEAT-342: `refresh_run` is the id of the Refresh packs run that started this one, digits only."""
     name, osm_id, slug, requested_by, rebuild, refresh_run = (
         s.strip() for s in (name or "", osm_id or "", slug or "", requested_by or "", rebuild or "", refresh_run or ""))
@@ -90,6 +91,10 @@ def check_inputs(name, osm_id, slug, requested_by, resorts_dir=None, rebuild=Non
         cfg = json.load(open(path, encoding="utf-8"))
         if cfg.get("source_only"):
             raise Refused(f"{slug} is a relocate source (source_only), not a pack: build the resort that uses it")
+        mine = config_sources(cfg)
+        if osm_id and mine and osm_key(osm_id) not in mine:
+            raise Refused(f"osm_id {osm_id} is not {slug}'s ski area ({', '.join(mine)}): {slug} would rebuild "
+                          "another resort. Pick the area again in the search, or leave osm_id out to rebuild it")
         mode = "rebuild"
         name = name or cfg.get("name") or slug
     else:
@@ -99,6 +104,14 @@ def check_inputs(name, osm_id, slug, requested_by, resorts_dir=None, rebuild=Non
     return {"mode": mode, "slug": slug, "name": name, "osm_id": osm_id, "requested_by": requested_by,
             "refresh_run": refresh_run, "tier": cfg.get("tier", "gold"),
             "deps": deps(slug, resorts_dir) if mode == "rebuild" else []}
+
+
+def config_sources(cfg):
+    """FEAT-694: the `osm_id`s (osm_key form) that name a config's ski areas: its `openskidata.sources` and its
+    `osm_ski_area_way` as way/<n>; empty for a config with neither (a rebuild then takes any osm_id, as before)"""
+    way = cfg.get("osm_ski_area_way")
+    keys = ((cfg.get("openskidata") or {}).get("sources") or []) + ([f"way/{way}"] if way else [])
+    return list(dict.fromkeys(k for k in keys if k))
 
 
 def deps(slug, resorts_dir=None, seen=None):
