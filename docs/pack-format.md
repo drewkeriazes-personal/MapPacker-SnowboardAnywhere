@@ -31,7 +31,7 @@ pack/<slug>/
   stands/<tx>_<ty>.png      stand density per 4 m cell, one RGB image per 1 km tree cell (optional, FEAT-074)
   farTrees/<tx>_<ty>.bin    the crowns on the ridges round the resort, outside the bounds (optional, BUG-081, FEAT-257)
   rocks/<tx>_<ty>.bin       rock instances per 1 km cell
-  features.json             lifts, runs, buildings, roads, water, peaks, labels
+  features.json             lifts, terminals, runs, buildings, roads, water, peaks, labels
   report.json, report.md    the DATA-022 scorecard from pipeline/pack_report.py (optional, not read by the game)
   attract/                  the main menu's shots, still and ghost takes (optional, FEAT-175: generated)
 ```
@@ -530,13 +530,32 @@ A hand start off every run in `features.json` (the test `pack_report.py` line 10
   "runs":      [{ "name", "difficulty": "easy|intermediate|advanced|expert|freeride",
                  "groomed": bool, "gladed": bool, "points": [[x,y,z],...], "osmId",
                  "groomNights", "mogulScore", "altName", "pisteType" }],  // groomNights: nights the resort's reports groomed it (absent when never); mogulScore: 0..1 from pipeline/moguls.py (absent in packs before FEAT-059); altName (FEAT-296, optional, not read by the game): the way's OSM `name` when `piste:name` differs and is the run's name; pisteType (BUG-108, optional, not read by the game): the way's `piste:type` when it is not `downhill` (nordic, skitour, sled, snow_park), so the pipeline's default start leaves those trails out; absent means downhill
-  "buildings": [{ "name", "points": [[x,y],...], "zBase", "zMax", "height", "heightDefault", "kind" }],  // zMax: highest ground under the footprint, absent in packs before BUG-024; heightDefault: true when OSM had no height or levels and the pipeline used its 5.5 / 9 m fallback (absent in older packs, where the client guesses from those values)
+  "buildings": [{ "name", "points": [[x,y],...], "zBase", "zMax", "height", "heightDefault", "kind" }],  // zMax: highest ground under the footprint, absent in packs before BUG-024; heightDefault: true when OSM had no height or levels and the pipeline used its 5.5 / 9 m fallback (absent in older packs, where the client guesses from those values); terminal footprints are not here (FEAT-519), see `terminals`
+  "terminals": [{ "osmId", "end", "station", "class", "roof", "centre": [x,y], "length", "width", "yaw", "zBase", "zMax",
+                 "footprint" }],  // FEAT-519, optional (below)
   "roads":     [{ "name", "kind", "points": [[x,y,z],...], "width" }],
   "water":     [{ "name", "points": [[x,y],...], "z" }],
   "peaks":     [{ "name", "x", "y", "z" }],                 // OSM peaks, plus USGS GNIS summits OSM lacks (FEAT-235; z: the highest ground near it)
   "labels":    [{ "name", "kind", "x", "y", "z" }]          // towns: OSM places_far, else US Census places (FEAT-235); kind city (100,000 people), town (10,000) or village
 }
 ```
+
+`terminals` (FEAT-519, `pipeline/terminals.py`; absent in older packs, where the games draw their own model per lift
+type): one entry per lift end that has a terminal. `osmId` is the lift's, `end` is `bottom` or `top` by the stations'
+ground height, and `station` is the index of that end in the lift's `stations` (a way drawn downhill has `bottom` at 1).
+`class` is `gondola` (a gondola, cable car or mixed lift), `detachable` (`aerialway:detachable=yes`, or a high-speed
+name: Express, High Speed, SuperChair), `fixed` (other chairs) or `surface`. `roof` is `#rrggbb`: dark grey-blue
+`#2a2f3d` from the DATA-008 photos, unless the config's `terminalRoofs` names one with its photo. The rectangle is
+`centre`, `length` along the cable, `width` across it, and `yaw` in radians from north, clockwise (0 to 2 pi), pointing from the
+station along the cable. `zBase` and `zMax` are the lowest and highest ground under it (corners and centre).
+`footprint` is the OSM building the end matched, with the fields it had in `buildings` (`name`, `points`, `height`,
+`heightDefault`, `kind`). That building is not in `buildings` any more, so nothing is drawn twice; the rectangle is
+its minimum rotated rectangle. An end matches the footprint that holds its station, or one within 15 m that the
+cable's line crosses (one end only). A footprint over 1,500 m2, or one whose name is neither the lift's nor has a
+station word in it (a lodge such as Eagle's Nest), never matches. A footprint that holds the stations of two lifts
+goes to both ends. A chair or gondola end with no footprint gets its class's rectangle (the medians of matched
+footprints: gondola 27 x 11 m, detachable 20 x 8 m, fixed 7.5 x 6 m), centred a quarter of its length from the
+station toward the line, and no `footprint`. A surface lift's end has an entry only when it matched a footprint.
 
 ## meta.json
 
@@ -628,7 +647,8 @@ draws the new ids as spruce, the conifer forest those packs showed before; weste
 
 Not a bump: the `coarse` height set (FEAT-229) is optional and a game before it ignores it. Nor the `canopy` grid
 (FEAT-331): optional, read as score 0 when absent, ignored by a game before FEAT-330. Nor the `traffic` map (FEAT-379):
-optional, the game falls back without it.
+optional, the game falls back without it. Nor `terminals` (FEAT-519): optional, and both games ignore the key; the footprints it takes out of
+`buildings` were the second drawing of a terminal the game already draws as its own model.
 
 ## Contract
 
