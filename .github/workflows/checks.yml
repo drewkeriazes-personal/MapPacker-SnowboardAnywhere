@@ -30,7 +30,9 @@
 #                     samples of the synthetic pack: heights within 1/256 m, mask
 #                     bytes, equal counts. Advisory: a mismatch is a warning
 #   publish-check     the changed catalog entry's draft zip: size, sha256,            PRs, catalog.json changed
-#                     pack_lint.py; scripts from main
+#                     pack_lint.py; scripts from main. FEAT-264: a big change from
+#                     the previous version fails it until a maintainer adds the
+#                     accept-change label and re-runs the job
 #   repo-rules        no em dashes in added Markdown, plain commit messages,          always (PRs)
 #                     docs-travel warning
 #   public-guards     no .env files, no packs, raw data or data files in git, files   always
@@ -113,6 +115,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write   # a draft release's assets need push access to be read
+      pull-requests: read   # FEAT-264: who added the accept-change label (the PR timeline)
     steps:
       - uses: actions/checkout@v6
         with:
@@ -133,7 +136,7 @@ jobs:
       - name: Draft zip against its catalog entry (main's scripts)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python main/pipeline/publish_check.py --base main/catalog.json --head pr/catalog.json --repo ${{ github.repository }}
+        run: python main/pipeline/publish_check.py --base main/catalog.json --head pr/catalog.json --repo ${{ github.repository }} --pr "$PR_NUMBER"
 
   pipeline-tests:
     needs: changes
