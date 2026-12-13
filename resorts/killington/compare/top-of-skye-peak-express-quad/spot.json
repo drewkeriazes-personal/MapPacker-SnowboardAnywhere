@@ -1,0 +1,38 @@
+{
+  "name": "Top of Skye Peak Express Quad",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-skye-peak-express-quad/<view> --add",
+  "latlon": [
+    43.6078615,
+    -72.79939
+  ],
+  "maps": "https://www.google.com/maps/@43.6078615,-72.7993900,17z",
+  "game": {
+    "x": -1058,
+    "y": -377
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 113.0,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1058.0,
+      "y": -376.8,
+      "h": 111.5,
+      "game": "http://localhost:5173/?pack=killington&x=-1058.0&y=-376.8&h=111.5&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-skye-peak-express-quad/down"
+    },
+    {
+      "id": "across",
+      "heading": 23.0,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1058.0,
+      "y": -376.8,
+      "h": 21.5,
+      "game": "http://localhost:5173/?pack=killington&x=-1058.0&y=-376.8&h=21.5&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-skye-peak-express-quad/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

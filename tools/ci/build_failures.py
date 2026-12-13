@@ -15,9 +15,9 @@ except on Drew's PC: a `build_on: pc` run whose first attempt fails for a real c
 (outcome `pc retry`), unless the cause is one a re-run can't change (PC_FINAL).
 
 Rows: {time, run_id, pack, attempt, job, step, host, reason, transient, duration_s, outcome, inline}; outcome is
-passed, retrying, pc retry (real, the PC's one free re-run), stopped (real) or gave up (transient, out of
-retries). The job re-run is the second layer: the probe and the fetch first retry a flaky call inline
-(pipeline/retry.json), and `inline` is what they logged this attempt ({host: {calls, retried, recovered, failed}},
+passed, retrying, pc retry (real, the PC's one free re-run), stopped (real), gave up (transient, out of
+retries) or retry failed (written by `retry`: the re-run call still failed after retry.json's `gh` tries). The job
+re-run is the second layer: the probe and the fetch first retry a flaky call inline (pipeline/retry.json), and `inline` is what they logged this attempt ({host: {calls, retried, recovered, failed}},
 from the *.jsonl files in $INLINE_DIR: the jobs' SBA_RETRY_LOG).
 """
 import argparse, json, os, re, subprocess, sys, tempfile, time
@@ -119,13 +119,18 @@ def classify(step: str, log: str, conclusion: str = "failure") -> dict:
 # ---------------------------------------------------------------- GitHub
 
 
-def gh(*args, check=True) -> str:
-    for k in range(3):
+def gh(*args, check=True, retry_4xx=True) -> str:
+    """gh's stdout, after up to retry.json's `gh` tries with its backoff (under a minute of waiting). retry_4xx=False
+    retries only what retry.json calls transient (no answer, 408, 429, 5xx): a 4xx from the re-run call is final"""
+    tries = inline.RULES["gh"]["tries"]
+    for k in range(1, tries + 1):
         p = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if not p.returncode:
             return p.stdout
-        if k < 2:
-            time.sleep(10)
+        code = re.search(r"HTTP (\d{3})", p.stderr or "")
+        if k == tries or not (retry_4xx or inline.transient(int(code.group(1)) if code else 0, "api.github.com")):
+            break
+        time.sleep(inline.wait("gh", k))
     if check:
         raise RuntimeError(f"gh {' '.join(args)}: {p.stderr.strip()}")
     return ""
@@ -251,8 +256,10 @@ def summary_md(rows: list, tune: dict) -> str:
                 a[k] += t.get(k, 0)
     count = Counter(r["outcome"] for r in rows)
     out = (f"{len(rows)} attempts logged, {len(fails)} failed. Recovered inline: "
-           f"{sum(t['recovered'] for t in hosts.values())} calls; job re-runs: {count['retrying'] + count['pc retry']}"
+           f"{sum(t['recovered'] for t in hosts.values())} calls; job re-runs: "
+           f"{count['retrying'] + count['pc retry'] - count['retry failed']}"
            + (f" (the PC's free retry: {count['pc retry']})" if count["pc retry"] else "")
+           + (f"; re-runs that failed to start: {count['retry failed']}" if count["retry failed"] else "")
            + f"; real failures: {count['stopped'] + count['pc retry']}. Retried runs: {n}, of them passed in the end: {ok}"
            + (f" ({100 * ok // n}%)" if n else "") + ".\n\n")
     worse = sorted(((h, t) for h, t in hosts.items() if t["retried"]), key=lambda x: -x[1]["retried"])[:10]
@@ -377,12 +384,12 @@ def record(save=save_row, jobs=None, log_of=None, dispatch=None) -> int:
     return 0
 
 
-def retry(run_id: str, attempt: int, sleep=time.sleep, view=None, rerun=None) -> int:
+def retry(run_id: str, attempt: int, sleep=time.sleep, view=None, rerun=None, save=save_row) -> int:
     """wait for run `run_id` to finish its attempt `attempt`, then WAITS[attempt] minutes, then re-run its failed jobs,
-    unless someone re-ran it by hand meanwhile"""
+    unless someone re-ran it by hand meanwhile; a re-run call that still fails is logged (rerun_failed)"""
     repo = os.environ["GITHUB_REPOSITORY"]
     view = view or (lambda: json.loads(gh("api", f"repos/{repo}/actions/runs/{run_id}")))
-    rerun = rerun or (lambda: gh("run", "rerun", run_id, "--failed", "--repo", repo))
+    rerun = rerun or (lambda: gh("run", "rerun", run_id, "--failed", "--repo", repo, retry_4xx=False))
     if not str(view().get("path", "")).endswith("build-pack.yml"):
         print(f"run {run_id} is not a Build pack run: not re-run")
         return 2
@@ -401,9 +408,37 @@ def retry(run_id: str, attempt: int, sleep=time.sleep, view=None, rerun=None) ->
         print(f"run {run_id} is now attempt {r.get('run_attempt')} ({r['status']}, {r.get('conclusion')}): "
               "someone re-ran it already, nothing to do")
         return 0
-    rerun()
+    try:
+        rerun()
+    except RuntimeError as e:
+        return rerun_failed(run_id, attempt, r, str(e), view, save)
     print(f"re-ran the failed jobs of run {run_id} (attempt {attempt + 1})")
     return 0
+
+
+def rerun_failed(run_id: str, attempt: int, r: dict, err: str, view, save) -> int:
+    """the re-run call still failed after its tries: unless GitHub started the re-run anyway (an error after it
+    acted), a summary line, a `retry failed` row with the same attempt as its `retrying` row, and a red run"""
+    try:
+        started = (view().get("run_attempt") or 0) > attempt
+    except RuntimeError:
+        started = False
+    if started:
+        print(f"the re-run call failed ({err}), but run {run_id} is on attempt {attempt + 1}: it started")
+        return 0
+    step = "re-run the failed jobs"
+    c = classify(step, err)
+    row = {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "run_id": int(run_id),
+           "pack": str(r.get("display_title", "")).removeprefix("Build pack "), "attempt": attempt, "job": "retry",
+           "step": step, **c, "host": "api.github.com", "duration_s": None, "outcome": "retry failed", "inline": {}}
+    write_summary(f"### Retry failed\n\nThe re-run of run {run_id} attempt {attempt} did not start: **{c['reason']}** "
+                  f"({err}). Re-run it by hand: `gh run rerun {run_id} --failed`.\n")
+    try:
+        save(row)
+    except Exception as e:      # the row is a record; the red run and the summary still say it
+        print(f"::warning::metrics not saved: {e}")
+    print(f"::error::Build pack retry failed: run {run_id} attempt {attempt} was not re-run: {err}")
+    return 1
 
 
 def main(argv=None) -> int:

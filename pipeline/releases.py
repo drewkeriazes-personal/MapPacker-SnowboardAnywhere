@@ -23,7 +23,7 @@ SLUG = r"[a-z0-9][a-z0-9-]*"
 TAG = re.compile(rf"^({SLUG})/v([1-9][0-9]*)$")
 OLD_TAG = re.compile(rf"^({SLUG})-v([1-9][0-9]*)$")      # before FEAT-271
 INDEX = "RELEASES.md"
-FIELDS = "{tag_name, name, draft, published_at, created_at, assets: [.assets[] | {name, size}]}"
+FIELDS = "{tag_name, name, draft, published_at, created_at, assets: [.assets[] | {name, size, digest}]}"
 
 
 def release_tag(slug: str, version: int) -> str:

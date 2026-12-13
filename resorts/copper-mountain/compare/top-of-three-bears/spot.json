@@ -1,0 +1,38 @@
+{
+  "name": "Top of Three Bears",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-three-bears/<view> --add",
+  "latlon": [
+    39.4565167,
+    -106.1711963
+  ],
+  "maps": "https://www.google.com/maps/@39.4565167,-106.1711963,17z",
+  "game": {
+    "x": -762,
+    "y": -2007
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 53.3,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -762.4,
+      "y": -2006.8,
+      "h": 54.1,
+      "game": "http://localhost:5173/?pack=copper-mountain&x=-762.4&y=-2006.8&h=54.1&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-three-bears/down"
+    },
+    {
+      "id": "across",
+      "heading": 323.3,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -762.4,
+      "y": -2006.8,
+      "h": 324.1,
+      "game": "http://localhost:5173/?pack=copper-mountain&x=-762.4&y=-2006.8&h=324.1&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-three-bears/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

@@ -1,0 +1,38 @@
+{
+  "name": "Base of Honey Pot Hoist",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-honey-pot-hoist/<view> --add",
+  "latlon": [
+    47.3858669,
+    -88.0083575
+  ],
+  "maps": "https://www.google.com/maps/@47.3858669,-88.0083575,17z",
+  "game": {
+    "x": 143,
+    "y": -462
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 330.0,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 143.0,
+      "y": -461.6,
+      "h": 330.7,
+      "game": "http://localhost:5173/?pack=mount-bohemia&x=143.0&y=-461.6&h=330.7&pitch=6.0&fov=75.0&cam=eye&spot=base-of-honey-pot-hoist/up"
+    },
+    {
+      "id": "across",
+      "heading": 60.0,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 143.0,
+      "y": -461.6,
+      "h": 60.7,
+      "game": "http://localhost:5173/?pack=mount-bohemia&x=143.0&y=-461.6&h=60.7&pitch=0.0&fov=75.0&cam=eye&spot=base-of-honey-pot-hoist/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

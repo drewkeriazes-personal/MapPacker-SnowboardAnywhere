@@ -1,0 +1,38 @@
+{
+  "name": "Top of Grouse Mountain Express Lift",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-grouse-mountain-express-lift/<view> --add",
+  "latlon": [
+    39.5701938,
+    -106.5234195
+  ],
+  "maps": "https://www.google.com/maps/@39.5701938,-106.5234195,17z",
+  "game": {
+    "x": 547,
+    "y": -3287
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 353.9,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 546.8,
+      "y": -3287.0,
+      "h": 354.9,
+      "game": "http://localhost:5173/?pack=beaver-creek-resort-arrowhead-mountain&x=546.8&y=-3287.0&h=354.9&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-grouse-mountain-express-lift/down"
+    },
+    {
+      "id": "across",
+      "heading": 83.9,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 546.8,
+      "y": -3287.0,
+      "h": 84.9,
+      "game": "http://localhost:5173/?pack=beaver-creek-resort-arrowhead-mountain&x=546.8&y=-3287.0&h=84.9&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-grouse-mountain-express-lift/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

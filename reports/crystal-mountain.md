@@ -1,8 +1,8 @@
 # Pack report: Crystal Mountain (`crystal-mountain`)
 
-Build `20261125T043558Z-bff98c`, pipeline `3a50d0c`, format 1. Report 2026-11-25T04:36:09Z by `pipeline/pack_report.py` (FEAT-175).
+Build `20261212T185826Z-017c0a`, pipeline `783096c`, format 1. Report 2026-12-12T18:58:37Z by `pipeline/pack_report.py`.
 
-**Tier: silver** (FEAT-225: the weakest layer's)
+**Tier: silver** (the weakest layer's)
 
 | Layer | Source | Tier |
 |---|---|---|
@@ -10,7 +10,7 @@ Build `20261125T043558Z-bff98c`, pipeline `3a50d0c`, format 1. Report 2026-11-25
 | trees | lidar crowns + stands | silver |
 | surface | NAIP | gold |
 
-**Playable**: every DATA-022 MVP line passes.
+**Playable**: every MVP line passes.
 
 | # | Item | | Detail |
 |---|---|---|---|
@@ -20,7 +20,7 @@ Build `20261125T043558Z-bff98c`, pipeline `3a50d0c`, format 1. Report 2026-11-25
 | 3 | Raw: land cover and pistes_wide | ✅ | all present |
 | 4 | Raw: LANDFIRE | ⚠️ | EVT, EVC and EVH; 33.9% of the forest in EVT classes the species rules don't name (west rules): over 20%, map them in species.classify_evt |
 | 5 | Heights fine, mid, far | ✅ | 979 to 2135 m, void 0.00% inside the bounds |
-| 6 | Surface: mask, AO, directions, moguls, rocks | ⚠️ | rock 6.9% (reference 1.1%), canopy 13% : more rock than the reference by over 3x, check the thresholds (FEAT-175 step 2) |
+| 6 | Surface: mask, AO, directions, moguls, rocks | ⚠️ | rock 6.9% (reference 1.1%), canopy 13% : more rock than the reference by over 3x, check the thresholds |
 | 7 | Trees and shrubs with species | ⚠️ | 0.03 M crowns + 0.16 M stems = 4.9 k per km2 (12% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.47 M crowns in 131 cells |
@@ -29,13 +29,13 @@ Build `20261125T043558Z-bff98c`, pipeline `3a50d0c`, format 1. Report 2026-11-25
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 63 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 9 lines |
-| 14 | Validated | ⚠️ | 2 advanced+ runs never over 15 deg; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | 2 advanced+ runs never over 15 deg; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
-| 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 7% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM, FEAT-256) |
+| 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 7% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM) |
 | 16 | Place names | ✅ | GNIS OR, WA; 1097 peaks, 226 town labels |
 | 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them) |
 | 18 | Landmark | ❌ | none (optional: resorts/crystal-mountain/landmarks.json) |
-| 19 | Compare spots against photos | ➖ | no SnowboardAnywhere checkout at /home/runner/work/MapPacker-SnowboardAnywhere/SnowboardAnywhere (--game-repo or SBA_GAME_REPO) |
+| 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/crystal-mountain/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 1850 m measured; canopy.grow_ndvi 0.15; canopy.leaf_ndvi 0.3575; canopy.veg_ndvi 0.3; rock.bare_ndvi 0.3; rock.dark 70.6667; rock.grey_sat 0.0811; rock.ndvi 0.1878; treeline 1850 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Crystal Mountain (Washington); table below) |
 
@@ -86,20 +86,35 @@ Build `20261125T043558Z-bff98c`, pipeline `3a50d0c`, format 1. Report 2026-11-25
 | 1900 | 4.31 | 1,791 | 3,973 | 1,337 |
 | 2000 | 1.36 | 233 | 570 | 589 |
 
+## Compare spots: trees per hectare within 100 m
+
+| Spot | Trees per ha |
+|---|---:|
+| base-of-mt-rainier-gondola | 0 |
+| base-of-northway | 0 |
+| base-of-quicksilver | 0 |
+| grubstake-peak | 0 |
+| silver-king | 0 |
+| top-of-chair-6 | 0 |
+| top-of-chinook-express | 0 |
+| top-of-forest-queen-express | 0 |
+| top-of-northway | 0 |
+| top-of-rainier-express | 0 |
+
 ## Layers
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 165 | 45.7 | 2026-11-25 |
-| mid heights | yes | 25 | 12.2 | 2026-11-25 |
-| far heights | yes | 16 | 2.6 | 2026-11-25 |
-| mask | yes | 48 | 3.0 | 2026-11-25 |
-| AO | yes | 48 | 2.7 | 2026-11-25 |
-| piste directions | yes | 48 | 0.0 | 2026-11-25 |
-| moguls | yes | 48 | 0.3 | 2026-11-25 |
-| cover | yes | 4 | 8.6 | 2026-11-25 |
-| trees (crowns) | yes | 20 | 0.7 | 2026-11-25 |
-| stands (stems) | yes | 20 | 1.4 | 2026-11-25 |
-| far tree ring | yes | 131 | 11.3 | 2026-11-25 |
-| shrubs | yes | 46 | 0.2 | 2026-11-25 |
-| rocks | yes | 48 | 1.0 | 2026-11-25 |
+| fine heights | yes | 165 | 45.7 | 2026-12-12 |
+| mid heights | yes | 25 | 12.2 | 2026-12-12 |
+| far heights | yes | 16 | 2.6 | 2026-12-12 |
+| mask | yes | 48 | 3.0 | 2026-12-12 |
+| AO | yes | 48 | 2.7 | 2026-12-12 |
+| piste directions | yes | 48 | 0.0 | 2026-12-12 |
+| moguls | yes | 48 | 0.3 | 2026-12-12 |
+| cover | yes | 4 | 8.6 | 2026-12-12 |
+| trees (crowns) | yes | 20 | 0.7 | 2026-12-12 |
+| stands (stems) | yes | 20 | 1.4 | 2026-12-12 |
+| far tree ring | yes | 131 | 11.3 | 2026-12-12 |
+| shrubs | yes | 46 | 0.2 | 2026-12-12 |
+| rocks | yes | 48 | 1.0 | 2026-12-12 |

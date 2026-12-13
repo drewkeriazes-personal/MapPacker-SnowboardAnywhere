@@ -1,0 +1,38 @@
+{
+  "name": "Top of Larkspur Express Lift",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-larkspur-express-lift/<view> --add",
+  "latlon": [
+    39.5822815,
+    -106.54408
+  ],
+  "maps": "https://www.google.com/maps/@39.5822815,-106.5440800,17z",
+  "game": {
+    "x": -1205,
+    "y": -1915
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 79.7,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1204.9,
+      "y": -1915.1,
+      "h": 80.7,
+      "game": "http://localhost:5173/?pack=beaver-creek-resort-arrowhead-mountain&x=-1204.9&y=-1915.1&h=80.7&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-larkspur-express-lift/down"
+    },
+    {
+      "id": "across",
+      "heading": 169.7,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1204.9,
+      "y": -1915.1,
+      "h": 170.7,
+      "game": "http://localhost:5173/?pack=beaver-creek-resort-arrowhead-mountain&x=-1204.9&y=-1915.1&h=170.7&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-larkspur-express-lift/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

@@ -1,0 +1,38 @@
+{
+  "name": "Top of Lift 2",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-lift-2/<view> --add",
+  "latlon": [
+    41.2764229,
+    -81.5471706
+  ],
+  "maps": "https://www.google.com/maps/@41.2764229,-81.5471706,17z",
+  "game": {
+    "x": 1025,
+    "y": 238
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 356.0,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1024.8,
+      "y": 237.7,
+      "h": 356.3,
+      "game": "http://localhost:5173/?pack=boston-mills&x=1024.8&y=237.7&h=356.3&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-lift-2/down"
+    },
+    {
+      "id": "across",
+      "heading": 266.0,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1024.8,
+      "y": 237.7,
+      "h": 266.3,
+      "game": "http://localhost:5173/?pack=boston-mills&x=1024.8&y=237.7&h=266.3&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-lift-2/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

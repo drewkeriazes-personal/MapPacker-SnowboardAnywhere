@@ -354,10 +354,13 @@ open-grown conifers; `docs/research/crown-widths.md`), then times the resort's h
 1 - `jitter` .. 1 + `jitter` (a position hash, salt 29). Lodgepole, aspen and the other high-crown forms keep the
 species radius (times the multipliers). The stems (Stands, below) are then thinned per 24 m block so the block's crown
 area stays what it was at the species radii: widening redistributes the canopy instead of adding to it. A block with
-no stems keeps its wider crowns. The far tree ring's widening crowns (`far_trees.py`) take the pack's mean crown area
-(`crownArea`) instead, because there are no stems out there and past the stems' reach the game grows every crown by
-`STEM_GROW / sqrt(crownArea)`. `cover.py` keeps its tests (closed stands, the far forest share, the ring's fit) on the
-species radii they were tuned on, and its shadow raster on the drawn widths. The build logs the drawn crown cover
+no stems keeps its wider crowns. On a pack with stands, past the stems' reach the game grows each pack crown's area
+by 1 + S / D of its 100 m block (S the stand image's stems' crown area there in expectation, D the detected crowns' at
+their drawn radii; at most 3 times linear), scaled by the Forest setting, so the widths reach it through D. Only the
+far tree ring, which has no stands, grows by one factor, `STEM_GROW / sqrt(crownArea)` linear at full Forest, so its
+widening crowns (`far_trees.py`) take the pack's mean crown area (`crownArea`) instead of their own neighbours'.
+`cover.py` keeps its tests (closed stands, the far forest share, the ring's fit) on the species radii they were tuned
+on, and its shadow raster on the drawn widths. The build logs the drawn crown cover
 against the lidar canopy share (3 m or taller) in 250 m, 600 m and 1.5 km discs round the config's
 `crown_cover_spots`, with a warning over 10 %. A config turns it off with `"crown_widths": false`, and sets the
 multipliers with `"crown_widths": {"k": 1.1, "species": {"fir": 1.2}}`. A pack without lidar (no detected crowns)
@@ -481,6 +484,17 @@ content and `gen_content.py` leaves it alone. FEAT-243: `pipeline/pack_content.p
 from `resorts/<slug>/attract/` (the same layout, only the files its `index.json` lists) over a generated one, marks the
 copied `index.json` `"hand": true` and sets `meta.attract` to `{"generated": false}`. Optional and ignored by an older
 game: no format bump.
+
+Stills per engine (FEAT-425, optional, no format bump): the shots, the ghost takes and `shotGhosts` are one set for
+every game, but each game renders its own still. The TS game's stay as above, `attract/<shot>.jpg` in the top-level
+`stills` and `looks`, so TS packs are unchanged. Any other game in `contract/consumers.json` (today `unity`) has its
+layer under `"engines": {"unity": {"stills": [<shot id>], "looks": {<shot id>: {"code", "pack": <meta.build>}}}}`
+and its jpgs in `attract/unity/<shot>.jpg` (`pipeline/attract_engines.py`). A layer follows the same rule as the TS
+one: a still is shown and kept only while its `looks.<id>.pack` is the pack's `build`, and new shots drop every
+layer's stills. Shot ids are the game's (`[a-z0-9][a-z0-9_-]*`); `engines.ts`, a name that is not a consumer or a
+layer that is not an object is refused (the carry and the hand copy stop on it). A game that reads no `engines`
+ignores it. `build_resort.py`'s attract stage renders each engine that has a still tool and names why the others
+are skipped (the Unity game has none yet: FEAT-470, MapPacker#282).
 
 ## Landmarks and the start (optional, FEAT-243)
 
@@ -642,7 +656,7 @@ then here.
 | Tree shadow height (FEAT-168) | JSON `shadowH`; `pipeline/cover.py` `SHADOW_H` (the shade raster's weight) | `game/src/terrain/TerrainMaterial.ts` `TREE_SHADOW_H` | `PackContract.ShadowHeight`, no reader yet (the Unity terrain has no tree-shadow march) | `pipeline/contract.py`: the game's `contract.json` must equal the JSON |
 | `packs/index.json` `{"packs", "names"}` | `pipeline/packwriter.py:100` `index_packs` | `game/tools/get_pack.mjs:59` `writePackIndex` (rewrites it after an install); `game/src/resorts.ts:14` `PackIndex` | not mapped yet (SnowboardAnywhere_Unity#182) | `tests/test_publish_pack.py` round trip through `get_pack.mjs` (needs the game checkout and node) |
 | `meta.landmarks` (the `Landmark` shape) and `meta.start` `source` / `label` (FEAT-243) | `pipeline/pack_content.py` `read_landmarks`, `resolve_start` (from `resorts/<slug>/landmarks.json`, `start.json`) | `game/src/world/Landmarks.ts` `Landmark`, `game/src/pack/types.ts` `PackMeta.landmarks`, `start.label` (from SnowboardAnywhere's FEAT-243 PR) | not mapped yet (SnowboardAnywhere_Unity#182) | `tests/test_pack_content.py` (the writer's side only) |
-| `catalog.json` | `pipeline/publish_pack.py:141` `catalog_entry`, `:156` `update_catalog` | `game/tools/get_pack.mjs:19` `CATALOG_URL`, `:75` `getPack`; `game/src/ui/ResortPicker.ts:42` | not mapped yet (SnowboardAnywhere_Unity#182) | `tests/test_publish_pack.py` round trip |
+| `catalog.json` | `pipeline/publish_pack.py:141` `catalog_entry`, `:156` `update_catalog` | `game/tools/get_pack.mjs:19` `CATALOG_URL`, `:75` `getPack`; `game/src/ui/ResortPicker.ts:42` | not mapped yet (SnowboardAnywhere_Unity#182) | `tests/test_publish_pack.py` round trip; `pipeline/check_catalog.py` (FEAT-265, `catalog.yml`) every entry's keys, types and published release |
 | `meta.canopy` and `canopy.png` (FEAT-331): the key's fields, 8-bit greyscale value / 255 = score, row 0 = north, absent = 0 | `pipeline/canopy.py` `build_canopy` (`RES`, `FILE`), `grid` | the game's FEAT-330 canopy reader (SnowboardAnywhere#757) | not mapped yet (SnowboardAnywhere_Unity#182) | `tests/test_canopy.py` (the writer's side only) |
 | `meta.traffic` and `traffic/` (FEAT-379): the key's fields, RGB with R, G the direction `(v * 0.5 + 0.5) * 255` and B the density, 0 = none | `pipeline/traffic.py` `build_traffic` (`RES`, `TILE`), `encode` | the game's FEAT-380 traffic reader (SnowboardAnywhere#860, `MaskSet`) | not mapped yet (SnowboardAnywhere_Unity#182) | `tests/test_traffic.py` (the writer's side only) |
 | `terrain.coarse` (FEAT-229) | `pipeline/coarse_set.py`, `pipeline/build_pack.py` stage 1 | `game/src/pack/Pack.ts` `coarse`, `skipFine`; `game/src/terrain/Terrain.ts` `update` | not mapped yet (SnowboardAnywhere_Unity#182) | not checked across repos |

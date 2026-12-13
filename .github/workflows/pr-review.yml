@@ -84,7 +84,7 @@ jobs:
       # set: catalog, release notes, the resort's report, config and manifest) has no code for Claude to review; the
       # Checks workflow vets the pack itself (publish-check). Anything else on a publish branch is reviewed as usual.
       # The script is main's copy, in its own folder: nothing from the PR is checked out or run here.
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
       - run: pip install numpy pillow
@@ -135,7 +135,7 @@ jobs:
 
       # So the reviewer can run the pipeline's tests as evidence, once the pipeline lives here (FEAT-238).
       - if: (steps.round.outputs.mode == 'full' || steps.round.outputs.mode == 'blocking-only') && steps.pure.outputs.pure != 'true' && hashFiles('pipeline/requirements.txt') != ''
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: pip
@@ -215,7 +215,7 @@ jobs:
       # BUG-050: keep Claude's full log (tool calls, permission denials) for 7 days
       # so a review that skipped its inline comments can be diagnosed.
       - if: always() && (steps.round.outputs.mode == 'full' || steps.round.outputs.mode == 'blocking-only') && steps.pure.outputs.pure != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: claude-review-log
           path: ${{ runner.temp }}/claude-execution-output.json

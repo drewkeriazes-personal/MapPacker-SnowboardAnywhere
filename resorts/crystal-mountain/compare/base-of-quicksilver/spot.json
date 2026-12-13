@@ -1,0 +1,38 @@
+{
+  "name": "Base of Quicksilver",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-quicksilver/<view> --add",
+  "latlon": [
+    46.9309527,
+    -121.475683
+  ],
+  "maps": "https://www.google.com/maps/@46.9309527,-121.4756830,17z",
+  "game": {
+    "x": 935,
+    "y": -181
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 209.5,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 935.4,
+      "y": -181.1,
+      "h": 208.4,
+      "game": "http://localhost:5173/?pack=crystal-mountain&x=935.4&y=-181.1&h=208.4&pitch=6.0&fov=75.0&cam=eye&spot=base-of-quicksilver/up"
+    },
+    {
+      "id": "across",
+      "heading": 299.5,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 935.4,
+      "y": -181.1,
+      "h": 298.4,
+      "game": "http://localhost:5173/?pack=crystal-mountain&x=935.4&y=-181.1&h=298.4&pitch=0.0&fov=75.0&cam=eye&spot=base-of-quicksilver/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

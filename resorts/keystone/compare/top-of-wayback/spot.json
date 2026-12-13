@@ -1,0 +1,38 @@
+{
+  "name": "Top of Wayback",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-wayback/<view> --add",
+  "latlon": [
+    39.5588719,
+    -105.9358633
+  ],
+  "maps": "https://www.google.com/maps/@39.5588719,-105.9358633,17z",
+  "game": {
+    "x": -247,
+    "y": -1484
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 215.0,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -247.4,
+      "y": -1483.6,
+      "h": 215.6,
+      "game": "http://localhost:5173/?pack=keystone&x=-247.4&y=-1483.6&h=215.6&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-wayback/down"
+    },
+    {
+      "id": "across",
+      "heading": 305.0,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -247.4,
+      "y": -1483.6,
+      "h": 305.6,
+      "game": "http://localhost:5173/?pack=keystone&x=-247.4&y=-1483.6&h=305.6&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-wayback/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

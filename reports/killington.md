@@ -1,8 +1,8 @@
 # Pack report: Killington (`killington`)
 
-Build `20261125T043723Z-6cc4ef`, pipeline `3a50d0c`, format 1. Report 2026-11-25T04:37:42Z by `pipeline/pack_report.py` (FEAT-175).
+Build `20261212T190109Z-c006b6`, pipeline `783096c`, format 1. Report 2026-12-12T19:01:29Z by `pipeline/pack_report.py`.
 
-**Tier: gold** (FEAT-225: the weakest layer's)
+**Tier: gold** (the weakest layer's)
 
 | Layer | Source | Tier |
 |---|---|---|
@@ -10,7 +10,7 @@ Build `20261125T043723Z-6cc4ef`, pipeline `3a50d0c`, format 1. Report 2026-11-25
 | trees | lidar crowns + stands | gold |
 | surface | NAIP | gold |
 
-**Playable**: every DATA-022 MVP line passes.
+**Playable**: every MVP line passes.
 
 | # | Item | | Detail |
 |---|---|---|---|
@@ -29,13 +29,13 @@ Build `20261125T043723Z-6cc4ef`, pipeline `3a50d0c`, format 1. Report 2026-11-25
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 118 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 9 lines |
-| 14 | Validated | ⚠️ | canopy 16% on run centre lines (trail cuts missing?); 8 advanced+ runs never over 15 deg; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | canopy 16% on run centre lines (trail cuts missing?); 8 advanced+ runs never over 15 deg; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
 | 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 79% of the green and blue run length groomed |
 | 16 | Place names | ✅ | GNIS MA, NH, NY, VT; 2994 peaks, 266 town labels |
 | 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them) |
 | 18 | Landmark | ❌ | none (optional: resorts/killington/landmarks.json) |
-| 19 | Compare spots against photos | ➖ | no SnowboardAnywhere checkout at /home/runner/work/MapPacker-SnowboardAnywhere/SnowboardAnywhere (--game-repo or SBA_GAME_REPO) |
+| 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/killington/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 1200 m measured; canopy.grow_ndvi 0.08; canopy.leaf_ndvi 0.3; canopy.veg_ndvi 0.2185; rock.bare_ndvi 0.2185; rock.dark 88.0; rock.grey_sat 0.2; rock.ndvi 0.0927; treeline 1200 |
 | 21 | Published figures | ✅ | 5 figures match (Wikipedia: Killington Ski Resort; table below) |
 
@@ -87,20 +87,35 @@ Build `20261125T043723Z-6cc4ef`, pipeline `3a50d0c`, format 1. Report 2026-11-25
 | 1100 | 2.84 | 14,657 | 62,616 | 27,250 |
 | 1200 | 0.25 | 773 | 1,688 | 9,743 |
 
+## Compare spots: trees per hectare within 100 m
+
+| Spot | Trees per ha |
+|---|---:|
+| base-of-k-1-express-gondola | 72 |
+| base-of-skye-peak-express-quad | 23 |
+| base-of-skyeship-express-gondola-stage-2 | 79 |
+| little-killington | 185 |
+| ramshead-peak | 313 |
+| top-of-k-1-express-gondola | 35 |
+| top-of-skye-peak-express-quad | 167 |
+| top-of-snowdon-six | 232 |
+| top-of-south-ridge-quad | 127 |
+| top-of-superstar-express-six | 196 |
+
 ## Layers
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 224 | 58.1 | 2026-11-25 |
-| mid heights | yes | 25 | 11.1 | 2026-11-25 |
-| far heights | yes | 16 | 2.4 | 2026-11-25 |
-| mask | yes | 56 | 4.0 | 2026-11-25 |
-| AO | yes | 56 | 4.2 | 2026-11-25 |
-| piste directions | yes | 56 | 0.3 | 2026-11-25 |
-| moguls | yes | 56 | 0.2 | 2026-11-25 |
-| cover | yes | 4 | 10.9 | 2026-11-25 |
-| trees (crowns) | yes | 56 | 4.9 | 2026-11-25 |
-| stands (stems) | yes | 56 | 9.0 | 2026-11-25 |
-| far tree ring | yes | 199 | 17.4 | 2026-11-25 |
-| shrubs | yes | 50 | 0.0 | 2026-11-25 |
-| rocks | yes | 45 | 0.0 | 2026-11-25 |
+| fine heights | yes | 224 | 58.1 | 2026-12-12 |
+| mid heights | yes | 25 | 11.1 | 2026-12-12 |
+| far heights | yes | 16 | 2.4 | 2026-12-12 |
+| mask | yes | 56 | 4.0 | 2026-12-12 |
+| AO | yes | 56 | 4.2 | 2026-12-12 |
+| piste directions | yes | 56 | 0.3 | 2026-12-12 |
+| moguls | yes | 56 | 0.2 | 2026-12-12 |
+| cover | yes | 4 | 10.9 | 2026-12-12 |
+| trees (crowns) | yes | 56 | 4.9 | 2026-12-12 |
+| stands (stems) | yes | 56 | 9.0 | 2026-12-12 |
+| far tree ring | yes | 199 | 17.4 | 2026-12-12 |
+| shrubs | yes | 50 | 0.0 | 2026-12-12 |
+| rocks | yes | 45 | 0.0 | 2026-12-12 |

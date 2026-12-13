@@ -1,0 +1,38 @@
+{
+  "name": "Top of A-51",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-a-51/<view> --add",
+  "latlon": [
+    39.5874682,
+    -105.9573971
+  ],
+  "maps": "https://www.google.com/maps/@39.5874682,-105.9573971,17z",
+  "game": {
+    "x": -2064,
+    "y": 1710
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 356.4,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -2063.5,
+      "y": 1709.6,
+      "h": 357.0,
+      "game": "http://localhost:5173/?pack=keystone&x=-2063.5&y=1709.6&h=357.0&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-a-51/down"
+    },
+    {
+      "id": "across",
+      "heading": 86.4,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -2063.5,
+      "y": 1709.6,
+      "h": 87.0,
+      "game": "http://localhost:5173/?pack=keystone&x=-2063.5&y=1709.6&h=87.0&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-a-51/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

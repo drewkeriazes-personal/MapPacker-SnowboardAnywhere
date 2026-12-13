@@ -17,6 +17,8 @@ import urllib.request
 import zipfile
 from typing import Callable
 
+import attract_engines
+
 ATTRACT = "attract/index.json"          # the zip has the pack's files at its root
 CARRY_MAX_BYTES = 32 * 1024 * 1024      # a published attract/ is 1 to 4 MB; more is not a menu
 USER_AGENT = "mappacker-release-zip"
@@ -74,15 +76,14 @@ def published_attract(url: str, size: int) -> dict | None:
 
 
 def attract_files(index: dict) -> list[str]:
-    """the attract/ files a generated index.json names: index.json, shots.json, each still's jpg and each take"""
-    names = ["index.json", "shots.json"] + [f"{s}.jpg" for s in index.get("stills") or []] + \
-        list(index.get("ghosts") or [])
+    """the attract/ files a generated index.json names: index.json, shots.json, each take and each still's jpg in
+    every engine layer (`unity/<shot>.jpg`, attract_engines)"""
     out = []
-    for n in names:
+    for n in ["index.json", "shots.json"] + list(index.get("ghosts") or []):
         if not isinstance(n, str) or os.path.basename(n) != n or n in ("", ".", "..") or n in out:
             raise ValueError(f"attract/index.json names {n!r}, not a file in attract/")
         out.append(n)
-    return out
+    return out + [f"{n}.jpg" for _, _, n in attract_engines.stills(index) if f"{n}.jpg" not in out]
 
 
 def carry_attract(url: str, size: int, pack_dir: str, log=print) -> dict:
@@ -104,7 +105,7 @@ def carry_attract(url: str, size: int, pack_dir: str, log=print) -> dict:
             index = json.loads(z.read(ATTRACT))
             if not index.get("generated"):
                 return {"carried": False, "why": "the published menu is hand-made (resorts/<slug>/attract/ makes it)"}
-            if not (index.get("stills") or index.get("ghosts")):
+            if not (index.get("ghosts") or attract_engines.stills(index)):
                 return {"carried": False, "why": "the published menu has no still or ghost takes"}
             files = attract_files(index)
             missing = [f for f in files if f"attract/{f}" not in names]
@@ -117,16 +118,17 @@ def carry_attract(url: str, size: int, pack_dir: str, log=print) -> dict:
             tmp = tempfile.mkdtemp(prefix="attract-", dir=pack_dir)
             try:
                 for f in files:
+                    os.makedirs(os.path.dirname(os.path.join(tmp, f)), exist_ok=True)
                     with open(os.path.join(tmp, f), "wb") as out:
                         out.write(z.read(f"attract/{f}"))
-                os.makedirs(dest, exist_ok=True)     # all read: only now into the pack
-                for f in files:
+                for f in files:                      # all read: only now into the pack
+                    os.makedirs(os.path.dirname(os.path.join(dest, f)), exist_ok=True)
                     os.replace(os.path.join(tmp, f), os.path.join(dest, f))
             finally:
                 shutil.rmtree(tmp, ignore_errors=True)
     except (zipfile.BadZipFile, ValueError, KeyError) as e:
         raise OSError(f"{url}: {e}") from e
-    stills, ghosts = list(index.get("stills") or []), list(index.get("ghosts") or [])
+    stills, ghosts = [n for _, _, n in attract_engines.stills(index)], list(index.get("ghosts") or [])
     log(f"  carried the published menu: {len(stills)} still(s), {len(ghosts)} ghost take(s), {total / 1e6:.1f} MB")
     return {"carried": True, "why": f"{len(stills)} still(s), {len(ghosts)} ghost take(s)", "stills": stills,
             "ghosts": ghosts, "bytes": total}

@@ -90,7 +90,7 @@ jobs:
       conformance: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.f.outputs.conformance }}
     steps:
       - uses: actions/checkout@v6
-      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: f
         with:
           filters: |
@@ -124,7 +124,7 @@ jobs:
           path: pr
           sparse-checkout: catalog.json
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: pip
@@ -142,7 +142,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: pip
@@ -166,7 +166,7 @@ jobs:
           sparse-checkout: |
             game/src
             game/tools
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: pip
@@ -198,13 +198,13 @@ jobs:
       - uses: actions/checkout@v6
       - id: key
         run: echo "key=$(bash tools/ci/synth_key.sh pipeline)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         id: cache
         with:
           path: packs/synth
           key: ${{ steps.key.outputs.key }}
       - if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: pip
@@ -230,17 +230,17 @@ jobs:
       - uses: actions/checkout@v6
       - id: key
         run: echo "key=$(bash tools/ci/synth_key.sh pipeline)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         id: cache
         with:
           path: packs/synth
           key: ${{ steps.key.outputs.key }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: pip
           cache-dependency-path: pipeline/requirements.txt
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
       - run: pip install -r pipeline/requirements.txt
@@ -326,7 +326,7 @@ jobs:
           echo "sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
 
       - if: steps.local.outputs.skip != 'true'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: pip
@@ -343,7 +343,7 @@ jobs:
           echo "main_key=$(bash tools/ci/synth_key.sh "$MAIN/pipeline")" >> "$GITHUB_ENV"
 
       # main's synthetic pack: the same as the PR's unless the PR changed the pipeline's Python
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         id: main-synth
         if: steps.local.outputs.skip != 'true' && (env.main_key != needs.synth-pack.outputs.key)
         with:
@@ -365,7 +365,7 @@ jobs:
             echo "MAIN_PACKS=$RUNNER_TEMP/main-packs" >> "$GITHUB_ENV"
           fi
       - if: steps.local.outputs.skip != 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: packs/synth
           key: ${{ needs.synth-pack.outputs.key }}
@@ -400,7 +400,7 @@ jobs:
             echo "reuse=$reuse"
           } | tee -a "$GITHUB_OUTPUT"
       - if: steps.keys.outputs.reuse == 'true' && steps.keys.outputs.same != 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         id: reused
         with:
           path: ci-stills/report
@@ -450,7 +450,7 @@ jobs:
           ref: ${{ steps.game.outputs.sha }}
           path: game-main
       - if: steps.reuse.outputs.render == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -464,7 +464,7 @@ jobs:
         working-directory: game-main/game
         run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
       - if: steps.reuse.outputs.render == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ steps.pw.outputs.version }}
@@ -516,11 +516,11 @@ jobs:
       - if: >-
           steps.reuse.outputs.render == 'true' && steps.keys.outputs.reuse == 'true' &&
           steps.after.outcome == 'success' && steps.report.outcome == 'success'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ci-stills/report
           key: ${{ steps.keys.outputs.key }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && steps.local.outputs.skip != 'true'
         with:
           name: ci-stills
@@ -565,7 +565,7 @@ jobs:
             --jq '.[] | select((.user.login == "github-actions[bot]" or .user.login == "drewkeriazes") and (.body | startswith("<!-- ci-stills -->"))) | .id' | tail -n1)
           echo "id=$id" | tee -a "$GITHUB_OUTPUT"
       - if: needs.render-budgets.outputs.skipped != 'true' && steps.find.outputs.stale != 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ci-stills
           path: art

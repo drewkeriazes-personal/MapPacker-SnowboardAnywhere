@@ -1,0 +1,38 @@
+{
+  "name": "Base of Santiago Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-santiago-express/<view> --add",
+  "latlon": [
+    39.5649564,
+    -105.9508851
+  ],
+  "maps": "https://www.google.com/maps/@39.5649564,-105.9508851,17z",
+  "game": {
+    "x": -1531,
+    "y": -795
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 114.8,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1530.7,
+      "y": -794.8,
+      "h": 115.4,
+      "game": "http://localhost:5173/?pack=keystone&x=-1530.7&y=-794.8&h=115.4&pitch=6.0&fov=75.0&cam=eye&spot=base-of-santiago-express/up"
+    },
+    {
+      "id": "across",
+      "heading": 204.8,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1530.7,
+      "y": -794.8,
+      "h": 205.4,
+      "game": "http://localhost:5173/?pack=keystone&x=-1530.7&y=-794.8&h=205.4&pitch=0.0&fov=75.0&cam=eye&spot=base-of-santiago-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

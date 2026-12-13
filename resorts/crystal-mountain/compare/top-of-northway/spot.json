@@ -1,0 +1,38 @@
+{
+  "name": "Top of Northway",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-northway/<view> --add",
+  "latlon": [
+    46.9447915,
+    -121.4980667
+  ],
+  "maps": "https://www.google.com/maps/@46.9447915,-121.4980667,17z",
+  "game": {
+    "x": -798,
+    "y": 1324
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 33.7,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -798.0,
+      "y": 1323.8,
+      "h": 32.6,
+      "game": "http://localhost:5173/?pack=crystal-mountain&x=-798.0&y=1323.8&h=32.6&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-northway/down"
+    },
+    {
+      "id": "across",
+      "heading": 123.7,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -798.0,
+      "y": 1323.8,
+      "h": 122.6,
+      "game": "http://localhost:5173/?pack=crystal-mountain&x=-798.0&y=1323.8&h=122.6&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-northway/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

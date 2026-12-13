@@ -1,0 +1,38 @@
+{
+  "name": "Top of Rainier Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-rainier-express/<view> --add",
+  "latlon": [
+    46.9354115,
+    -121.49992
+  ],
+  "maps": "https://www.google.com/maps/@46.9354115,-121.4999200,17z",
+  "game": {
+    "x": -919,
+    "y": 279
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 128.5,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -919.1,
+      "y": 278.8,
+      "h": 127.4,
+      "game": "http://localhost:5173/?pack=crystal-mountain&x=-919.1&y=278.8&h=127.4&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-rainier-express/down"
+    },
+    {
+      "id": "across",
+      "heading": 38.5,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -919.1,
+      "y": 278.8,
+      "h": 37.4,
+      "game": "http://localhost:5173/?pack=crystal-mountain&x=-919.1&y=278.8&h=37.4&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-rainier-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

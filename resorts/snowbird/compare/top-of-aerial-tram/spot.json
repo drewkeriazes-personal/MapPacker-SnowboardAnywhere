@@ -1,0 +1,38 @@
+{
+  "name": "Top of Aerial Tram",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-aerial-tram/<view> --add",
+  "latlon": [
+    40.5611491,
+    -111.6455292
+  ],
+  "maps": "https://www.google.com/maps/@40.5611491,-111.6455292,17z",
+  "game": {
+    "x": 401,
+    "y": -508
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 337.0,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 401.3,
+      "y": -507.5,
+      "h": 337.4,
+      "game": "http://localhost:5173/?pack=snowbird&x=401.3&y=-507.5&h=337.4&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-aerial-tram/down"
+    },
+    {
+      "id": "across",
+      "heading": 247.0,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 401.3,
+      "y": -507.5,
+      "h": 247.4,
+      "game": "http://localhost:5173/?pack=snowbird&x=401.3&y=-507.5&h=247.4&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-aerial-tram/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

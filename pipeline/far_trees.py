@@ -357,9 +357,10 @@ def write_ring(pack, meta, ring, box_l, tx, ty, tz, hgt, ground, gr, gc, source=
     crown = spc.crown_radius(sp, hgt)
     cw = inst.get("crownWidths")
     if cw:
-        # FEAT-298: the pack's records hold the radius to draw, so the ring's do too. Out here there are no stems, and
-        # past the stems' reach the game grows every crown by less in a widened pack (STEM_GROW / sqrt(crownArea)), so
-        # the ring's widening crowns take the pack's mean area (their own draw on top), and the ring keeps its canopy.
+        # FEAT-298: the pack's records hold the radius to draw, so the ring's do too. Out here there are no stems. On a
+        # pack with stands the game grows a pack crown past the stems' reach by its 100 m block's 1 + S / D, but a ring
+        # crown by one factor, less in a widened pack (STEM_GROW / sqrt(crownArea)), so the ring's widening crowns take
+        # the pack's mean area (their own draw on top), and the ring keeps its canopy.
         import cover, widths
         g = np.sqrt(max(1.0, float(cw.get("crownArea", 1.0))) / widths.draw_area())
         f = np.where(widths.widens(sp), g, 1.0) * widths.own_draw(sp, tx, ty, spc.hash01) * np.asarray(cw.get("k") or [1.0] * spc.N_SPECIES)[sp.astype(np.int64)]

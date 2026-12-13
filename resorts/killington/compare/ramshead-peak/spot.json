@@ -1,0 +1,38 @@
+{
+  "name": "Ramshead Peak",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot ramshead-peak/<view> --add",
+  "latlon": [
+    43.6255369,
+    -72.8223689
+  ],
+  "maps": "https://www.google.com/maps/@43.6255369,-72.8223689,17z",
+  "game": {
+    "x": -2964,
+    "y": 1537
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 127.8,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -2964.0,
+      "y": 1537.5,
+      "h": 126.3,
+      "game": "http://localhost:5173/?pack=killington&x=-2964.0&y=1537.5&h=126.3&pitch=-6.0&fov=75.0&cam=eye&spot=ramshead-peak/resort"
+    },
+    {
+      "id": "away",
+      "heading": 307.8,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -2964.0,
+      "y": 1537.5,
+      "h": 306.3,
+      "game": "http://localhost:5173/?pack=killington&x=-2964.0&y=1537.5&h=306.3&pitch=-3.0&fov=75.0&cam=eye&spot=ramshead-peak/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

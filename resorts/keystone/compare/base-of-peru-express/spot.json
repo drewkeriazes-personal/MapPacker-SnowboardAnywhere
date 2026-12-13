@@ -1,0 +1,38 @@
+{
+  "name": "Base of Peru Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-peru-express/<view> --add",
+  "latlon": [
+    39.6042207,
+    -105.9552012
+  ],
+  "maps": "https://www.google.com/maps/@39.6042207,-105.9552012,17z",
+  "game": {
+    "x": -1855,
+    "y": 3567
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 185.0,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1855.2,
+      "y": 3566.9,
+      "h": 185.6,
+      "game": "http://localhost:5173/?pack=keystone&x=-1855.2&y=3566.9&h=185.6&pitch=6.0&fov=75.0&cam=eye&spot=base-of-peru-express/up"
+    },
+    {
+      "id": "across",
+      "heading": 275.0,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1855.2,
+      "y": 3566.9,
+      "h": 275.6,
+      "game": "http://localhost:5173/?pack=keystone&x=-1855.2&y=3566.9&h=275.6&pitch=0.0&fov=75.0&cam=eye&spot=base-of-peru-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

@@ -72,7 +72,7 @@ jobs:
           ref: main
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
       - id: pick
@@ -80,7 +80,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python tools/ci/refresh_packs.py --json "$RUNNER_TEMP/refresh-plan.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: refresh-plan
@@ -106,7 +106,7 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
       - name: start on Drew's PC
@@ -114,7 +114,7 @@ jobs:
           GH_TOKEN: ${{ secrets.PC_DISPATCH_TOKEN }}
           PC_SLUGS: ${{ needs.refresh.outputs.pc }}
         run: python tools/ci/refresh_packs.py --start-pc --json "$RUNNER_TEMP/refresh-pc.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: refresh-pc

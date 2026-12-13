@@ -1,0 +1,38 @@
+{
+  "name": "Jacque Peak",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot jacque-peak/<view> --add",
+  "latlon": [
+    39.4544315,
+    -106.1975234
+  ],
+  "maps": "https://www.google.com/maps/@39.4544315,-106.1975234,17z",
+  "game": {
+    "x": -3031,
+    "y": -2208
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 45.7,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -3030.5,
+      "y": -2208.4,
+      "h": 46.5,
+      "game": "http://localhost:5173/?pack=copper-mountain&x=-3030.5&y=-2208.4&h=46.5&pitch=-6.0&fov=75.0&cam=eye&spot=jacque-peak/resort"
+    },
+    {
+      "id": "away",
+      "heading": 225.7,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -3030.5,
+      "y": -2208.4,
+      "h": 226.5,
+      "game": "http://localhost:5173/?pack=copper-mountain&x=-3030.5&y=-2208.4&h=226.5&pitch=-3.0&fov=75.0&cam=eye&spot=jacque-peak/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
