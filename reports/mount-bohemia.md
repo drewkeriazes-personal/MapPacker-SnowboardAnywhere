@@ -1,6 +1,6 @@
 # Pack report: Mount Bohemia (`mount-bohemia`)
 
-Build `20261212T185248Z-b980be`, pipeline `783096c`, format 1. Report 2026-12-12T18:52:55Z by `pipeline/pack_report.py`.
+Build `20261213T194200Z-ab9f14`, pipeline `4afdc49`, format 1. Report 2026-12-13T19:42:07Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -24,7 +24,7 @@ Build `20261212T185248Z-b980be`, pipeline `783096c`, format 1. Report 2026-12-12
 | 7 | Trees and shrubs with species | ⚠️ | 0.04 M crowns + 0.17 M stems = 18.1 k per km2 (46% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.60 M crowns in 161 cells |
-| 9 | features.json | ✅ | 2 lifts, 159 runs, 266 buildings, 224 roads, 4 water, 53 peaks, 41 labels |
+| 9 | features.json | ✅ | 2 lifts, 4 terminals, 2 boundary, 159 runs, 265 buildings, 224 roads, 4 water, 53 peaks, 41 labels |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on Ghost Trail, top of Mountain Dew Hoist |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 26 runs of 300 m and 60 m drop or more |
@@ -44,7 +44,7 @@ Build `20261212T185248Z-b980be`, pipeline `783096c`, format 1. Report 2026-12-12
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 11.7 |  |
-| Trees (crowns + stems) per km2 | 18,135 | 39,201 |
+| Trees (crowns + stems) per km2 | 18,089 | 39,201 |
 | Rock share | 0.0% | 1.1% |
 | Canopy share | 76% | 66% |
 | Canopy on run centre lines | 25.3% | 3.7% |
@@ -74,9 +74,9 @@ Build `20261212T185248Z-b980be`, pipeline `783096c`, format 1. Report 2026-12-12
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
-| 100 | 3.67 | 8,717 | 60,990 | 19,008 |
-| 200 | 3.02 | 12,958 | 49,362 | 20,667 |
-| 300 | 4.87 | 21,798 | 55,492 | 15,878 |
+| 100 | 3.67 | 8,717 | 60,987 | 19,007 |
+| 200 | 3.02 | 12,958 | 49,132 | 20,590 |
+| 300 | 4.87 | 21,798 | 55,194 | 15,817 |
 
 ## Compare spots: trees per hectare within 100 m
 
@@ -90,16 +90,16 @@ Build `20261212T185248Z-b980be`, pipeline `783096c`, format 1. Report 2026-12-12
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 48 | 9.7 | 2026-12-12 |
-| mid heights | yes | 25 | 4.1 | 2026-12-12 |
-| far heights | yes | 16 | 0.5 | 2026-12-12 |
-| mask | yes | 12 | 0.7 | 2026-12-12 |
-| AO | yes | 12 | 0.8 | 2026-12-12 |
-| piste directions | yes | 12 | 0.0 | 2026-12-12 |
-| moguls | yes | 12 | 0.0 | 2026-12-12 |
-| cover | yes | 4 | 2.4 | 2026-12-12 |
-| trees (crowns) | yes | 12 | 1.1 | 2026-12-12 |
-| stands (stems) | yes | 12 | 1.8 | 2026-12-12 |
-| far tree ring | yes | 161 | 14.4 | 2026-12-12 |
-| shrubs | yes | 10 | 0.0 | 2026-12-12 |
-| rocks | yes | 9 | 0.0 | 2026-12-12 |
+| fine heights | yes | 48 | 9.7 | 2026-12-13 |
+| mid heights | yes | 25 | 4.1 | 2026-12-13 |
+| far heights | yes | 16 | 0.5 | 2026-12-13 |
+| mask | yes | 12 | 0.7 | 2026-12-13 |
+| AO | yes | 12 | 0.8 | 2026-12-13 |
+| piste directions | yes | 12 | 0.0 | 2026-12-13 |
+| moguls | yes | 12 | 0.0 | 2026-12-13 |
+| cover | yes | 4 | 2.4 | 2026-12-13 |
+| trees (crowns) | yes | 12 | 1.1 | 2026-12-13 |
+| stands (stems) | yes | 12 | 1.8 | 2026-12-13 |
+| far tree ring | yes | 161 | 14.4 | 2026-12-13 |
+| shrubs | yes | 10 | 0.0 | 2026-12-13 |
+| rocks | yes | 9 | 0.0 | 2026-12-13 |
