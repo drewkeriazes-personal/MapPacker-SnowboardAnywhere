@@ -1,0 +1,38 @@
+{
+  "name": "Top of Empire Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-empire-express/<view> --add",
+  "latlon": [
+    40.6122318,
+    -111.527257
+  ],
+  "maps": "https://www.google.com/maps/@40.6122318,-111.5272570,17z",
+  "game": {
+    "x": -3802,
+    "y": 96
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 80.0,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -3802.1,
+      "y": 96.1,
+      "h": 80.3,
+      "game": "http://localhost:5173/?pack=deer-valley&x=-3802.1&y=96.1&h=80.3&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-empire-express/down"
+    },
+    {
+      "id": "across",
+      "heading": 170.0,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -3802.1,
+      "y": 96.1,
+      "h": 170.3,
+      "game": "http://localhost:5173/?pack=deer-valley&x=-3802.1&y=96.1&h=170.3&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-empire-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

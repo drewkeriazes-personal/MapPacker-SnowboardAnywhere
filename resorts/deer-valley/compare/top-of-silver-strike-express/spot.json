@@ -1,0 +1,38 @@
+{
+  "name": "Top of Silver Strike Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-silver-strike-express/<view> --add",
+  "latlon": [
+    40.6104368,
+    -111.5017608
+  ],
+  "maps": "https://www.google.com/maps/@40.6104368,-111.5017608,17z",
+  "game": {
+    "x": -1646,
+    "y": -116
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 5.6,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1646.4,
+      "y": -115.7,
+      "h": 5.9,
+      "game": "http://localhost:5173/?pack=deer-valley&x=-1646.4&y=-115.7&h=5.9&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-silver-strike-express/down"
+    },
+    {
+      "id": "across",
+      "heading": 95.6,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1646.4,
+      "y": -115.7,
+      "h": 95.9,
+      "game": "http://localhost:5173/?pack=deer-valley&x=-1646.4&y=-115.7&h=95.9&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-silver-strike-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

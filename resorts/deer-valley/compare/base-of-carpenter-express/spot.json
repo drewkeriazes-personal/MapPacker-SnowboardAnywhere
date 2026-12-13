@@ -1,0 +1,38 @@
+{
+  "name": "Base of Carpenter Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-carpenter-express/<view> --add",
+  "latlon": [
+    40.6374208,
+    -111.4794152
+  ],
+  "maps": "https://www.google.com/maps/@40.6374208,-111.4794152,17z",
+  "game": {
+    "x": 260,
+    "y": 2869
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 199.1,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 260.2,
+      "y": 2869.1,
+      "h": 199.4,
+      "game": "http://localhost:5173/?pack=deer-valley&x=260.2&y=2869.1&h=199.4&pitch=6.0&fov=75.0&cam=eye&spot=base-of-carpenter-express/up"
+    },
+    {
+      "id": "across",
+      "heading": 289.1,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 260.2,
+      "y": 2869.1,
+      "h": 289.4,
+      "game": "http://localhost:5173/?pack=deer-valley&x=260.2&y=2869.1&h=289.4&pitch=0.0&fov=75.0&cam=eye&spot=base-of-carpenter-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
