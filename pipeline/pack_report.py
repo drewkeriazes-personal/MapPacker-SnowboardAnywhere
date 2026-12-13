@@ -402,6 +402,7 @@ class Report:
         self.numbers["areaKm2"] = round(self.area_km2, 1)
         self.runs = self.features.get("runs", [])
         self.lifts = self.features.get("lifts", [])
+        self.numbers["lifts"] = len(self.lifts)        # FEAT-264: compared with the previous version
 
         # heights
         fine = meta.get("terrain", {}).get("fine")

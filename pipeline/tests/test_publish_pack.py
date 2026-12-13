@@ -508,3 +508,71 @@ def test_a_refresh_build_names_its_refresh_run_and_asks_for_automerge():
     assert publish_pack.vouched(publish_pack.BOT, "https://github.com/o/r/actions/runs/7", m)
     assert not publish_pack.vouched(publish_pack.BOT, None, m)
     assert not publish_pack.vouched("someone", "https://github.com/o/r/actions/runs/7", m)
+
+
+# --- FEAT-264: changes since the previous version ------------------------------------------------------------------
+
+import big_change  # noqa: E402
+
+
+def fake_report(build="b2", trees=32_000, rock=0.011, failing=(), lifts=33):
+    lines = [{"id": "4", "item": "Raw: LANDFIRE"}, {"id": "7", "item": "Trees and shrubs with species"}]
+    return {"build": build, "failing": list(failing), "lines": lines,
+            "numbers": {"zMin": 2409, "zMax": 3603, "voidShare": 0.0, "rockShare": rock, "canopyShare": 0.66,
+                        "treesPerKm2": trees, "runs": 354, "lifts": lifts}}
+
+
+def with_bytes(n):
+    return {**ENTRY, "pack": {**ENTRY["pack"], "bytes": n}}
+
+
+def test_a_broken_stage_is_a_big_change_and_rounding_is_not():
+    old = fake_report(build="b1")
+    new = fake_report(trees=17_000, rock=0.012, failing=["4"])      # no LANDFIRE: fewer trees, line 4 fails
+    rows = {r["label"]: r for r in big_change.compare(old, new, with_bytes(250e6), with_bytes(240e6))}
+    assert rows["Trees (crowns + stems) per km2"]["big"]
+    assert rows["Line 4: Raw: LANDFIRE"]["big"]
+    assert not rows["Rock share"]["big"], "0.1 points of rock is rounding, under the half-point floor"
+    assert not rows["Pack MB"]["big"] and not rows["Lifts"]["big"] and not rows["Height range, m"]["big"]
+    text = big_change.table(list(rows.values()), 3)
+    assert text.startswith("### Changes since v3") and "**big**" in text and "2 big change(s)" in text
+
+
+def test_a_measure_an_old_report_lacks_is_skipped_and_no_old_report_flags_no_line():
+    old = fake_report(build="b1")
+    del old["numbers"]["lifts"]                         # reports before FEAT-264 have no lift count
+    labels = [r["label"] for r in big_change.compare(old, fake_report(), ENTRY, ENTRY)]
+    assert "Lifts" not in labels and "Runs" in labels
+    rows = big_change.compare({}, fake_report(failing=["4"]), with_bytes(100e6), with_bytes(101e6))
+    assert [r["label"] for r in rows] == ["Pack MB"] and not rows[0]["big"]
+
+
+def test_a_share_from_zero_is_big_only_past_the_floor():
+    assert not big_change.is_big(0.0, 0.004, True)
+    assert big_change.is_big(0.0, 0.02, True)
+    assert big_change.is_big(100, 116, False) and not big_change.is_big(100, 114, False)
+
+
+def test_accept_change_counts_only_when_a_maintainer_added_it_last():
+    ev = lambda kind, who, t: {"event": kind, "label": {"name": "accept-change"}, "actor": {"login": who},  # noqa: E731
+                               "created_at": t}
+    assert big_change.accepted([ev("labeled", "Drew", "2026-12-01T00:00:00Z")], {"drew"})
+    assert not big_change.accepted([ev("labeled", "someone", "2026-12-01T00:00:00Z")], {"drew"})
+    assert not big_change.accepted([ev("labeled", "drew", "2026-12-01T00:00:00Z"),
+                                    ev("unlabeled", "drew", "2026-12-02T00:00:00Z")], {"drew"})
+    assert not big_change.accepted([{"event": "labeled", "label": {"name": "automerge"}, "actor": {"login": "drew"},
+                                     "created_at": "x"}], {"drew"})
+
+
+def test_changes_since_warns_on_a_big_change_and_goes_in_the_pr_body(tmp_path, monkeypatch, capsys):
+    entry = {**ENTRY, "pack": {**ENTRY["pack"], "build": "b2", "version": 4}}
+    write_json(str(tmp_path / "report.json"), fake_report(build="b2", trees=17_000))
+    monkeypatch.setattr(big_change, "previous_report", lambda slug, v, repo: fake_report(build="b1") if v == 3 else None)
+    text = publish_pack.changes_since(ENTRY, entry, str(tmp_path), "o/r", accept=False)
+    assert "Changes since v3" in text and "**big**" in text
+    assert "accept-change" in capsys.readouterr().out
+    publish_pack.changes_since(ENTRY, entry, str(tmp_path), "o/r", accept=True)
+    assert "warning" not in capsys.readouterr().out
+    body = publish_pack.pr_body(entry, why="ok", release_url="u", started_by="drew", run_url=None, requested_by=None,
+                                changes=text)
+    assert "### Changes since v3" in body
