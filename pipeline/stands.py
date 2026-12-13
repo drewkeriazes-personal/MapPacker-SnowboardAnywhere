@@ -61,6 +61,9 @@ SPILL_SIGMA = 40.0
 SPILL_ITERS = 12
 # a generated stem's mean height is this share of the stand's (the client draws 0.75 to 1 of it; expected_crowns)
 STEM_H = 0.875
+# BUG-234: and the mean of its square, which a crown's area goes with: E[(0.75 + 0.25 u)^2], the games' H2
+# (TS game/src/world/trees/stemGrow.ts, Unity Trees/Generation/Stands.cs), 0.7708 against STEM_H ** 2's 0.7656
+STEM_H2 = STEM_H ** 2 + (1 - STEM_H) ** 2 / 3
 
 
 def lidar_share(chm2, canopy2):
@@ -76,9 +79,9 @@ def lidar_share(chm2, canopy2):
 
 
 def stem_area(height4, species4):
-    """the crown share of a 4 m cell one drawn stem adds (the client's crown radius at the stems' mean height)"""
-    r = CROWN_RATIO[np.clip(species4, 0, len(CROWN_RATIO) - 1).astype(np.int64)] * np.maximum(height4, 1.0) * STEM_H
-    return (np.pi * np.maximum(r, 0.5 * STEM_H) ** 2 / RES ** 2).astype(np.float32)
+    """the crown share of a 4 m cell one drawn stem adds (the client's crown area over its height draw, STEM_H2)"""
+    r = CROWN_RATIO[np.clip(species4, 0, len(CROWN_RATIO) - 1).astype(np.int64)] * np.maximum(height4, 1.0)
+    return (np.pi * np.maximum(r, 0.5) ** 2 * STEM_H2 / RES ** 2).astype(np.float32)
 
 
 def stem_chance_to_share(share4, canopy4, height4, species4, detected_area4):
@@ -197,12 +200,12 @@ def expected_crowns(pack_dir, meta, res, w, h, shadow_h):
         ok = (c >= 0) & (c < w) & (r >= 0) & (r < h)
         pp, hv = p[i, j][ok], hh[i, j][ok]
         spp = np.clip(sp[i, j][ok], 0, len(CROWN_RATIO) - 1)
-        a = pp * np.pi * (CROWN_RATIO[spp] * hv * 0.875) ** 2   # mean height 0.875 x the stand's
+        a = pp * np.pi * (CROWN_RATIO[spp] * hv) ** 2 * STEM_H2   # over the stems' height draw
         if cw:   # FEAT-298: the stems' widths, their own draw in expectation
             import widths
             a = a * widths.area_factor(spp, wf[i, j][ok])
         np.add.at(area, (r[ok], c[ok]), a)
-        np.add.at(shade, (r[ok], c[ok]), a * np.clip(hv * 0.875 / shadow_h, 0, 1.5))
-        np.add.at(hsum, (r[ok], c[ok]), pp * hv * 0.875); np.add.at(hcnt, (r[ok], c[ok]), pp)
+        np.add.at(shade, (r[ok], c[ok]), a * np.clip(hv * STEM_H / shadow_h, 0, 1.5))
+        np.add.at(hsum, (r[ok], c[ok]), pp * hv * STEM_H); np.add.at(hcnt, (r[ok], c[ok]), pp)
     k = res * res
     return area / k, shade / k, hsum, hcnt

@@ -109,3 +109,23 @@ def test_write_splits_cells_south_up(tmp_path):
     meta = {"stands": m, "instances": {"cellSize": 1000.0, "minX": -1000.0, "minY": 0.0}, "bounds": {"minX": -1000.0, "maxY": 1000.0}}
     area, shade, hs, hc = stands.expected_crowns(str(tmp_path), meta, 4.0, W, H, 12.0)
     assert hc[10, 260] > 0.79 and area.sum() > 0 and hc.sum() == hc[10, 260]
+
+
+def test_stem_area_is_the_crown_area_over_the_height_draw():
+    # BUG-234: a stem is drawn at 0.75..1 x the stand height, so its expected crown area goes with the mean square
+    u = (np.arange(100_000) + 0.5) / 100_000
+    assert abs(stands.STEM_H2 - ((0.75 + 0.25 * u) ** 2).mean()) < 1e-9
+    assert abs(stands.STEM_H - (0.75 + 0.25 * u).mean()) < 1e-9
+    h, sp = np.array([[20.0, 1.0]], np.float32), np.array([[0, 0]])
+    a = stands.stem_area(h, sp)
+    r = stands.CROWN_RATIO[0] * 20.0
+    assert abs(a[0, 0] - np.pi * r * r * stands.STEM_H2 / stands.RES ** 2) < 1e-6
+    assert abs(a[0, 1] - np.pi * 0.25 * stands.STEM_H2 / stands.RES ** 2) < 1e-6    # the 0.5 radius floor
+
+
+def test_stem_mean_square_is_the_games(game_file):
+    # BUG-234: the TS game's H2 (stemGrow.ts), the one its stem-area sum uses
+    import re
+    with open(game_file("game", "src", "world", "trees", "stemGrow.ts"), encoding="utf-8") as f:
+        expr = re.search(r"const H2 = ([0-9.*+/ ]+);", f.read()).group(1)
+    assert abs(eval(expr) - stands.STEM_H2) < 1e-12
