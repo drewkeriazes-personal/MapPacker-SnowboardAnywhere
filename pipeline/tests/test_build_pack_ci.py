@@ -265,6 +265,65 @@ def test_where_writes_the_runner_output_and_refuses_with_a_summary(tmp_path, mon
     assert ci.main(["where"]) == 1 and "Refused" in summ.read_text(encoding="utf-8")
 
 
+
+# ---------------------------------------------------------------------- BUG-183: runner.json keeps a too-big pack off
+
+def runner_json(resorts, slug, body):
+    os.makedirs(os.path.join(resorts, slug), exist_ok=True)
+    with open(os.path.join(resorts, slug, "runner.json"), "w", encoding="utf-8") as f:
+        f.write(body if isinstance(body, str) else json.dumps(body))
+
+
+def test_a_pack_runner_json_keeps_off_the_free_runner_is_refused_there_with_the_pc_command(tmp_path):
+    runner_json(tmp_path, "vail", {"cloud": False, "reason": "too_big", "why": "the biggest pack"})
+    for env in ({}, {"BUILD_ON": "cloud"}):
+        with pytest.raises(ci.Refused) as e:
+            ci.where(env, set(), "vail", tmp_path)
+        assert "too_big, the biggest pack" in str(e.value)
+        assert "`gh workflow run build-pack.yml -f slug=vail -f build_on=pc`" in str(e.value)
+    assert ci.where(DISPATCH, {"drew"}, "vail", tmp_path) == "pc"
+    runner_json(tmp_path, "big", {"cloud": False, "reason": "too_big"})              # no why: no "None"
+    with pytest.raises(ci.Refused, match=r"runner.json: too_big\): start it") as e:
+        ci.where({}, set(), "big", tmp_path)
+    assert "None" not in str(e.value)
+
+
+def test_a_pack_with_no_runner_json_or_cloud_true_builds_on_the_free_runner(tmp_path):
+    runner_json(tmp_path, "ok", {"cloud": True})
+    assert ci.where({}, set(), "ok", tmp_path) == "cloud"
+    assert ci.where({}, set(), "boston-mills", tmp_path) == "cloud"
+    assert ci.where({}, set()) == "cloud"                                           # no slug: as before
+
+
+def test_a_runner_json_that_is_not_an_object_is_refused_not_a_traceback(tmp_path):
+    for body in ("{not json", "[1, 2]"):
+        runner_json(tmp_path, "bad", body)
+        with pytest.raises(ci.Refused, match="runner.json is not"):
+            ci.where({}, set(), "bad", tmp_path)
+
+
+def test_the_committed_vail_runner_json_refuses_a_cloud_run():
+    with pytest.raises(ci.Refused, match="-f slug=vail -f build_on=pc"):
+        ci.where({"BUILD_ON": "cloud"}, set(), "vail")
+
+
+def test_where_refuses_a_cloud_run_of_a_too_big_pack_in_the_summary_and_writes_no_runner(tmp_path, monkeypatch):
+    out, summ = tmp_path / "out.txt", tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(out))
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summ))
+    monkeypatch.setenv("BUILD_ON", "cloud")
+    config(tmp_path, "vail")
+    runner_json(tmp_path, "vail", {"cloud": False, "reason": "too_big"})
+    monkeypatch.setattr(ci, "from_env", lambda: ci.check_inputs("", "", "vail", "", tmp_path))
+    monkeypatch.setattr(ci.paths, "runner_path", lambda s, r=None: os.path.join(tmp_path, s, "runner.json"))
+    assert ci.main(["where"]) == 1 and not out.exists()
+    line = summ.read_text(encoding="utf-8")
+    assert line.startswith("**Refused:**") and "-f slug=vail -f build_on=pc" in line
+    import build_failures                                       # a real cause: Build pack retry leaves it
+    got = build_failures.classify("where it builds", line)
+    assert got["reason"] == "bad-input" and not got["transient"]
+
+
 def raw(root, slug, *folders):
     for f in folders:
         os.makedirs(os.path.join(root, slug, f), exist_ok=True)
