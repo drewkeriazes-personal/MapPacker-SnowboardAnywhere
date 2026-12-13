@@ -1,6 +1,6 @@
 # Pack report: Keystone (`keystone`)
 
-Build `20261212T185835Z-f40058`, pipeline `783096c`, format 1. Report 2026-12-12T18:58:59Z by `pipeline/pack_report.py`.
+Build `20261213T194017Z-df7f62`, pipeline `6172cbb`, format 1. Report 2026-12-13T19:40:32Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -21,10 +21,10 @@ Build `20261212T185835Z-f40058`, pipeline `783096c`, format 1. Report 2026-12-12
 | 4 | Raw: LANDFIRE | ✅ | EVT, EVC and EVH; 0.0% of the forest in EVT classes the species rules don't name (west rules) |
 | 5 | Heights fine, mid, far | ✅ | 2804 to 3845 m, void 0.00% inside the bounds |
 | 6 | Surface: mask, AO, directions, moguls, rocks | ✅ | rock 0.9% (reference 1.1%), canopy 67% |
-| 7 | Trees and shrubs with species | ✅ | 0.30 M crowns + 2.42 M stems = 38.0 k per km2 (97% of the reference) |
+| 7 | Trees and shrubs with species | ✅ | 0.30 M crowns + 2.43 M stems = 38.0 k per km2 (97% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.93 M crowns in 280 cells |
-| 9 | features.json | ✅ | 20 lifts, 200 runs, 525 buildings, 644 roads, 38 water, 1326 peaks, 202 labels (1 lifts with towers spaced by the pipeline, no OSM pylons) |
+| 9 | features.json | ✅ | 20 lifts, 27 terminals, 1 boundary, 200 runs, 518 buildings, 647 roads, 38 water, 1326 peaks, 202 labels (1 lifts with towers spaced by the pipeline, no OSM pylons) |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on Ten Mile, top of Bergman Express |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 125 runs of 300 m and 60 m drop or more |
@@ -44,7 +44,7 @@ Build `20261212T185835Z-f40058`, pipeline `783096c`, format 1. Report 2026-12-12
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 71.5 |  |
-| Trees (crowns + stems) per km2 | 37,986 | 39,201 |
+| Trees (crowns + stems) per km2 | 38,042 | 39,201 |
 | Rock share | 0.9% | 1.1% |
 | Canopy share | 67% | 66% |
 | Canopy on run centre lines | 5.5% | 3.7% |
@@ -77,15 +77,15 @@ Build `20261212T185835Z-f40058`, pipeline `783096c`, format 1. Report 2026-12-12
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
-| 2800 | 5.04 | 13,110 | 93,682 | 21,179 |
-| 2900 | 6.29 | 28,745 | 246,873 | 43,824 |
-| 3000 | 7.95 | 37,739 | 326,303 | 45,798 |
-| 3100 | 7.95 | 40,698 | 355,104 | 49,774 |
-| 3200 | 9.98 | 52,501 | 437,169 | 49,044 |
-| 3300 | 10.52 | 56,940 | 464,350 | 49,540 |
-| 3400 | 8.26 | 41,097 | 329,629 | 44,908 |
-| 3500 | 7.12 | 23,048 | 163,912 | 26,261 |
-| 3600 | 5.49 | 1,487 | 5,054 | 1,192 |
+| 2800 | 5.04 | 13,110 | 93,719 | 21,187 |
+| 2900 | 6.29 | 28,745 | 247,120 | 43,864 |
+| 3000 | 7.95 | 37,739 | 326,741 | 45,854 |
+| 3100 | 7.95 | 40,698 | 355,716 | 49,851 |
+| 3200 | 9.98 | 52,501 | 438,046 | 49,132 |
+| 3300 | 10.52 | 56,940 | 465,355 | 49,635 |
+| 3400 | 8.26 | 41,097 | 330,162 | 44,973 |
+| 3500 | 7.12 | 23,048 | 164,200 | 26,301 |
+| 3600 | 5.49 | 1,487 | 5,062 | 1,194 |
 | 3700 | 2.76 | 38 | 6 | 16 |
 
 ## Compare spots: trees per hectare within 100 m
@@ -100,23 +100,23 @@ Build `20261212T185835Z-f40058`, pipeline `783096c`, format 1. Report 2026-12-12
 | top-of-a-51 | 79 |
 | top-of-bergman-express | 0 |
 | top-of-outback-express | 48 |
-| top-of-river-run-gondola | 39 |
-| top-of-wayback | 256 |
+| top-of-river-run-gondola | 40 |
+| top-of-wayback | 257 |
 
 ## Layers
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 300 | 75.6 | 2026-12-12 |
-| mid heights | yes | 25 | 11.7 | 2026-12-12 |
-| far heights | yes | 16 | 2.7 | 2026-12-12 |
-| mask | yes | 80 | 5.3 | 2026-12-12 |
-| AO | yes | 80 | 4.8 | 2026-12-12 |
-| piste directions | yes | 80 | 0.2 | 2026-12-12 |
-| moguls | yes | 80 | 0.2 | 2026-12-12 |
-| cover | yes | 4 | 15.6 | 2026-12-12 |
-| trees (crowns) | yes | 80 | 7.1 | 2026-12-12 |
-| stands (stems) | yes | 78 | 10.4 | 2026-12-12 |
-| far tree ring | yes | 280 | 22.4 | 2026-12-12 |
-| shrubs | yes | 79 | 0.3 | 2026-12-12 |
-| rocks | yes | 77 | 0.3 | 2026-12-12 |
+| fine heights | yes | 300 | 75.6 | 2026-12-13 |
+| mid heights | yes | 25 | 11.7 | 2026-12-13 |
+| far heights | yes | 16 | 2.7 | 2026-12-13 |
+| mask | yes | 80 | 5.3 | 2026-12-13 |
+| AO | yes | 80 | 4.8 | 2026-12-13 |
+| piste directions | yes | 80 | 0.2 | 2026-12-13 |
+| moguls | yes | 80 | 0.4 | 2026-12-13 |
+| cover | yes | 4 | 15.6 | 2026-12-13 |
+| trees (crowns) | yes | 80 | 7.1 | 2026-12-13 |
+| stands (stems) | yes | 78 | 10.4 | 2026-12-13 |
+| far tree ring | yes | 280 | 22.4 | 2026-12-13 |
+| shrubs | yes | 79 | 0.3 | 2026-12-13 |
+| rocks | yes | 77 | 0.3 | 2026-12-13 |
