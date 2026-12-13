@@ -1,6 +1,6 @@
 # Pack report: Boston Mills / Brandywine (`boston-mills`)
 
-Build `20261212T190043Z-16c981`, pipeline `783096c`, format 1. Report 2026-12-12T19:00:52Z by `pipeline/pack_report.py`.
+Build `20261213T192539Z-9e22b5`, pipeline `6172cbb`, format 1. Report 2026-12-13T19:25:48Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -21,10 +21,10 @@ Build `20261212T190043Z-16c981`, pipeline `783096c`, format 1. Report 2026-12-12
 | 4 | Raw: LANDFIRE | ✅ | EVT, EVC and EVH; 0.0% of the forest in EVT classes the species rules don't name (east rules) |
 | 5 | Heights fine, mid, far | ✅ | 194 to 294 m, void 0.00% inside the bounds |
 | 6 | Surface: mask, AO, directions, moguls, rocks | ✅ | rock 0.1% (reference 1.1%), canopy 70% |
-| 7 | Trees and shrubs with species | ⚠️ | 0.01 M crowns + 0.03 M stems = 10.0 k per km2 (25% of the reference) |
+| 7 | Trees and shrubs with species | ⚠️ | 0.01 M crowns + 0.03 M stems = 9.9 k per km2 (25% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.54 M crowns in 238 cells |
-| 9 | features.json | ⚠️ | 3 runs without a difficulty; 16 lifts, 20 runs, 85 buildings, 586 roads, 42 water, 68 peaks, 445 labels |
+| 9 | features.json | ⚠️ | 3 runs without a difficulty; 16 lifts, 22 terminals, 1 boundary, 20 runs, 85 buildings, 586 roads, 42 water, 68 peaks, 445 labels |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on Buttermilk, top of Lift 2 |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 11 runs of 150 m and 30 m drop or more |
@@ -44,7 +44,7 @@ Build `20261212T190043Z-16c981`, pipeline `783096c`, format 1. Report 2026-12-12
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 3.8 |  |
-| Trees (crowns + stems) per km2 | 9,959 | 39,201 |
+| Trees (crowns + stems) per km2 | 9,918 | 39,201 |
 | Rock share | 0.1% | 1.1% |
 | Canopy share | 70% | 66% |
 | Canopy on run centre lines | 0.6% | 3.7% |
@@ -75,8 +75,8 @@ Build `20261212T190043Z-16c981`, pipeline `783096c`, format 1. Report 2026-12-12
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
-| 100 | 0.54 | 888 | 3,108 | 7,460 |
-| 200 | 3.26 | 8,446 | 25,405 | 10,395 |
+| 100 | 0.54 | 888 | 3,092 | 7,431 |
+| 200 | 3.26 | 8,446 | 25,264 | 10,352 |
 
 ## Compare spots: trees per hectare within 100 m
 
@@ -87,7 +87,7 @@ Build `20261212T190043Z-16c981`, pipeline `783096c`, format 1. Report 2026-12-12
 | base-of-ram-quad | 44 |
 | top-of-handle-tow | 4 |
 | top-of-lift-1 | 52 |
-| top-of-lift-2 | 86 |
+| top-of-lift-2 | 85 |
 | top-of-lift-4-2 | 17 |
 | top-of-lift-4 | 62 |
 | top-of-lift-6 | 53 |
@@ -97,16 +97,16 @@ Build `20261212T190043Z-16c981`, pipeline `783096c`, format 1. Report 2026-12-12
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 16 | 3.7 | 2026-12-12 |
-| mid heights | yes | 25 | 9.7 | 2026-12-12 |
-| far heights | yes | 16 | 1.3 | 2026-12-12 |
-| mask | yes | 4 | 0.3 | 2026-12-12 |
-| AO | yes | 4 | 0.3 | 2026-12-12 |
-| piste directions | yes | 4 | 0.0 | 2026-12-12 |
-| moguls | yes | 4 | 0.0 | 2026-12-12 |
-| cover | yes | 4 | 8.7 | 2026-12-12 |
-| trees (crowns) | yes | 4 | 0.2 | 2026-12-12 |
-| stands (stems) | yes | 4 | 0.5 | 2026-12-12 |
-| far tree ring | yes | 238 | 13.0 | 2026-12-12 |
-| shrubs | yes | 3 | 0.0 | 2026-12-12 |
-| rocks | yes | 4 | 0.0 | 2026-12-12 |
+| fine heights | yes | 16 | 3.7 | 2026-12-13 |
+| mid heights | yes | 25 | 9.7 | 2026-12-13 |
+| far heights | yes | 16 | 1.3 | 2026-12-13 |
+| mask | yes | 4 | 0.3 | 2026-12-13 |
+| AO | yes | 4 | 0.3 | 2026-12-13 |
+| piste directions | yes | 4 | 0.0 | 2026-12-13 |
+| moguls | yes | 4 | 0.0 | 2026-12-13 |
+| cover | yes | 4 | 8.7 | 2026-12-13 |
+| trees (crowns) | yes | 4 | 0.2 | 2026-12-13 |
+| stands (stems) | yes | 4 | 0.5 | 2026-12-13 |
+| far tree ring | yes | 238 | 13.0 | 2026-12-13 |
+| shrubs | yes | 3 | 0.0 | 2026-12-13 |
+| rocks | yes | 4 | 0.0 | 2026-12-13 |
