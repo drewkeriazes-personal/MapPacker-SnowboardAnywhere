@@ -6,7 +6,8 @@
                                                       pack_content.py copies it into the pack): landmarks.json,
                                                       start.json, attract/ (FEAT-605: the menu's ghost takes and shots),
                                                       compare/ (FEAT-426: the compare spots, <spot>/spot.json);
-                                                      runner.json (FEAT-342) when the free runner can't build it
+                                                      runner.json (FEAT-342) when the free runner can't build it,
+                                                      tree-line-rules.json (FEAT-690) its own tree line spots
     manifests/<slug>.json                             download lists (gen_manifest.py)
     packs/<slug>/                                     built packs (this checkout's; gitignored)
     raw/<slug>/                                       raw data: SBA_RAW_ROOT, else raw/ in the main checkout,
@@ -68,6 +69,11 @@ def runner_path(slug, resorts=None) -> str:
     """resorts/<slug>/runner.json, where the pack can be built (FEAT-342): {"cloud": false, "reason": "too_big",
     "why": ...} for one the free GitHub runner can't build, so Refresh packs sends it to Drew's PC. Not a build input."""
     return os.path.join(resort_dir(slug, resorts), "runner.json")
+
+
+def tree_line_rules_path(slug, resorts=None) -> str:
+    """resorts/<slug>/tree-line-rules.json, the resort's own tree line spots (FEAT-690, tree_line_rules.py)"""
+    return os.path.join(resort_dir(slug, resorts), "tree-line-rules.json")
 
 
 def main_checkout(repo=REPO) -> str:

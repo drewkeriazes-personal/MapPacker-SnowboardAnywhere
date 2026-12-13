@@ -1,0 +1,8 @@
+{
+ "_doc": "FEAT-690: Vail's own tree line rules (pipeline/tree_line_rules.py), pack metres, from the TS game's game/tools/treelinecheck.mjs (TS 46b55af).",
+ "rules": [
+  {"rule": "beside", "name": "Steep and Deep", "at": [1827, -3506], "lines": [3, 4]},
+  {"rule": "dropIn", "name": "Steep and Deep", "top": [1611, -3997], "toward": [1635, -3922], "lines": 2},
+  {"rule": "powder", "name": "trees14", "at": [1827, -3506]}
+ ]
+}

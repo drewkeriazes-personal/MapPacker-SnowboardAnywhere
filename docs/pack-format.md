@@ -224,7 +224,11 @@ strength (0..1: how worn, which sets the trench's depth and the mogul amplitude;
 how many metres from the line's start the game's forest gate does not apply (an entrance leaving the cat track). `lines`
 and `km` are for the log; `checks` is the build's own validation (`trunksInCorridor` is 0 by construction; `stalls`
 counts stretches flatter than 9 degrees for over 30 m; `spacing` is the distance from a line to its nearest neighbour,
-median and share in 3 to 10 m), which the game does not read. The key and the file are optional and additive (no
+median and share in 3 to 10 m), which the game does not read. FEAT-690: the build then reads the lines as the game
+does and fails on a broken rule (`pipeline/tree_line_rules.py`, also `python pipeline/tree_line_rules.py packs/<slug>`
+on any built pack): no detected trunk in a corridor or in a trench wall, and a resort's own spots in
+`resorts/<slug>/tree-line-rules.json` (Vail: Steep and Deep's 3 or 4 bobsled runs, its drop-ins from the cat track,
+the trees14 powder spot off the lines). The key and the file are optional and additive (no
 `formatVersion` bump): a pack without them gets the game's plan from the runs, and a game from before FEAT-334 ignores both.
 
 How they are traced, per run that gets lines (gladed, or advanced, expert, freeride, extreme), on a 2 m grid over the
