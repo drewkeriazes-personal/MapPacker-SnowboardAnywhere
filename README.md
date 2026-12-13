@@ -88,6 +88,10 @@ Or in the Actions tab: **Refresh packs > Run workflow**, then pick the mode. `py
 
 Every pack `catalog.json` points at (the resorts and the `test` list's synth) and the catalog itself are mirrored to the public repo [drewkeriazes/releases](https://github.com/drewkeriazes/releases) (FEAT-641, EPIC-35), so shipped games keep their resorts if this repo goes private: packs as releases `snowboardanywhere/packs/<slug>/v<N>` (not latest), the catalog at `snowboardanywhere/catalog.json` on its `main`, with each `pack.url` pointing at the mirror and no `report`. `mirror-releases.yml` runs on each push to `main` that changes `catalog.json` (publish-merge has released the draft by then; a hand-merged draft is waited for up to 20 minutes) and copies only the missing ones: download, check `bytes` and `sha256`, upload, delete. An entry it could not copy keeps the mirror's previous entry for that slug, or is left out. Backfill or retry: **Actions > Mirror releases > Run workflow** (`gh workflow run mirror-releases.yml`); `python tools/ci/mirror_releases.py --dry-run` prints what it would copy and the catalog diff, writing nothing. It writes as the releases App (`RELEASES_APP_ID`, `RELEASES_APP_KEY` in the main-only environment `releases`; installed only on drewkeriazes/releases).
 
+### Prune old releases
+
+`python pipeline/prune_releases.py` (FEAT-315) lists the pack releases it would delete and the MB that frees, and changes nothing: per slug it keeps the newest two published versions (`--keep N`, at least 1), and never touches a draft (a publish in flight, every `raw/<folder>` cache), a version `catalog.json` names (`resorts` or the `test` list's synth) or one an open `publish/<slug>-v<N>` PR is publishing. `--delete` deletes them with their tags (irreversible), then rewrites `RELEASES.md` for a PR. Keeping the newest means the next publish never reuses a number. The mirror keeps only what the catalog names, so a prune doesn't touch it.
+
 ### Add a resort yourself, step by step
 
 Without Claude, on Windows:
