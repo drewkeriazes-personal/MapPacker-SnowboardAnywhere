@@ -24,6 +24,12 @@ The other layers (DEM, NAIP, lidar, Mapterhorn, land cover, names) have no maxim
                                        {path: {"key", "fetched"}}; `fetched` names the files this fetch downloaded,
                                        which get `now`, and every other item keeps the time it has
 
+FEAT-704: a kept copy is the last good copy of the same request (its key is the manifest's). When the fetch of it
+fails, build_resort.py builds on the copy and names it in fetch_fallbacks.json (write_fallbacks). A file whose key
+changed is deleted, never kept: its bytes answer another request (a bigger bbox, another NAIP item or EPT dataset,
+another Overpass query), so its failed fetch fails the build. That includes a route rename of a URL-keyed item: the
+index keeps no old URL, so a rename can't be told from a new query.
+
 record keeps the times it finds, so recording a folder that downloaded nothing writes the same bytes (the raw
 cache's key hashes this file: a rebuild from a restored cache must not upload it again).
 
@@ -40,6 +46,7 @@ INDEX = "fetch_index.json"
 COMPLETE = "FETCH_COMPLETE.txt"     # fetch.ps1 writes it after a whole fetch; a failed fetch removes it (FEAT-349)
 MAX_AGE_DAYS = {"osm/": 90}
 KEEP = ".keep"
+FALLBACKS = "fetch_fallbacks.json"  # FEAT-704: what this run's fetch stage served from a last good copy
 
 
 def item_key(item: dict) -> str:
@@ -150,6 +157,32 @@ def drop_kept(raw: str, items: list[dict]) -> None:
 def missing(raw: str, items: list[dict]) -> list[str]:
     """the paths not on disk: what the next fetch downloads"""
     return [item["path"] for item in items if not os.path.isfile(_file(raw, item["path"]))]
+
+
+def fetched_day(index: dict, path: str) -> str:
+    """the day `path` was last fetched, or "unknown date" (an index from before FEAT-348)"""
+    e = index.get(path)
+    return e["fetched"][:10] if e and e["fetched"] else "unknown date"
+
+
+def write_fallbacks(raw: str, fell: list[dict]) -> None:
+    """FEAT-704: <raw>/fetch_fallbacks.json, [{path, host, fetched, why}], the items this run's fetch stage served
+    from their last good copy; removed when there are none, so a later publish never names an earlier run's"""
+    path = os.path.join(raw, FALLBACKS)
+    if fell:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(fell, f, indent=1)
+    elif os.path.isfile(path):
+        os.remove(path)
+
+
+def read_fallbacks(raw: str) -> list[dict]:
+    try:
+        with open(os.path.join(raw, FALLBACKS), encoding="utf-8") as f:
+            fell = json.load(f)
+    except (OSError, ValueError):
+        return []
+    return [e for e in fell if isinstance(e, dict) and "path" in e] if isinstance(fell, list) else []
 
 
 def record(raw: str, items: list[dict], fetched=(), now: datetime | None = None) -> None:

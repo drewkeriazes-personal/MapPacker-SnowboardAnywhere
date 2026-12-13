@@ -260,6 +260,72 @@ def test_a_failed_check_keeps_the_cached_osm_and_warns(resort, capsys, monkeypat
     assert "fetch.ps1" not in calls and "build_pack.py" not in calls and ski_time(resort) == F.stamp(days_ago(3))
     out = capsys.readouterr().out
     assert "::warning::osm: check failed, kept the cached copy (overpass-api.de: HTTP Error 502" in out
+    assert "fell back: osm/ski.json (fetched 2026-11-19, the OpenStreetMap change check failed)" in out   # FEAT-704
+    assert [e["path"] for e in F.read_fallbacks(resort.raw)] == ["osm/ski.json"]
+
+
+# ------------------------------------------------------------------------------------------------ FEAT-704
+
+
+def test_a_refused_refetch_with_a_kept_copy_falls_back_too(resort, capsys, monkeypatch):
+    """a 4xx (fetch.ps1 exit 3) on the same request: the copy still answers it; the metrics get a line per host"""
+    log = resort.raw + "-retries.jsonl"
+    monkeypatch.setenv("SBA_RETRY_LOG", log)
+    osm_build(resort, days_ago(3))
+    real = B.Context.__init__
+
+    def exit3(self, *a, runner=None, **k):
+        def run(cmd, cwd=None, env=None):
+            code = runner(cmd, cwd, env)
+            return 3 if code == 2 else code
+        real(self, *a, runner=run, **k)
+    monkeypatch.setattr(B.Context, "__init__", exit3)
+    calls, _ = osm_build(again(resort), NOW, Overpass(5), fetch_fails=["osm/ski.json"])
+    assert "build_pack.py" not in calls and "fell back: osm/ski.json" in capsys.readouterr().out
+    assert [json.loads(ln) for ln in open(log)] == [{"tool": "fallback", "host": "overpass-api.de", "fallbacks": 1}]
+
+
+def test_a_fallback_with_an_unknown_fetch_time_says_so(resort, capsys):
+    """an index from before FEAT-348 has no fetch times"""
+    osm_build(resort, days_ago(3))
+    r = again(resort)
+    B.fell_back(r, [OSM], {"osm/ski.json"}, "the fetch failed")
+    assert r.fallbacks[0]["fetched"] == F.stamp(days_ago(3))[:10]
+    json.dump({p: e["key"] for p, e in F.load(resort.raw).items()}, open(os.path.join(resort.raw, F.INDEX), "w"))
+    r = again(resort)
+    B.fell_back(r, [OSM], {"osm/ski.json"}, "the fetch failed")
+    assert r.fallbacks[0]["fetched"] == "unknown date" and "(fetched unknown date, " in capsys.readouterr().out
+
+
+def test_a_changed_item_whose_fetch_fails_has_no_copy_and_fails(resort):
+    """a new query (here: a bigger box) answers another request: the old file is deleted, never served"""
+    osm_build(resort, days_ago(3))
+    ski = os.path.join(resort.raw, "osm", "ski.json")
+    r = again(resort)
+    m = json.load(open(r.man_path))
+    m["items"] = [dict(i, url=i["url"] + "&bigger=1") if i["path"] == "osm/ski.json" else i for i in m["items"]]
+    json.dump(m, open(r.man_path, "w"))
+    ctx = B.Context(runner=lambda cmd, cwd=None, env=None: _fail(r, ["osm/ski.json"]), clock=lambda: NOW,
+                    overpass=Overpass(0))
+    with pytest.raises(B.Failed, match="some downloads failed"):
+        B.fetch_run(r, ctx)
+    assert not os.path.exists(ski) and not os.path.exists(ski + F.KEEP) and r.fallbacks == []
+
+
+def _fail(r, paths):
+    with open(os.path.join(r.raw, "fetch_log.txt"), "a") as f:
+        f.write("10:00:00  Manifest demo: 2 items -> x\n10:00:01  Failed items (re-run this script to retry them):\n"
+                + "".join(f"10:00:01    {p}\n" for p in paths))
+    return 2
+
+
+def test_a_pc_raw_folder_falls_back_the_same_way(resort, capsys):
+    """build_on: pc keeps its raw folder on disk (no restore): aged OSM, Overpass down, the copy serves and is named"""
+    osm_build(resort, days_ago(91))                                    # past the backstop: fetched again unchecked
+    calls, _ = osm_build(again(resort), NOW, fetch_fails=["osm/ski.json"])
+    assert "fetch.ps1" in calls and "fell back: osm/ski.json (fetched 2026-08-23, the fetch failed)" in \
+        capsys.readouterr().out
+    assert F.read_fallbacks(resort.raw)[0]["fetched"] == "2026-08-23"
 
 
 def test_a_failed_refetch_puts_the_cached_copy_back_and_the_build_goes_on(resort, capsys):
@@ -271,7 +337,11 @@ def test_a_failed_refetch_puts_the_cached_copy_back_and_the_build_goes_on(resort
     assert "fetch.ps1" in calls and "build_pack.py" not in calls     # the data didn't change: the pack is current
     assert open(ski).read() == cached and not os.path.exists(ski + F.KEEP)
     assert ski_time(resort) == F.stamp(days_ago(3))                   # so the next build checks again
-    assert "osm: fetch again failed, kept the cached copy (osm/ski.json)" in capsys.readouterr().out
+    assert "fell back: osm/ski.json (fetched 2026-11-19, the fetch failed)" in capsys.readouterr().out
+    assert F.read_fallbacks(resort.raw) == [{"path": "osm/ski.json", "host": "overpass-api.de",
+                                             "fetched": "2026-11-19", "why": "the fetch failed"}]
+    osm_build(again(resort), NOW, Overpass(0))                         # FEAT-704: a later run with none removes it
+    assert not os.path.exists(os.path.join(resort.raw, F.FALLBACKS))
 
 
 def test_a_failed_fetch_of_anything_else_fails_as_before(resort):

@@ -51,6 +51,7 @@ pack whose relocate moves name a `source` checks that source's raw data before i
 (the message says which and what to do), 2 bad arguments. `build_resort.cmd` is the launcher on Drew's PC.
 """
 import argparse, glob, hashlib, json, os, re, shutil, subprocess, sys, time
+from urllib.parse import urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -193,6 +194,7 @@ class Resort:
         except (OSError, ValueError):
             self.state = {}
         self.osm_again = None     # FEAT-348: osm_plan's answer, once per run
+        self.fallbacks = []       # FEAT-704: the items this run served from their last good copy (fell_back)
 
     def save(self):
         os.makedirs(os.path.dirname(self.state_path), exist_ok=True)
@@ -303,9 +305,9 @@ def fetch_run(r, ctx):
                     "-Slug", r.slug, "-RawDir", os.path.dirname(os.path.normpath(r.raw))])
     back = fetch_index.restore_kept(r.raw, items) if code else []    # a failed refetch: the old copy goes back
     failed = failed_items(r.raw) if code in (2, 3) else None
-    if back and failed and set(failed) <= set(back):
-        warn(f"osm: fetch again failed, kept the cached copy ({few(back)})")
-        fetched = [p for p in fetched if p not in back]      # their index entries (and fetch times) stay
+    if back and failed and set(failed) <= set(back):    # FEAT-704: every failed item has its last good copy
+        fell_back(r, items, back, "the fetch failed")
+        fetched = [p for p in fetched if p not in back]    # their index entries (and fetch times) stay
     elif code:
         record_partial(r, items, fetched, now)   # FEAT-349: the raw cache saves what came, a retry fetches the rest
         if code == 3:   # FEAT-314: a 4xx, never retried (retry.json)
@@ -333,6 +335,23 @@ def record_partial(r, items, fetched, now):
         pass
     have = [i for i in items if os.path.isfile(fetch_index._file(r.raw, i["path"]))]
     fetch_index.record(r.raw, have, [p for p in fetched if os.path.isfile(fetch_index._file(r.raw, p))], now)
+
+
+def fell_back(r, items, fell, why):
+    """FEAT-704: the items in `fell` are served from their last good copy: a warning each, with the day it was
+    fetched, a fetch_fallbacks.json entry (the run summary and the publish PR name them) and a line per host in
+    $SBA_RETRY_LOG (build_failures.py counts them on the metrics branch)"""
+    index, hosts = fetch_index.load(r.raw), {}
+    for item in items:
+        if item["path"] in fell:
+            host = urlparse(item["url"]).hostname or ""
+            day = fetch_index.fetched_day(index, item["path"])
+            warn(f"fell back: {item['path']} (fetched {day}, {why})")
+            r.fallbacks.append({"path": item["path"], "host": host, "fetched": day, "why": why})
+            hosts[host] = hosts.get(host, 0) + 1
+    if os.environ.get("SBA_RETRY_LOG") and hosts:
+        with open(os.environ["SBA_RETRY_LOG"], "a", encoding="utf-8") as f:
+            f.writelines(json.dumps({"tool": "fallback", "host": h, "fallbacks": n}) + "\n" for h, n in hosts.items())
 
 
 def failed_items(raw):
@@ -393,6 +412,7 @@ def plan_osm(r, ctx):
         got = osm_check.check(look, since, ctx.overpass)
     except osm_check.CheckFailed as e:
         warn(f"osm: check failed, kept the cached copy ({e})")
+        fell_back(r, items, since, "the OpenStreetMap change check failed")
         return aged
     edited = [p for p, n in got.items() if n > 0]
     if edited:
@@ -864,6 +884,8 @@ def build(r, ctx, first=None, last=None, dry=False, out=print):
     a = STAGES.index(first) if first else 0
     b = STAGES.index(last) if last else len(STAGES) - 1
     for stage in STAGES[a:b + 1]:
+        if stage == "fetch" and r.data == r.slug and not dry:
+            fetch_index.write_fallbacks(r.raw, [])     # FEAT-704: this run's, written once the stage is done
         go, why = decide(r, stage, ctx)
         out(f"[{stage}] {'run' if go else 'skip'}: {why}")
         if dry:
@@ -879,6 +901,8 @@ def build(r, ctx, first=None, last=None, dry=False, out=print):
             check_raw(r)             # data fetched earlier gets the same checks before it is built
             if r.data == r.slug:     # FEAT-348: an index without fetch times (or none) gets them, from now
                 fetch_index.record(r.raw, manifest_items(r), now=ctx.now())
+        if stage == "fetch" and r.data == r.slug:
+            fetch_index.write_fallbacks(r.raw, r.fallbacks)
         if stage in ("nodes", "manifest", "fetch", "build"):
             r.cfg = json.load(open(r.cfg_path, encoding="utf-8"))
         if why == SOURCE_WHY:

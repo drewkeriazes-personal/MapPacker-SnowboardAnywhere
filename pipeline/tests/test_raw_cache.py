@@ -356,3 +356,11 @@ def test_a_new_resort_or_any_error_is_never_covered(covered_env, monkeypatch, ca
     monkeypatch.setattr(C, "read_cache", boom)
     assert C.main(["covered", "--out", str(out)]) == 0
     assert not out.exists() and "not read: gh is down" in capsys.readouterr().out
+
+
+def test_the_fallback_list_is_a_runs_log_and_never_saved(rel, tmp_path):
+    """FEAT-704: fetch_fallbacks.json names what this run fell back on; a restored folder must not carry it on"""
+    raw = raw_folder(str(tmp_path))
+    files = C.saved_files(raw)
+    open(os.path.join(raw, C.fetch_index.FALLBACKS), "w").write("[]")
+    assert C.saved_files(raw) == files

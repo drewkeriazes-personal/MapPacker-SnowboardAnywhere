@@ -113,6 +113,7 @@ def test_publish_passes_the_run_and_the_requester(tmp_path):
     assert cmd[cmd.index("--tier") + 1] == "silver"
     assert cmd[cmd.index("--run-url") + 1] == "https://github.com/o/r/actions/runs/9"
     assert "--requested-by=uid-1" in cmd
+    assert cmd[cmd.index("--fallbacks") + 1] == os.path.join(ci.paths.raw_root(), "vail")    # FEAT-704
 
 
 def test_a_requester_starting_with_a_dash_is_refused(tmp_path):
@@ -158,10 +159,10 @@ def test_the_fetch_summary_says_what_the_osm_check_found(tmp_path, monkeypatch):
     monkeypatch.setattr(ci, "from_env", lambda: ci.check_inputs("", "", "vail", "", tmp_path))
     log = ("[fetch] run: OpenStreetMap to fetch again (osm/ski.json)\n"
            "  osm: 12 elements edited since 2026-11-08, fetched again (osm/ski.json)\n"
-           "::warning::osm: fetch again failed, kept the cached copy (osm/ski.json)\n")
+           "::warning::fell back: osm/ski.json (fetched 2026-11-08, the fetch failed)\n")
     assert ci.main(["fetch"], runner=lambda cmd: (0, log)) == 0
-    assert ("| fetch | done; osm: 12 elements edited since 2026-11-08, fetched again (osm/ski.json); osm: fetch "
-            "again failed, kept the cached copy (osm/ski.json) |") in summ.read_text(encoding="utf-8")
+    assert ("| fetch | done; osm: 12 elements edited since 2026-11-08, fetched again (osm/ski.json); fell back: "
+            "osm/ski.json (fetched 2026-11-08, the fetch failed) |") in summ.read_text(encoding="utf-8")   # FEAT-704
 
 
 def test_refused_inputs_fail_every_stage(tmp_path, monkeypatch):

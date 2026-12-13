@@ -49,6 +49,7 @@ from typing import Callable
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import big_change  # noqa: E402
+import fetch_index  # noqa: E402
 from packwriter import FORMAT_VERSION, pipeline_commit  # noqa: E402
 from pack_lint import lint  # noqa: E402
 from releases import INDEX, list_releases, own_release, parse_tag, release_tag, write_index  # noqa: E402
@@ -299,7 +300,7 @@ REBUILD_LIST = ("New resort: after this merges, `python tools/ci/rebuild_choices
 
 def pr_body(entry: dict, *, why: str, release_url: str, started_by: str, run_url: str | None,
             requested_by: str | None, new_resort: bool = False, refresh_run: str | None = None,
-            changes: str = "") -> str:
+            changes: str = "", fallbacks: list | None = None) -> str:
     """the publish PR's description; `Build:` and `Run:` are read back by resort.py and the merge workflow"""
     p = entry["pack"]
     lines = [f"Publishes **{entry['name']}** v{p['version']}: {entry['status']} ({why}).", "",
@@ -313,6 +314,10 @@ def pr_body(entry: dict, *, why: str, release_url: str, started_by: str, run_url
     lines += [f"{CONTENT_LINE}{p['content']}"] if p.get("content") else []   # read back by pending_same_content
     lines += ["", REBUILD_LIST] if new_resort else []
     lines += ["", changes.rstrip()] if changes else []     # FEAT-264
+    if fallbacks:      # FEAT-704: built on the last good copy of what the fetch could not get this time
+        lines += ["", "Fell back to the last good copy (the fetch could not get these this time):", ""]
+        lines += [f"- `{e['path']}`, fetched {e.get('fetched') or 'unknown date'} ({e.get('why') or 'fetch failed'})"
+                  for e in fallbacks]
     lines += ["",
               "Approve with the `automerge` label, not the merge button: the merge workflow publishes the draft "
               "release before it merges, so the catalog never names a download that is not live."]  # FEAT-272
@@ -440,6 +445,8 @@ def main(argv=None) -> None:
     ap.add_argument("--requested-by", help="the game account that asked for this build (Build it)")  # FEAT-245
     ap.add_argument("--run-url", help="the workflow run that built and publishes the pack")  # FEAT-245
     ap.add_argument("--refresh-run", help="the Refresh packs run that started that build, its url")  # FEAT-342
+    ap.add_argument("--fallbacks", action="append", default=[], metavar="RAW_DIR",
+                    help="a raw folder the pack was built from: the PR names what its fetch fell back on")  # FEAT-704
     ap.add_argument("--dry-run", action="store_true",
                     help="zip and print the catalog entry and the PR branch; no fetch, no release, no PR")
     a = ap.parse_args(argv)
@@ -552,7 +559,7 @@ def main(argv=None) -> None:
         # RELEASES.md lists this publish's draft as out (the merge workflow publishes it before it merges)
         body = pr_body(entry, why=why, release_url=release_url, started_by=login, run_url=a.run_url,
                        requested_by=a.requested_by, new_resort=not test and old is None, refresh_run=a.refresh_run,
-                       changes=changes)
+                       changes=changes, fallbacks=[e for d in a.fallbacks for e in fetch_index.read_fallbacks(d)])
         try:
             releases = [r for r in list_releases(a.repo, run) if r.get("tag_name") != tag]
             releases.append(own_release(slug, version, f"{meta['name']} v{version}", size))

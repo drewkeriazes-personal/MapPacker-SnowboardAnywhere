@@ -316,9 +316,13 @@ def test_a_build_run_probes_its_resorts_naip_items(monkeypatch, capsys):
             ids = [i for i in parse_qs(urlparse(url).query)["ids"][0].split(",") if i != gone]
             return 200, json.dumps({"features": [{"id": i} for i in ids]}).encode()
         return fake({})(url, rng)
+    monkeypatch.setenv("FRESH_DATA", "true")          # a rebuild with fresh_data: strict (FEAT-704)
     assert ph.main(["--only", "NAIP"], fetch=fetch) == 1
     out = capsys.readouterr().out
     assert gone in out and "resort.py plan vail" in out and "unreachable: planetarycomputer.microsoft.com" in out
+    monkeypatch.delenv("FRESH_DATA")                  # any other rebuild: the row warns, the cached items serve
+    assert ph.main(["--only", "NAIP"], fetch=fetch) == 0
+    assert gone in capsys.readouterr().out
 
 
 def covers_file(tmp_path, covers=("bm", "mad"), keep=("tiles.openskimap.org",)):
@@ -404,3 +408,36 @@ def test_is_rebuild_needs_a_config(tmp_path):
     assert ph.is_rebuild({"REBUILD": "old"}, str(tmp_path)) == "old"
     assert ph.is_rebuild({"SLUG": "new-one"}, str(tmp_path)) == ""
     assert ph.is_rebuild({}, str(tmp_path)) == ""
+
+
+# ---------------------------------------------------------------- FEAT-704
+
+ETH_EMPTY = {"libdrive.ethz.ch": (200, b"")}
+OVERPASS_DOWN = {"interpreter": (0, b"curl: (7) Failed to connect")}
+
+
+@pytest.mark.parametrize("build_on", ["cloud", "pc"])
+def test_a_rebuild_never_fails_on_a_probe(tmp_path, monkeypatch, capsys, build_on):
+    """beaver-creek's ETH canopy `HTTP 200, empty` (run 49147498634) and Vail's Overpass on the PC (49147556923): on
+    a rebuild, on either runner, the rows warn, the summary says why, and the build goes on"""
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    monkeypatch.setattr(ph.time, "sleep", lambda s: None)
+    monkeypatch.setenv("REBUILD", "vail")
+    monkeypatch.setenv("BUILD_ON", build_on)
+    monkeypatch.delenv("FRESH_DATA", raising=False)
+    assert ph.main([], fetch=fake({**ETH_EMPTY, **OVERPASS_DOWN})) == 0
+    out, text = capsys.readouterr().out, summary.read_text(encoding="utf-8")
+    assert "| ETH canopy height | warn |" in text and "| Overpass | warn |" in text
+    assert "A rebuild of vail: no host fails the run" in text
+    assert ("warning: Overpass, libdrive.ethz.ch unreachable (a rebuild: the fetch falls back to the last good copy)"
+            in out)
+
+
+def test_a_new_resort_still_fails_on_a_probe(monkeypatch, capsys):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    monkeypatch.setattr(ph.time, "sleep", lambda s: None)
+    monkeypatch.setenv("REBUILD", "(new resort: type the slug below)")
+    monkeypatch.setenv("SLUG", "brand-new-resort")
+    assert ph.main([], fetch=fake(OVERPASS_DOWN)) == 1
+    assert "unreachable: Overpass" in capsys.readouterr().out

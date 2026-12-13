@@ -14,7 +14,8 @@
 #            fails here, in a minute, instead of hours into the fetch. FEAT-347: when the raw-data cache covers
 #            every raw folder of a rebuild on the free runner (tools/ci/raw_cache.py covered: each cache.json's data
 #            stage fingerprints are main's, and fresh_data is off), the build fetches nothing, so every host but
-#            OpenSkiData (the published stage) warns instead of failing
+#            OpenSkiData (the published stage) warns instead of failing. FEAT-704: on any rebuild (either runner,
+#            fresh_data off) no host fails it: the fetch falls back to the last good copy of what it can't get
 #   build    tools/ci/build_pack_ci.py, one step per stage (resolve, fetch, build, report, publish; the game reads
 #            the step names for progress, FEAT-247, and the run summary has a line per stage). A new slug is
 #            resolved and planned from the OSM id (resort.py add --osm, --alone); an existing one is rebuilt from
