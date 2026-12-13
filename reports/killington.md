@@ -1,6 +1,6 @@
 # Pack report: Killington (`killington`)
 
-Build `20261212T190109Z-c006b6`, pipeline `783096c`, format 1. Report 2026-12-12T19:01:29Z by `pipeline/pack_report.py`.
+Build `20261213T194221Z-655361`, pipeline `c4e39f6`, format 1. Report 2026-12-13T19:42:40Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -24,7 +24,7 @@ Build `20261212T190109Z-c006b6`, pipeline `783096c`, format 1. Report 2026-12-12
 | 7 | Trees and shrubs with species | ✅ | 0.20 M crowns + 1.11 M stems = 24.7 k per km2 (63% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.73 M crowns in 199 cells |
-| 9 | features.json | ⚠️ | 1 of 20 chairs and gondolas without towers; 26 lifts, 228 runs, 258 buildings, 347 roads, 9 water, 2994 peaks, 266 labels (1 lifts with towers spaced by the pipeline, no OSM pylons) |
+| 9 | features.json | ⚠️ | 1 of 20 chairs and gondolas without towers; 26 lifts, 40 terminals, 2 boundary, 228 runs, 256 buildings, 347 roads, 9 water, 2994 peaks, 266 labels (1 lifts with towers spaced by the pipeline, no OSM pylons) |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on Great Northern, top of K-1 Express Gondola |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 118 runs of 300 m and 60 m drop or more |
@@ -44,7 +44,7 @@ Build `20261212T190109Z-c006b6`, pipeline `783096c`, format 1. Report 2026-12-12
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 52.9 |  |
-| Trees (crowns + stems) per km2 | 24,748 | 39,201 |
+| Trees (crowns + stems) per km2 | 24,729 | 39,201 |
 | Rock share | 0.1% | 1.1% |
 | Canopy share | 80% | 66% |
 | Canopy on run centre lines | 15.8% | 3.7% |
@@ -76,16 +76,16 @@ Build `20261212T190109Z-c006b6`, pipeline `783096c`, format 1. Report 2026-12-12
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
-| 300 | 3.99 | 11,357 | 25,941 | 9,357 |
-| 400 | 3.93 | 14,127 | 27,996 | 10,706 |
-| 500 | 6.0 | 21,242 | 56,346 | 12,930 |
-| 600 | 11.72 | 39,452 | 154,232 | 16,519 |
-| 700 | 8.06 | 28,348 | 161,433 | 23,536 |
-| 800 | 4.84 | 19,101 | 182,046 | 41,542 |
-| 900 | 6.01 | 27,450 | 268,056 | 49,144 |
-| 1000 | 5.22 | 26,613 | 166,421 | 36,989 |
-| 1100 | 2.84 | 14,657 | 62,616 | 27,250 |
-| 1200 | 0.25 | 773 | 1,688 | 9,743 |
+| 300 | 3.99 | 11,357 | 25,799 | 9,321 |
+| 400 | 3.93 | 14,127 | 27,831 | 10,664 |
+| 500 | 6.0 | 21,242 | 56,023 | 12,877 |
+| 600 | 11.72 | 39,452 | 153,411 | 16,449 |
+| 700 | 8.06 | 28,348 | 160,751 | 23,451 |
+| 800 | 4.84 | 19,101 | 181,894 | 41,511 |
+| 900 | 6.01 | 27,450 | 268,744 | 49,258 |
+| 1000 | 5.22 | 26,613 | 166,985 | 37,097 |
+| 1100 | 2.84 | 14,657 | 62,693 | 27,277 |
+| 1200 | 0.25 | 773 | 1,680 | 9,714 |
 
 ## Compare spots: trees per hectare within 100 m
 
@@ -94,28 +94,28 @@ Build `20261212T190109Z-c006b6`, pipeline `783096c`, format 1. Report 2026-12-12
 | base-of-k-1-express-gondola | 72 |
 | base-of-skye-peak-express-quad | 23 |
 | base-of-skyeship-express-gondola-stage-2 | 79 |
-| little-killington | 185 |
+| little-killington | 184 |
 | ramshead-peak | 313 |
 | top-of-k-1-express-gondola | 35 |
 | top-of-skye-peak-express-quad | 167 |
-| top-of-snowdon-six | 232 |
-| top-of-south-ridge-quad | 127 |
+| top-of-snowdon-six | 233 |
+| top-of-south-ridge-quad | 128 |
 | top-of-superstar-express-six | 196 |
 
 ## Layers
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 224 | 58.1 | 2026-12-12 |
-| mid heights | yes | 25 | 11.1 | 2026-12-12 |
-| far heights | yes | 16 | 2.4 | 2026-12-12 |
-| mask | yes | 56 | 4.0 | 2026-12-12 |
-| AO | yes | 56 | 4.2 | 2026-12-12 |
-| piste directions | yes | 56 | 0.3 | 2026-12-12 |
-| moguls | yes | 56 | 0.2 | 2026-12-12 |
-| cover | yes | 4 | 10.9 | 2026-12-12 |
-| trees (crowns) | yes | 56 | 4.9 | 2026-12-12 |
-| stands (stems) | yes | 56 | 9.0 | 2026-12-12 |
-| far tree ring | yes | 199 | 17.4 | 2026-12-12 |
-| shrubs | yes | 50 | 0.0 | 2026-12-12 |
-| rocks | yes | 45 | 0.0 | 2026-12-12 |
+| fine heights | yes | 224 | 58.1 | 2026-12-13 |
+| mid heights | yes | 25 | 11.1 | 2026-12-13 |
+| far heights | yes | 16 | 2.4 | 2026-12-13 |
+| mask | yes | 56 | 4.0 | 2026-12-13 |
+| AO | yes | 56 | 4.2 | 2026-12-13 |
+| piste directions | yes | 56 | 0.3 | 2026-12-13 |
+| moguls | yes | 56 | 0.2 | 2026-12-13 |
+| cover | yes | 4 | 10.9 | 2026-12-13 |
+| trees (crowns) | yes | 56 | 4.9 | 2026-12-13 |
+| stands (stems) | yes | 56 | 9.0 | 2026-12-13 |
+| far tree ring | yes | 199 | 17.4 | 2026-12-13 |
+| shrubs | yes | 50 | 0.0 | 2026-12-13 |
+| rocks | yes | 45 | 0.0 | 2026-12-13 |
