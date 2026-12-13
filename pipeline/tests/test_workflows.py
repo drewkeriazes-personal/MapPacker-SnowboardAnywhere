@@ -178,11 +178,11 @@ def test_build_pack_never_interpolates_an_input_or_a_secret_into_a_shell_line():
 def test_build_pack_inputs_reach_the_steps_as_env():
     wf = load(BUILD)
     assert set(triggers(wf)["workflow_dispatch"]["inputs"]) == {"rebuild", "slug", "name", "osm_id", "requested_by",
-                                                                "build_on", "refresh_run", "fresh_data"}
+                                                                "build_on", "refresh_run", "fresh_data", "host_after"}
     assert wf["env"] == {"SLUG": "${{ inputs.slug }}", "REBUILD": "${{ inputs.rebuild }}", "NAME": "${{ inputs.name }}",
                          "OSM_ID": "${{ inputs.osm_id }}", "REQUESTED_BY": "${{ inputs.requested_by }}",
                          "BUILD_ON": "${{ inputs.build_on }}", "REFRESH_RUN": "${{ inputs.refresh_run }}",
-                         "FRESH_DATA": "${{ inputs.fresh_data }}"}
+                         "FRESH_DATA": "${{ inputs.fresh_data }}", "HOST_AFTER": "${{ inputs.host_after }}"}
 
 
 def test_build_pack_rebuild_list_names_only_packs_that_can_be_rebuilt():
@@ -368,7 +368,7 @@ def test_build_pack_retry_reruns_a_run_from_env_only():
     """FEAT-314: the retry workflow is a workflow_dispatch (the one event the workflow token may start), its inputs
     reach the step as env, and it re-runs runs and pushes only the metrics row of a re-run that did not start"""
     wf = load(".github/workflows/build-pack-retry.yml")
-    assert set(triggers(wf)["workflow_dispatch"]["inputs"]) == {"run_id", "attempt"}
+    assert set(triggers(wf)["workflow_dispatch"]["inputs"]) == {"run_id", "attempt", "wait"}
     assert wf["permissions"] == {"actions": "write", "contents": "write"}
     for step in all_steps(wf):
         assert "${{" not in step.get("run", "")
@@ -376,15 +376,32 @@ def test_build_pack_retry_reruns_a_run_from_env_only():
             assert step["with"]["ref"] == "main" and step["with"]["persist-credentials"] is False
     (run,) = [s for s in all_steps(wf) if "run" in s]
     assert run["env"]["RETRY_RUN_ID"] == "${{ inputs.run_id }}" and run["env"]["GH_TOKEN"] == "${{ github.token }}"
+    assert run["env"]["RETRY_WAIT"] == "${{ inputs.wait }}"     # FEAT-703
+    assert wf["jobs"]["retry"]["timeout-minutes"] >= 20 + 2 * 15 + 5
     assert run["run"].split("\n")[:2] == ["gh auth setup-git", "python tools/ci/build_failures.py retry"]
 
 
 def test_build_pack_queues_with_the_build_slots_variable():
-    """FEAT-342: both queue checks read the repo variable BUILD_SLOTS (wait_turn.py: unset or empty is 1)"""
-    waits = [s for s in all_steps(load(BUILD)) if "wait_turn.py" in s.get("run", "")]
-    assert len(waits) == 2
-    for s in waits:
-        assert s["env"]["BUILD_SLOTS"] == "${{ vars.BUILD_SLOTS }}" and s["run"] == "python tools/ci/wait_turn.py"
+    """FEAT-342: both queue checks read the repo variable BUILD_SLOTS (wait_turn.py: unset or empty is 1); FEAT-703:
+    the probe's first step waits for the data-host lane, and the build job's check waits for both before the fetch,
+    so a re-run of either waits its lane again"""
+    wf = load(BUILD)
+    def waits(job):
+        return [s for s in wf["jobs"][job]["steps"] if "wait_turn.py" in s.get("run", "")]
+    (queue,), (still,) = waits("queue"), waits("build")
+    for s in (queue, still):
+        assert s["env"]["BUILD_SLOTS"] == "${{ vars.BUILD_SLOTS }}"
+    assert queue["run"] == "python tools/ci/wait_turn.py"
+    assert still["run"] == "python tools/ci/wait_turn.py --wait both"
+    names = [s.get("name") for s in wf["jobs"]["build"]["steps"]]
+    assert names.index("still my turn") < names.index("fetch")
+    probe = wf["jobs"]["probe"]
+    (lane,) = waits("probe")
+    assert lane["run"].startswith("python tools/ci/wait_turn.py --wait lane") and lane["env"] == {"GH_TOKEN": "${{ github.token }}"}
+    steps = probe["steps"]
+    assert steps.index(lane) == min(i for i, s in enumerate(steps) if "run" in s), "before any other step runs"
+    assert probe["permissions"]["actions"] == "read"
+    assert probe["timeout-minutes"] > 120
 
 
 # ------------------------------------------------------------------------------------------------ refresh-packs (FEAT-342)
@@ -418,7 +435,7 @@ def test_refresh_packs_runs_main_and_may_only_start_runs():
         if step.get("uses", "").startswith("actions/checkout"):
             assert step["with"]["ref"] == "main" and step["with"]["persist-credentials"] is False
     (tool,) = [s for s in job["steps"] if "refresh_packs.py" in s.get("run", "")]
-    assert tool["env"] == {"GH_TOKEN": "${{ github.token }}"}
+    assert tool["env"] == {"GH_TOKEN": "${{ github.token }}", "HOST_SLOTS": "${{ vars.HOST_SLOTS }}"}
 
 
 def test_refresh_packs_uses_the_pc_token_in_one_step_on_main():
@@ -431,11 +448,13 @@ def test_refresh_packs_uses_the_pc_token_in_one_step_on_main():
     assert pc["permissions"] == {"contents": "read"}, "the token dispatches; the job's own token only reads"
     named = [s for s in all_steps(wf) if "secrets." in json.dumps(s)]
     assert len(named) == 1 and named[0] in pc["steps"]
-    assert named[0]["env"] == {"GH_TOKEN": "${{ secrets.PC_DISPATCH_TOKEN }}", "PC_SLUGS": "${{ needs.refresh.outputs.pc }}"}
+    assert named[0]["env"] == {"GH_TOKEN": "${{ secrets.PC_DISPATCH_TOKEN }}", "PC_SLUGS": "${{ needs.refresh.outputs.pc }}",
+                               "PC_AFTER": "${{ needs.refresh.outputs.after }}", "HOST_SLOTS": "${{ vars.HOST_SLOTS }}"}
     assert named[0]["run"].startswith("python tools/ci/refresh_packs.py --start-pc")
     text = open(os.path.join(ROOT, REFRESH), encoding="utf-8").read()
     assert text.count("secrets.") == 1
-    assert wf["jobs"]["refresh"]["outputs"] == {"pc": "${{ steps.pick.outputs.pc }}"}
+    assert wf["jobs"]["refresh"]["outputs"] == {"pc": "${{ steps.pick.outputs.pc }}",
+                                                "after": "${{ steps.pick.outputs.after }}"}
 
 
 def test_refresh_packs_starts_build_pack_with_inputs_it_has():
@@ -444,7 +463,7 @@ def test_refresh_packs_starts_build_pack_with_inputs_it_has():
     import refresh_packs
     inputs = triggers(load(BUILD))["workflow_dispatch"]["inputs"]
     assert refresh_packs.WORKFLOW == os.path.basename(BUILD)
-    assert {"slug", "requested_by", "refresh_run", "build_on"} <= set(inputs)
+    assert {"slug", "requested_by", "refresh_run", "build_on", "host_after"} <= set(inputs)
     assert "pc" in inputs["build_on"]["options"]
     assert build_pack_ci.REQUESTED_BY_RE.fullmatch(refresh_packs.REQUESTED_BY)
     sys.path.insert(0, os.path.join(ROOT, "pipeline"))

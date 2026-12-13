@@ -36,7 +36,11 @@ row's `note` says so and `gpu_still` is true (FEAT-344 can route these to a GPU 
 Start: `gh api .../actions/workflows/build-pack.yml/dispatches` on main per picked pack, slug order, with
 requested_by `refresh-packs` and refresh_run this run's id (publish_pack.py writes it in the publish PR, and
 publish_merge.py lets the App's automerge label count when a maintainer started this run). *list only* starts
-nothing and shows the needs updating plan. The run summary gets a table, one row per pack; --json writes the same rows as data. Exit 1 when a start
+nothing and shows the needs updating plan. Data-host lanes (FEAT-703): each start passes host_after, the run id of
+the build HOST_SLOTS starts back (the repo variable; unset is 3), and Build pack's probe and fetch wait until that
+run is past the data hosts (tools/ci/wait_turn.py), so at most HOST_SLOTS of them call the hosts at once. The refresh
+job hands the last HOST_SLOTS run ids to the pc job (the `after` step output, PC_AFTER there), whose PC builds carry
+on the same lanes; nothing follows a PC build (it may wait a day for an offline PC). The run summary gets a table, one row per pack; --json writes the same rows as data. Exit 1 when a start
 failed.
 """
 import argparse, json, os, re, subprocess, sys
@@ -49,6 +53,7 @@ from release_zip import RangeFile, published_attract  # noqa: E402,F401  (FEAT-3
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_pack_ci  # noqa: E402
 import rebuild_choices  # noqa: E402
+import wait_turn  # noqa: E402
 
 MODES = ("needs updating", "all", "list only")
 WORKFLOW = "build-pack.yml"
@@ -68,6 +73,22 @@ REASONS = {
 GPU_STILL_NOTE = "riders carried, still needs the PC: a changed pack goes out without its menu still" # FEAT-385
 PC_RUNNER = "sba-pc"                  # docs/pc-runner.md: the self-hosted runner's name and label
 TOKEN = "PC_DISPATCH_TOKEN"           # the publish environment's secret the pc job starts PC builds with
+HOST_SLOTS = 3                        # FEAT-703: builds of a refresh at the data hosts at once, when the variable is unset
+
+
+def host_slots() -> int:
+    return wait_turn.slots_from(os.environ.get("HOST_SLOTS"), HOST_SLOTS)
+
+
+def lane(ids: list, slots: int) -> str | None:
+    """the run a new build follows at the data hosts: the one `slots` starts back, None for the first `slots`"""
+    return ids[-slots] if len(ids) >= slots else None
+
+
+def run_id(url: str) -> str | None:
+    """the run id a dispatch's html_url ends in (.../actions/runs/<id>)"""
+    tail = (url or "").rstrip("/").rsplit("/", 1)[-1]
+    return tail if tail.isdigit() else None
 
 
 def git(*args, cwd=ROOT) -> subprocess.CompletedProcess:
@@ -155,7 +176,7 @@ def plan(catalog: dict, mode: str, base: str, resorts=None, git=git, attract: Ca
     return rows
 
 
-def dispatch(repo: str, slug: str, refresh_run: str | None, build_on: str = "cloud") -> str:
+def dispatch(repo: str, slug: str, refresh_run: str | None, build_on: str = "cloud", host_after: str | None = None) -> str:
     """start Build pack on main for `slug` -> the run's url (or the workflow's runs page when GitHub does not say)"""
     cmd = ["gh", "api", "-X", "POST", f"repos/{repo}/actions/workflows/{WORKFLOW}/dispatches", "-f", "ref=main",
            "-f", f"inputs[slug]={slug}", "-f", f"inputs[requested_by]={REQUESTED_BY}", "-F", "return_run_details=true"]
@@ -163,6 +184,8 @@ def dispatch(repo: str, slug: str, refresh_run: str | None, build_on: str = "clo
         cmd += ["-f", f"inputs[refresh_run]={refresh_run}"]
     if build_on != "cloud":
         cmd += ["-f", f"inputs[build_on]={build_on}"]
+    if host_after:
+        cmd += ["-f", f"inputs[host_after]={host_after}"]
     p = subprocess.run(cmd, capture_output=True, text=True)
     if p.returncode:
         raise RuntimeError((p.stderr or p.stdout).strip())
@@ -196,7 +219,7 @@ def runner_status(repo: str) -> str | None:
 
 
 def start_pc(slugs: list, repo: str, own: str | None, token: str, start: Callable = dispatch,
-             status: Callable = runner_status, resorts=None) -> tuple[list[dict], list[str]]:
+             status: Callable = runner_status, resorts=None, after: list | None = None) -> tuple[list[dict], list[str]]:
     """the pc job: start Build pack with build_on pc for each slug the refresh job handed over (only a slug whose
     runner.json says cloud false), as the token's owner -> (rows, lines for above the table)"""
     ok = [s for s in slugs if isinstance(s, str) and build_pack_ci.SLUG_RE.fullmatch(s)
@@ -213,10 +236,11 @@ def start_pc(slugs: list, repo: str, own: str | None, token: str, start: Callabl
         "**offline**: the builds wait in GitHub's queue (24 hours at most) until it is back." if st else
         f"status not readable ({TOKEN} has no Administration: read); a build waits in GitHub's queue while the PC "
         "is offline.")]
+    ids, slots = after or [], host_slots()
     for s in ok:
         row = {"slug": s, "action": "queued_offline" if st == "offline" else "building", "detail": ""}
         try:
-            row["run_url"] = start(repo, s, own, "pc")
+            row["run_url"] = start(repo, s, own, "pc", lane(ids, slots))   # a lane's tail: nothing follows it
             print(f"started {s} on Drew's PC: {row['run_url']}", flush=True)
         except Exception as err:   # one failed start must not stop the rest
             refused = any(k in str(err) for k in ("HTTP 401", "HTTP 403", "Bad credentials"))
@@ -273,7 +297,11 @@ def main(argv=None, start: Callable = dispatch, status: Callable = runner_status
         if not isinstance(slugs, list):
             print(f"PC_SLUGS is not a JSON list: {os.environ.get('PC_SLUGS')!r}")
             return 2
-        rows, lines = start_pc(slugs, repo, own, os.environ.get("GH_TOKEN") or "", start, status)
+        try:
+            after = [str(i) for i in json.loads(os.environ.get("PC_AFTER") or "[]") if str(i).isdigit()]
+        except (ValueError, TypeError):
+            after = []
+        rows, lines = start_pc(slugs, repo, own, os.environ.get("GH_TOKEN") or "", start, status, after=after)
         report(pc_table(rows, lines), a.json, {"packs": rows})
         return 1 if any(r["action"] in ("not_started", "refused") for r in rows) else 0
     base = a.base or ("origin/main" if git("rev-parse", "--verify", "-q", "origin/main").returncode == 0 else "HEAD")
@@ -285,15 +313,21 @@ def main(argv=None, start: Callable = dispatch, status: Callable = runner_status
         if os.environ.get("GITHUB_OUTPUT"):     # the pc job's packs, written first so a failed cloud start keeps them
             with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
                 f.write(f"pc={json.dumps([r['slug'] for r in rows if r['action'] == 'pc'])}\n")
+        ids, slots = [], host_slots()
         for r in rows:
             if r["action"] != "start":
                 continue
             try:
-                r["run_url"] = start(repo, r["slug"], own)
+                r["run_url"] = start(repo, r["slug"], own, "cloud", lane(ids, slots))
+                if i := run_id(r["run_url"]):
+                    ids.append(i)
                 print(f"started {r['slug']}: {r['run_url']}", flush=True)
             except Exception as err:   # one failed start must not stop the rest
                 r.update(action="start_failed", detail=str(err))
                 print(f"::error::could not start {r['slug']}: {err}", flush=True)
+        if os.environ.get("GITHUB_OUTPUT"):     # the pc job carries on these lanes
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                f.write(f"after={json.dumps(ids[-slots:])}\n")
     report(table(rows, a.mode, base_sha), a.json, {"mode": a.mode, "base": base_sha, "packs": rows,
                                                    "left_out": [r for r in rows if r["action"] == "left_out"]})
     return 1 if any(r["action"] == "start_failed" for r in rows) else 0

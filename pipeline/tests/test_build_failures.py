@@ -157,6 +157,41 @@ def test_retry_waits_for_the_run_then_reruns_once(monkeypatch):
                     rerun=lambda: ran.append(1)) == 2 and ran == []
 
 
+def test_a_refresh_builds_retry_waits_a_random_extra_and_a_hand_builds_does_not(monkeypatch, tmp_path):
+    """FEAT-703: the re-runs of one refresh spread over 5 to 10 min after attempt 1 and 15 to 30 after attempt 2; a
+    hand build (no REFRESH_RUN) waits exactly 5 and 15, as before"""
+    assert [bf.retry_wait(a, False, lambda: 0.99) for a in (1, 2)] == [5, 15]
+    assert [bf.retry_wait(a, True, lambda: 0.0) for a in (1, 2)] == [5, 15]
+    assert [bf.retry_wait(a, True, lambda: 0.999) for a in (1, 2)] == [10, 30]
+    run_record(monkeypatch, tmp_path, [], 1)          # the env, and a passing attempt
+    jobs = [job("queue", "success"), job("probe", "failure", "data hosts", id=7), job("build", "skipped"),
+            job("outcome", None)]
+    sent = []
+    monkeypatch.setattr(bf, "gh", lambda *a, **k: sent.append(a[-1]) or "")
+    for refresh in ("", "4242"):
+        monkeypatch.setenv("REFRESH_RUN", refresh)
+        bf.record(save=lambda row: ([row], {}), jobs=jobs, log_of=lambda j: PROBE_GEOFABRIK if j["name"] == "probe" else "",
+                  rand=lambda: 0.6)
+    assert sent == ["wait=5", "wait=8"], "the outcome job hands Build pack retry the wait it picked"
+    assert "re-running the failed jobs in 8 min" in (tmp_path / "summary.md").read_text(encoding="utf-8")
+
+
+def test_retry_sleeps_the_wait_it_was_given(monkeypatch):
+    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+    done = {"path": ".github/workflows/build-pack.yml", "status": "completed", "conclusion": "failure", "run_attempt": 1}
+    slept = []
+    assert bf.retry("42", 1, sleep=slept.append, view=lambda: done, rerun=lambda: None, wait=8) == 0
+    assert slept == [480]
+    seen = []
+    monkeypatch.setattr(bf, "retry", lambda run_id, attempt, wait=None: seen.append(wait) or 0)
+    monkeypatch.setenv("RETRY_RUN_ID", "42")
+    monkeypatch.setenv("RETRY_ATTEMPT", "1")
+    for value, code in (("8", 0), ("", 0), ("31", 2), ("5; x", 2)):
+        monkeypatch.setenv("RETRY_WAIT", value)
+        assert bf.main(["retry"]) == code
+    assert seen == [8, None]
+
+
 def test_the_retry_command_refuses_bad_inputs(monkeypatch):
     monkeypatch.setenv("RETRY_RUN_ID", "42; rm -rf /")
     monkeypatch.setenv("RETRY_ATTEMPT", "1")

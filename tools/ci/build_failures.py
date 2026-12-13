@@ -9,7 +9,8 @@ into a reason code (classify, below: transient or real), appends one row to `bui
 branch, rewrites that branch's README.md and `host-tuning.json` (the probe's timeouts, raised for a host that keeps
 timing out), and writes the verdict and the tables to the run summary. A transient failure on attempt 1 or 2 starts
 build-pack-retry.yml (a workflow_dispatch: the one event the workflow token may start), which waits until this run
-has finished, 5 minutes after attempt 1 and 15 after attempt 2, and re-runs the failed jobs (`gh run rerun --failed`;
+has finished, 5 minutes after attempt 1 and 15 after attempt 2 (a Refresh packs build, FEAT-703: a random 0 to that
+again more, so the re-runs of one refresh do not all reach the data hosts together), and re-runs the failed jobs (`gh run rerun --failed`;
 their dependents, this job among them, run again too). A real failure stops with its reason as an error annotation,
 except on Drew's PC: a `build_on: pc` run whose first attempt fails for a real cause is re-run once the same way
 (outcome `pc retry`), unless the cause is one a re-run can't change (PC_FINAL).
@@ -21,7 +22,7 @@ retries) or retry failed (written by `retry`: the re-run call still failed after
 re-run is the second layer: the probe and the fetch first retry a flaky call inline (pipeline/retry.json), and `inline` is what they logged this attempt ({host: {calls, retried, recovered, failed}},
 from the *.jsonl files in $INLINE_DIR: the jobs' SBA_RETRY_LOG).
 """
-import argparse, json, os, re, subprocess, sys, tempfile, time
+import argparse, json, os, random, re, subprocess, sys, tempfile, time
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -372,7 +373,12 @@ def pack_name() -> str:
         return "(refused input)"
 
 
-def record(save=save_row, jobs=None, log_of=None, dispatch=None) -> int:
+def retry_wait(attempt: int, refresh: bool, rand=random.random) -> int:
+    """minutes before the re-run: WAITS[attempt], plus up to as much again at random for a Refresh packs build"""
+    return WAITS[attempt] + (round(rand() * WAITS[attempt]) if refresh else 0)
+
+
+def record(save=save_row, jobs=None, log_of=None, dispatch=None, rand=random.random) -> int:
     repo, run_id = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_RUN_ID"]
     attempt = int(os.environ.get("GITHUB_RUN_ATTEMPT", "1"))
     own = os.environ.get("OWN_JOB", "outcome")
@@ -388,6 +394,8 @@ def record(save=save_row, jobs=None, log_of=None, dispatch=None) -> int:
         outcome = "pc retry"
     else:
         outcome = "stopped"
+    wait = retry_wait(min(attempt, max(WAITS)),
+                      bool((os.environ.get("REFRESH_RUN") or "").strip()), rand)
     row = {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "run_id": int(run_id), "pack": pack_name(),
            "attempt": attempt, **v, "outcome": outcome, "inline": inline_counts(os.environ.get("INLINE_DIR")),
            "fallbacks": fell}
@@ -396,9 +404,9 @@ def record(save=save_row, jobs=None, log_of=None, dispatch=None) -> int:
                          f"{', '.join(f'{n} item(s) from {h}' for h, n in fell.items())}",
             "retrying": f"**{v['reason']}** (transient) at {v['job']} / {v['step']}"
                         + (f", host `{v['host']}`" if v["host"] else "")
-                        + f": re-running the failed jobs in {WAITS.get(attempt)} min (attempt {attempt + 1} of {MAX_ATTEMPTS})",
+                        + f": re-running the failed jobs in {wait} min (attempt {attempt + 1} of {MAX_ATTEMPTS})",
             "pc retry": f"**{v['reason']}** at {v['job']} / {v['step']}: a real failure, but a build on Drew's PC "
-                        f"gets one re-run whatever the cause: re-running the failed jobs in {WAITS[1]} min (attempt 2)",
+                        f"gets one re-run whatever the cause: re-running the failed jobs in {wait} min (attempt 2)",
             "gave up": f"**{v['reason']}** (transient) at {v['job']} / {v['step']}"
                        + (f", host `{v['host']}`" if v["host"] else "") + f": still failing after {attempt} attempts; "
                        "no more retries",
@@ -414,15 +422,16 @@ def record(save=save_row, jobs=None, log_of=None, dispatch=None) -> int:
         print(f"::warning::metrics not saved: {e}")
     if outcome in RERUNS:
         (dispatch or (lambda: gh("workflow", "run", "build-pack-retry.yml", "-f", f"run_id={run_id}",
-                                 "-f", f"attempt={attempt}")))()
+                                 "-f", f"attempt={attempt}", "-f", f"wait={wait}")))()
     elif outcome in ("stopped", "gave up"):
         print(f"::error::Build pack {outcome}: {v['reason']} at {v['job']} / {v['step']}"
               + (f" ({v['host']})" if v["host"] else ""))
     return 0
 
 
-def retry(run_id: str, attempt: int, sleep=time.sleep, view=None, rerun=None, save=save_row) -> int:
-    """wait for run `run_id` to finish its attempt `attempt`, then WAITS[attempt] minutes, then re-run its failed jobs,
+def retry(run_id: str, attempt: int, sleep=time.sleep, view=None, rerun=None, save=save_row, wait=None) -> int:
+    """wait for run `run_id` to finish its attempt `attempt`, then `wait` minutes (WAITS[attempt] when not given: a
+    hand retry or an older outcome job), then re-run its failed jobs,
     unless someone re-ran it by hand meanwhile; a re-run call that still fails is logged (rerun_failed)"""
     repo = os.environ["GITHUB_REPOSITORY"]
     view = view or (lambda: json.loads(gh("api", f"repos/{repo}/actions/runs/{run_id}")))
@@ -438,8 +447,9 @@ def retry(run_id: str, attempt: int, sleep=time.sleep, view=None, rerun=None, sa
     else:
         print(f"run {run_id} still {r['status']} after 20 min: not re-run")
         return 1
-    print(f"run {run_id} attempt {attempt} finished ({r['conclusion']}); waiting {WAITS[attempt]} min", flush=True)
-    sleep(WAITS[attempt] * 60)
+    wait = WAITS[attempt] if wait is None else wait
+    print(f"run {run_id} attempt {attempt} finished ({r['conclusion']}); waiting {wait} min", flush=True)
+    sleep(wait * 60)
     r = view()
     if r.get("run_attempt") != attempt or r["status"] != "completed" or r["conclusion"] == "success":
         print(f"run {run_id} is now attempt {r.get('run_attempt')} ({r['status']}, {r.get('conclusion')}): "
@@ -485,6 +495,7 @@ def main(argv=None) -> int:
     r = sub.add_parser("retry")
     r.add_argument("--run-id", default=os.environ.get("RETRY_RUN_ID"))
     r.add_argument("--attempt", default=os.environ.get("RETRY_ATTEMPT", ""))
+    r.add_argument("--wait", default=os.environ.get("RETRY_WAIT", ""), help="minutes before the re-run (FEAT-703)")
     s = sub.add_parser("summary")
     s.add_argument("--file", default=LOG)
     a = ap.parse_args(argv)
@@ -494,7 +505,10 @@ def main(argv=None) -> int:
         if not (a.run_id or "").isdigit() or not str(a.attempt).isdigit() or int(a.attempt) not in WAITS:
             print(f"run id must be digits and attempt one of {sorted(WAITS)}")
             return 2
-        return retry(a.run_id, int(a.attempt))
+        if a.wait and not (a.wait.isdigit() and int(a.wait) <= 2 * max(WAITS.values())):
+            print(f"wait must be whole minutes, at most {2 * max(WAITS.values())}")
+            return 2
+        return retry(a.run_id, int(a.attempt), wait=int(a.wait) if a.wait else None)
     rows = read_rows(a.file)
     print(summary_md(rows, tuning(rows)))
     return 0

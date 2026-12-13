@@ -184,7 +184,7 @@ def test_main_starts_the_picked_packs_and_writes_the_summary_and_json(tmp_path, 
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
     started = []
 
-    def start(repo, slug, own):
+    def start(repo, slug, own, build_on, host_after):
         started.append((repo, slug, own))
         if slug == "b":
             raise RuntimeError("HTTP 422")
@@ -273,8 +273,55 @@ def test_main_hands_the_pc_packs_to_the_pc_job_and_starts_only_the_cloud_ones(tm
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     started = []
     assert rp.main(["--catalog", str(cat), "--base", "HEAD"], start=lambda *a: started.append(a) or "u") == 0
-    assert started == [("o/r", "a", "77")]
-    assert out.read_text() == 'pc=["vail"]\n'
+    assert started == [("o/r", "a", "77", "cloud", None)]
+    assert out.read_text() == 'pc=["vail"]\nafter=[]\n'
+
+
+def lanes_env(tmp_path, monkeypatch, slugs, slots=None):
+    cat = tmp_path / "catalog.json"
+    cat.write_text(json.dumps({"resorts": []}))
+    monkeypatch.setattr(rp, "plan", lambda *a, **k: [{"slug": s, "name": s, "stamp": "x", "action": "start",
+                                                      "reason": None, "detail": ""} for s in slugs])
+    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+    monkeypatch.setenv("GITHUB_RUN_ID", "77")
+    monkeypatch.setenv("GITHUB_OUTPUT", str(tmp_path / "out"))
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    if slots is None:
+        monkeypatch.delenv("HOST_SLOTS", raising=False)
+    else:
+        monkeypatch.setenv("HOST_SLOTS", slots)
+    return ["--catalog", str(cat), "--base", "HEAD"]
+
+
+def test_each_build_follows_the_one_host_slots_starts_back(tmp_path, monkeypatch):
+    """FEAT-703: unset HOST_SLOTS is 3: builds 4 to 6 follow builds 1 to 3 at the data hosts, the first 3 follow none;
+    a failed start leaves no id, so the lane closes over it; the pc job gets the last 3 ids"""
+    argv = lanes_env(tmp_path, monkeypatch, ["a", "b", "c", "d", "e", "f", "g"])
+    after = {}
+
+    def start(repo, slug, own, build_on, host_after):
+        after[slug] = host_after
+        if slug == "c":
+            raise RuntimeError("HTTP 422")
+        return f"https://github.com/o/r/actions/runs/{ord(slug)}"
+    assert rp.main(argv, start=start) == 1
+    a, b, d, e = (str(ord(s)) for s in "abde")
+    assert after == {"a": None, "b": None, "c": None, "d": None, "e": a, "f": b, "g": d}
+    assert (tmp_path / "out").read_text().splitlines()[-1] == f'after={json.dumps([e, str(ord("f")), str(ord("g"))])}'
+
+
+@pytest.mark.parametrize("value, slots", [("", 3), ("junk", 3), ("1", 1), ("5", 5)])
+def test_host_slots_is_a_setting_with_a_default(monkeypatch, value, slots):
+    monkeypatch.setenv("HOST_SLOTS", value)
+    assert rp.host_slots() == slots
+    assert rp.lane(["1", "2", "3"], slots) == (None if slots > 3 else ["1", "2", "3"][-slots])
+
+
+def test_one_host_slot_is_one_at_a_time(tmp_path, monkeypatch):
+    argv = lanes_env(tmp_path, monkeypatch, ["a", "b", "c"], slots="1")
+    after = []
+    rp.main(argv, start=lambda repo, slug, own, on, host_after: after.append(host_after) or f"https://x/runs/{len(after)}")
+    assert after == [None, "1", "2"]
 
 
 def pc_env(monkeypatch, tmp_path, slugs, token="tok"):
@@ -294,7 +341,7 @@ def test_start_pc_starts_build_on_pc_with_the_refresh_run_and_links_it(tmp_path,
     summary = pc_env(monkeypatch, tmp_path, ["vail", "small", "../x"])
     started = []
 
-    def start(repo, slug, own, build_on):
+    def start(repo, slug, own, build_on, host_after):
         started.append((repo, slug, own, build_on))
         return "https://github.com/o/r/actions/runs/5"
     out = tmp_path / "pc.json"
@@ -305,6 +352,23 @@ def test_start_pc_starts_build_on_pc_with_the_refresh_run_and_links_it(tmp_path,
     assert "building on Drew's PC ([run](https://github.com/o/r/actions/runs/5))" in text and "online" in text
     assert {r["slug"]: r["action"] for r in json.loads(out.read_text())["packs"]} == {
         "vail": "building", "small": "refused", "../x": "refused"}
+
+
+def test_a_pc_build_carries_on_the_cloud_lanes(tmp_path, monkeypatch):
+    """Drew's line on FEAT-703: the Vail run's probe is on the free runner with the herd, so it follows the cloud
+    build HOST_SLOTS starts back (the refresh job's `after`: the last 3 ids, so the first of them)"""
+    big(tmp_path, "vail")
+    pc_env(monkeypatch, tmp_path, ["vail"])
+    monkeypatch.delenv("HOST_SLOTS", raising=False)
+    after = []
+    start = lambda repo, slug, own, on, host_after: after.append(host_after) or "https://r/runs/9"  # noqa: E731
+    monkeypatch.setenv("PC_AFTER", '["11", "12", "13"]')
+    assert rp.main(["--start-pc"], start=start, status=lambda repo: "online") == 0
+    monkeypatch.setenv("PC_AFTER", '["11", "12"]')       # fewer cloud builds than lanes: a free lane
+    rp.main(["--start-pc"], start=start, status=lambda repo: "online")
+    monkeypatch.setenv("PC_AFTER", "")                   # an older refresh job: no output
+    rp.main(["--start-pc"], start=start, status=lambda repo: "online")
+    assert after == ["11", None, None]
 
 
 @pytest.mark.parametrize("status, word", [("offline", "queued: PC runner offline"),

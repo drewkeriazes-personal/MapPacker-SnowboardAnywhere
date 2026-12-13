@@ -16,6 +16,9 @@
 # FEAT-344). Then it dispatches build-pack.yml on main per pack, with
 # requested_by refresh-packs and refresh_run this run's id; each build keeps its own queue slot (BUILD_SLOTS at a
 # time, shared with hand-started builds), retries, outcome log and publish PR, and this run does not wait for them.
+# FEAT-703: each also gets host_after, the build HOST_SLOTS starts back (a repo variable; unset is 3), and waits in
+# Build pack until that one is past the data hosts, so at most HOST_SLOTS of them probe or fetch at once; the pc job
+# carries the lanes on (the refresh job's `after` output).
 # publish_pack.py publishes nothing when a rebuilt pack's content equals the published one, so a wrong pick costs
 # runner time only. The publish PR names this run (`Refresh:`); publish_merge.py trusts the App's automerge label on
 # it only when this run is this workflow on main, started by a maintainer, and the build was created while it ran.
@@ -65,6 +68,7 @@ jobs:
       contents: read
     outputs:
       pc: ${{ steps.pick.outputs.pc }}     # the slugs for Drew's PC, a JSON list
+      after: ${{ steps.pick.outputs.after }}   # FEAT-703: the last HOST_SLOTS cloud run ids, for the PC builds' lanes
     steps:
       # full history: the needs-updating pick diffs each pack's stamp against main
       - uses: actions/checkout@v6
@@ -79,6 +83,7 @@ jobs:
         name: pick and start
         env:
           GH_TOKEN: ${{ github.token }}
+          HOST_SLOTS: ${{ vars.HOST_SLOTS }}
         run: python tools/ci/refresh_packs.py --json "$RUNNER_TEMP/refresh-plan.json"
       - uses: actions/upload-artifact@v7
         if: always()
@@ -113,6 +118,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.PC_DISPATCH_TOKEN }}
           PC_SLUGS: ${{ needs.refresh.outputs.pc }}
+          PC_AFTER: ${{ needs.refresh.outputs.after }}
+          HOST_SLOTS: ${{ vars.HOST_SLOTS }}
         run: python tools/ci/refresh_packs.py --start-pc --json "$RUNNER_TEMP/refresh-pc.json"
       - uses: actions/upload-artifact@v7
         if: always()

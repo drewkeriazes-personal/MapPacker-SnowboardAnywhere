@@ -1,6 +1,7 @@
 """Wait for this run's turn among the build-pack runs (FEAT-245): N builds at a time (FEAT-342), the rest queue in order.
 
-    python tools/ci/wait_turn.py [--workflow build-pack.yml] [--slots N] [--poll 60] [--max-wait 330]
+    python tools/ci/wait_turn.py [--wait slots|lane|both] [--workflow build-pack.yml] [--slots N] [--poll 60]
+                                 [--max-wait 330]
 
 GitHub's `concurrency` keeps only one pending run per group and cancels an older pending one when a newer one
 arrives, so it cannot hold a queue of more than one. Instead every run starts at once and this waits while any
@@ -16,12 +17,21 @@ gives it one job at a time, holding the rest in its own queue (24 hours) while i
 never waits here, and a cloud run does not count the runs ahead of it whose build job is on the PC (its labels name
 sba-pc; a run whose build job does not exist yet, or whose jobs can't be read, counts). So a PC build waiting for
 an offline PC holds no cloud build back.
+
+The data-host lane (FEAT-703, --wait lane or both): Refresh packs starts each build with HOST_AFTER, the run
+HOST_SLOTS starts back, and this waits while that run's latest attempt is before or in its host phase (the probe
+to the end of the build job's fetch), so at most HOST_SLOTS builds of a refresh call the data hosts at once. The
+probe job's first step and the build job's "still my turn" both wait, so a re-run of either waits its lane again.
+A PC run waits its lane too (its probe is on the free runner with the rest); only the slot wait skips it. No
+HOST_AFTER (a hand build): no wait. A run that is gone (404) is past; one that can't be read keeps the wait until
+--max-wait, and then the build goes on with a warning: the lane is a courtesy to the hosts, never a reason to fail.
 """
 import argparse, json, os, subprocess, sys, time
 from typing import Callable
 
 ACTIVE = ("queued", "in_progress", "waiting", "requested", "pending")
 PC_LABEL = "sba-pc"
+GONE = "gone"             # host_jobs' answer for a run GitHub does not have (404)
 
 
 def order(r: dict, own: dict | None = None) -> tuple:
@@ -33,13 +43,13 @@ def order(r: dict, own: dict | None = None) -> tuple:
     return (r.get("run_started_at") or "", int(r["id"]))
 
 
-def slots_from(value) -> int:
-    """the slot count from --slots or BUILD_SLOTS: a whole number of at least 1; empty or anything else is 1 (an unset
-    repo variable reaches the step as an empty string)"""
+def slots_from(value, default: int = 1) -> int:
+    """the slot count from --slots or BUILD_SLOTS: a whole number of at least 1; empty or anything else is `default` (an
+    unset repo variable reaches the step as an empty string)"""
     try:
         return max(1, int(str(value).strip()))
     except (TypeError, ValueError):
-        return 1
+        return default
 
 
 def blocking(runs: list, own_id: int) -> list:
@@ -71,9 +81,49 @@ def gh_runs(repo: str, workflow: str) -> list:
 
 def gh_on_pc(repo: str, run_id) -> bool:
     """the run's build job is on Drew's PC (its labels); False when its jobs can't be read"""
-    p = subprocess.run(["gh", "api", f"repos/{repo}/actions/runs/{run_id}/jobs", "--jq", ".jobs[].labels[]"],
-                       capture_output=True, text=True)
-    return not p.returncode and PC_LABEL in p.stdout.split()
+    jobs = host_jobs(repo, run_id)
+    return isinstance(jobs, list) and any(PC_LABEL in (j.get("labels") or []) for j in jobs)
+
+
+def host_jobs(repo: str, run_id):
+    """the jobs of the run's latest attempt; GONE for a 404; None when they can't be read"""
+    p = subprocess.run(["gh", "api", f"repos/{repo}/actions/runs/{run_id}/jobs"], capture_output=True, text=True)
+    if p.returncode:
+        return GONE if "HTTP 404" in p.stderr else None
+    try:
+        return json.loads(p.stdout)["jobs"]
+    except (ValueError, KeyError):
+        return None
+
+
+def past_hosts(jobs) -> bool:
+    """the run is past its host phase: gone, every job completed, or its build job done or past its fetch step"""
+    if jobs == GONE:
+        return True
+    if not jobs:
+        return False
+    if all(j.get("status") == "completed" for j in jobs):
+        return True
+    build = next((j for j in jobs if j.get("name") == "build"), None)
+    return bool(build) and (build.get("status") == "completed" or any(
+        s.get("name") == "fetch" and s.get("status") == "completed" for s in build.get("steps") or []))
+
+
+def wait_lane(after: str, jobs_of: Callable, sleep: Callable, clock: Callable, poll: int, t0: float,
+              max_wait: float) -> None:
+    """wait until run `after` is past its host phase, or max_wait minutes since t0 have gone by (then go on, with a
+    warning)"""
+    said = False
+    while not past_hosts(jobs_of(after)):
+        if clock() - t0 > max_wait * 60:
+            print(f"::warning::run {after} still not past the data hosts after {max_wait:.0f} min: going on")
+            return
+        if not said:
+            print(f"waiting for run {after} to finish with the data hosts (my lane, FEAT-703)", flush=True)
+            said = True
+        sleep(poll)
+    waited = clock() - t0
+    print("my lane is clear" + (f" after {waited / 60:.0f} min" if waited >= 60 else ""), flush=True)
 
 
 def describe(r: dict) -> str:
@@ -81,8 +131,10 @@ def describe(r: dict) -> str:
 
 
 def main(argv=None, list_runs: Callable | None = None, sleep: Callable = time.sleep,
-         clock: Callable = time.monotonic, on_pc: Callable | None = None) -> int:
+         clock: Callable = time.monotonic, on_pc: Callable | None = None, jobs_of: Callable | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--wait", choices=("slots", "lane", "both"), default="slots",
+                    help="the build slots (default), the data-host lane (HOST_AFTER, FEAT-703), or both")
     ap.add_argument("--workflow", default="build-pack.yml", help="workflow file name (default build-pack.yml)")
     ap.add_argument("--slots", default=None,
                     help="builds that may run at once (default: the BUILD_SLOTS environment variable, else 1)")
@@ -95,6 +147,12 @@ def main(argv=None, list_runs: Callable | None = None, sleep: Callable = time.sl
         print("GITHUB_REPOSITORY and GITHUB_RUN_ID must be set (this runs inside a workflow)")
         return 2
     own_id = int(own)
+    t0 = clock()          # one --max-wait for the lane and the slots together: the job's timeout holds both
+    after = (os.environ.get("HOST_AFTER") or "").strip()
+    if a.wait != "slots" and after.isdigit():
+        wait_lane(after, jobs_of or (lambda i: host_jobs(repo, i)), sleep, clock, a.poll, t0, a.max_wait)
+    if a.wait == "lane":
+        return 0
     # FEAT-385
     if (os.environ.get("BUILD_ON") or "").strip() == "pc":
         print("Drew's PC: no cloud slot; its runner takes one build at a time", flush=True)
@@ -105,7 +163,6 @@ def main(argv=None, list_runs: Callable | None = None, sleep: Callable = time.sl
     list_runs = list_runs or (lambda: gh_runs(repo, a.workflow))
     on_pc = on_pc or (lambda i: gh_on_pc(repo, i))
     pc = set()            # a run whose build job is on the PC stays there
-    t0 = clock()
     last = None
     while True:
         ahead = blocking(list_runs(), own_id)
