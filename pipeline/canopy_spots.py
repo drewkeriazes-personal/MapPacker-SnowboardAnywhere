@@ -59,7 +59,8 @@ def cleared_ground(features):
             continue
         hw = ROAD_HALF_WIDTH_MAJOR if rd.get("kind") in ("motorway", "trunk", "primary") else ROAD_HALF_WIDTH
         parts.append(LineString([(p[0], p[1]) for p in rd["points"]]).buffer(hw))
-    for b in features.get("buildings", []):
+    # FEAT-519: a lift terminal's footprint left `buildings` for `terminals`; it is still cleared ground
+    for b in features.get("buildings", []) + [t["footprint"] for t in features.get("terminals", []) if t.get("footprint")]:
         if len(b["points"]) < 3:
             continue
         poly = Polygon([(p[0], p[1]) for p in b["points"]])
