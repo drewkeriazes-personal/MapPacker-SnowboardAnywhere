@@ -55,7 +55,7 @@ import paths  # noqa: E402
 
 PART = 1 << 30
 CACHE = "cache.json"
-UNSAVED = {"fetch_log.txt", "env.txt"}                                  # this run's logs
+UNSAVED = {"fetch_log.txt", "env.txt", fetch_index.FALLBACKS}         # this run's logs (FEAT-704)
 UNKEYED = UNSAVED | {"build_resort.json", fetch_index.COMPLETE}         # saved, but not data
 CHUNK = 1 << 20
 # FEAT-347: the probed hosts a covered rebuild still calls. With every data stage skipped (nodes: ept_select.py;
@@ -335,9 +335,7 @@ def covered(out: str) -> list[str]:
 
 # ------------------------------------------------------------------------------------------------ the run
 
-def folders(slug: str, dep_slugs: list[str]) -> list[str]:
-    """the raw folders a build of `slug` reads: its own (or its raw_from) and those of the resorts it builds on"""
-    return list(dict.fromkeys(build_pack_ci.data_slug(s)[0] for s in [*dep_slugs, slug]))
+folders = build_pack_ci.raw_folders
 
 
 def main(argv=None) -> int:

@@ -215,6 +215,8 @@ def stage_commands(stage, cfg):
             cmd += [f"--requested-by={cfg['requested_by']}"]     # one word: never read as a flag
         if cfg.get("refresh_url"):
             cmd += ["--refresh-run", cfg["refresh_url"]]
+        for d in raw_folders(slug, cfg["deps"]):      # FEAT-704: what fell back to its last good copy
+            cmd += ["--fallbacks", os.path.join(paths.raw_root(), d)]
         return [cmd]
     raise ValueError(stage)
 
@@ -265,6 +267,11 @@ def data_slug(slug, resorts_dir=None):
     with open(path, encoding="utf-8") as f:
         cfg = json.load(f)
     return cfg.get("raw_from") or slug, cfg
+
+
+def raw_folders(slug, dep_slugs):
+    """the raw folders a build of `slug` reads: its own (or its raw_from) and those of the resorts it builds on"""
+    return list(dict.fromkeys(data_slug(s)[0] for s in [*dep_slugs, slug]))
 
 
 def raw_score(root, data, cfg):
@@ -453,8 +460,8 @@ def main(argv=None, runner=stream, carry=None):
             return code
     if pack is not None and os.path.isfile(os.path.join(pack_dir, "meta.json")):
         notes.append(settle_stills(pack_dir, pack))
-    if a.stage == "fetch":         # FEAT-348: what the OSM change check found (build_resort.plan_osm, fetch_run)
-        notes += re.findall(r"^(?:::warning::|\s*(?:warning: )?)(osm: .*)$", text, re.M)
+    if a.stage == "fetch":         # FEAT-348: what the OSM change check found; FEAT-704: what fell back (fetch_run)
+        notes += re.findall(r"^(?:::warning::|\s*(?:warning: )?)((?:osm|fell back): .*)$", text, re.M)
     result = publish_result(text) if a.stage == "publish" else "done"
     result += "".join(f"; {md(n)}" for n in notes if n)
     summary(f"| {a.stage} | {result} | {time.time() - t0:.0f} s |")

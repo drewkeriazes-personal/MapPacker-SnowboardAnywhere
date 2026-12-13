@@ -412,3 +412,34 @@ def test_the_summary_does_not_count_a_rerun_that_failed_to_start():
     assert bf.retry_stats(rows) == (1, 0)
     text = bf.summary_md(rows, {})
     assert "job re-runs: 0; re-runs that failed to start: 1;" in text and "| retry / re-run the failed jobs | 1 |" in text
+
+
+# ---------------------------------------------------------------- FEAT-704
+
+
+def test_a_passed_attempt_that_fell_back_is_its_own_outcome(monkeypatch, tmp_path):
+    """build_resort.fell_back's lines in SBA_RETRY_LOG: the row says which hosts, and inline counts leave them out"""
+    inline = tmp_path / "inline"
+    inline.mkdir()
+    (inline / "inline-retries.jsonl").write_text(
+        json.dumps({"tool": "fetch", "host": "overpass-api.de", "calls": 5, "retried": 5, "recovered": 0, "failed": 5})
+        + "\n" + json.dumps({"tool": "fallback", "host": "overpass-api.de", "fallbacks": 3}) + "\n")
+    monkeypatch.setenv("INLINE_DIR", str(inline))
+    row, sent, text = run_record(monkeypatch, tmp_path, [job("build", "success"), job("outcome", None)], 1)
+    assert row["outcome"] == "fell back" and row["fallbacks"] == {"overpass-api.de": 3} and sent == []
+    assert row["inline"] == {"overpass-api.de": {"calls": 5, "retried": 5, "recovered": 0, "failed": 5}}
+    assert "passed on attempt 1, on the last good copy of 3 item(s) from overpass-api.de" in text
+
+
+def test_the_summary_shows_hosts_that_keep_falling_back_and_counts_them_as_passed():
+    rows = [{"run_id": 1, "attempt": 1, "job": "probe", "step": "data hosts", "host": "a.org", "reason": "timeout",
+             "transient": True, "outcome": "retrying"},
+            {"run_id": 1, "attempt": 2, "job": "", "step": "", "host": "", "reason": "", "transient": False,
+             "outcome": "fell back", "fallbacks": {"overpass-api.de": 2}},
+            {"run_id": 2, "attempt": 1, "job": "", "step": "", "host": "", "reason": "", "transient": False,
+             "outcome": "fell back", "fallbacks": {"overpass-api.de": 1, "libdrive.ethz.ch": 4}}]
+    assert bf.retry_stats(rows) == (1, 1)
+    text = bf.summary_md(rows, {})
+    assert text.startswith("3 attempts logged, 1 failed, 2 passed on a last good copy.")
+    assert "**Fallbacks by host**" in text and "| libdrive.ethz.ch | 4 |" in text and "| overpass-api.de | 3 |" in text
+    assert "| (none) |" not in text

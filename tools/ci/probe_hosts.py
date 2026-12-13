@@ -24,6 +24,9 @@ BUG-170: rows marked plan_only are hosts only resort.py resolve and plan call, w
 rebuild (the slug has a config) they only warn.
 FEAT-347: --raw-cache names the file `raw_cache.py covered` writes when the raw-data cache covers every folder the
 build reads, so the build fetches nothing: every host but its `keep` list then warns instead of failing.
+FEAT-704: on any rebuild, on either runner, every row that would fail only warns: the fetch gets what answers and
+falls back to the last good copy of the rest (build_resort.fetch_run), and an item with no copy fails the fetch. A new
+resort, and a rebuild with FRESH_DATA=true (fresh_data: the restore is skipped, so no copy), stay strict.
 
 Prints a table, appends it to $GITHUB_STEP_SUMMARY as Markdown when that is set, and exits 1 when a required host
 failed. Uses curl (on ubuntu-latest and Windows 10+): Python's ssl rejects web.archive.org's chain (resort.py
@@ -442,11 +445,18 @@ def main(argv=None, fetch: Callable | None = None) -> int:
     for p in todo:
         if p.host in downgraded:
             p.required = False
+    fresh = (os.environ.get("FRESH_DATA") or "").strip().lower() == "true"
+    fallback = sorted({p.host for p in todo if rebuild and not fresh and p.required})    # FEAT-704
+    for p in todo:
+        if p.host in fallback:
+            p.required = False
     cached = " ".join(
         ([f"A rebuild of {rebuild}: {', '.join(planned)} only warn, as only a new resort's plan calls them"
           "."] if planned else []) +
         ([f"Raw cache covers {', '.join(covers)}: {', '.join(downgraded)} only warn, as the build does not call "
-          "them."] if downgraded else []))
+          "them."] if downgraded else []) +
+        ([f"A rebuild of {rebuild}: no host fails the run; the fetch gets what answers and falls back to the last "
+          "good copy of the rest (an item with none fails the fetch)."] if fallback else []))
     if cached:
         print(cached)
     results = []
@@ -463,6 +473,7 @@ def main(argv=None, fetch: Callable | None = None) -> int:
         print(f"{'ok  ' if ok else 'FAIL'} {p.name}: {detail}", flush=True)
     bad, warn = failed_hosts(results)
     why = ("not needed: the raw cache covers the build" if set(warn) & set(downgraded) else
+           "a rebuild: the fetch falls back to the last good copy" if set(warn) & set(fallback) else
            "only a new resort's plan calls them" if {p.host for p in todo if p.name in planned} & set(warn) else
            "grooming only")
     tally.save("probe")

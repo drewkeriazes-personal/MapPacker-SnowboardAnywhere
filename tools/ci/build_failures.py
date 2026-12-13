@@ -15,7 +15,8 @@ except on Drew's PC: a `build_on: pc` run whose first attempt fails for a real c
 (outcome `pc retry`), unless the cause is one a re-run can't change (PC_FINAL).
 
 Rows: {time, run_id, pack, attempt, job, step, host, reason, transient, duration_s, outcome, inline}; outcome is
-passed, retrying, pc retry (real, the PC's one free re-run), stopped (real), gave up (transient, out of
+passed, fell back (passed, with items built on their last good copy: `fallbacks`, {host: items}, FEAT-704),
+retrying, pc retry (real, the PC's one free re-run), stopped (real), gave up (transient, out of
 retries) or retry failed (written by `retry`: the re-run call still failed after retry.json's `gh` tries). The job
 re-run is the second layer: the probe and the fetch first retry a flaky call inline (pipeline/retry.json), and `inline` is what they logged this attempt ({host: {calls, retried, recovered, failed}},
 from the *.jsonl files in $INLINE_DIR: the jobs' SBA_RETRY_LOG).
@@ -43,6 +44,7 @@ CAP = {"timeout": 180, "tries": 4}
 # the runner's job-started hook, and the 24 hour limit (a re-run would take another day to hit it again)
 PC_FINAL = {"bad-input", "out-of-disk", "cancelled", "pc-refused", "job-timeout"}
 RERUNS = ("retrying", "pc retry")
+PASSED = ("passed", "fell back")    # FEAT-704: fell back passed, on the last good copy of some items
 # tools/pc-runner/job_started.ps1's refusal, anywhere in the log: it fails the job before any step runs
 PC_HOOK = r"takes only Build pack from main, dispatched by a maintainer"
 
@@ -189,22 +191,45 @@ def verdict(jobs: list, own: str, log_of) -> dict:
 # ---------------------------------------------------------------- the metrics
 
 
+def log_lines(folder):
+    """the JSON lines of folder/**/*.jsonl (the jobs' SBA_RETRY_LOG), unreadable ones left out"""
+    for dirpath, _, files in os.walk(folder or ""):
+        for name in files:
+            if name.endswith(".jsonl"):
+                with open(os.path.join(dirpath, name), encoding="utf-8") as f:
+                    for line in f:
+                        try:
+                            d = json.loads(line)
+                        except ValueError:
+                            continue
+                        if isinstance(d, dict) and isinstance(d.get("host"), str):
+                            yield d
+
+
 def inline_counts(folder) -> dict:
     """{host: {calls, retried, recovered, failed}} summed over the retry.Tally lines in folder/**/*.jsonl"""
     out = {}
-    for dirpath, _, files in os.walk(folder or ""):
-        for name in files:
-            if not name.endswith(".jsonl"):
-                continue
-            with open(os.path.join(dirpath, name), encoding="utf-8") as f:
-                for line in f:
-                    try:
-                        d = json.loads(line)
-                        t = out.setdefault(d["host"], {"calls": 0, "retried": 0, "recovered": 0, "failed": 0})
-                        for k in t:
-                            t[k] += int(d.get(k, 0))
-                    except (ValueError, KeyError, TypeError):
-                        pass
+    for d in log_lines(folder):
+        if d.get("tool") == "fallback":
+            continue
+        t = out.setdefault(d["host"], {"calls": 0, "retried": 0, "recovered": 0, "failed": 0})
+        try:
+            for k in t:
+                t[k] += int(d.get(k, 0))
+        except (ValueError, TypeError):
+            pass
+    return out
+
+
+def fallback_counts(folder) -> dict:
+    """FEAT-704: {host: items served from their last good copy}, from build_resort.fell_back's lines"""
+    out = {}
+    for d in log_lines(folder):
+        if d.get("tool") == "fallback":
+            try:
+                out[d["host"]] = out.get(d["host"], 0) + int(d.get("fallbacks", 0))
+            except (ValueError, TypeError):
+                pass
     return out
 
 
@@ -221,7 +246,7 @@ def retry_stats(rows: list) -> tuple:
     for r in rows:
         by.setdefault(r["run_id"], []).append(r)
     retried = [v for v in by.values() if any(r["outcome"] in RERUNS for r in v)]
-    passed = [v for v in retried if max(v, key=lambda r: r["attempt"])["outcome"] == "passed"]
+    passed = [v for v in retried if max(v, key=lambda r: r["attempt"])["outcome"] in PASSED]
     return len(retried), len(passed)
 
 
@@ -246,7 +271,7 @@ def table(title: str, counts: Counter, head: str) -> str:
 
 
 def summary_md(rows: list, tune: dict) -> str:
-    fails = [r for r in rows if r["outcome"] != "passed"]
+    fails = [r for r in rows if r["outcome"] not in PASSED]
     n, ok = retry_stats(rows)
     hosts = {}
     for r in rows:
@@ -255,7 +280,8 @@ def summary_md(rows: list, tune: dict) -> str:
             for k in a:
                 a[k] += t.get(k, 0)
     count = Counter(r["outcome"] for r in rows)
-    out = (f"{len(rows)} attempts logged, {len(fails)} failed. Recovered inline: "
+    out = (f"{len(rows)} attempts logged, {len(fails)} failed"
+           + (f", {count['fell back']} passed on a last good copy" if count["fell back"] else "") + ". Recovered inline: "
            f"{sum(t['recovered'] for t in hosts.values())} calls; job re-runs: "
            f"{count['retrying'] + count['pc retry'] - count['retry failed']}"
            + (f" (the PC's free retry: {count['pc retry']})" if count["pc retry"] else "")
@@ -268,6 +294,13 @@ def summary_md(rows: list, tune: dict) -> str:
                 "| host | calls | retried | recovered | failed |\n|---|---|---|---|---|\n"
                 + "\n".join(f"| {h} | {t['calls']} | {t['retried']} | {t['recovered']} | {t['failed']} |"
                             for h, t in worse) + "\n\n")
+    fell = Counter()
+    for r in rows:
+        fell.update(r.get("fallbacks") or {})
+    if fell:            # FEAT-704: a host that keeps falling back
+        out += ("**Fallbacks by host** (items built on their last good copy: a host here keeps failing its "
+                "fetches)\n\n| host | items |\n|---|---|\n"
+                + "\n".join(f"| {h} | {n} |" for h, n in fell.most_common(10)) + "\n\n")
     out += table("By host", Counter(r["host"] for r in fails), "host")
     out += table("By reason", Counter(f"{r['reason']} ({'transient' if r['transient'] else 'real'})" for r in fails),
                  "reason")
@@ -346,8 +379,9 @@ def record(save=save_row, jobs=None, log_of=None, dispatch=None) -> int:
     jobs = jobs if jobs is not None else attempt_jobs(repo, run_id, attempt)
     v = verdict(jobs, own, log_of or (lambda j: job_log(repo, j["id"])))
     pc = os.environ.get("BUILD_ON", "").strip() == "pc"
+    fell = fallback_counts(os.environ.get("INLINE_DIR"))
     if v.pop("ok"):
-        outcome = "passed"
+        outcome = "fell back" if fell else "passed"
     elif v["transient"]:
         outcome = "retrying" if attempt < MAX_ATTEMPTS else "gave up"
     elif pc and attempt == 1 and v["reason"] not in PC_FINAL:
@@ -355,8 +389,11 @@ def record(save=save_row, jobs=None, log_of=None, dispatch=None) -> int:
     else:
         outcome = "stopped"
     row = {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "run_id": int(run_id), "pack": pack_name(),
-           "attempt": attempt, **v, "outcome": outcome, "inline": inline_counts(os.environ.get("INLINE_DIR"))}
+           "attempt": attempt, **v, "outcome": outcome, "inline": inline_counts(os.environ.get("INLINE_DIR")),
+           "fallbacks": fell}
     head = {"passed": f"passed on attempt {attempt}",
+            "fell back": f"passed on attempt {attempt}, on the last good copy of "
+                         f"{', '.join(f'{n} item(s) from {h}' for h, n in fell.items())}",
             "retrying": f"**{v['reason']}** (transient) at {v['job']} / {v['step']}"
                         + (f", host `{v['host']}`" if v["host"] else "")
                         + f": re-running the failed jobs in {WAITS.get(attempt)} min (attempt {attempt + 1} of {MAX_ATTEMPTS})",
