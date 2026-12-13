@@ -31,7 +31,7 @@ pack/<slug>/
   stands/<tx>_<ty>.png      stand density per 4 m cell, one RGB image per 1 km tree cell (optional, FEAT-074)
   farTrees/<tx>_<ty>.bin    the crowns on the ridges round the resort, outside the bounds (optional, BUG-081, FEAT-257)
   rocks/<tx>_<ty>.bin       rock instances per 1 km cell
-  features.json             lifts, terminals, runs, buildings, roads, water, peaks, labels
+  features.json             lifts, terminals, runs, buildings, boundary, roads, water, peaks, labels
   report.json, report.md    the DATA-022 scorecard from pipeline/pack_report.py (optional, not read by the game)
   attract/                  the main menu's shots, still and ghost takes (optional, FEAT-175: generated)
 ```
@@ -539,6 +539,7 @@ A hand start off every run in `features.json` (the test `pack_report.py` line 10
   "buildings": [{ "name", "points": [[x,y],...], "zBase", "zMax", "height", "heightDefault", "kind" }],  // zMax: highest ground under the footprint, absent in packs before BUG-024; heightDefault: true when OSM had no height or levels and the pipeline used its 5.5 / 9 m fallback (absent in older packs, where the client guesses from those values); terminal footprints are not here (FEAT-519), see `terminals`
   "terminals": [{ "osmId", "end", "station", "class", "roof", "centre": [x,y], "length", "width", "yaw", "zBase", "zMax",
                  "footprint" }],  // FEAT-519, optional (below)
+  "boundary":  [{ "name", "points": [[x,y],...] }],        // FEAT-313, optional (below)
   "roads":     [{ "name", "kind", "points": [[x,y,z],...], "width" }],
   "water":     [{ "name", "points": [[x,y],...], "z" }],
   "peaks":     [{ "name", "x", "y", "z" }],                 // OSM peaks, plus USGS GNIS summits OSM lacks (FEAT-235; z: the highest ground near it)
@@ -562,6 +563,15 @@ station word in it (a lodge such as Eagle's Nest), never matches. A footprint th
 goes to both ends. A chair or gondola end with no footprint gets its class's rectangle (the medians of matched
 footprints: gondola 27 x 11 m, detachable 20 x 8 m, fixed 7.5 x 6 m), centred a quarter of its length from the
 station toward the line, and no `footprint`. A surface lift's end has an entry only when it matched a footprint.
+
+`boundary` (FEAT-313, `pipeline/boundary.py`; absent when no outline is found, and in older packs, where the games
+derive an edge from the runs and lifts): the ski area's edge, for the out of bounds rope (the game's FEAT-305). Rings
+in local metres, open (the last point links back to the first), any winding. A ring inside an odd number of the
+others is a hole, out of bounds. Source: the OSM `landuse=winter_sports` closed ways (`osm/ski.json`) and
+multipolygon relations (`osm/natural.json`, outer members less inner ones) that hold a lift station or a point of a
+downhill run, after the private-area filter and the relocate moves (so a relocated area's outline moves with it).
+They are unioned: each piece ships its outer ring and its holes as entries, named after the largest outline in it.
+A members-only neighbour whose lifts the build dropped, or a Nordic centre, is left out. Not clipped to `bounds`.
 
 ## meta.json
 
@@ -654,7 +664,8 @@ draws the new ids as spruce, the conifer forest those packs showed before; weste
 Not a bump: the `coarse` height set (FEAT-229) is optional and a game before it ignores it. Nor the `canopy` grid
 (FEAT-331): optional, read as score 0 when absent, ignored by a game before FEAT-330. Nor the `traffic` map (FEAT-379):
 optional, the game falls back without it. Nor `terminals` (FEAT-519): optional, and both games ignore the key; the footprints it takes out of
-`buildings` were the second drawing of a terminal the game already draws as its own model.
+`buildings` were the second drawing of a terminal the game already draws as its own model. Nor `boundary` (FEAT-313):
+optional, and both games fall back to the outline of the runs and lifts without it.
 
 ## Contract
 
