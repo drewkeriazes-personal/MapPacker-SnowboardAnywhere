@@ -15,6 +15,8 @@
                                                       hand-made menu still in the game (pack_report.py line 17):
                                                       --game-repo or SBA_GAME_REPO (contract.py reads
                                                       the game's main on GitHub unless one is given)
+    ../SnowboardAnywhere_Unity                        the Unity game, for the ride with --engine unity (FEAT-427):
+                                                      --unity-repo or SBA_UNITY_REPO
 """
 import os, subprocess
 
@@ -26,6 +28,7 @@ PACKS = os.path.join(REPO, "packs")
 CONTRACT = os.path.join(REPO, "contract", "pack-contract.json")   # FEAT-420: the values every reader shares
 GAME_NAME = "SnowboardAnywhere"
 GAME_REPO_URL = "https://github.com/drewkeriazes-personal/SnowboardAnywhere"
+UNITY_NAME = "SnowboardAnywhere_Unity"
 
 
 def resort_dir(slug, resorts=None) -> str:
@@ -89,6 +92,13 @@ def game_repo(override=None, repo=REPO) -> str:
     """the game checkout: `override` (--game-repo), else SBA_GAME_REPO, else SnowboardAnywhere next to the main
     checkout (C:\\Users\\Drew\\git\\SnowboardAnywhere on Drew's PC). The path, whether or not it is there."""
     p = override or os.environ.get("SBA_GAME_REPO") or os.path.join(os.path.dirname(main_checkout(repo)), GAME_NAME)
+    return os.path.abspath(p)
+
+
+def unity_repo(override=None, repo=REPO) -> str:
+    """the Unity game checkout: `override` (--unity-repo), else SBA_UNITY_REPO (its checkoutEnv in
+    contract/consumers.json), else SnowboardAnywhere_Unity next to the main checkout. The path, there or not."""
+    p = override or os.environ.get("SBA_UNITY_REPO") or os.path.join(os.path.dirname(main_checkout(repo)), UNITY_NAME)
     return os.path.abspath(p)
 
 

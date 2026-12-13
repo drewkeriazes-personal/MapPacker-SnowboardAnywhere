@@ -22,7 +22,7 @@ Or open **Change resort** on the main menu (with `npm run dev` or `npm run host`
 On Drew's PC (Windows; Python 3.13 with `pip install -r pipeline/requirements.txt`, Node, `gh` signed in), from this checkout:
 
 ```
-add_resort.cmd "Boston Mills"     :: name to publish PR: resolve, plan, fetch, build, report, publish (add --ride for the headless ride)
+add_resort.cmd "Boston Mills"     :: name to publish PR: resolve, plan, fetch, build, report, publish (add --ride for the headless ride, --engine unity to ride in the Unity game)
 build_resort.cmd vail             :: config to scored pack in packs\vail with its start, menu and proposed compare spots (no ride, no publish)
 python pipeline\resort.py add --help
 ```
