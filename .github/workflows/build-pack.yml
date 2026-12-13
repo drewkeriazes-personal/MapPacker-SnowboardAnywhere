@@ -117,7 +117,7 @@ on:
         required: false
         type: string
       build_on:
-        description: "Where the build runs: cloud, the free runner; pc, Drew's PC (big packs, the GPU menu still). pc runs only from main, started by a maintainer"  # FEAT-344
+        description: "Where the build runs: cloud, the free runner; pc, Drew's PC (big packs, the GPU menu still). pc runs only from main, started by a maintainer. A pack whose resorts/<slug>/runner.json says cloud false (Vail) builds only on pc"  # FEAT-344, BUG-183
         required: false
         type: choice
         default: cloud
