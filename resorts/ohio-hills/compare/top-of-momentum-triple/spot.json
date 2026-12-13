@@ -1,0 +1,38 @@
+{
+  "name": "Top of Momentum Triple",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-momentum-triple/<view> --add",
+  "latlon": [
+    41.294578,
+    -81.5516333
+  ],
+  "maps": "https://www.google.com/maps/@41.2945780,-81.5516333,17z",
+  "game": {
+    "x": 664,
+    "y": 2256
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 208.7,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 663.9,
+      "y": 2255.6,
+      "h": 209.1,
+      "game": "http://localhost:5173/?pack=ohio-hills&x=663.9&y=2255.6&h=209.1&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-momentum-triple/down"
+    },
+    {
+      "id": "across",
+      "heading": 118.7,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 663.9,
+      "y": 2255.6,
+      "h": 119.1,
+      "game": "http://localhost:5173/?pack=ohio-hills&x=663.9&y=2255.6&h=119.1&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-momentum-triple/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
