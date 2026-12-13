@@ -100,9 +100,9 @@ def cover10(area4, res):
 
 
 def stem_area(p4, h4, sp4):
-    """the stems' expected crown area per 4 m cell at the species radii (stands.expected_crowns' mean height)"""
+    """the stems' expected crown area per 4 m cell at the species radii (stands.expected_crowns' height draw)"""
     s = np.clip(sp4, 0, len(stands.CROWN_RATIO) - 1).astype(np.int64)
-    return p4 * np.pi * (stands.CROWN_RATIO[s] * h4 * 0.875) ** 2
+    return p4 * np.pi * (stands.CROWN_RATIO[s] * h4) ** 2 * stands.STEM_H2
 
 
 def hold_canopy(p4, a_stem, g4, crown_a0, crown_a1, res):
