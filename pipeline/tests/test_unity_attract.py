@@ -188,10 +188,12 @@ def test_the_stage_shoots_unity_after_ts_and_is_then_done(resort, checkout, monk
     assert B.attract_present(resort)
 
 
-def test_a_failed_unity_shoot_stops_the_stage(resort, checkout, monkeypatch, tmp_path):  # noqa: F811
+def test_a_failed_unity_shoot_warns_and_the_build_goes_on(resort, checkout, monkeypatch, tmp_path, capsys):  # noqa: F811
     with_game(monkeypatch, tmp_path)
-    with pytest.raises(B.Failed, match="unity: StillCapture exited 1"):
-        go(resort, Both(resort, Editor(code=1)))
+    lines = go(resort, Both(resort, Editor(code=1)))
+    assert "  warning: unity: StillCapture exited 1" in capsys.readouterr().out
+    assert "[attract] not done, the build goes on" in lines
+    assert any(l.startswith("[report] ") for l in lines)                                     # later stages ran
     state = os.path.join(resort.raw, "build_resort.json")
     assert "attract" not in (json.load(open(state)) if os.path.exists(state) else {})    # runs again next time
 

@@ -688,14 +688,16 @@ def attract_run(r, ctx):
     if not os.path.isfile(os.path.join(r.out, "attract", "shots.json")):
         print("  no generated shots (gen_content.py found no camera spot): no menu still or ghosts")
         return
+    done = True
     for engine in attract_engines.ENGINES:
         find, render = ATTRACT_TOOLS.get(engine, (lambda: (None, NO_ATTRACT_TOOL), None))
         tool, why = find()
         if tool:
             print(f"  {engine}: {tool}")
-            render(r, ctx, tool)
+            done = render(r, ctx, tool) is not False and done
         else:
             print(f"  {engine}: skipped: {why}")
+    return None if done else False
 
 
 def ts_attract(r, ctx, tool):
@@ -711,12 +713,15 @@ def ts_attract(r, ctx, tool):
 
 
 def unity_attract_run(r, ctx, repo):
-    """FEAT-470: the Unity game's menu still (unity_attract.py), after the TS tool wrote its layer and the takes"""
+    """FEAT-470: the Unity game's menu still (unity_attract.py), after the TS tool wrote its layer and the takes.
+    A failed shoot is a soft failure: the stage is not recorded and runs again, but one broken Editor setup
+    (a lapsed licence, a compile error) does not stop the later stages or the publish."""
     packs_folder(r)
     try:
         unity_attract.shoot(r.out, r.slug, repo, ctx.run)
     except unity_attract.ShootFailed as e:
-        raise Failed(f"unity: {e}")
+        print(f"  warning: unity: {e}")
+        return False
 
 
 def ts_find():
