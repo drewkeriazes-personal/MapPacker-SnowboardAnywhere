@@ -39,3 +39,17 @@ def test_the_breckenridge_start_is_in_imperial_bowl():
     s = _load(paths.start_path("breckenridge"))     # BUG-132: on a run, so line 10 passes
     off, name = nearest_run([{"name": "Imperial Bowl", "area": True, "points": IMPERIAL_BOWL}], s["x"], s["y"])
     assert (off, name) == (0.0, "Imperial Bowl")
+
+
+def test_vail_menu_takes_are_complete():
+    """FEAT-605: Vail's menu takes, copied from the TS game's game/public/attract/vail/ (its frozen copy) without its
+    TS still; every listed file is there, nothing else is, and each take is a Vail one"""
+    import pack_content
+    d = paths.attract_dir("vail")
+    idx = _load(os.path.join(d, "index.json"))
+    files = pack_content.attract_files(idx)
+    assert sorted(files + ["index.json"]) == sorted(os.listdir(d))
+    assert "stills" not in idx and len(idx["ghosts"]) == 52
+    assert set(idx["shotGhosts"]["back-bowls"]) <= set(idx["ghosts"])
+    assert _load(os.path.join(d, "shots.json"))[0]["id"] == "back-bowls"
+    assert {_load(os.path.join(d, f))["pack"] for f in idx["ghosts"]} == {"vail"}

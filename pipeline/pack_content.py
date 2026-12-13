@@ -176,7 +176,8 @@ def apply(pack_dir, slug=None, resorts=None, log=print):
 
 def missing(meta, slug=None, resorts=None):
     """BUG-156: why the pack (its meta.json) lacks the hand content its resort folder has, or None: the landmarks
-    differ from resorts/<slug>/landmarks.json, or the folder gives a hand start the pack does not use"""
+    differ from resorts/<slug>/landmarks.json, the folder gives a hand start the pack does not use, or it has a
+    hand-made menu (attract/index.json) the pack does not carry (FEAT-605)"""
     slug = slug or meta.get("slug")
     want, have = read_landmarks(slug, resorts), meta.get("landmarks") or []
     if want != have:
@@ -186,6 +187,9 @@ def missing(meta, slug=None, resorts=None):
     got = (meta.get("start") or {}).get("source")
     if kind != "build" and got != kind:
         return f"{slug}'s start is {got or 'missing'}, resorts/{slug}/ places one ({kind})"
+    menu = os.path.isfile(os.path.join(paths.attract_dir(slug, resorts), "index.json"))
+    if menu and meta.get("attract") != {"generated": False}:
+        return f"{slug}'s pack does not carry resorts/{slug}/attract/ (the hand-made menu)"
     return None
 
 

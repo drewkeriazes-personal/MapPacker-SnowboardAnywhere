@@ -226,3 +226,23 @@ def test_missing_names_a_placed_start_the_pack_does_not_use(env):
     assert "(placed)" in P.missing(meta(pack), resorts=resorts)
     P.apply(pack, resorts=resorts, log=lambda s: None)
     assert P.missing(meta(pack), resorts=resorts) is None
+
+
+def test_missing_names_a_pack_without_the_resorts_menu(env):
+    """FEAT-605: Vail's takes live in resorts/vail/attract/; a pack published without them would lose the menu"""
+    resorts, pack = env
+    _hand_menu(resorts)
+    assert "does not carry resorts/demo/attract/" in P.missing(meta(pack), resorts=resorts)
+    P.apply(pack, resorts=resorts, log=lambda s: None)
+    assert P.missing(meta(pack), resorts=resorts) is None
+
+
+def test_line_17_reads_the_resorts_menu_first(env, tmp_path):
+    from types import SimpleNamespace
+    from pack_report import FAIL, PASS, Report
+    resorts, pack = env
+    _hand_menu(resorts)
+    r = SimpleNamespace(pack=pack, slug="demo", resorts=resorts, meta=meta(pack), has_game=True, game=str(tmp_path))
+    assert Report.check_menu(r) == (FAIL, "resorts/demo/attract/ is not in the pack (pipeline/pack_content.py)")
+    P.apply(pack, resorts=resorts, log=lambda s: None)
+    assert Report.check_menu(r) == (PASS, "hand-made, resorts/demo/attract/: 1 ghost takes in the pack")
