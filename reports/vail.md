@@ -1,6 +1,6 @@
 # Pack report: Vail (`vail`)
 
-Build `20261125T165832Z-503a2e`, pipeline `fe446d9`, format 1. Report 2026-11-25T17:00:39Z by `pipeline/pack_report.py`.
+Build `20261213T192853Z-fda1e2`, pipeline `6172cbb`, format 1. Report 2026-12-13T19:29:34Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -21,10 +21,10 @@ Build `20261125T165832Z-503a2e`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | 4 | Raw: LANDFIRE | ✅ | EVT, EVC and EVH; 0.0% of the forest in EVT classes the species rules don't name (west rules) |
 | 5 | Heights fine, mid, far | ✅ | 2409 to 3603 m, void 0.00% inside the bounds |
 | 6 | Surface: mask, AO, directions, moguls, rocks | ✅ | rock 1.1% (reference 1.1%), canopy 66% |
-| 7 | Trees and shrubs with species | ✅ | 0.52 M crowns + 3.85 M stems = 32.2 k per km2 (82% of the reference) |
+| 7 | Trees and shrubs with species | ✅ | 0.52 M crowns + 3.84 M stems = 32.1 k per km2 (82% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 1.31 M crowns in 363 cells |
-| 9 | features.json | ✅ | 33 lifts, 354 runs, 2000 buildings, 1406 roads, 42 water, 1321 peaks, 74 labels |
+| 9 | features.json | ✅ | 33 lifts, 46 terminals, 1 boundary, 354 runs, 1962 buildings, 1406 roads, 42 water, 1321 peaks, 74 labels |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | Starts at The Legendary Back Bowls (landmark, resorts/vail/landmarks.json), on Timberline Catwalk |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 184 runs of 300 m and 60 m drop or more |
@@ -33,9 +33,9 @@ Build `20261125T165832Z-503a2e`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | | **Polish (not gated)** | | |
 | 15 | Grooming history | ✅ | 51% of runs with a grooming record, 42 reports in raw; 90% of the green and blue run length groomed |
 | 16 | Place names | ✅ | GNIS CO, gnis.json; 1321 peaks, 74 town labels |
-| 17 | Main menu shot and ghosts | ✅ | hand-made, game/public/attract/vail/ |
+| 17 | Main menu shot and ghosts | ✅ | hand-made, resorts/vail/attract/: 52 ghost takes in the pack |
 | 18 | Landmark | ✅ | 1 in the pack (The Legendary Back Bowls) |
-| 19 | Compare spots against photos | ✅ | 15 spots with a Street View or photo in docs/compare/vail, 3 proposed waiting for a Street View link or photo (propose_spots.py) |
+| 19 | Compare spots against photos | ✅ | 15 spots with a Street View or photo in resorts/vail/compare, 3 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 3550 m measured; canopy.grow_ndvi 0.15; canopy.leaf_ndvi 0.45; canopy.veg_ndvi 0.3; rock.bare_ndvi 0.3; rock.dark 60.0; rock.grey_sat 0.2; rock.ndvi 0.18; treeline 3550 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Vail Ski Resort; vail.com terrain status, 2026-04-01; table below) |
 
@@ -44,7 +44,7 @@ Build `20261125T165832Z-503a2e`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 135.7 |  |
-| Trees (crowns + stems) per km2 | 32,177 | 39,201 |
+| Trees (crowns + stems) per km2 | 32,113 | 39,201 |
 | Rock share | 1.1% | 1.1% |
 | Canopy share | 66% | 66% |
 | Canopy on run centre lines | 3.7% | 3.7% |
@@ -113,18 +113,18 @@ Build `20261125T165832Z-503a2e`, pipeline `fe446d9`, format 1. Report 2026-11-25
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
-| 2400 | 6.34 | 11,812 | 61,021 | 11,487 |
-| 2500 | 10.0 | 24,562 | 157,224 | 18,185 |
-| 2600 | 8.35 | 28,540 | 173,574 | 24,197 |
-| 2700 | 10.03 | 41,517 | 271,104 | 31,177 |
-| 2800 | 11.94 | 53,340 | 376,099 | 35,978 |
-| 2900 | 13.43 | 59,397 | 446,046 | 37,639 |
-| 3000 | 15.39 | 64,063 | 504,440 | 36,936 |
-| 3100 | 18.2 | 71,544 | 581,297 | 35,870 |
-| 3200 | 17.8 | 72,094 | 568,860 | 36,017 |
-| 3300 | 15.26 | 61,041 | 452,684 | 33,661 |
-| 3400 | 7.54 | 29,037 | 221,443 | 33,203 |
-| 3500 | 1.39 | 4,274 | 32,059 | 26,096 |
+| 2400 | 6.34 | 11,812 | 60,842 | 11,459 |
+| 2500 | 10.0 | 24,562 | 156,661 | 18,129 |
+| 2600 | 8.35 | 28,540 | 172,958 | 24,123 |
+| 2700 | 10.03 | 41,517 | 270,157 | 31,082 |
+| 2800 | 11.94 | 53,340 | 374,863 | 35,874 |
+| 2900 | 13.43 | 59,397 | 444,541 | 37,527 |
+| 3000 | 15.39 | 64,063 | 503,015 | 36,843 |
+| 3100 | 18.2 | 71,544 | 580,717 | 35,838 |
+| 3200 | 17.8 | 72,094 | 568,572 | 36,001 |
+| 3300 | 15.26 | 61,041 | 451,857 | 33,607 |
+| 3400 | 7.54 | 29,037 | 220,927 | 33,135 |
+| 3500 | 1.39 | 4,274 | 31,996 | 26,051 |
 
 ## Compare spots: trees per hectare within 100 m
 
@@ -133,18 +133,18 @@ Build `20261125T165832Z-503a2e`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | back-bowls-campbells | 5 |
 | back-bowls-sign | 22 |
 | back-bowls-yonder | 0 |
-| blue-sky-belles-camp | 243 |
+| blue-sky-belles-camp | 242 |
 | blue-sky-hornsilver | 209 |
 | blue-sky-in-the-wuides | 33 |
 | blue-sky-petes-express | 236 |
 | blue-sky-the-divide | 280 |
-| born-free | 114 |
+| born-free | 113 |
 | china-bowl-north-rim | 0 |
 | china-bowl-poppyfields | 0 |
 | eagles-nest-deck | 19 |
 | mid-vail-wildwood | 110 |
 | mongolia-bowl | 2 |
-| prima-browns-face | 223 |
+| prima-browns-face | 224 |
 | sleepy-time-road | 2 |
 | the-slot-corner | 1 |
 | the-slot-lower | 1 |
@@ -153,16 +153,16 @@ Build `20261125T165832Z-503a2e`, pipeline `fe446d9`, format 1. Report 2026-11-25
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 529 | 143.3 | 2026-11-25 |
-| mid heights | yes | 25 | 12.0 | 2026-11-25 |
-| far heights | yes | 16 | 2.8 | 2026-11-25 |
-| mask | yes | 144 | 11.8 | 2026-11-25 |
-| AO | yes | 144 | 9.3 | 2026-11-25 |
-| piste directions | yes | 144 | 0.5 | 2026-11-25 |
-| moguls | yes | 144 | 0.4 | 2026-11-25 |
-| cover | yes | 4 | 22.9 | 2026-11-25 |
-| trees (crowns) | yes | 144 | 12.5 | 2026-11-25 |
-| stands (stems) | yes | 144 | 22.0 | 2026-11-25 |
-| far tree ring | yes | 363 | 31.4 | 2026-11-25 |
-| shrubs | yes | 144 | 1.1 | 2026-11-25 |
-| rocks | yes | 140 | 0.7 | 2026-11-25 |
+| fine heights | yes | 529 | 143.3 | 2026-12-13 |
+| mid heights | yes | 25 | 12.0 | 2026-12-13 |
+| far heights | yes | 16 | 2.8 | 2026-12-13 |
+| mask | yes | 144 | 11.8 | 2026-12-13 |
+| AO | yes | 144 | 9.3 | 2026-12-13 |
+| piste directions | yes | 144 | 0.5 | 2026-12-13 |
+| moguls | yes | 144 | 1.1 | 2026-12-13 |
+| cover | yes | 4 | 22.9 | 2026-12-13 |
+| trees (crowns) | yes | 144 | 12.5 | 2026-12-13 |
+| stands (stems) | yes | 144 | 22.0 | 2026-12-13 |
+| far tree ring | yes | 363 | 31.4 | 2026-12-13 |
+| shrubs | yes | 144 | 1.1 | 2026-12-13 |
+| rocks | yes | 140 | 0.7 | 2026-12-13 |
