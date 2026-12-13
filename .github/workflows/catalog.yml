@@ -1,0 +1,55 @@
+# Catalog check (FEAT-265): every catalog.json entry against this repo and the published releases, with
+# pipeline/check_catalog.py (its docstring lists the checks). publish-check covers the one entry a publish PR changes;
+# this covers what no PR sees: a release deleted or edited by hand, a dead url, a sha256 that no longer matches.
+#
+# When: each push to main that changes catalog.json (a hand-merged publish PR's draft is waited for up to 20
+# minutes, as mirror-releases.yml does: publish-merge's sweep releases it within 15), every Monday, and by hand
+# (Actions > Catalog check > Run workflow; tick `deep` to download every zip and hash it, about 3.5 GB).
+#
+# A failure opens one issue labelled `bug` titled "Catalog integrity check failed", or comments on the open one,
+# with this run's link; a pass after a failure says so there and leaves it for a person to close.
+#
+# Security: reads releases only (no release or tag is changed); the token can write issues and nothing else. Only
+# main is checked out and no input reaches a shell line as text.
+
+name: Catalog check
+
+on:
+  push:
+    branches: [main]
+    paths: [catalog.json]
+  schedule:
+    - cron: '0 7 * * 1'
+  workflow_dispatch:
+    inputs:
+      deep:
+        description: Download every zip and check its sha256 (slow)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  catalog:
+    concurrency:
+      group: catalog-check
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main      # the newest catalog, even for a run that waited behind another
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: pip install numpy pillow   # publish_check.py and publish_pack.py import packwriter
+      - name: check_catalog.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WAIT_DRAFTS: ${{ github.event_name == 'push' && '20' || '0' }}
+          DEEP: ${{ inputs.deep && '--deep' || '' }}
+        run: python pipeline/check_catalog.py --issue --wait-drafts "$WAIT_DRAFTS" $DEEP
