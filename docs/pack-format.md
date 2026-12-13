@@ -489,8 +489,11 @@ the still `<shot id>.jpg` (1920 x 1080, shown only while `looks.<id>.pack` is th
 `game/public/attract/index.json` lists the resort uses that instead. An `index.json` without `generated` is hand-made
 content and `gen_content.py` leaves it alone. FEAT-243: `pipeline/pack_content.py` copies a resort's hand-made menu
 from `resorts/<slug>/attract/` (the same layout, only the files its `index.json` lists) over a generated one, marks the
-copied `index.json` `"hand": true` and sets `meta.attract` to `{"generated": false}`. Optional and ignored by an older
-game: no format bump.
+copied `index.json` `"hand": true` and sets `meta.attract` to `{"generated": false}`. FEAT-605: Vail's ghost takes
+and shot live there (52 takes and `shots.json`, about 8.4 MB of JSON, 2.5 MB zipped), copied from the TS game's
+`game/public/attract/vail/` without its TS still, so a Vail pack carries the menu the Unity game reads after its
+own `StreamingAssets/attract/` (`AttractEntry.find`); `publish_pack.py` refuses a pack that lacks a menu its resort
+folder has (`pack_content.missing`). Optional and ignored by an older game: no format bump.
 
 Stills per engine (FEAT-425, optional, no format bump): the shots, the ghost takes and `shotGhosts` are one set for
 every game, but each game renders its own still. The TS game's stay as above, `attract/<shot>.jpg` in the top-level

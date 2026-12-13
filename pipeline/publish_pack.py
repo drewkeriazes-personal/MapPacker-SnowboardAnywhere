@@ -16,7 +16,7 @@ main (FEAT-272). Steps:
      one whose build stamp (meta.json `pipeline`) is missing, `+dirty` or not on origin/main (stamp_problem)
   2. refuse a pack pack_lint.py finds problems in (the publish-check job would reject its zip), dry run included,
      and a resort pack without the hand content of `resorts/<slug>/` (pack_content.missing, BUG-156: landmarks,
-     a placed start);
+     a placed start, FEAT-605: a hand-made menu);
      zip the pack, stored (PNG tiles do not compress), fixed timestamps so the same pack gives the same sha256;
      refuse a zip over 1.9 GiB (GitHub's limit per release asset is 2 GiB)
   3. `gh release create <slug>/v<N> --draft` in this repo with the zip, meta.json and the report if there is one
