@@ -54,6 +54,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       GAME: drewkeriazes-personal/SnowboardAnywhere
+      UNITY: drewkeriazes-personal/SnowboardAnywhere_Unity
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@v6
@@ -188,6 +189,16 @@ jobs:
         run: git clone -q --depth 1 "https://github.com/$GAME" /tmp/game \
           || { mkdir -p /tmp/game; echo "::warning::could not clone the game; its lines go unchecked"; }
 
+      # FEAT-696: the Unity game's main, only its pack readers and README (no LFS files), for the same lines.
+      - name: Clone the Unity game
+        if: steps.scope.outputs.go == 'true'
+        env:
+          GIT_LFS_SKIP_SMUDGE: '1'
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/$UNITY" /tmp/unity \
+            && git -C /tmp/unity sparse-checkout set unity/Assets/Game/Packs unity/Packages/com.snowboardanywhere.pack \
+            || { mkdir -p /tmp/unity; echo "::warning::could not clone the Unity game; its lines go unchecked"; }
+
       # Claude reads text anyone can write (PR and card bodies). A hook or config it was talked into writing would run
       # at the commit below. Save .git/config now and put it back after (BUG-098: the Claude action writes its own git
       # login and bot user there before Claude starts, so a hash of it always differs; restoring drops those too), and
@@ -214,7 +225,7 @@ jobs:
                (*.cmd) and the commands and flags of the scripts the README names, environment variables (SBA_RAW_ROOT,
                SBA_GAME_REPO and the like), publishing and the synthetic pack, catalog.json and its fields, the checks and
                the pre-push hook, the "What is here" table, the data sources and licences, and on the game side how to get
-               or ride a pack (npm run get, the resort picker). Skip internal work (stage internals, refactors, tuning, test
+               or ride a pack (npm run get, the resort picker; in the Unity game, its resort picker). Skip internal work (stage internals, refactors, tuning, test
                internals): per-script detail belongs in docs/pipeline-scripts.md, the format in docs/pack-format.md, not here.
                Skip game cards about the game itself (controls, physics, rendering, menus other than the resort picker).
                A publish commit is a new pack, not a README change: the README does not list resorts.
@@ -222,8 +233,9 @@ jobs:
                can undo an earlier one. Use `git diff ${{ steps.scope.outputs.since }}..HEAD -- <path>`, `git log` and `git show`,
                and read the source (argparse in pipeline/*.py, the *.cmd launchers, .github/workflows/checks.yml,
                tools/ci/, catalog.json) for the exact command, flag, path or check name. For the game side, /tmp/game is a
-               clone of the game's main (game/tools/get_pack.mjs, game/package.json); if it is empty, leave those lines
-               alone. Also check that what the README already says about those areas is still true.
+               clone of the game's main (game/tools/get_pack.mjs, game/package.json) and /tmp/unity of the Unity game's
+               (README.md, unity/Assets/Game/Packs/, unity/Packages/com.snowboardanywhere.pack/); if one is empty, leave its
+               lines alone. Also check that what the README already says about those areas is still true.
             4. Edit README.md: add what's missing, fix what changed, remove what no longer exists. Keep its structure, tone
                and level of detail, and write new entries the way the entries around them are written (the README names
                the card in parentheses, e.g. "(FEAT-242)", where a change has one). This is about accuracy, not length:
@@ -237,7 +249,7 @@ jobs:
               - otherwise the line NO_CHANGES, then one line on why (e.g. "the merged PRs were stage internals and CI work").
           # Edit rules cover every file-writing tool, Write included: README.md and the summary, nothing else.
           claude_args: |
-            --add-dir /tmp/game --allowedTools "Read,Grep,Glob,Edit(README.md),Edit(//tmp/readme-summary.md),Bash(git log:*),Bash(git diff:*),Bash(git show:*)"
+            --add-dir /tmp/game --add-dir /tmp/unity --allowedTools "Read,Grep,Glob,Edit(README.md),Edit(//tmp/readme-summary.md),Bash(git log:*),Bash(git diff:*),Bash(git show:*)"
 
       - name: Open the PR
         if: steps.scope.outputs.go == 'true'

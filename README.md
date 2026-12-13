@@ -1,6 +1,6 @@
 # MapPacker-SnowboardAnywhere
 
-Resort packs for [SnowboardAnywhere](https://github.com/drewkeriazes-personal/SnowboardAnywhere): the pipeline that builds a pack from a resort's name, the recipe each pack is built from, the catalog of published packs, and the packs themselves as release assets. The game repo just plays them (EPIC-16, #9; plan in [`docs/pipeline-move.md`](docs/pipeline-move.md)).
+Resort packs for [SnowboardAnywhere](https://github.com/drewkeriazes-personal/SnowboardAnywhere) and its Unity port, [SnowboardAnywhere_Unity](https://github.com/drewkeriazes-personal/SnowboardAnywhere_Unity): the pipeline that builds a pack from a resort's name, the recipe each pack is built from, the catalog of published packs, and the packs themselves as release assets. The game repos just play them (EPIC-16, #9; plan in [`docs/pipeline-move.md`](docs/pipeline-move.md)).
 
 Issues here go on the game's board, [project 2](https://github.com/users/drewkeriazes/projects/2), by themselves (`.github/workflows/add-to-project.yml`); how the board works is in the game repo's [`docs/BOARD.md`](https://github.com/drewkeriazes-personal/SnowboardAnywhere/blob/main/docs/BOARD.md). New issue offers two forms (FEAT-266, `.github/ISSUE_TEMPLATE/`): **Request a resort** asks for exactly what [build-pack](#build-in-github-actions) needs (the name, the ski area's OSM id and an optional slug, in the shapes it accepts) and is labelled `type: resort-request` and `status: backlog`; **Pack bug** asks for the slug, the release tag (`vail/v4`), what looks wrong, a screenshot and where in the game. Gameplay bugs are linked to the game repo, and blank issues stay open for cards. PRs start from `.github/pull_request_template.md` (card id, `Fixes #`, what you ran, whether it changes what the game draws).
 
@@ -16,6 +16,8 @@ npm run dev
 ```
 
 Or open **Change resort** on the main menu (with `npm run dev` or `npm run host` running) and pick a resort marked "Download".
+
+In the Unity game (SnowboardAnywhere_Unity), open **Change resort** on the main menu and pick a resort marked "Download (size)": the game reads the same `catalog.json` and installs the pack for this user (its README > Getting a resort).
 
 ## Build a resort
 
@@ -51,7 +53,7 @@ Or in the Actions tab: **Build pack > Run workflow**, then pick the pack in **Re
 
 ### Interfaces the games read
 
-The games start and follow builds by these names and read the search output as below (FEAT-428): the TS game's Build it and build progress (`game/tools/resort_build_routes.mjs`, `game/tools/build_progress.mjs`) and Find a resort box (`game/src/ui/ResortPicker.ts`), and the Unity port's Build it companion (U-75) when it lands. `pipeline/tests/test_game_interfaces.py` pins each one, so renaming one here fails a test; change the games first. Its `game` tests check the TS game's copies against the game's `main` in `format-check`.
+The games start and follow builds by these names and read the search output as below (FEAT-428): the TS game's Build it and build progress (`game/tools/resort_build_routes.mjs`, `game/tools/build_progress.mjs`) and Find a resort box (`game/src/ui/ResortPicker.ts`), and the Unity game's Build it companion service (`dotnet/SnowboardAnywhere.BuildIt`: `ResortService.cs` starts the build and runs the search, `BuildProgress.cs` follows the run) with the Find a resort box in its resort picker. `pipeline/tests/test_game_interfaces.py` pins each one, so renaming one here fails a test; change the games first. Its `game` tests check the TS game's copies against the game's `main` in `format-check`.
 
 | What | The name | How a game reads it |
 |---|---|---|
@@ -112,13 +114,13 @@ Without Claude, on Windows:
 
    After the report it prints the DATA-022 gate: *playable* when every MVP line passes, else *preview* with the lines that hold it back. Add `--no-publish` to stop before the release and PR.
 6. **When a stage stops,** the message says which stage and what to do. Fix that and run the same command again: finished stages are skipped. `add_resort.cmd "<name>" --force <stage>` reruns one stage, and `python pipeline\resort.py add --help` lists the rest.
-7. **Ride it.** In the game: `cd game`, then `npm run get <slug>` once the publish PR has merged, or `npm run get -- --from ..\..\MapPacker-SnowboardAnywhere\packs\<slug>` for the local build. Then `npm run dev` and open `/?pack=<slug>`.
+7. **Ride it.** In the game: `cd game`, then `npm run get <slug>` once the publish PR has merged, or `npm run get -- --from ..\..\MapPacker-SnowboardAnywhere\packs\<slug>` for the local build. Then `npm run dev` and open `/?pack=<slug>`. In the Unity game: Change resort once the publish PR has merged, or `SnowboardAnywhere.exe -packs <this checkout>\packs -pack <slug>` (in the Editor, `SBA_PACKS`) for the local build.
 
 - **Any resort with terrain** (FEAT-225): the plan picks the best source per layer and records the tier, the weakest layer's. Gold is 1 m 3DEP, lidar crowns and NAIP (most US resorts); Silver has no lidar (the trees are stands from the ETH 10 m canopy height) or Mapterhorn terrain at z15 or finer; Bronze has no NAIP (masks from ESA WorldCover), as everywhere outside the US, where the terrain comes from Mapterhorn at the best zoom it has there. Same pack format; the report shows each layer's source, and the DATA-022 gate still decides playable or preview.
 - **Raw data** goes to `SBA_RAW_ROOT`, else `raw\` in the main checkout (worktrees share it). It is gitignored and never committed (the free runner's copy lives in draft releases, FEAT-346, above). On Drew's PC `SBA_RAW_ROOT` is `C:\Users\Drew\Documents\snowboard-sim\raw`, the same folder the PC runner builds from, so a hand build and a runner build never fetch the same data twice.
 - **Moving an area** (FEAT-249): a config's `relocate` list cuts an area out and pastes it next to the rest (Brandywine beside Boston Mills), and `pack_bbox` is the box the pack is built on while `utm_bbox` stays the box the raw data was fetched for, so moving an area needs no new download. `python pipeline\relocate.py <slug> [--write]` works out `pack_bbox` from the runs and lifts after the move (`--write` puts it in the config).
 - **Moving in another resort** (FEAT-268): a move with `"source": "<slug>"` cuts its area from that place's own raw data, a config marked `"source_only": true` (fetched with `build_resort.py <slug> --stop-after landfire`, never built or published), so a custom map can put hills from far apart side by side. `"raw_from": "<slug>"` builds a config on another resort's raw data and manifest, with its own state file. Ohio Hills (`resorts/ohio-hills/`) is Boston Mills' data with Mad River Mountain (`resorts/mad-river-mountain/`) moved in north of it.
-- **The game** must be cloned next to this repo (`..\SnowboardAnywhere`) for the headless ride (`--ride`), the game-side lines of the build report and a few tests. `--game-repo <path>` or `SBA_GAME_REPO` points elsewhere; without it those parts say so and stop or skip.
+- **The game** must be cloned next to this repo (`..\SnowboardAnywhere`) for the headless ride (`--ride`), the game-side lines of the build report and a few tests. `--game-repo <path>` or `SBA_GAME_REPO` points elsewhere; without it those parts say so and stop or skip. The Unity game's checkout (`..\SnowboardAnywhere_Unity`, or `--unity-repo` / `SBA_UNITY_REPO`) is read by the ride with `--engine unity` and by the tests that compare with its C# twins (`pipeline/tests/test_unity_twins.py`, FEAT-696).
 - **Publishing** (`pipeline\publish_pack.py`, the last stage of `add_resort.cmd`, FEAT-272) never pushes to `main`. It runs from any checkout and needs `gh` signed in. It refuses a pack whose `meta.json` `pipeline` stamp is missing, `+dirty` or not on origin/main (build on a clean, merged `main`). Then it:
   1. uploads a draft release `<slug>/v<N>` (zip, `meta.json`, report; players and the catalog don't see a draft);
   2. opens a PR from the branch `publish/<slug>-v<N>`, built in a throwaway worktree off origin/main, with the `catalog.json` entry, [`RELEASES.md`](RELEASES.md) rewritten with the new release (`pipeline\releases.py`), `reports/<slug>.md` and the resort's config, node lists, plan and manifest, labelled `publish`, plus `automerge` when your GitHub login is in `.github/maintainers.txt`. Flags: `--accept-change` (a pack whose look changed; labels the PR `accept-change`, for FEAT-264's big-change check, not yet enforced), `--requested-by`, `--run-url`. It refuses a pack `pack_lint.py` finds problems in (dry run too), before anything is uploaded.
@@ -144,7 +146,7 @@ More in the `pack-build` skill (`.claude/skills/pack-build/SKILL.md`) and the no
 
 ## Checks
 
-Before pushing: `python -m pytest pipeline/tests` (about 5 s; the tests marked `game` compare with files in the game clone and skip without it).
+Before pushing: `python -m pytest pipeline/tests` (about 5 s; the tests marked `game` compare with files in the game clones, the TS game's and the Unity game's, and skip without them).
 
 Every PR gets the jobs in `.github/workflows/checks.yml` (FEAT-240), each its own check, and a review from the Claude PR reviewer (`pr-review.yml`, rules in `.claude/agents/pr-reviewer.md`):
 
@@ -158,6 +160,8 @@ Every PR gets the jobs in `.github/workflows/checks.yml` (FEAT-240), each its ow
 | `repo-rules` | every PR | no em dashes in added Markdown, plain commit messages; warns when a new script or flag comes with no docs change |
 | `public-guards` | every PR | no `.env` files, no packs, raw data or data files in git, files up to 2 MB, images up to 1 MB under `docs/` or `reports/`, gitleaks |
 | `rebuild-list` | every PR, and `main` | Build pack's rebuild list in `build-pack.yml` is the one `tools/ci/rebuild_choices.py` gives from `catalog.json` (BUG-166). A `publish/` PR only warns, so a new resort's publish still merges; `main` and every PR after it then fail until a PR runs `rebuild_choices.py --write` |
+
+The Unity game in the checks (FEAT-696): `format-check` also runs `pipeline/tests/test_unity_twins.py` against a sparse checkout of the Unity game's `main` (the tree formulas both sides hold: the stems' height draw, the record nudge clamp, the width draw's area, and the `stands` and `crownWidths` keys its reader reads). `render-budgets` stays on the TS game's `cishot.mjs` until the TS game is frozen (T-04 in the Unity repo's `docs/unity-port-plan.md`): the Unity game can't run on a hosted runner without a paid Unity seat (the Unity repo's `docs/dev/testing.md` > Unity tests and the CI license), so its stills and budgets run on Drew's GPU (`tools/unity_spots.mjs`, `/perf-check`).
 
 Not a check but part of every publish PR: `publish-merge.yml` (its own workflow) publishes the draft and merges a trusted publish PR once these are green (see Publishing above). `pr-review.yml` skips a pure same-repo publish PR; a publish PR that touches anything else is reviewed as usual.
 

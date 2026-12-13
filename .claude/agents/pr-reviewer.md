@@ -49,7 +49,7 @@ For every changed file or block, answer these before deciding there is nothing t
 - What input breaks it? (missing release, empty catalog, slug with a dash, a resort outside the US, a pack on an older format, a node list that is empty)
 - What happens when it fails? Silent wrong data is worse than an error.
 - Is the same thing already done somewhere else in this repo or the game repo? Grep for it.
-- Does the game still read it? The game's reader is `game/tools/get_pack.mjs` and the resort picker; a catalog or format change that it cannot read is **blocking**.
+- Do both games still read it? The TS game's readers are `game/tools/get_pack.mjs` and the resort picker; the Unity game's (SnowboardAnywhere_Unity) are `unity/Packages/com.snowboardanywhere.pack/Runtime/` (`PackMeta`, `PackReader`), `unity/Assets/Game/Packs/` (`Catalog`, `PackInstall`) and its resort picker (`ResortRows`). A catalog or format change the TS game cannot read is **blocking**; one the Unity game cannot read is **blocking** too once it is a blocking consumer in `contract/consumers.json` (MapPacker#282), a **suggestion** until then. The Contract table in `docs/pack-format.md` names each side's reader.
 - Do the docs still match?
 A clean verdict is fine when it is true, but the summary must show these were checked, file by file.
 
