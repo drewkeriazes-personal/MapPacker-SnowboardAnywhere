@@ -29,7 +29,7 @@ from pyproj import Transformer
 from packwriter import (FORMAT_VERSION, write_height_set, write_mask_set, write_instances, write_meta, write_features, decode_terrarium)
 from piste_dir import piste_direction
 from terrain_ao import sky_visibility
-from moguls import run_mogul_score, slope_window, paint_field, paint_polygon, corridor_extent, soften_mask, groomed_keep
+from moguls import run_mogul_score, run_turn_term, slope_window, soften_mask, groomed_keep
 from canopy_spots import run_half_width   # run corridor half widths, shared with the BUG-028 canopy measure
 import species as spc
 import paths
@@ -1032,6 +1032,7 @@ def line_cells(pts):
 # Grooming reports, difficulty, slope and aspect along the centre line, and lift-top traffic; see moguls.py.
 report_nights = len(reports)
 lift_tops = [(s[0], s[1]) for l in lifts for s in l["stations"]]
+run_turn_terms = []   # each run's share of the riders' turn field inside its ridden width (stage 14)
 for r in runs:
     tag = r.pop("mogulTag", False)
     pts = [(p[0], p[1]) for p in r["points"]]
@@ -1049,6 +1050,7 @@ for r in runs:
     top = max(r["points"], key=lambda p: p[2])
     near_top = any(math.hypot(top[0] - lx, top[1] - ly) < 150.0 for lx, ly in lift_tops)
     r["mogulScore"] = round(run_mogul_score(r, slope_med, aspect, groom_frac, tag, near_top), 2)
+    run_turn_terms.append(run_turn_term(r, groom_frac, tag))
 del gx, gy
 scored = sorted((r for r in runs if r["mogulScore"] > 0), key=lambda r: -r["mogulScore"])
 log(f"  mogul runs: {sum(1 for r in runs if r['mogulScore'] >= 0.3)} of {len(runs)} score 0.3 or more; top: "
@@ -1176,27 +1178,12 @@ log(f"  ao mean {ao.mean():.3f}, p5 {np.percentile(ao, 5):.3f}")
 ao_meta = write_mask_set(out, (np.clip(ao, 0, 1) * 255 + 0.5).astype(np.uint8), R2, X0 - OX, Y0 - OY, kind="ao")
 del ao
 
-# mogul amplitude (FEAT-059): each scoring run's corridor, fading in over FIELD_FADE (BUG-065), times the slope
-# window; none under canopy, on groomed corduroy, built-up ground or rock (canopy and buildings ramp it down over
-# MASK_SOFT). 0..1 m in the greyscale set.
-log("  moguls")
-mog = np.zeros((H2, W2), np.float32)
-for run in runs:
-    sc = run.get("mogulScore", 0.0)
-    if sc <= 0.05 or len(run["points"]) < 2:
-        continue
-    pts = [(p[0], p[1]) for p in run["points"]]
-    if run.get("area"):
-        paint_polygon(mog, pts, sc, R2, X0 - OX, Y1 - OY)
-    else:
-        half, edge = corridor_extent(run_half_width(run))
-        paint_field(mog, pts, half, sc, R2, X0 - OX, Y1 - OY, edge=edge, smooth=True)
-mog *= slope_window(slope2) * soften_mask(~canopy & ~built_any, R2) * (1 - np.clip(groomed, 0, 1)) * (1 - rock_w) * (1 - scree_w)
-mog = np.clip(mog, 0, 1)
-cells = mog > 0.05
-log(f"  mogul fields {cells.sum() * R2 * R2 / 1e4:.1f} ha, mean amplitude {mog[cells].mean() if cells.any() else 0:.2f} m")
-mog_meta = write_mask_set(out, (mog * 255 + 0.5).astype(np.uint8), R2, X0 - OX, Y0 - OY, kind="moguls", pad=0)
-del mog, cells
+# mogul ground (FEAT-059, FEAT-687): where bumps can form, 0..1: the slope window; none on groomed corduroy, built-up
+# ground or rock, canopy and buildings ramping it down over MASK_SOFT. The strength comes from the traffic riders'
+# turns (stage 14); float16 keeps it to 2 bytes a cell until then.
+mog_ground = (slope_window(slope2) * soften_mask(~canopy & ~built_any, R2) * (1 - np.clip(groomed, 0, 1))
+              * (1 - rock_w) * (1 - scree_w)).astype(np.float16)
+mog_meta = None   # stage 14
 
 # ------------------------------------------------------------------ 8. trees and rocks
 log("trees")
@@ -1535,38 +1522,40 @@ if REL:
             meta["attribution"] = meta["attribution"] + [note]
 write_meta(out, meta)
 
-# ------------------------------------------------------------------ 9b. the far tree ring (BUG-081)
-# the lidar crowns on the ridges round the resort (far_trees.py), before the cover, whose land cover levels take
-# their forest from them; needs lidar.far in the config and its nodes in raw/<slug>/ept_far/ (ept_select.py).
-# FEAT-257: without lidar, crowns generated on the ETH canopy height and WorldCover tree cover the stands use.
-if not LIDAR or ((cfg.get("lidar") or {}).get("far") and glob.glob(os.path.join(raw, "ept_far", "*.laz"))):
-    log("far tree ring")
-    import far_trees
-    far_trees.main([slug, raw, out])
-    meta = json.load(open(os.path.join(out, "meta.json"), encoding="utf-8"))
-else:
-    log("  no far tree ring (lidar.far and raw/<slug>/ept_far/): the ridges round the resort keep the land cover alone")
-
-# ------------------------------------------------------------------ 10. forest cover levels for the far terrain (FEAT-153)
-log("cover")
-from cover import build_cover
-meta["cover"] = build_cover(out, raw, cfg, log=log)
-if any(lv["name"] in ("mid", "far") for lv in meta["cover"]["levels"]):   # DATA-019 land cover
-    from cover import ATTRIBUTION as COVER_ATTRIBUTION
-    meta["attribution"] = meta["attribution"] + [a for a in COVER_ATTRIBUTION if a not in meta["attribution"]]
-
-# ------------------------------------------------------------------ 11. canopy density grid (FEAT-331)
-# how thick and tall the drawn canopy is per 10 m, for the game's glade darkness (FEAT-330); from the trees and stands
-log("canopy")
-from canopy import build_canopy
-meta["canopy"] = build_canopy(out, meta, log=log)
-
 # ------------------------------------------------------------------ 12. glade tree lines (FEAT-334)
 # the lines riders wear through the trees beside the black and gladed runs, traced on a cost field over the pack's
-# ground and detected trunks (tree_lines.py); the game loads them in place of its own plan from the runs (FEAT-333)
-log("tree lines")
-from tree_lines import build_tree_lines
-tl_meta = build_tree_lines(out, meta, {"runs": runs}, log=log)
+# ground and detected trunks (tree_lines.py); the game loads them in place of its own plan from the runs (FEAT-333).
+# FEAT-608: in a child process beside 9b to 11, which it reads nothing of (tree_lines_job.py); its log comes at the join
+log("tree lines, beside the far tree ring, the cover and the canopy grid")
+from tree_lines_job import TreeLinesJob
+with TreeLinesJob(out, meta, runs, log=log) as tree_lines_job:
+    # ------------------------------------------------------------------ 9b. the far tree ring (BUG-081)
+    # the lidar crowns on the ridges round the resort (far_trees.py), before the cover, whose land cover levels take
+    # their forest from them; needs lidar.far in the config and its nodes in raw/<slug>/ept_far/ (ept_select.py).
+    # FEAT-257: without lidar, crowns generated on the ETH canopy height and WorldCover tree cover the stands use.
+    if not LIDAR or ((cfg.get("lidar") or {}).get("far") and glob.glob(os.path.join(raw, "ept_far", "*.laz"))):
+        log("far tree ring")
+        import far_trees
+        far_trees.main([slug, raw, out])
+        meta = json.load(open(os.path.join(out, "meta.json"), encoding="utf-8"))
+    else:
+        log("  no far tree ring (lidar.far and raw/<slug>/ept_far/): the ridges round the resort keep the land cover alone")
+
+    # ------------------------------------------------------------------ 10. forest cover levels for the far terrain (FEAT-153)
+    log("cover")
+    from cover import build_cover
+    meta["cover"] = build_cover(out, raw, cfg, log=log)
+    if any(lv["name"] in ("mid", "far") for lv in meta["cover"]["levels"]):   # DATA-019 land cover
+        from cover import ATTRIBUTION as COVER_ATTRIBUTION
+        meta["attribution"] = meta["attribution"] + [a for a in COVER_ATTRIBUTION if a not in meta["attribution"]]
+
+    # ------------------------------------------------------------------ 11. canopy density grid (FEAT-331)
+    # how thick and tall the drawn canopy is per 10 m, for the game's glade darkness (FEAT-330); from the trees and stands
+    log("canopy")
+    from canopy import build_canopy
+    meta["canopy"] = build_canopy(out, meta, log=log)
+
+    tl_meta = tree_lines_job.result()
 if tl_meta:
     meta["treeLines"] = tl_meta
 
@@ -1575,8 +1564,17 @@ if tl_meta:
 # (traffic.py), for the game's old tracks (SnowboardAnywhere FEAT-380)
 log("traffic")
 from traffic import build_traffic
-tr_meta = build_traffic(out, meta, {"runs": runs, "lifts": lifts}, log=log)
+tr_meta, tr_field, tr_paths = build_traffic(out, meta, {"runs": runs, "lifts": lifts}, log=log, riders=True)
 if tr_meta:
     meta["traffic"] = tr_meta
+
+# ------------------------------------------------------------------ 14. moguls from the riders' turns (FEAT-687)
+# 0..1 strength in the greyscale set (the game reads it as metres of bump): turns laid along stage 13's riders,
+# saturated, times the mogul ground and each run's term (mogul_turns.py)
+log("moguls")
+from mogul_turns import build_moguls
+mog = build_moguls(tr_field, tr_paths, mog_ground, run_turn_terms, lifts, R2, log=log)
+meta["moguls"] = write_mask_set(out, (mog * 255 + 0.5).astype(np.uint8), R2, X0 - OX, Y0 - OY, kind="moguls", pad=0)
+del mog, mog_ground, tr_field, tr_paths
 write_meta(out, meta)
 log("done")

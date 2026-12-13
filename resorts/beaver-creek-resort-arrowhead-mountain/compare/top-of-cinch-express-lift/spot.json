@@ -1,0 +1,38 @@
+{
+  "name": "Top of Cinch Express Lift",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-cinch-express-lift/<view> --add",
+  "latlon": [
+    39.5664503,
+    -106.5086974
+  ],
+  "maps": "https://www.google.com/maps/@39.5664503,-106.5086974,17z",
+  "game": {
+    "x": 1804,
+    "y": -3724
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 0.9,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1804.4,
+      "y": -3723.8,
+      "h": 1.8,
+      "game": "http://localhost:5173/?pack=beaver-creek-resort-arrowhead-mountain&x=1804.4&y=-3723.8&h=1.8&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-cinch-express-lift/down"
+    },
+    {
+      "id": "across",
+      "heading": 270.9,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1804.4,
+      "y": -3723.8,
+      "h": 271.8,
+      "game": "http://localhost:5173/?pack=beaver-creek-resort-arrowhead-mountain&x=1804.4&y=-3723.8&h=271.8&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-cinch-express-lift/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

@@ -22,7 +22,7 @@ Or open **Change resort** on the main menu (with `npm run dev` or `npm run host`
 On Drew's PC (Windows; Python 3.13 with `pip install -r pipeline/requirements.txt`, Node, `gh` signed in), from this checkout:
 
 ```
-add_resort.cmd "Boston Mills"     :: name to publish PR: resolve, plan, fetch, build, report, publish (add --ride for the headless ride)
+add_resort.cmd "Boston Mills"     :: name to publish PR: resolve, plan, fetch, build, report, publish (add --ride for the headless ride, --engine unity to ride in the Unity game)
 build_resort.cmd vail             :: config to scored pack in packs\vail with its start, menu and proposed compare spots (no ride, no publish)
 python pipeline\resort.py add --help
 ```
@@ -162,6 +162,8 @@ Every PR gets the jobs in `.github/workflows/checks.yml` (FEAT-240), each its ow
 Not a check but part of every publish PR: `publish-merge.yml` (its own workflow) publishes the draft and merges a trusted publish PR once these are green (see Publishing above). `pr-review.yml` skips a pure same-repo publish PR; a publish PR that touches anything else is reviewed as usual.
 
 Rerun one: the PR's Checks tab > Re-run jobs, or Actions > Checks > Run workflow with the PR number.
+
+**Catalog check** (`catalog.yml`, FEAT-265) covers what no PR sees: every `catalog.json` entry on `main` against this repo and the published releases (`pipeline/check_catalog.py`). It checks the keys `publish_pack.py` writes and their types, `status`, unique slugs, `resorts/<slug>/` and the `report` file, `pack.url`, and that release `<slug>/v<N>` is published with a `<slug>.zip` whose size is `pack.bytes` and whose GitHub digest is `pack.sha256` (no download). It lists orphans without failing: releases of a slug the catalog doesn't name, and `resorts/` folders with no entry (relocate sources left out). It runs on each push to `main` that changes `catalog.json` (waiting up to 20 minutes for a draft release, as the mirror does), every Monday, and by hand (Actions > Catalog check > Run workflow; tick `deep` to download and hash every zip). A failure opens one issue labelled `bug`, "Catalog integrity check failed", or comments on the open one with the run's link; a pass after it says so there. It never changes a release or a tag. Locally: `python pipeline/check_catalog.py` (`--offline` for the file checks only, `--deep` to hash every zip).
 
 **On Drew's GPU**, `node tools/ci/local_render_budgets.mjs` (in the PR's worktree, clean tree) runs `render-budgets` on the real GPU, posts the report and a `render-budgets/local` status, and CI skips its own run for that commit. With the hook switched on, a plain `git push` of a PR branch that changes `pipeline/` does the same first (it never blocks the push; `--no-verify` or `SA_SKIP_GPU_BUDGETS=1` skips it). Once per clone:
 

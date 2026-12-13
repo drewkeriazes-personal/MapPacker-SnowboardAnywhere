@@ -95,12 +95,19 @@ Padding and everything else is 0. Packs built before DATA-002 lack it; add it wi
 `python pipeline/piste_dir.py packs/<slug>` (reads `features.json` and the mask tiles).
 ## Mogul tiles (optional, FEAT-059)
 
-Greyscale PNG on the mask grid: mogul field strength 0..255 = 0..1 from `pipeline/moguls.py` (read as metres
-of amplitude before FEAT-147; the client now sizes the bumps from the slope, see below). Each run's
-`mogulScore` is painted along its corridor (BUG-065: 2 m past the run's half width, fading in over 9 m with a
-smoothstep, where real bumps shrink; closed `area` runs are filled), times a slope window (none below 15 degrees,
-full 20 to 35, none above 40), and removed under canopy, on groomed corduroy, built-up ground and rock (the
-canopy and buildings ramp it down over 6 m rather than cutting it). Padding outside the data is 0.
+Greyscale PNG on the mask grid: mogul field strength 0..255 = 0..1 from `pipeline/mogul_turns.py` (read as
+metres of amplitude before FEAT-147; the client now sizes the bumps from the slope, see below). FEAT-687: the
+strength comes from the traffic map's own riders (stage 13), not from each run's `mogulScore` painted along its
+corridor. Turns are laid along each rider's path every 4 to 7 m, counted per 4 m cell, blurred like the traffic
+density and saturated like it (`1 - exp(-sqrt(c / c_ref))`, `c_ref` the 90th percentile of the ridden cells that
+could bump), so the open snow riders use between and beside the run lines bumps too. That is times a slope window
+(none below 15 degrees, full 20 to 35, none above 40), removed under canopy, on groomed corduroy, built-up ground
+and rock (the canopy and buildings ramp it down over 6 m rather than cutting it), and inside each run's ridden
+width times that run's term (`moguls.run_turn_term`: grooming reports times difficulty, so an ungroomed blue keeps
+half a black's; none on greens, cat tracks and roads, terrain parks, and blues at a resort with no grooming
+reports), which gives way to the open snow's over 9 m from 2 m past the width (BUG-065's fade). None in a lift's
+queue (30 m round its bottom station, fading over 15 m). Padding outside the data is 0. The format is unchanged;
+the synthetic pack keeps its hand-painted fields, which the game's golden traces ride.
 The client turns the strength into bumps cut by rider lines down the fall line (`game/src/terrain/Moguls.ts`,
 FEAT-147: 4 to 7 m apart along a line, about 0.55 m per unit strength at 16 degrees up to 1.38 m at 32 degrees
 and steeper, each bump +-30%, at most 1.8 m; the pattern changes every 80 m) in both the physics height and
@@ -354,10 +361,13 @@ open-grown conifers; `docs/research/crown-widths.md`), then times the resort's h
 1 - `jitter` .. 1 + `jitter` (a position hash, salt 29). Lodgepole, aspen and the other high-crown forms keep the
 species radius (times the multipliers). The stems (Stands, below) are then thinned per 24 m block so the block's crown
 area stays what it was at the species radii: widening redistributes the canopy instead of adding to it. A block with
-no stems keeps its wider crowns. The far tree ring's widening crowns (`far_trees.py`) take the pack's mean crown area
-(`crownArea`) instead, because there are no stems out there and past the stems' reach the game grows every crown by
-`STEM_GROW / sqrt(crownArea)`. `cover.py` keeps its tests (closed stands, the far forest share, the ring's fit) on the
-species radii they were tuned on, and its shadow raster on the drawn widths. The build logs the drawn crown cover
+no stems keeps its wider crowns. On a pack with stands, past the stems' reach the game grows each pack crown's area
+by 1 + S / D of its 100 m block (S the stand image's stems' crown area there in expectation, D the detected crowns' at
+their drawn radii; at most 3 times linear), scaled by the Forest setting, so the widths reach it through D. Only the
+far tree ring, which has no stands, grows by one factor, `STEM_GROW / sqrt(crownArea)` linear at full Forest, so its
+widening crowns (`far_trees.py`) take the pack's mean crown area (`crownArea`) instead of their own neighbours'.
+`cover.py` keeps its tests (closed stands, the far forest share, the ring's fit) on the species radii they were tuned
+on, and its shadow raster on the drawn widths. The build logs the drawn crown cover
 against the lidar canopy share (3 m or taller) in 250 m, 600 m and 1.5 km discs round the config's
 `crown_cover_spots`, with a warning over 10 %. A config turns it off with `"crown_widths": false`, and sets the
 multipliers with `"crown_widths": {"k": 1.1, "species": {"fir": 1.2}}`. A pack without lidar (no detected crowns)
@@ -659,7 +669,7 @@ then here.
 | Tree shadow height (FEAT-168) | JSON `shadowH`; `pipeline/cover.py` `SHADOW_H` (the shade raster's weight) | `game/src/terrain/TerrainMaterial.ts` `TREE_SHADOW_H` | `PackContract.ShadowHeight`, no reader yet (the Unity terrain has no tree-shadow march) | `pipeline/contract.py`: the game's `contract.json` must equal the JSON |
 | `packs/index.json` `{"packs", "names"}` | `pipeline/packwriter.py:100` `index_packs` | `game/tools/get_pack.mjs:59` `writePackIndex` (rewrites it after an install); `game/src/resorts.ts:14` `PackIndex` | not mapped yet (SnowboardAnywhere_Unity#182) | `tests/test_publish_pack.py` round trip through `get_pack.mjs` (needs the game checkout and node) |
 | `meta.landmarks` (the `Landmark` shape) and `meta.start` `source` / `label` (FEAT-243) | `pipeline/pack_content.py` `read_landmarks`, `resolve_start` (from `resorts/<slug>/landmarks.json`, `start.json`) | `game/src/world/Landmarks.ts` `Landmark`, `game/src/pack/types.ts` `PackMeta.landmarks`, `start.label` (from SnowboardAnywhere's FEAT-243 PR) | not mapped yet (SnowboardAnywhere_Unity#182) | `tests/test_pack_content.py` (the writer's side only) |
-| `catalog.json` | `pipeline/publish_pack.py:141` `catalog_entry`, `:156` `update_catalog` | `game/tools/get_pack.mjs:19` `CATALOG_URL`, `:75` `getPack`; `game/src/ui/ResortPicker.ts:42` | not mapped yet (SnowboardAnywhere_Unity#182) | `tests/test_publish_pack.py` round trip |
+| `catalog.json` | `pipeline/publish_pack.py:141` `catalog_entry`, `:156` `update_catalog` | `game/tools/get_pack.mjs:19` `CATALOG_URL`, `:75` `getPack`; `game/src/ui/ResortPicker.ts:42` | not mapped yet (SnowboardAnywhere_Unity#182) | `tests/test_publish_pack.py` round trip; `pipeline/check_catalog.py` (FEAT-265, `catalog.yml`) every entry's keys, types and published release |
 | `meta.canopy` and `canopy.png` (FEAT-331): the key's fields, 8-bit greyscale value / 255 = score, row 0 = north, absent = 0 | `pipeline/canopy.py` `build_canopy` (`RES`, `FILE`), `grid` | the game's FEAT-330 canopy reader (SnowboardAnywhere#757) | not mapped yet (SnowboardAnywhere_Unity#182) | `tests/test_canopy.py` (the writer's side only) |
 | `meta.traffic` and `traffic/` (FEAT-379): the key's fields, RGB with R, G the direction `(v * 0.5 + 0.5) * 255` and B the density, 0 = none | `pipeline/traffic.py` `build_traffic` (`RES`, `TILE`), `encode` | the game's FEAT-380 traffic reader (SnowboardAnywhere#860, `MaskSet`) | not mapped yet (SnowboardAnywhere_Unity#182) | `tests/test_traffic.py` (the writer's side only) |
 | `terrain.coarse` (FEAT-229) | `pipeline/coarse_set.py`, `pipeline/build_pack.py` stage 1 | `game/src/pack/Pack.ts` `coarse`, `skipFine`; `game/src/terrain/Terrain.ts` `update` | not mapped yet (SnowboardAnywhere_Unity#182) | not checked across repos |

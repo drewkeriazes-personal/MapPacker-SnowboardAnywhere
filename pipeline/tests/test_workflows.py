@@ -292,6 +292,11 @@ def test_build_pack_gives_the_secrets_only_to_the_steps_that_need_them():
         assert steps[names.index(user)]["env"]["GH_TOKEN"] == f"${{{{ steps.{token}.outputs.token }}}}"
 
 
+def workflow_files():
+    names = sorted(os.listdir(os.path.join(ROOT, ".github", "workflows")))
+    return [f".github/workflows/{n}" for n in names if n.endswith((".yml", ".yaml"))]
+
+
 PUBLISH_SECRETS = ("PUBLISH_APP_ID", "PUBLISH_APP_KEY", "LANDFIRE_EMAIL")
 PUBLISH_JOBS = {(BUILD, "probe"), (BUILD, "build"), (".github/workflows/publish-merge.yml", "publish-merge")}
 
@@ -301,12 +306,8 @@ def test_only_the_publish_jobs_read_the_publish_secrets_and_they_name_the_main_o
     main only), so a branch's copy of a workflow can't read them. Every job that names one of them must name that
     environment, without a deployment record (publish-merge runs every 15 minutes), and no other job may name them:
     a new job reading them would get nothing, or, while repository copies still exist, read them from any branch."""
-    wf_dir = os.path.join(ROOT, ".github", "workflows")
     seen = set()
-    for name in sorted(os.listdir(wf_dir)):
-        if not name.endswith((".yml", ".yaml")):
-            continue
-        path = f".github/workflows/{name}"
+    for path in workflow_files():
         wf = load(path)
         assert not any(k in str({k: v for k, v in wf.items() if k != "jobs"}) for k in PUBLISH_SECRETS), path
         for job_id, job in wf["jobs"].items():
@@ -504,3 +505,33 @@ def test_a_pack_bug_asks_for_the_release_tag_and_points_gameplay_at_the_game():
 def test_the_build_job_runs_python_in_utf8_mode():
     """BUG-172: on the Windows runner a pipe is cp1252, and the game's vite build prints a check mark"""
     assert load(BUILD)["jobs"]["build"]["env"]["PYTHONUTF8"] == "1"
+
+
+# The first major of each action whose action.yml runs on node24; GitHub warns on every run of an older one
+# and will stop running node20 actions. A SHA pin carries its version in the trailing comment. An action not listed
+# fails until its action.yml is checked and it is added.
+NODE24_FLOOR = {"actions/checkout": 5, "actions/setup-python": 6, "actions/setup-node": 5, "actions/setup-dotnet": 5,
+                "actions/cache": 5, "actions/upload-artifact": 6, "actions/download-artifact": 7,
+                "actions/create-github-app-token": 3, "actions/add-to-project": 2, "dorny/paths-filter": 4,
+                "anthropics/claude-code-action": 1}     # composite; its one inner action (setup-bun v2.2.0) is node24
+
+
+def test_every_action_is_on_a_node24_major():
+    old = []
+    for path in workflow_files():
+        with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+            for n, line in enumerate(f, 1):
+                m = re.match(r"\s*(?:-\s*)?uses:\s*([\w.-]+/[\w.-]+)(?:/[\w./-]+)?@(\S+)(?:\s*#\s*(\S+))?", line)
+                if not m:
+                    continue
+                major = re.match(r"v(\d+)", m[3] or m[2])
+                if not major or int(major[1]) < NODE24_FLOOR.get(m[1], 10**6):
+                    old.append(f"{os.path.basename(path)}:{n}: {line.strip()}")
+    assert not old
+
+
+def test_app_tokens_name_the_app_by_client_id():
+    """create-github-app-token v3 marks `app-id` deprecated (a warning on every run); `client-id` takes the App ID too"""
+    steps = [s for p in workflow_files() for s in all_steps(load(p)) if "create-github-app-token" in s.get("uses", "")]
+    assert len(steps) == 6
+    assert all("client-id" in s["with"] and "app-id" not in s["with"] for s in steps)

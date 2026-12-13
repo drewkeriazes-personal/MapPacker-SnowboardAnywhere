@@ -15,7 +15,8 @@
                                                       hand-made menu still in the game (pack_report.py line 17):
                                                       --game-repo or SBA_GAME_REPO (contract.py reads
                                                       the game's main on GitHub unless one is given)
-    ../SnowboardAnywhere_Unity                        the Unity game, for its menu still (FEAT-470): SBA_UNITY_REPO
+    ../SnowboardAnywhere_Unity                        the Unity game, for the ride with --engine unity (FEAT-427)
+                                                      and its menu still (FEAT-470): --unity-repo or SBA_UNITY_REPO
 """
 import os, subprocess, sys
 
@@ -94,10 +95,10 @@ def game_repo(override=None, repo=REPO) -> str:
     return os.path.abspath(p)
 
 
-def unity_repo(repo=REPO) -> str:
-    """the Unity game's checkout: SBA_UNITY_REPO (its checkoutEnv in contract/consumers.json), else
-    SnowboardAnywhere_Unity next to the main checkout. The path, whether or not it is there."""
-    p = os.environ.get("SBA_UNITY_REPO") or os.path.join(os.path.dirname(main_checkout(repo)), UNITY_NAME)
+def unity_repo(override=None, repo=REPO) -> str:
+    """the Unity game checkout: `override` (--unity-repo), else SBA_UNITY_REPO (its checkoutEnv in
+    contract/consumers.json), else SnowboardAnywhere_Unity next to the main checkout. The path, there or not."""
+    p = override or os.environ.get("SBA_UNITY_REPO") or os.path.join(os.path.dirname(main_checkout(repo)), UNITY_NAME)
     return os.path.abspath(p)
 
 

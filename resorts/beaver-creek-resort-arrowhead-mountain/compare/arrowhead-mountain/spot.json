@@ -1,0 +1,38 @@
+{
+  "name": "Arrowhead Mountain",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot arrowhead-mountain/<view> --add",
+  "latlon": [
+    39.6122482,
+    -106.5530681
+  ],
+  "maps": "https://www.google.com/maps/@39.6122482,-106.5530681,17z",
+  "game": {
+    "x": -1919,
+    "y": 1424
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 125.6,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1919.3,
+      "y": 1424.2,
+      "h": 126.6,
+      "game": "http://localhost:5173/?pack=beaver-creek-resort-arrowhead-mountain&x=-1919.3&y=1424.2&h=126.6&pitch=-6.0&fov=75.0&cam=eye&spot=arrowhead-mountain/resort"
+    },
+    {
+      "id": "away",
+      "heading": 305.6,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1919.3,
+      "y": 1424.2,
+      "h": 306.6,
+      "game": "http://localhost:5173/?pack=beaver-creek-resort-arrowhead-mountain&x=-1919.3&y=1424.2&h=306.6&pitch=-3.0&fov=75.0&cam=eye&spot=arrowhead-mountain/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

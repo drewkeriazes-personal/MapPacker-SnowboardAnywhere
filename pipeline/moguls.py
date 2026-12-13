@@ -3,8 +3,9 @@
 Moguls come from skier and rider traffic on ungroomed snow, so a run gets a score from how often the
 resort grooms it (the nightly reports), its difficulty, the slope along it, its aspect and how close it
 is to a lift top. Cat tracks, roads, glades and anything flatter than about 12 degrees never score.
-The pack build paints each run's score along its corridor (fading at the edges, where bumps shrink)
-and multiplies by the per-cell slope window; the client turns that amplitude into bumps.
+The score goes in features.json (`mogulScore`); the pack's field comes from the traffic riders' turns
+(mogul_turns.py, FEAT-687), times the per-cell slope window and each run's run_turn_term, and the client
+turns that amplitude into bumps.
 
 Research in GitHub issue #92: bumps about 5.7 m apart, fields on north-facing and never-groomed
 steeps, groomed blues flat. OSM `piste:grooming=mogul` is a definite yes.
@@ -17,6 +18,8 @@ import re
 import numpy as np
 
 NO_MOGUL_NAME = re.compile(r"road|catwalk|cat track|traverse|cutoff|access|skiway", re.I)
+# a park's jumps and rails are shaped and kept smooth ("Golden Peak Terrain Park"; Vail's Gorky and Snag Park are runs)
+TERRAIN_PARK = re.compile(r"terrain ?park|snow ?park|fun ?park|half ?pipe|superpipe", re.I)
 
 DIFFICULTY_TERM = {"expert": 1.0, "advanced": 0.9, "freeride": 0.8, "extreme": 0.6}
 
@@ -32,6 +35,39 @@ def slope_window(slope_deg):
     s = np.asarray(slope_deg, dtype=np.float32)
     w = _smoothstep(15.0, 20.0, s) * (1.0 - _smoothstep(35.0, 40.0, s))
     return float(w) if np.ndim(slope_deg) == 0 else w.astype(np.float32)
+
+
+def groom_term(groom_frac: float | None) -> float:
+    """The grooming reports' share of a run's bumps: never groomed in the reports is a bump run; a few nights a season
+    (Blue Ox, 3 of 42) knocks the field back; a regular groomer has none. None (no reports) is 0.7."""
+    if groom_frac is None:
+        return 0.7
+    if groom_frac <= 0:
+        return 1.0
+    return 0.6 if groom_frac <= 0.1 else 0.3 if groom_frac <= 0.3 else 0.0
+
+
+# FEAT-687: a blue's share against a black's where riders turn (an ungroomed blue is bumped, a black more)
+TURN_DIFFICULTY = {"intermediate": 0.5, **DIFFICULTY_TERM}
+
+
+def run_turn_term(run: dict, groom_frac: float | None, mogul_tag: bool) -> float:
+    """How much of the turn field a run keeps inside its ridden width, 0..1 (mogul_turns.py; off every run the open
+    snow keeps all of it). The grooming term times a difficulty term: greens, unknown difficulties, cat tracks and
+    roads by name, terrain parks and other piste types keep none. A resort with no grooming reports (Atzmannig) has
+    no record of which blues are left ungroomed, so its blues keep none: most resorts groom their blues, and
+    without that every intermediate would read as a bump run. OSM `piste:grooming=mogul` keeps all."""
+    if mogul_tag:
+        return 1.0
+    diff = run.get("difficulty")
+    if run.get("pisteType") or diff not in TURN_DIFFICULTY:
+        return 0.0
+    name = run.get("name") or ""
+    if NO_MOGUL_NAME.search(name) or TERRAIN_PARK.search(name):
+        return 0.0
+    if diff == "intermediate" and (groom_frac is None or groom_frac > 0.1):
+        return 0.0   # a blue groomed more than now and then is a groomer (run_mogul_score's rule)
+    return groom_term(groom_frac) * TURN_DIFFICULTY[diff]
 
 
 def run_mogul_score(run: dict, slope_hi: float, aspect_mean: float | None, groom_frac: float | None,
@@ -52,18 +88,7 @@ def run_mogul_score(run: dict, slope_hi: float, aspect_mean: float | None, groom
         return 0.0
     if slope_hi < 12.0:
         return 0.0
-    # grooming: never groomed in the reports is a bump run; a few nights a season (Blue Ox, 3 of 42)
-    # knocks the field back; a regular groomer has none
-    if groom_frac is None:
-        g = 0.7
-    elif groom_frac <= 0:
-        g = 1.0
-    elif groom_frac <= 0.1:
-        g = 0.6
-    elif groom_frac <= 0.3:
-        g = 0.3
-    else:
-        g = 0.0
+    g = groom_term(groom_frac)
     diff = run.get("difficulty")
     if diff == "intermediate":
         d = 0.5 if (groom_frac is None or groom_frac <= 0.1) else 0.0   # a blue left ungroomed (Whistle Pig)
@@ -79,9 +104,10 @@ def run_mogul_score(run: dict, slope_hi: float, aspect_mean: float | None, groom
     return float(min(1.0, max(0.0, g * d * s * a * t)))
 
 
-# BUG-065: a field comes in over FIELD_FADE metres (a smoothstep), painted FIELD_SPILL past the run's half width, so
-# riding into it is gradual (Milt's Face went from flat snow to 0.6 m bumps in about 2 m), and the trees and buildings
-# that cut it ramp it down over MASK_SOFT metres instead of stopping it dead
+# BUG-065: a field comes in over FIELD_FADE metres (a smoothstep) from FIELD_SPILL past a run's half width, so riding
+# into it is gradual (Milt's Face went from flat snow to 0.6 m bumps in about 2 m), and the trees and buildings that
+# cut it ramp it down over MASK_SOFT metres instead of stopping it dead. FEAT-687: the run's own term (run_turn_term)
+# gives way to the open snow's over the same fade (mogul_turns.py).
 FIELD_FADE = 9.0
 FIELD_SPILL = 2.0
 MASK_SOFT = 6.0
@@ -95,13 +121,6 @@ def groomed_keep(d_groomed: np.ndarray, d_never: np.ndarray, res: float, core: f
     runs beside or across a bump run (The Slot past Milt's Face and Campbell's at Vail) lost its own centre line to
     the bump run's field: the cat grooms through, so the bumps stop at the strip's edge."""
     return (d_groomed <= d_never) | (d_groomed * res <= core)
-
-
-def corridor_extent(run_half_width: float) -> tuple[float, float]:
-    """(half width painted, fade width) for a run corridor of `run_half_width` metres: FIELD_SPILL past it, fading
-    over FIELD_FADE or 3/4 of the painted half width on a narrow run, so its middle still reaches full amplitude."""
-    half = run_half_width + FIELD_SPILL
-    return half, min(FIELD_FADE, 0.75 * half)
 
 
 def soften_mask(keep: np.ndarray, res: float, soft: float = MASK_SOFT) -> np.ndarray:
@@ -142,16 +161,3 @@ def paint_field(target: np.ndarray, pts, half_width: float, value: float, res: f
                 w = w * w * (3 - 2 * w)
             w = w * value
             target[r0:r1, c0:c1] = np.maximum(target[r0:r1, c0:c1], w.astype(target.dtype))
-
-
-def paint_polygon(target: np.ndarray, pts, value: float, res: float, x0: float, y1: float) -> None:
-    """Fill a closed polygon (an OSM area run, a bowl) with `value`, keeping the max."""
-    from PIL import Image, ImageDraw
-    H, W = target.shape
-    poly = [((x - x0) / res, (y1 - y) / res) for x, y in pts]
-    if len(poly) < 3:
-        return
-    img = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(img).polygon(poly, fill=255)
-    m = np.asarray(img, dtype=np.float32) / 255.0 * value
-    np.maximum(target, m.astype(target.dtype), out=target)

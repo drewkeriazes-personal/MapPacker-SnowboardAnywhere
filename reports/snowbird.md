@@ -1,6 +1,6 @@
 # Pack report: Snowbird (`snowbird`)
 
-Build `20261125T170550Z-2b3d04`, pipeline `fe446d9`, format 1. Report 2026-11-25T17:06:10Z by `pipeline/pack_report.py`.
+Build `20261212T190552Z-64bf8e`, pipeline `783096c`, format 1. Report 2026-12-12T19:06:12Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -24,18 +24,18 @@ Build `20261125T170550Z-2b3d04`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | 7 | Trees and shrubs with species | ⚠️ | 0.02 M crowns + 0.00 M stems = 0.4 k per km2 (1% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.45 M crowns in 176 cells |
-| 9 | features.json | ✅ | 14 lifts, 256 runs, 233 buildings, 648 roads, 30 water, 668 peaks, 142 labels |
+| 9 | features.json | ✅ | 14 lifts, 264 runs, 233 buildings, 648 roads, 30 water, 669 peaks, 142 labels |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on Path To Paradise, top of Aerial Tram |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
-| 12 | Time trial courses | ✅ | 122 runs of 300 m and 60 m drop or more |
+| 12 | Time trial courses | ✅ | 125 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 9 lines |
-| 14 | Validated | ⚠️ | 12 advanced+ runs never over 15 deg; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | 12 advanced+ runs never over 15 deg; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
 | 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 3% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM) |
-| 16 | Place names | ✅ | GNIS UT, WY; 668 peaks, 142 town labels |
+| 16 | Place names | ✅ | GNIS UT, WY; 669 peaks, 142 town labels |
 | 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them) |
 | 18 | Landmark | ❌ | none (optional: resorts/snowbird/landmarks.json) |
-| 19 | Compare spots against photos | ➖ | no SnowboardAnywhere checkout at /home/runner/work/MapPacker-SnowboardAnywhere/SnowboardAnywhere (--game-repo or SBA_GAME_REPO) |
+| 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/snowbird/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ❌ | no measured treeline (client uses Colorado's 3,480 m); canopy.grow_ndvi 0.08; canopy.leaf_ndvi 0.3; canopy.veg_ndvi 0.2; rock.bare_ndvi 0.2; rock.dark 90.0; rock.grey_sat 0.05; rock.ndvi 0.05; rock and canopy thresholds are Vail's |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Snowbird, Utah; table below) |
 
@@ -44,7 +44,7 @@ Build `20261125T170550Z-2b3d04`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 51.8 |  |
-| Trees (crowns + stems) per km2 | 402 | 39,201 |
+| Trees (crowns + stems) per km2 | 401 | 39,201 |
 | Rock share | 15.8% | 1.1% |
 | Canopy share | 2% | 66% |
 | Canopy on run centre lines | 0.2% | 3.7% |
@@ -70,40 +70,55 @@ Build `20261125T170550Z-2b3d04`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | Base | 2,365 m (7,759 ft) | Wikipedia: Snowbird, Utah | 2,365 m (7,759 ft) | ✅ | lowest of the lift stations, +0 m |
 | Vertical | 988 m (3,241 ft) | Wikipedia: Snowbird, Utah | 977 m (3,205 ft) | ✅ | -11 m (-1%) |
 | Lifts | 13 | Wikipedia: Snowbird, Utah | 14 | ✅ | every lift (11 chairs and gondolas) |
-| Runs | 169 | Wikipedia: Snowbird, Utah | 202 | ✅ | 202 run names over 256 segments, 19 unnamed; 120% of the published count |
-| Skiable area | 10.1 km2 (2,501 acres) | Wikipedia: Snowbird, Utah | 9.2 km2 (2,286 acres) | ✅ | run lines widened 50 m each side, plus the area runs, 0.91 times the published |
+| Runs | 169 | Wikipedia: Snowbird, Utah | 209 | ✅ | 209 run names over 264 segments, 20 unnamed; 124% of the published count |
+| Skiable area | 10.1 km2 (2,501 acres) | Wikipedia: Snowbird, Utah | 9.6 km2 (2,375 acres) | ✅ | run lines widened 50 m each side, plus the area runs, 0.95 times the published |
 
 ## Trees by elevation band
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
 | 2300 | 1.11 | 69 | 1 | 63 |
-| 2400 | 1.81 | 497 | 4 | 277 |
-| 2500 | 2.55 | 768 | 61 | 325 |
-| 2600 | 4.0 | 1,971 | 845 | 704 |
-| 2700 | 5.93 | 3,335 | 677 | 676 |
-| 2800 | 7.57 | 4,210 | 719 | 651 |
-| 2900 | 8.51 | 4,427 | 530 | 582 |
-| 3000 | 8.16 | 1,992 | 57 | 251 |
-| 3100 | 6.36 | 569 | 3 | 90 |
+| 2400 | 1.81 | 497 | 2 | 276 |
+| 2500 | 2.55 | 768 | 63 | 325 |
+| 2600 | 4.0 | 1,968 | 811 | 695 |
+| 2700 | 5.93 | 3,333 | 715 | 683 |
+| 2800 | 7.57 | 4,210 | 680 | 646 |
+| 2900 | 8.51 | 4,422 | 531 | 582 |
+| 3000 | 8.16 | 1,982 | 58 | 250 |
+| 3100 | 6.36 | 567 | 4 | 90 |
 | 3200 | 3.88 | 111 | 0 | 29 |
 | 3300 | 1.36 | 5 | 0 | 4 |
 | 3400 | 0.38 | 0 | 0 | 0 |
+
+## Compare spots: trees per hectare within 100 m
+
+| Spot | Trees per ha |
+|---|---:|
+| base-of-aerial-tram | 1 |
+| base-of-gadzoom | 3 |
+| base-of-mineral-basin | 0 |
+| top-of-aerial-tram | 0 |
+| top-of-baldy | 0 |
+| top-of-gad-2 | 6 |
+| top-of-gadzoom | 4 |
+| top-of-peruvian | 5 |
+| twin-peaks-east | 0 |
+| twin-peaks-west | 0 |
 
 ## Layers
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 210 | 62.7 | 2026-11-25 |
-| mid heights | yes | 25 | 11.5 | 2026-11-25 |
-| far heights | yes | 16 | 2.2 | 2026-11-25 |
-| mask | yes | 56 | 9.0 | 2026-11-25 |
-| AO | yes | 56 | 4.5 | 2026-11-25 |
-| piste directions | yes | 56 | 0.0 | 2026-11-25 |
-| moguls | yes | 56 | 0.6 | 2026-11-25 |
-| cover | yes | 4 | 7.6 | 2026-11-25 |
-| trees (crowns) | yes | 51 | 0.4 | 2026-11-25 |
-| stands (stems) | yes | 36 | 1.7 | 2026-11-25 |
-| far tree ring | yes | 176 | 10.9 | 2026-11-25 |
-| shrubs | yes | 32 | 0.0 | 2026-11-25 |
-| rocks | yes | 64 | 3.3 | 2026-11-25 |
+| fine heights | yes | 210 | 62.7 | 2026-12-12 |
+| mid heights | yes | 25 | 11.5 | 2026-12-12 |
+| far heights | yes | 16 | 2.2 | 2026-12-12 |
+| mask | yes | 56 | 9.0 | 2026-12-12 |
+| AO | yes | 56 | 4.5 | 2026-12-12 |
+| piste directions | yes | 56 | 0.0 | 2026-12-12 |
+| moguls | yes | 56 | 0.6 | 2026-12-12 |
+| cover | yes | 4 | 7.6 | 2026-12-12 |
+| trees (crowns) | yes | 51 | 0.4 | 2026-12-12 |
+| stands (stems) | yes | 37 | 1.7 | 2026-12-12 |
+| far tree ring | yes | 176 | 10.9 | 2026-12-12 |
+| shrubs | yes | 32 | 0.0 | 2026-12-12 |
+| rocks | yes | 64 | 3.3 | 2026-12-12 |
