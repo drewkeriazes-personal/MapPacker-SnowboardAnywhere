@@ -9,6 +9,7 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Beaver Creek Resort (Arrowhead Mountain)
 
+- [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/beaver-creek-resort-arrowhead-mountain/v5) 185 MB, 2026-12-13
 - [v4](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/beaver-creek-resort-arrowhead-mountain/v4) (latest) 185 MB, 2026-12-12
 - [v3](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/beaver-creek-resort-arrowhead-mountain/v3) 185 MB, 2026-11-25
 - [v2](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/beaver-creek-resort-arrowhead-mountain/v2) 183 MB, 2026-11-22
@@ -46,7 +47,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Copper Mountain
 
-- [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v5) (latest) 130 MB, 2026-12-12
+- [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v6) (latest) 130 MB, 2026-12-13
+- [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v5) 130 MB, 2026-12-12
 - [v4](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v4) 130 MB, 2026-11-25
 - [v3](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v3) 130 MB, 2026-11-25
 - [v2](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v2) 128 MB, 2026-11-22
