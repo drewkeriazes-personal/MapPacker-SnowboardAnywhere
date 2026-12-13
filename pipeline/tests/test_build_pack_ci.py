@@ -34,6 +34,22 @@ def test_an_existing_slug_is_a_rebuild_from_its_config(tmp_path):
     assert got["mode"] == "rebuild" and got["name"] == "Vail"
 
 
+def test_a_rebuild_refuses_an_osm_id_that_is_not_its_ski_area(tmp_path):
+    """FEAT-694: a slug that search gave to another area of the same name would rebuild this config"""
+    config(tmp_path, "crystal-mountain", openskidata={"ids": ["a"], "sources": ["relation/111"]})
+    config(tmp_path, "atzmannig", osm_ski_area_way=9, openskidata={"ids": ["a", "b"], "sources": ["way/9", "relation/8"]})
+    config(tmp_path, "vail", osm_ski_area_way=531009607)
+    config(tmp_path, "breckenridge")
+    with pytest.raises(ci.Refused, match=r"osm_id way/222 is not crystal-mountain's ski area \(relation/111\)"):
+        ci.check_inputs("Crystal Mountain", "way/222", "crystal-mountain", "", tmp_path)
+    with pytest.raises(ci.Refused, match="not vail's ski area"):
+        ci.check_inputs("", "relation/531009607", "", "", tmp_path, rebuild="vail")
+    assert ci.check_inputs("", "relation/111", "crystal-mountain", "", tmp_path)["mode"] == "rebuild"
+    assert ci.check_inputs("", "relation/8", "atzmannig", "", tmp_path)["mode"] == "rebuild"   # its twin
+    assert ci.check_inputs("", "531009607", "vail", "", tmp_path)["mode"] == "rebuild"        # a bare way id
+    assert ci.check_inputs("", "way/5", "breckenridge", "", tmp_path)["mode"] == "rebuild"    # nothing to check
+
+
 def test_the_workflow_call_reads_the_repo_resorts_folder(monkeypatch):
     """BUG-116: the workflow calls from_env(), no folder given; None must mean resorts/, not crash"""
     monkeypatch.setenv("SLUG", "vail")
