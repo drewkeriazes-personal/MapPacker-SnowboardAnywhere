@@ -1,6 +1,6 @@
 # Pack report: Big Sky (`bigsky`)
 
-Build `20261212T190333Z-3788bd`, pipeline `783096c`, format 1. Report 2026-12-12T19:03:55Z by `pipeline/pack_report.py`.
+Build `20261213T184951Z-5d3580`, pipeline `8d71238`, format 1. Report 2026-12-13T18:50:15Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -24,7 +24,7 @@ Build `20261212T190333Z-3788bd`, pipeline `783096c`, format 1. Report 2026-12-12
 | 7 | Trees and shrubs with species | ✅ | 0.46 M crowns + 2.54 M stems = 26.0 k per km2 (66% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.66 M crowns in 212 cells |
-| 9 | features.json | ✅ | 40 lifts, 602 runs, 1367 buildings, 1443 roads, 43 water, 513 peaks, 58 labels (1 lifts with towers spaced by the pipeline, no OSM pylons) |
+| 9 | features.json | ✅ | 40 lifts, 56 terminals, 1 boundary, 602 runs, 1337 buildings, 1443 roads, 43 water, 513 peaks, 58 labels (1 lifts with towers spaced by the pipeline, no OSM pylons) |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on Morningstar, top of Powder Seeker 6 |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 217 runs of 300 m and 60 m drop or more |
@@ -44,7 +44,7 @@ Build `20261212T190333Z-3788bd`, pipeline `783096c`, format 1. Report 2026-12-12
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 115.6 |  |
-| Trees (crowns + stems) per km2 | 25,957 | 39,201 |
+| Trees (crowns + stems) per km2 | 25,955 | 39,201 |
 | Rock share | 3.5% | 1.1% |
 | Canopy share | 57% | 66% |
 | Canopy on run centre lines | 5.6% | 3.7% |
@@ -77,17 +77,17 @@ Build `20261212T190333Z-3788bd`, pipeline `783096c`, format 1. Report 2026-12-12
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
-| 1900 | 0.62 | 2,453 | 4,811 | 11,694 |
-| 2000 | 5.14 | 26,582 | 59,082 | 16,674 |
-| 2100 | 11.65 | 51,352 | 236,309 | 24,690 |
-| 2200 | 17.68 | 72,058 | 494,757 | 32,063 |
-| 2300 | 19.48 | 82,168 | 583,008 | 34,143 |
-| 2400 | 18.94 | 79,712 | 548,135 | 33,142 |
-| 2500 | 16.35 | 69,192 | 413,139 | 29,500 |
-| 2600 | 11.98 | 46,698 | 179,829 | 18,908 |
-| 2700 | 5.99 | 18,793 | 19,551 | 6,402 |
-| 2800 | 3.6 | 6,263 | 3,751 | 2,782 |
-| 2900 | 1.99 | 1,455 | 450 | 959 |
+| 1900 | 0.62 | 2,453 | 4,791 | 11,661 |
+| 2000 | 5.14 | 26,582 | 58,898 | 16,639 |
+| 2100 | 11.65 | 51,352 | 235,877 | 24,653 |
+| 2200 | 17.68 | 72,058 | 494,624 | 32,055 |
+| 2300 | 19.48 | 82,168 | 583,441 | 34,165 |
+| 2400 | 18.94 | 79,712 | 548,511 | 33,162 |
+| 2500 | 16.35 | 69,192 | 413,173 | 29,502 |
+| 2600 | 11.98 | 46,698 | 179,632 | 18,891 |
+| 2700 | 5.99 | 18,793 | 19,476 | 6,389 |
+| 2800 | 3.6 | 6,263 | 3,736 | 2,778 |
+| 2900 | 1.99 | 1,455 | 447 | 958 |
 | 3000 | 1.12 | 25 | 0 | 22 |
 | 3100 | 0.57 | 0 | 0 | 0 |
 | 3200 | 0.29 | 0 | 0 | 0 |
@@ -112,16 +112,16 @@ Build `20261212T190333Z-3788bd`, pipeline `783096c`, format 1. Report 2026-12-12
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 462 | 125.9 | 2026-12-12 |
-| mid heights | yes | 25 | 11.6 | 2026-12-12 |
-| far heights | yes | 16 | 2.5 | 2026-12-12 |
-| mask | yes | 121 | 18.7 | 2026-12-12 |
-| AO | yes | 121 | 8.8 | 2026-12-12 |
-| piste directions | yes | 121 | 0.1 | 2026-12-12 |
-| moguls | yes | 121 | 0.8 | 2026-12-12 |
-| cover | yes | 4 | 19.8 | 2026-12-12 |
-| trees (crowns) | yes | 121 | 11.0 | 2026-12-12 |
-| stands (stems) | yes | 121 | 16.6 | 2026-12-12 |
-| far tree ring | yes | 212 | 15.9 | 2026-12-12 |
-| shrubs | yes | 121 | 1.8 | 2026-12-12 |
-| rocks | yes | 121 | 2.0 | 2026-12-12 |
+| fine heights | yes | 462 | 125.9 | 2026-12-13 |
+| mid heights | yes | 25 | 11.6 | 2026-12-13 |
+| far heights | yes | 16 | 2.5 | 2026-12-13 |
+| mask | yes | 121 | 18.7 | 2026-12-13 |
+| AO | yes | 121 | 8.8 | 2026-12-13 |
+| piste directions | yes | 121 | 0.1 | 2026-12-13 |
+| moguls | yes | 121 | 0.9 | 2026-12-13 |
+| cover | yes | 4 | 19.8 | 2026-12-13 |
+| trees (crowns) | yes | 121 | 11.0 | 2026-12-13 |
+| stands (stems) | yes | 121 | 16.6 | 2026-12-13 |
+| far tree ring | yes | 212 | 15.9 | 2026-12-13 |
+| shrubs | yes | 121 | 1.8 | 2026-12-13 |
+| rocks | yes | 121 | 2.0 | 2026-12-13 |
