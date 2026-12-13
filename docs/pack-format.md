@@ -354,10 +354,13 @@ open-grown conifers; `docs/research/crown-widths.md`), then times the resort's h
 1 - `jitter` .. 1 + `jitter` (a position hash, salt 29). Lodgepole, aspen and the other high-crown forms keep the
 species radius (times the multipliers). The stems (Stands, below) are then thinned per 24 m block so the block's crown
 area stays what it was at the species radii: widening redistributes the canopy instead of adding to it. A block with
-no stems keeps its wider crowns. The far tree ring's widening crowns (`far_trees.py`) take the pack's mean crown area
-(`crownArea`) instead, because there are no stems out there and past the stems' reach the game grows every crown by
-`STEM_GROW / sqrt(crownArea)`. `cover.py` keeps its tests (closed stands, the far forest share, the ring's fit) on the
-species radii they were tuned on, and its shadow raster on the drawn widths. The build logs the drawn crown cover
+no stems keeps its wider crowns. On a pack with stands, past the stems' reach the game grows each pack crown's area
+by 1 + S / D of its 100 m block (S the stand image's stems' crown area there in expectation, D the detected crowns' at
+their drawn radii; at most 3 times linear), scaled by the Forest setting, so the widths reach it through D. Only the
+far tree ring, which has no stands, grows by one factor, `STEM_GROW / sqrt(crownArea)` linear at full Forest, so its
+widening crowns (`far_trees.py`) take the pack's mean crown area (`crownArea`) instead of their own neighbours'.
+`cover.py` keeps its tests (closed stands, the far forest share, the ring's fit) on the species radii they were tuned
+on, and its shadow raster on the drawn widths. The build logs the drawn crown cover
 against the lidar canopy share (3 m or taller) in 250 m, 600 m and 1.5 km discs round the config's
 `crown_cover_spots`, with a warning over 10 %. A config turns it off with `"crown_widths": false`, and sets the
 multipliers with `"crown_widths": {"k": 1.1, "species": {"fir": 1.2}}`. A pack without lidar (no detected crowns)
