@@ -1,0 +1,38 @@
+{
+  "name": "Base of East Village Gondola",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-east-village-gondola/<view> --add",
+  "latlon": [
+    40.6196421,
+    -111.4430132
+  ],
+  "maps": "https://www.google.com/maps/@40.6196421,-111.4430132,17z",
+  "game": {
+    "x": 3328,
+    "y": 879
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 239.7,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 3328.5,
+      "y": 879.4,
+      "h": 240.0,
+      "game": "http://localhost:5173/?pack=deer-valley&x=3328.5&y=879.4&h=240.0&pitch=6.0&fov=75.0&cam=eye&spot=base-of-east-village-gondola/up"
+    },
+    {
+      "id": "across",
+      "heading": 329.7,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 3328.5,
+      "y": 879.4,
+      "h": 330.0,
+      "game": "http://localhost:5173/?pack=deer-valley&x=3328.5&y=879.4&h=330.0&pitch=0.0&fov=75.0&cam=eye&spot=base-of-east-village-gondola/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
