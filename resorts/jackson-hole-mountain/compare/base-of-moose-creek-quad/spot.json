@@ -1,0 +1,38 @@
+{
+  "name": "Base of Moose Creek Quad",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-moose-creek-quad/<view> --add",
+  "latlon": [
+    43.5823126,
+    -110.8376367
+  ],
+  "maps": "https://www.google.com/maps/@43.5823126,-110.8376367,17z",
+  "game": {
+    "x": 958,
+    "y": -1454
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 290.3,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 958.3,
+      "y": -1454.3,
+      "h": 290.2,
+      "game": "http://localhost:5173/?pack=jackson-hole-mountain&x=958.3&y=-1454.3&h=290.2&pitch=6.0&fov=75.0&cam=eye&spot=base-of-moose-creek-quad/up"
+    },
+    {
+      "id": "across",
+      "heading": 20.3,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 958.3,
+      "y": -1454.3,
+      "h": 20.2,
+      "game": "http://localhost:5173/?pack=jackson-hole-mountain&x=958.3&y=-1454.3&h=20.2&pitch=0.0&fov=75.0&cam=eye&spot=base-of-moose-creek-quad/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

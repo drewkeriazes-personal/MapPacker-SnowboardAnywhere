@@ -1,0 +1,38 @@
+{
+  "name": "Top of Bridger Gondola",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-bridger-gondola/<view> --add",
+  "latlon": [
+    43.6013634,
+    -110.8536906
+  ],
+  "maps": "https://www.google.com/maps/@43.6013634,-110.8536906,17z",
+  "game": {
+    "x": -342,
+    "y": 659
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 125.0,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -341.5,
+      "y": 659.1,
+      "h": 124.9,
+      "game": "http://localhost:5173/?pack=jackson-hole-mountain&x=-341.5&y=659.1&h=124.9&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-bridger-gondola/down"
+    },
+    {
+      "id": "across",
+      "heading": 215.0,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -341.5,
+      "y": 659.1,
+      "h": 214.9,
+      "game": "http://localhost:5173/?pack=jackson-hole-mountain&x=-341.5&y=659.1&h=214.9&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-bridger-gondola/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

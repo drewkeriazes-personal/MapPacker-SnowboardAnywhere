@@ -1,0 +1,38 @@
+{
+  "name": "Apres Vous Mountain",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot apres-vous-mountain/<view> --add",
+  "latlon": [
+    43.6077206,
+    -110.8476695
+  ],
+  "maps": "https://www.google.com/maps/@43.6077206,-110.8476695,17z",
+  "game": {
+    "x": 143,
+    "y": 1366
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 158.1,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 143.1,
+      "y": 1366.0,
+      "h": 157.9,
+      "game": "http://localhost:5173/?pack=jackson-hole-mountain&x=143.1&y=1366.0&h=157.9&pitch=-6.0&fov=75.0&cam=eye&spot=apres-vous-mountain/resort"
+    },
+    {
+      "id": "away",
+      "heading": 338.1,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 143.1,
+      "y": 1366.0,
+      "h": 337.9,
+      "game": "http://localhost:5173/?pack=jackson-hole-mountain&x=143.1&y=1366.0&h=337.9&pitch=-3.0&fov=75.0&cam=eye&spot=apres-vous-mountain/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

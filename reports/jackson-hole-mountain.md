@@ -1,8 +1,8 @@
 # Pack report: Jackson Hole Mountain (`jackson-hole-mountain`)
 
-Build `20261125T043452Z-0c3d9f`, pipeline `3a50d0c`, format 1. Report 2026-11-25T04:35:02Z by `pipeline/pack_report.py` (FEAT-175).
+Build `20261213T192827Z-32f9b2`, pipeline `6172cbb`, format 1. Report 2026-12-13T19:28:46Z by `pipeline/pack_report.py`.
 
-**Tier: gold** (FEAT-225: the weakest layer's)
+**Tier: gold** (the weakest layer's)
 
 | Layer | Source | Tier |
 |---|---|---|
@@ -10,7 +10,7 @@ Build `20261125T043452Z-0c3d9f`, pipeline `3a50d0c`, format 1. Report 2026-11-25
 | trees | lidar crowns + stands | gold |
 | surface | NAIP | gold |
 
-**Playable**: every DATA-022 MVP line passes.
+**Playable**: every MVP line passes.
 
 | # | Item | | Detail |
 |---|---|---|---|
@@ -20,22 +20,22 @@ Build `20261125T043452Z-0c3d9f`, pipeline `3a50d0c`, format 1. Report 2026-11-25
 | 3 | Raw: land cover and pistes_wide | ✅ | all present |
 | 4 | Raw: LANDFIRE | ✅ | EVT, EVC and EVH; 0.0% of the forest in EVT classes the species rules don't name (west rules) |
 | 5 | Heights fine, mid, far | ✅ | 1908 to 3270 m, void 0.00% inside the bounds |
-| 6 | Surface: mask, AO, directions, moguls, rocks | ⚠️ | rock 10.2% (reference 1.1%), canopy 33% : more rock than the reference by over 3x, check the thresholds (FEAT-175 step 2) |
+| 6 | Surface: mask, AO, directions, moguls, rocks | ⚠️ | rock 10.2% (reference 1.1%), canopy 33% : more rock than the reference by over 3x, check the thresholds |
 | 7 | Trees and shrubs with species | ⚠️ | 0.08 M crowns + 0.31 M stems = 10.5 k per km2 (27% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.22 M crowns in 121 cells |
-| 9 | features.json | ✅ | 17 lifts, 262 runs, 644 buildings, 1051 roads, 26 water, 614 peaks, 53 labels |
+| 9 | features.json | ✅ | 17 lifts, 28 terminals, 1 boundary, 262 runs, 621 buildings, 1051 roads, 26 water, 614 peaks, 53 labels |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on East Ridge Traverse, top of Aerial Tram |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 114 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 9 lines |
-| 14 | Validated | ⚠️ | 6 advanced+ runs never over 15 deg; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | 6 advanced+ runs never over 15 deg; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
-| 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 15% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM, FEAT-256) |
+| 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 15% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM) |
 | 16 | Place names | ✅ | GNIS ID, MT, WY; 614 peaks, 53 town labels |
 | 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them) |
 | 18 | Landmark | ❌ | none (optional: resorts/jackson-hole-mountain/landmarks.json) |
-| 19 | Compare spots against photos | ➖ | no SnowboardAnywhere checkout at /home/runner/work/MapPacker-SnowboardAnywhere/SnowboardAnywhere (--game-repo or SBA_GAME_REPO) |
+| 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/jackson-hole-mountain/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 2525 m measured; canopy.grow_ndvi 0.1205; canopy.leaf_ndvi 0.3889; canopy.veg_ndvi 0.3; rock.bare_ndvi 0.3; rock.dark 65.3333; rock.grey_sat 0.1375; rock.ndvi 0.18; treeline 2525 |
 | 21 | Published figures | ➖ | no English Wikipedia article with an Infobox ski area for Jackson Hole Mountain Resort |
 
@@ -44,7 +44,7 @@ Build `20261125T043452Z-0c3d9f`, pipeline `3a50d0c`, format 1. Report 2026-11-25
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 37.0 |  |
-| Trees (crowns + stems) per km2 | 10,491 | 39,201 |
+| Trees (crowns + stems) per km2 | 10,464 | 39,201 |
 | Rock share | 10.2% | 1.1% |
 | Canopy share | 33% | 66% |
 | Canopy on run centre lines | 5.1% | 3.7% |
@@ -66,34 +66,49 @@ Build `20261125T043452Z-0c3d9f`, pipeline `3a50d0c`, format 1. Report 2026-11-25
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
-| 1900 | 8.97 | 12,573 | 105,657 | 13,180 |
-| 2000 | 2.54 | 8,300 | 67,566 | 29,915 |
-| 2100 | 1.88 | 5,198 | 26,516 | 16,883 |
-| 2200 | 2.2 | 5,436 | 21,545 | 12,244 |
-| 2300 | 2.85 | 7,530 | 26,965 | 12,110 |
-| 2400 | 3.31 | 9,581 | 22,901 | 9,802 |
-| 2500 | 3.09 | 7,915 | 19,614 | 8,911 |
-| 2600 | 2.73 | 6,467 | 10,526 | 6,232 |
-| 2700 | 2.47 | 4,189 | 5,589 | 3,951 |
-| 2800 | 3.06 | 4,804 | 4,639 | 3,085 |
-| 2900 | 2.39 | 2,189 | 1,134 | 1,388 |
-| 3000 | 1.16 | 846 | 927 | 1,522 |
-| 3100 | 0.33 | 45 | 26 | 215 |
+| 1900 | 8.97 | 12,573 | 105,357 | 13,147 |
+| 2000 | 2.54 | 8,300 | 67,341 | 29,826 |
+| 2100 | 1.88 | 5,198 | 26,422 | 16,833 |
+| 2200 | 2.2 | 5,436 | 21,461 | 12,206 |
+| 2300 | 2.85 | 7,530 | 26,902 | 12,088 |
+| 2400 | 3.31 | 9,581 | 22,847 | 9,786 |
+| 2500 | 3.09 | 7,915 | 19,549 | 8,890 |
+| 2600 | 2.73 | 6,467 | 10,476 | 6,214 |
+| 2700 | 2.47 | 4,189 | 5,563 | 3,940 |
+| 2800 | 3.06 | 4,804 | 4,616 | 3,078 |
+| 2900 | 2.39 | 2,189 | 1,128 | 1,385 |
+| 3000 | 1.16 | 846 | 922 | 1,518 |
+| 3100 | 0.33 | 45 | 26 | 214 |
+
+## Compare spots: trees per hectare within 100 m
+
+| Spot | Trees per ha |
+|---|---:|
+| apres-vous-mountain | 2 |
+| apres-vous-peak | 76 |
+| base-of-aerial-tram | 14 |
+| base-of-moose-creek-quad | 257 |
+| base-of-thunder-quad-chair | 16 |
+| top-of-aerial-tram | 0 |
+| top-of-bridger-gondola | 6 |
+| top-of-sublette-quad-chair | 0 |
+| top-of-teton-lift | 14 |
+| top-of-thunder-quad-chair | 9 |
 
 ## Layers
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 156 | 40.5 | 2026-11-25 |
-| mid heights | yes | 25 | 11.1 | 2026-11-25 |
-| far heights | yes | 16 | 2.5 | 2026-11-25 |
-| mask | yes | 42 | 6.2 | 2026-11-25 |
-| AO | yes | 42 | 3.0 | 2026-11-25 |
-| piste directions | yes | 42 | 0.1 | 2026-11-25 |
-| moguls | yes | 42 | 0.4 | 2026-11-25 |
-| cover | yes | 4 | 9.9 | 2026-11-25 |
-| trees (crowns) | yes | 42 | 1.8 | 2026-11-25 |
-| stands (stems) | yes | 41 | 3.6 | 2026-11-25 |
-| far tree ring | yes | 121 | 5.2 | 2026-11-25 |
-| shrubs | yes | 42 | 0.5 | 2026-11-25 |
-| rocks | yes | 39 | 1.6 | 2026-11-25 |
+| fine heights | yes | 156 | 40.5 | 2026-12-13 |
+| mid heights | yes | 25 | 11.1 | 2026-12-13 |
+| far heights | yes | 16 | 2.5 | 2026-12-13 |
+| mask | yes | 42 | 6.2 | 2026-12-13 |
+| AO | yes | 42 | 3.0 | 2026-12-13 |
+| piste directions | yes | 42 | 0.1 | 2026-12-13 |
+| moguls | yes | 42 | 0.5 | 2026-12-13 |
+| cover | yes | 4 | 9.9 | 2026-12-13 |
+| trees (crowns) | yes | 42 | 1.8 | 2026-12-13 |
+| stands (stems) | yes | 41 | 3.6 | 2026-12-13 |
+| far tree ring | yes | 121 | 5.2 | 2026-12-13 |
+| shrubs | yes | 42 | 0.5 | 2026-12-13 |
+| rocks | yes | 39 | 1.6 | 2026-12-13 |

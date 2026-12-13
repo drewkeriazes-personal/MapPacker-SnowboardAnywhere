@@ -1,0 +1,38 @@
+{
+  "name": "Top of Teton Lift",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-teton-lift/<view> --add",
+  "latlon": [
+    43.6077863,
+    -110.8422598
+  ],
+  "maps": "https://www.google.com/maps/@43.6077863,-110.8422598,17z",
+  "game": {
+    "x": 580,
+    "y": 1374
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 141.5,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 579.7,
+      "y": 1374.1,
+      "h": 141.4,
+      "game": "http://localhost:5173/?pack=jackson-hole-mountain&x=579.7&y=1374.1&h=141.4&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-teton-lift/down"
+    },
+    {
+      "id": "across",
+      "heading": 231.5,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 579.7,
+      "y": 1374.1,
+      "h": 231.4,
+      "game": "http://localhost:5173/?pack=jackson-hole-mountain&x=579.7&y=1374.1&h=231.4&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-teton-lift/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

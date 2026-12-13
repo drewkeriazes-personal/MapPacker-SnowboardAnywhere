@@ -1,0 +1,38 @@
+{
+  "name": "Base of Aerial Tram",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-aerial-tram/<view> --add",
+  "latlon": [
+    43.5886506,
+    -110.8279949
+  ],
+  "maps": "https://www.google.com/maps/@43.5886506,-110.8279949,17z",
+  "game": {
+    "x": 1735,
+    "y": -749
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 285.5,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1735.3,
+      "y": -748.8,
+      "h": 285.4,
+      "game": "http://localhost:5173/?pack=jackson-hole-mountain&x=1735.3&y=-748.8&h=285.4&pitch=6.0&fov=75.0&cam=eye&spot=base-of-aerial-tram/up"
+    },
+    {
+      "id": "across",
+      "heading": 15.5,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1735.3,
+      "y": -748.8,
+      "h": 15.4,
+      "game": "http://localhost:5173/?pack=jackson-hole-mountain&x=1735.3&y=-748.8&h=15.4&pitch=0.0&fov=75.0&cam=eye&spot=base-of-aerial-tram/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
