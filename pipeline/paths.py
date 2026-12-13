@@ -6,7 +6,8 @@
                                                       pack_content.py copies it into the pack): landmarks.json,
                                                       start.json, attract/ (the menu, once the game's tools save here),
                                                       compare/ (FEAT-426: the compare spots, <spot>/spot.json);
-                                                      runner.json (FEAT-342) when the free runner can't build it
+                                                      runner.json (FEAT-342) when the free runner can't build it,
+                                                      tree-line-rules.json (FEAT-690) its own tree line spots
     manifests/<slug>.json                             download lists (gen_manifest.py)
     packs/<slug>/                                     built packs (this checkout's; gitignored)
     raw/<slug>/                                       raw data: SBA_RAW_ROOT, else raw/ in the main checkout,
