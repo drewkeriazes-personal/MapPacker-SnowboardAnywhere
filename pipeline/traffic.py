@@ -442,8 +442,10 @@ def release(F, rng):
     return a
 
 
-def simulate(F):
-    """walk every rider; returns the deposit (cells, direction x, y, weight) and the end counts"""
+def simulate(F, record=False):
+    """walk every rider; returns the deposit (cells, direction x, y, weight) and the end counts. With `record`, the end
+    counts also carry `paths`: every rider's steps in order, rows (rider, x, y, heading x, y) at each step's start (the
+    mogul turns, mogul_turns.py). Recording draws nothing from the rng, so the map is the same either way."""
     g = F.g
     rng = np.random.default_rng(SEED)
     st = None if F.S is None else release(F, rng)
@@ -465,6 +467,8 @@ def simulate(F):
     zmin = np.full(N, np.inf)
     stall = np.zeros(N, np.int32)
     a_lane = STEP / LANE_L
+    rid = np.arange(N)
+    rec = []
     turn_k = np.array([math.radians(TURN_DEG[k]) for k in (0, 1, 2)] + [math.radians(TURN_DEG[2])])
     bend_k = np.array([BEND[0], BEND[1], BEND[2]])
     dep_fi, dep_x, dep_y = [], [], []
@@ -477,8 +481,8 @@ def simulate(F):
         ends["out"] += int((~inb).sum())
         if not inb.all():
             keep = inb
-            x, y, gx, gy, going, hx, hy, lane, phase, board, zmin, stall, rr, cc = (
-                v[keep] for v in (x, y, gx, gy, going, hx, hy, lane, phase, board, zmin, stall, rr, cc))
+            x, y, gx, gy, going, hx, hy, lane, phase, board, zmin, stall, rr, cc, rid = (
+                v[keep] for v in (x, y, gx, gy, going, hx, hy, lane, phase, board, zmin, stall, rr, cc, rid))
             if not len(x):
                 break
         fi = rr * g.W + cc
@@ -539,6 +543,8 @@ def simulate(F):
         kd = np.where(on, kind, 3)
         ang = turn_k[kd] * np.sin(phase)
         c, s = np.cos(ang), np.sin(ang)
+        if record:
+            rec.append(np.stack([rid[~stop], x[~stop], y[~stop], hx[~stop], hy[~stop]], 1))
         dep_fi.append(fi[~stop]); dep_x.append((hx * c - hy * s)[~stop].astype(np.float32)); dep_y.append((hx * s + hy * c)[~stop].astype(np.float32))
         phase = phase + math.pi * STEP / TURN_L
         x = x + hx * STEP; y = y + hy * STEP
@@ -550,13 +556,17 @@ def simulate(F):
         ends["stall"] += int((st_ & ~stop).sum()); stop |= st_
         if stop.any():
             keep = ~stop
-            x, y, gx, gy, going, hx, hy, lane, phase, board, zmin, stall = (
-                v[keep] for v in (x, y, gx, gy, going, hx, hy, lane, phase, board, zmin, stall))
+            x, y, gx, gy, going, hx, hy, lane, phase, board, zmin, stall, rid = (
+                v[keep] for v in (x, y, gx, gy, going, hx, hy, lane, phase, board, zmin, stall, rid))
     ends["long"] = int(len(x))
     if not dep_fi:
         return None, ends
     fi = np.concatenate(dep_fi); vx = np.concatenate(dep_x); vy = np.concatenate(dep_y)
-    return (fi, vx, vy, np.ones(len(fi), np.float32)), dict(ends, riders=N, steps=len(fi))
+    info = dict(ends, riders=N, steps=len(fi))
+    if record:
+        P = np.concatenate(rec)
+        info["paths"] = P[np.argsort(P[:, 0], kind="stable")]
+    return (fi, vx, vy, np.ones(len(fi), np.float32)), info
 
 
 def accumulate(F, dep):
@@ -616,17 +626,18 @@ def write_tiles(pack_dir, g, rgb):
     return {"res": RES, "tileSize": TILE, "minX": g.x0, "minY": g.y0, "tilesX": tx_n, "tilesY": ty_n}, size
 
 
-def build_traffic(pack_dir, meta, features=None, log=print):
-    """write traffic/ and return the meta entry (None when the pack has no runs to ride)"""
+def build_traffic(pack_dir, meta, features=None, log=print, riders=False):
+    """write traffic/ and return the meta entry (None when the pack has no runs to ride). With `riders`, returns
+    (entry, field, paths) instead: the grids the riders read and their recorded paths (None, None without riders)."""
     t0 = time.time()
     if features is None:
         features = json.load(open(os.path.join(pack_dir, "features.json"), encoding="utf-8"))
     if "mask" not in meta or "bounds" not in meta:
         log("  traffic: no mask grid, none")
-        return None
+        return (None, None, None) if riders else None
     F = Field(pack_dir, meta, features, log=log)
     t1 = time.time()
-    dep, info = simulate(F)
+    dep, info = simulate(F, record=riders)
     if dep is None:
         log("  traffic: no runs, none")
         d = os.path.join(pack_dir, KIND)
@@ -634,18 +645,18 @@ def build_traffic(pack_dir, meta, features=None, log=print):
             for f in os.listdir(d):
                 os.remove(os.path.join(d, f))
             os.rmdir(d)
-        return None
+        return (None, None, None) if riders else None
     t2 = time.time()
     C, VX, VY = accumulate(F, dep)
     rgb, ref = encode(C, VX, VY)
     entry, size = write_tiles(pack_dir, F.g, rgb)
     ridden = (rgb[..., 2] > 0).mean()
     log(f"  traffic: {info['riders']} riders over {F.lines} runs ({F.kinds} km groomer / track / off-piste line), "
-        f"{info['steps']} steps, ends {dict((k, v) for k, v in info.items() if k not in ('riders', 'steps'))}; "
+        f"{info['steps']} steps, ends {dict((k, v) for k, v in info.items() if k not in ('riders', 'steps', 'paths'))}; "
         f"{'%d tree line samples' % len(F.tl[0]) if F.tl is not None else 'no tree lines'}; "
         f"density ref {ref:.2f}, {ridden * 100:.1f}% of cells ridden; {entry['tilesX']} x {entry['tilesY']} tiles, "
         f"{size / 1e6:.2f} MB; {t1 - t0:.1f} s field, {t2 - t1:.1f} s riders, {time.time() - t2:.1f} s write")
-    return entry
+    return (entry, F, info["paths"]) if riders else entry
 
 
 def read_traffic(pack_dir, meta):

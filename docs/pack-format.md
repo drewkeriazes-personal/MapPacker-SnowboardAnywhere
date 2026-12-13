@@ -95,12 +95,19 @@ Padding and everything else is 0. Packs built before DATA-002 lack it; add it wi
 `python pipeline/piste_dir.py packs/<slug>` (reads `features.json` and the mask tiles).
 ## Mogul tiles (optional, FEAT-059)
 
-Greyscale PNG on the mask grid: mogul field strength 0..255 = 0..1 from `pipeline/moguls.py` (read as metres
-of amplitude before FEAT-147; the client now sizes the bumps from the slope, see below). Each run's
-`mogulScore` is painted along its corridor (BUG-065: 2 m past the run's half width, fading in over 9 m with a
-smoothstep, where real bumps shrink; closed `area` runs are filled), times a slope window (none below 15 degrees,
-full 20 to 35, none above 40), and removed under canopy, on groomed corduroy, built-up ground and rock (the
-canopy and buildings ramp it down over 6 m rather than cutting it). Padding outside the data is 0.
+Greyscale PNG on the mask grid: mogul field strength 0..255 = 0..1 from `pipeline/mogul_turns.py` (read as
+metres of amplitude before FEAT-147; the client now sizes the bumps from the slope, see below). FEAT-687: the
+strength comes from the traffic map's own riders (stage 13), not from each run's `mogulScore` painted along its
+corridor. Turns are laid along each rider's path every 4 to 7 m, counted per 4 m cell, blurred like the traffic
+density and saturated like it (`1 - exp(-sqrt(c / c_ref))`, `c_ref` the 90th percentile of the ridden cells that
+could bump), so the open snow riders use between and beside the run lines bumps too. That is times a slope window
+(none below 15 degrees, full 20 to 35, none above 40), removed under canopy, on groomed corduroy, built-up ground
+and rock (the canopy and buildings ramp it down over 6 m rather than cutting it), and inside each run's ridden
+width times that run's term (`moguls.run_turn_term`: grooming reports times difficulty, so an ungroomed blue keeps
+half a black's; none on greens, cat tracks and roads, terrain parks, and blues at a resort with no grooming
+reports), which gives way to the open snow's over 9 m from 2 m past the width (BUG-065's fade). None in a lift's
+queue (30 m round its bottom station, fading over 15 m). Padding outside the data is 0. The format is unchanged;
+the synthetic pack keeps its hand-painted fields, which the game's golden traces ride.
 The client turns the strength into bumps cut by rider lines down the fall line (`game/src/terrain/Moguls.ts`,
 FEAT-147: 4 to 7 m apart along a line, about 0.55 m per unit strength at 16 degrees up to 1.38 m at 32 degrees
 and steeper, each bump +-30%, at most 1.8 m; the pattern changes every 80 m) in both the physics height and
