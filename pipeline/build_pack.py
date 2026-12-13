@@ -39,6 +39,7 @@ import tiers
 import tier_sources as ts
 from lift_towers import AERIAL, SPACING, spaced_towers
 import terminals as term
+import boundary
 from contract import SHARED
 from species import evt_luts
 
@@ -1020,6 +1021,9 @@ terminals, drawn_buildings = term.match(lifts, lift_lines, lift_classes, buildin
                                         term.roof_overrides(cfg.get("terminalRoofs"), lifts, log))
 log(f"  terminals {len(terminals)}: {sum(1 for t in terminals if 'footprint' in t)} on an OSM footprint, "
     f"the rest sized by lift class")
+# FEAT-313: the ski area's outline for the out of bounds rope (relocated areas moved with the rest above)
+ski_boundary = boundary.rings(ski, natural, to_local, lifts, runs)
+log(f"  boundary: {len(ski_boundary)} rings" if ski_boundary else "  boundary: no winter_sports outline holds the lifts or runs")
 log(f"  buildings {len(buildings)} roads {len(roads)} water {len(water)} peaks {len(peaks)} labels {len(labels)}")
 def line_cells(pts):
     """distinct 2 m grid cells along a polyline, as (rows, cols) index arrays, clipped to the grid"""
@@ -1064,7 +1068,7 @@ del gx, gy
 scored = sorted((r for r in runs if r["mogulScore"] > 0), key=lambda r: -r["mogulScore"])
 log(f"  mogul runs: {sum(1 for r in runs if r['mogulScore'] >= 0.3)} of {len(runs)} score 0.3 or more; top: "
     + ", ".join(f"{r['name'] or 'unnamed'} {r['mogulScore']:.2f}" for r in scored[:15]))
-write_features(out, {"lifts": lifts, "runs": runs, "buildings": drawn_buildings, "terminals": terminals, "roads": roads, "water": water, "peaks": peaks, "labels": labels})
+write_features(out, {"lifts": lifts, "runs": runs, "buildings": drawn_buildings, "terminals": terminals, **({"boundary": ski_boundary} if ski_boundary else {}), "roads": roads, "water": water, "peaks": peaks, "labels": labels})
 Z_MIN, Z_MAX = float(np.nanmin(dem)), float(np.nanmax(dem))
 del dem   # 540 MB; everything from here works on the 2 m grid
 
