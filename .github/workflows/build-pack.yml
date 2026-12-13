@@ -235,7 +235,8 @@ jobs:
   build:
     needs: probe
     # FEAT-344: Drew's PC only for a run the where step let through, and only a workflow_dispatch on main (lock 2
-    # at the top). Keep the job name `build`: the game's build progress reads it (game/tools/build_progress.mjs).
+    # at the top). Keep the job name `build`: both games' build progress reads it (the TS game's
+    # game/tools/build_progress.mjs, the Unity repo's dotnet/SnowboardAnywhere.BuildIt/BuildProgress.cs).
     if: >-
       needs.probe.outputs.runner == 'cloud' ||
       (needs.probe.outputs.runner == 'pc' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')

@@ -3,7 +3,8 @@ the SnowboardAnywhere checkout next to this one (pipeline/paths.py: SBA_GAME_REP
 
 Those tests, and test_contract.py's live checks (its `game` fixture), are marked `game` (FEAT-240): CI's
 format-check job runs them with `-m game` against a checkout of the game's main, and SBA_REQUIRE_GAME=1 turns a
-missing game file into a failure there instead of a skip."""
+missing game file into a failure there instead of a skip. FEAT-696: `unity_file` is the same for the Unity checkout
+(paths.unity_repo: SBA_UNITY_REPO), and its tests are marked `game` too."""
 import os
 import sys
 
@@ -19,19 +20,31 @@ def pytest_configure(config):
 
 def pytest_collection_modifyitems(config, items):
     for item in items:
-        if {"game_file", "game"} & set(getattr(item, "fixturenames", ())):
+        if {"game_file", "unity_file", "game"} & set(getattr(item, "fixturenames", ())):
             item.add_marker(pytest.mark.game)
 
 
-@pytest.fixture
-def game_file():
-    """game_file("game", "src", ...) -> the path in the game checkout; skips the test when the file is not there"""
+def checkout_file(root, name, env):
+    """a get(*parts) -> the path in the checkout at `root`, skipping the test (failing with SBA_REQUIRE_GAME=1) when
+    the file is not there"""
     def get(*parts):
-        p = os.path.join(paths.game_repo(), *parts)
+        p = os.path.join(root, *parts)
         if not os.path.isfile(p):
-            msg = f"no {'/'.join(parts)}: no SnowboardAnywhere checkout at {paths.game_repo()} (SBA_GAME_REPO)"
+            msg = f"no {'/'.join(parts)}: no {name} checkout at {root} ({env})"
             if os.environ.get("SBA_REQUIRE_GAME") == "1":
                 pytest.fail(msg)
             pytest.skip(msg)
         return p
     return get
+
+
+@pytest.fixture
+def game_file():
+    """game_file("game", "src", ...) -> the path in the game checkout; skips the test when the file is not there"""
+    return checkout_file(paths.game_repo(), paths.GAME_NAME, "SBA_GAME_REPO")
+
+
+@pytest.fixture
+def unity_file():
+    """unity_file("unity", "Assets", ...) -> the path in the Unity checkout; skips the test when the file is not there"""
+    return checkout_file(paths.unity_repo(), paths.UNITY_NAME, "SBA_UNITY_REPO")
