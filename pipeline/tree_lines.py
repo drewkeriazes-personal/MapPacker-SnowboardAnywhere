@@ -925,6 +925,9 @@ def build_tree_lines(pack_dir, meta, features=None, only=None, log=print):
         f"; path over chord {sl['sinuosity30']['median']} over 30 m, {sl['sinuosity90']['median']} over 90 m, drift "
         f"{sl['drift60']['median']} m over 60 m; within {FALL_DEG:g} degrees of the fall line by pitch {sl['fallLine']}; "
         f"longest straight in the trees by pitch (median) {chk['straightness']['straightInTrees']}; S-turns {pl.s_turns}")
+    if only is None:   # FEAT-690: the lines as the game reads them; a broken rule fails the build
+        import tree_line_rules
+        tree_line_rules.enforce(pack_dir, meta, lines, log)
     return {"file": FILE, "lines": len(lines), "km": chk["km"], "checks": chk}
 
 

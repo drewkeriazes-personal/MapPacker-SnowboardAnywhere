@@ -70,6 +70,11 @@ def runner_path(slug, resorts=None) -> str:
     return os.path.join(resort_dir(slug, resorts), "runner.json")
 
 
+def tree_line_rules_path(slug, resorts=None) -> str:
+    """resorts/<slug>/tree-line-rules.json, the resort's own tree line spots (FEAT-690, tree_line_rules.py)"""
+    return os.path.join(resort_dir(slug, resorts), "tree-line-rules.json")
+
+
 def main_checkout(repo=REPO) -> str:
     """the main checkout of this repo (a worktree's is the folder that holds the shared .git); `repo` outside git"""
     try:
