@@ -1,0 +1,38 @@
+{
+  "name": "Top of Flight Deck Double",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-flight-deck-double/<view> --add",
+  "latlon": [
+    41.2884055,
+    -81.5499328
+  ],
+  "maps": "https://www.google.com/maps/@41.2884055,-81.5499328,17z",
+  "game": {
+    "x": 802,
+    "y": 1569
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 274.7,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 801.9,
+      "y": 1569.4,
+      "h": 275.1,
+      "game": "http://localhost:5173/?pack=ohio-hills&x=801.9&y=1569.4&h=275.1&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-flight-deck-double/down"
+    },
+    {
+      "id": "across",
+      "heading": 184.7,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 801.9,
+      "y": 1569.4,
+      "h": 185.1,
+      "game": "http://localhost:5173/?pack=ohio-hills&x=801.9&y=1569.4&h=185.1&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-flight-deck-double/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

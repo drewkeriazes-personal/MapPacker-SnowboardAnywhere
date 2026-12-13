@@ -1,0 +1,38 @@
+{
+  "name": "Top of Fourstar Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-fourstar-express/<view> --add",
+  "latlon": [
+    41.2913156,
+    -81.5491225
+  ],
+  "maps": "https://www.google.com/maps/@41.2913156,-81.5491225,17z",
+  "game": {
+    "x": 872,
+    "y": 1892
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 235.6,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 871.8,
+      "y": 1892.1,
+      "h": 236.0,
+      "game": "http://localhost:5173/?pack=ohio-hills&x=871.8&y=1892.1&h=236.0&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-fourstar-express/down"
+    },
+    {
+      "id": "across",
+      "heading": 145.6,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 871.8,
+      "y": 1892.1,
+      "h": 146.0,
+      "game": "http://localhost:5173/?pack=ohio-hills&x=871.8&y=1892.1&h=146.0&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-fourstar-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
