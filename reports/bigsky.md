@@ -1,6 +1,6 @@
 # Pack report: Big Sky (`bigsky`)
 
-Build `20261213T184951Z-5d3580`, pipeline `8d71238`, format 1. Report 2026-12-13T18:50:15Z by `pipeline/pack_report.py`.
+Build `20261213T193053Z-a44277`, pipeline `6172cbb`, format 1. Report 2026-12-13T19:31:32Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
