@@ -1,0 +1,38 @@
+{
+  "name": "Top of Thunder Quad Chair",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-thunder-quad-chair/<view> --add",
+  "latlon": [
+    43.5948567,
+    -110.8604395
+  ],
+  "maps": "https://www.google.com/maps/@43.5948567,-110.8604395,17z",
+  "game": {
+    "x": -885,
+    "y": -64
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 99.0,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -885.0,
+      "y": -64.5,
+      "h": 98.9,
+      "game": "http://localhost:5173/?pack=jackson-hole-mountain&x=-885.0&y=-64.5&h=98.9&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-thunder-quad-chair/down"
+    },
+    {
+      "id": "across",
+      "heading": 189.0,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -885.0,
+      "y": -64.5,
+      "h": 188.9,
+      "game": "http://localhost:5173/?pack=jackson-hole-mountain&x=-885.0&y=-64.5&h=188.9&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-thunder-quad-chair/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
