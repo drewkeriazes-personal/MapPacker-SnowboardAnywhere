@@ -16,12 +16,14 @@ main (FEAT-272). Steps:
      one whose build stamp (meta.json `pipeline`) is missing, `+dirty` or not on origin/main (stamp_problem)
   2. refuse a pack pack_lint.py finds problems in (the publish-check job would reject its zip), dry run included,
      and a resort pack without the hand content of `resorts/<slug>/` (pack_content.missing, BUG-156: landmarks,
-     a placed start);
+     a placed start, FEAT-605: a hand-made menu);
      zip the pack, stored (PNG tiles do not compress), fixed timestamps so the same pack gives the same sha256;
      refuse a zip over 1.9 GiB (GitHub's limit per release asset is 2 GiB)
-  3. `gh release create <slug>/v<N> --draft` in this repo with the zip, meta.json and the report if there is one
-     (FEAT-271 tags; the old `<slug>-v<N>` ones still count); the version counts draft tags, so two publishes in
-     flight never pick the same number. Players and the catalog don't see a draft.
+  3. `gh release create <slug>/v<N> --draft` in this repo with the zip, meta.json, report.json and the report if
+     there is one (FEAT-271 tags; the old `<slug>-v<N>` ones still count); the version counts draft tags, so two
+     publishes in flight never pick the same number. Players and the catalog don't see a draft. FEAT-264: a
+     republished resort's notes and PR body get a "Changes since v<N>" table (big_change.py, against that release's
+     report.json); a big change fails the PR's publish-check until a maintainer adds `accept-change`.
   4. open a publish PR (open_publish_pr): in a throwaway worktree off a fresh origin/main, branch
      `publish/<slug>-v<N>` with catalog.json plus the new entry, RELEASES.md rewritten with this release in it
      (releases.py, FEAT-271), the pack's report as reports/<slug>.md and the
@@ -46,6 +48,7 @@ import argparse, glob, hashlib, json, os, shutil, subprocess, sys, tempfile, tim
 from typing import Callable
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import big_change  # noqa: E402
 from packwriter import FORMAT_VERSION, pipeline_commit  # noqa: E402
 from pack_lint import lint  # noqa: E402
 from releases import INDEX, list_releases, own_release, parse_tag, release_tag, write_index  # noqa: E402
@@ -295,7 +298,8 @@ REBUILD_LIST = ("New resort: after this merges, `python tools/ci/rebuild_choices
 
 
 def pr_body(entry: dict, *, why: str, release_url: str, started_by: str, run_url: str | None,
-            requested_by: str | None, new_resort: bool = False, refresh_run: str | None = None) -> str:
+            requested_by: str | None, new_resort: bool = False, refresh_run: str | None = None,
+            changes: str = "") -> str:
     """the publish PR's description; `Build:` and `Run:` are read back by resort.py and the merge workflow"""
     p = entry["pack"]
     lines = [f"Publishes **{entry['name']}** v{p['version']}: {entry['status']} ({why}).", "",
@@ -308,6 +312,7 @@ def pr_body(entry: dict, *, why: str, release_url: str, started_by: str, run_url
     lines += [f"Build: {p['build']}", f"Pipeline: {p['pipeline']}"]
     lines += [f"{CONTENT_LINE}{p['content']}"] if p.get("content") else []   # read back by pending_same_content
     lines += ["", REBUILD_LIST] if new_resort else []
+    lines += ["", changes.rstrip()] if changes else []     # FEAT-264
     lines += ["",
               "Approve with the `automerge` label, not the merge button: the merge workflow publishes the draft "
               "release before it merges, so the catalog never names a download that is not live."]  # FEAT-272
@@ -391,6 +396,22 @@ def lint_refusal(pack_dir: str) -> None:
             shown.append(f"  ... and {len(problems) - LINT_SHOWN} more (python pipeline/pack_lint.py {pack_dir})")
         raise SystemExit("\n".join([f"refusing to publish: pack_lint found {len(problems)} problem(s) in {pack_dir}",
                                     *shown]))
+
+
+def changes_since(old: dict, entry: dict, pack_dir: str, repo: str, accept: bool) -> str:
+    """FEAT-264: the "Changes since v<N>" table against the catalog's version, and a warning when it has a big
+    change that --accept-change did not accept"""
+    path = os.path.join(pack_dir, "report.json")
+    new = json.load(open(path, encoding="utf-8")) if os.path.isfile(path) else {}
+    if new.get("build") != entry["pack"]["build"]:
+        new = {}                # a report for another build says nothing about this one
+    prev = big_change.previous_report(entry["slug"], old["pack"]["version"], repo)
+    rows = big_change.compare(prev or {}, new, old, entry)
+    big = [r["label"] for r in rows if r["big"]]
+    if big and not accept:
+        print(f"warning: big change since v{old['pack']['version']} ({', '.join(big)}): the PR's publish-check fails "
+              f"until a maintainer adds the {big_change.ACCEPT} label (or publish with --accept-change)")
+    return big_change.table(rows, old["pack"]["version"], bool(prev and new))
 
 
 def build_synth(out_dir: str) -> str:
@@ -515,10 +536,14 @@ def main(argv=None) -> None:
             notes = (f"{meta['name']} pack v{version} ({a.status}, {a.tier} tier). Pack format {fmt}, build {meta.get('build')}, "
                      f"pipeline {pipeline}. {size / 1e6:.0f} MB, sha256 `{sha}`.\n\n"
                      f"Get it: `cd game && npm run get {slug}` in SnowboardAnywhere.")
+        changes = changes_since(old, entry, pack_dir, a.repo, a.accept_change) if not test and old else ""
+        notes += f"\n\n{changes}" if changes else ""
         login = publisher_login()        # before the upload, so a gh that is not signed in leaves no draft behind
         trusted = vouched(login, a.refresh_run, maintainers())
         labels = (["automerge"] if trusted else []) + (["accept-change"] if a.accept_change else [])
-        assets = [zip_path, os.path.join(pack_dir, "meta.json")] + ([report] if report else [])
+        rep_json = os.path.join(pack_dir, "report.json")     # FEAT-264: the next version compares with it
+        assets = ([zip_path, os.path.join(pack_dir, "meta.json")] + ([rep_json] if os.path.isfile(rep_json) else [])
+                  + ([report] if report else []))
         print(f"uploading draft release {tag} to {a.repo}")
         release_url = run(["gh", "release", "create", tag, *assets, "-R", a.repo, "--draft",
                            "--title", f"{meta['name']} v{version}", "--notes", notes])
@@ -526,7 +551,8 @@ def main(argv=None) -> None:
         # the recipe that built it goes in the PR beside the catalog: config, node lists, plan, manifest, report;
         # RELEASES.md lists this publish's draft as out (the merge workflow publishes it before it merges)
         body = pr_body(entry, why=why, release_url=release_url, started_by=login, run_url=a.run_url,
-                       requested_by=a.requested_by, new_resort=not test and old is None, refresh_run=a.refresh_run)
+                       requested_by=a.requested_by, new_resort=not test and old is None, refresh_run=a.refresh_run,
+                       changes=changes)
         try:
             releases = [r for r in list_releases(a.repo, run) if r.get("tag_name") != tag]
             releases.append(own_release(slug, version, f"{meta['name']} v{version}", size))

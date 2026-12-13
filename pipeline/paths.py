@@ -4,7 +4,7 @@
                                                       EPT node lists it names and <slug>-plan.md; resort.py
                                                       writes them, every stage reads them. Hand content (FEAT-243,
                                                       pack_content.py copies it into the pack): landmarks.json,
-                                                      start.json, attract/ (the menu, once the game's tools save here),
+                                                      start.json, attract/ (FEAT-605: the menu's ghost takes and shots),
                                                       compare/ (FEAT-426: the compare spots, <spot>/spot.json);
                                                       runner.json (FEAT-342) when the free runner can't build it
     manifests/<slug>.json                             download lists (gen_manifest.py)

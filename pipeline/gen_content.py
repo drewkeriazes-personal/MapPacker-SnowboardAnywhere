@@ -34,8 +34,8 @@ rendered from this build stays valid:
 
 Hand content wins: `pack_content.py` (FEAT-243, the next step of `build_resort.py`'s content stage, and of this
 script run by hand unless `--no-hand`, BUG-156) puts the resort's landmarks and a placed start from `resorts/<slug>/` over this start, and a hand-made menu over these shots;
-the game still prefers its own hand-made menu in `game/public/attract/<slug>/` (Vail, Breckenridge) until its tools
-save into `resorts/<slug>/attract/`.
+FEAT-605: Vail's takes live there now; the TS game still prefers its own frozen menu in `game/public/attract/<slug>/`
+(Vail, Breckenridge).
 """
 import argparse
 import json

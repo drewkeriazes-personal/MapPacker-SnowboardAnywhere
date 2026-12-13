@@ -31,7 +31,7 @@ pack/<slug>/
   stands/<tx>_<ty>.png      stand density per 4 m cell, one RGB image per 1 km tree cell (optional, FEAT-074)
   farTrees/<tx>_<ty>.bin    the crowns on the ridges round the resort, outside the bounds (optional, BUG-081, FEAT-257)
   rocks/<tx>_<ty>.bin       rock instances per 1 km cell
-  features.json             lifts, terminals, runs, buildings, roads, water, peaks, labels
+  features.json             lifts, terminals, runs, buildings, boundary, roads, water, peaks, labels
   report.json, report.md    the DATA-022 scorecard from pipeline/pack_report.py (optional, not read by the game)
   attract/                  the main menu's shots, still and ghost takes (optional, FEAT-175: generated)
 ```
@@ -489,8 +489,11 @@ the still `<shot id>.jpg` (1920 x 1080, shown only while `looks.<id>.pack` is th
 `game/public/attract/index.json` lists the resort uses that instead. An `index.json` without `generated` is hand-made
 content and `gen_content.py` leaves it alone. FEAT-243: `pipeline/pack_content.py` copies a resort's hand-made menu
 from `resorts/<slug>/attract/` (the same layout, only the files its `index.json` lists) over a generated one, marks the
-copied `index.json` `"hand": true` and sets `meta.attract` to `{"generated": false}`. Optional and ignored by an older
-game: no format bump.
+copied `index.json` `"hand": true` and sets `meta.attract` to `{"generated": false}`. FEAT-605: Vail's ghost takes
+and shot live there (52 takes and `shots.json`, about 8.4 MB of JSON, 2.5 MB zipped), copied from the TS game's
+`game/public/attract/vail/` without its TS still, so a Vail pack carries the menu the Unity game reads after its
+own `StreamingAssets/attract/` (`AttractEntry.find`); `publish_pack.py` refuses a pack that lacks a menu its resort
+folder has (`pack_content.missing`). Optional and ignored by an older game: no format bump.
 
 Stills per engine (FEAT-425, optional, no format bump): the shots, the ghost takes and `shotGhosts` are one set for
 every game, but each game renders its own still. The TS game's stay as above, `attract/<shot>.jpg` in the top-level
@@ -539,6 +542,7 @@ A hand start off every run in `features.json` (the test `pack_report.py` line 10
   "buildings": [{ "name", "points": [[x,y],...], "zBase", "zMax", "height", "heightDefault", "kind" }],  // zMax: highest ground under the footprint, absent in packs before BUG-024; heightDefault: true when OSM had no height or levels and the pipeline used its 5.5 / 9 m fallback (absent in older packs, where the client guesses from those values); terminal footprints are not here (FEAT-519), see `terminals`
   "terminals": [{ "osmId", "end", "station", "class", "roof", "centre": [x,y], "length", "width", "yaw", "zBase", "zMax",
                  "footprint" }],  // FEAT-519, optional (below)
+  "boundary":  [{ "name", "points": [[x,y],...] }],        // FEAT-313, optional (below)
   "roads":     [{ "name", "kind", "points": [[x,y,z],...], "width" }],
   "water":     [{ "name", "points": [[x,y],...], "z" }],
   "peaks":     [{ "name", "x", "y", "z" }],                 // OSM peaks, plus USGS GNIS summits OSM lacks (FEAT-235; z: the highest ground near it)
@@ -562,6 +566,15 @@ station word in it (a lodge such as Eagle's Nest), never matches. A footprint th
 goes to both ends. A chair or gondola end with no footprint gets its class's rectangle (the medians of matched
 footprints: gondola 27 x 11 m, detachable 20 x 8 m, fixed 7.5 x 6 m), centred a quarter of its length from the
 station toward the line, and no `footprint`. A surface lift's end has an entry only when it matched a footprint.
+
+`boundary` (FEAT-313, `pipeline/boundary.py`; absent when no outline is found, and in older packs, where the games
+derive an edge from the runs and lifts): the ski area's edge, for the out of bounds rope (the game's FEAT-305). Rings
+in local metres, open (the last point links back to the first), any winding. A ring inside an odd number of the
+others is a hole, out of bounds. Source: the OSM `landuse=winter_sports` closed ways (`osm/ski.json`) and
+multipolygon relations (`osm/natural.json`, outer members less inner ones) that hold a lift station or a point of a
+downhill run, after the private-area filter and the relocate moves (so a relocated area's outline moves with it).
+They are unioned: each piece ships its outer ring and its holes as entries, named after the largest outline in it.
+A members-only neighbour whose lifts the build dropped, or a Nordic centre, is left out. Not clipped to `bounds`.
 
 ## meta.json
 
@@ -654,13 +667,17 @@ draws the new ids as spruce, the conifer forest those packs showed before; weste
 Not a bump: the `coarse` height set (FEAT-229) is optional and a game before it ignores it. Nor the `canopy` grid
 (FEAT-331): optional, read as score 0 when absent, ignored by a game before FEAT-330. Nor the `traffic` map (FEAT-379):
 optional, the game falls back without it. Nor `terminals` (FEAT-519): optional, and both games ignore the key; the footprints it takes out of
-`buildings` were the second drawing of a terminal the game already draws as its own model.
+`buildings` were the second drawing of a terminal the game already draws as its own model. Nor `boundary` (FEAT-313):
+optional, and both games fall back to the outline of the runs and lifts without it.
 
 ## Contract
 
 FEAT-239. Every value the pipeline and the game must agree on, with where each side keeps it. The layout and
 encodings above are the rest of the contract; these are the numbers and shapes that are written down twice.
-Lines are as of 2026-11-11 (the game at `51efba2`); search for the name if they have moved.
+Lines are as of 2026-11-11 (the game at `51efba2`; the Unity column as of 2026-12-13, SnowboardAnywhere_Unity at
+`674d3743`); search for the name if they have moved. FEAT-696: `tests/test_unity_twins.py` pins the tree formulas
+written down in both the pipeline and the Unity game (`stands.py`, `widths.py`, `cover.py` against
+`unity/Assets/Game/Trees/Generation/` and `PackMeta.cs`), against the Unity game's `main` in `format-check`.
 
 FEAT-420: the shared numbers live once, in [`contract/pack-contract.json`](../contract/pack-contract.json) (its
 schema, with what each key means and its unit, is `contract/pack-contract.schema.json` beside it). The pipeline
@@ -687,13 +704,13 @@ then here.
 | Towers on a lift with no OSM pylons (BUG-102) | JSON `liftTowers`; `pipeline/lift_towers.py` `spaced_towers` (`towersSpaced` lifts) | `game/src/world/Lifts.ts` (its fallback for a lift with `towers: []`, and the gondola kind) | `unity/Assets/Game/Lifts/LiftRuntime.cs:57` `KindOf`, `:119` `Build`; `unity/Assets/Game/UI/Map/DropZones.cs:44` (`LiftTowerRule`) | `pipeline/contract.py`: the game's `contract.json` must equal the JSON |
 | Big lodge height (BUG-024) | JSON `bigLodge`; `pipeline/build_pack.py` buildings | `game/src/world/Buildings.ts` `BIG_LODGE` (packs without `zMax` only) | `unity/Assets/Game/Buildings/BuildingMesh.cs:131` (`BigLodgeRule`) | `pipeline/contract.py`: the game's `contract.json` must equal the JSON |
 | Tree shadow height (FEAT-168) | JSON `shadowH`; `pipeline/cover.py` `SHADOW_H` (the shade raster's weight) | `game/src/terrain/TerrainMaterial.ts` `TREE_SHADOW_H` | `PackContract.ShadowHeight`, no reader yet (the Unity terrain has no tree-shadow march) | `pipeline/contract.py`: the game's `contract.json` must equal the JSON |
-| `packs/index.json` `{"packs", "names"}` | `pipeline/packwriter.py:100` `index_packs` | `game/tools/get_pack.mjs:59` `writePackIndex` (rewrites it after an install); `game/src/resorts.ts:14` `PackIndex` | not mapped yet (SnowboardAnywhere_Unity#182) | `tests/test_publish_pack.py` round trip through `get_pack.mjs` (needs the game checkout and node) |
-| `meta.landmarks` (the `Landmark` shape) and `meta.start` `source` / `label` (FEAT-243) | `pipeline/pack_content.py` `read_landmarks`, `resolve_start` (from `resorts/<slug>/landmarks.json`, `start.json`) | `game/src/world/Landmarks.ts` `Landmark`, `game/src/pack/types.ts` `PackMeta.landmarks`, `start.label` (from SnowboardAnywhere's FEAT-243 PR) | not mapped yet (SnowboardAnywhere_Unity#182) | `tests/test_pack_content.py` (the writer's side only) |
-| `catalog.json` | `pipeline/publish_pack.py:141` `catalog_entry`, `:156` `update_catalog` | `game/tools/get_pack.mjs:19` `CATALOG_URL`, `:75` `getPack`; `game/src/ui/ResortPicker.ts:42` | not mapped yet (SnowboardAnywhere_Unity#182) | `tests/test_publish_pack.py` round trip; `pipeline/check_catalog.py` (FEAT-265, `catalog.yml`) every entry's keys, types and published release |
-| `meta.canopy` and `canopy.png` (FEAT-331): the key's fields, 8-bit greyscale value / 255 = score, row 0 = north, absent = 0 | `pipeline/canopy.py` `build_canopy` (`RES`, `FILE`), `grid` | the game's FEAT-330 canopy reader (SnowboardAnywhere#757) | not mapped yet (SnowboardAnywhere_Unity#182) | `tests/test_canopy.py` (the writer's side only) |
-| `meta.traffic` and `traffic/` (FEAT-379): the key's fields, RGB with R, G the direction `(v * 0.5 + 0.5) * 255` and B the density, 0 = none | `pipeline/traffic.py` `build_traffic` (`RES`, `TILE`), `encode` | the game's FEAT-380 traffic reader (SnowboardAnywhere#860, `MaskSet`) | not mapped yet (SnowboardAnywhere_Unity#182) | `tests/test_traffic.py` (the writer's side only) |
-| `terrain.coarse` (FEAT-229) | `pipeline/coarse_set.py`, `pipeline/build_pack.py` stage 1 | `game/src/pack/Pack.ts` `coarse`, `skipFine`; `game/src/terrain/Terrain.ts` `update` | not mapped yet (SnowboardAnywhere_Unity#182) | not checked across repos |
-| Terrarium heights | `pipeline/packwriter.py:17` `encode_terrarium` | `game/src/pack/HeightSet.ts:88` | not mapped yet (SnowboardAnywhere_Unity#182) | not checked across repos |
+| `packs/index.json` `{"packs", "names"}` | `pipeline/packwriter.py:100` `index_packs` | `game/tools/get_pack.mjs:59` `writePackIndex` (rewrites it after an install); `game/src/resorts.ts:14` `PackIndex` | not read: the Unity game lists the pack folders on disk (`unity/Assets/Game/Packs/PackInstall.cs:48` `Scan`, `PackLibrary.cs:65` `Find`); the index is there because a web page can't list a folder, so it goes when the TS game is frozen (T-04) | `tests/test_publish_pack.py` round trip through `get_pack.mjs` (needs the game checkout and node) |
+| `meta.landmarks` (the `Landmark` shape) and `meta.start` `source` / `label` (FEAT-243) | `pipeline/pack_content.py` `read_landmarks`, `resolve_start` (from `resorts/<slug>/landmarks.json`, `start.json`) | `game/src/world/Landmarks.ts` `Landmark`, `game/src/pack/types.ts` `PackMeta.landmarks`, `start.label` (from SnowboardAnywhere's FEAT-243 PR) | `unity/Assets/Game/Props/Landmarks.cs:65` `Landmarks.Parse`, `unity/Assets/Game/People/PeoplePlan.cs:58`; `start` `x`, `y`, `heading` at `unity/Packages/com.snowboardanywhere.pack/Runtime/PackMeta.cs:131`, `label` and `source` not read yet (FEAT-678, SnowboardAnywhere_Unity#431) | `tests/test_pack_content.py` (the writer's side only) |
+| `catalog.json` | `pipeline/publish_pack.py:141` `catalog_entry`, `:156` `update_catalog` | `game/tools/get_pack.mjs:19` `CATALOG_URL`, `:75` `getPack`; `game/src/ui/ResortPicker.ts:42` | `unity/Assets/Game/Packs/Catalog.cs:49` `Parse`, `:108` `Read`; `unity/Assets/Game/Packs/ResortRows.cs:43` `Rows` (the resort picker) | `tests/test_publish_pack.py` round trip; `pipeline/check_catalog.py` (FEAT-265, `catalog.yml`) every entry's keys, types and published release |
+| `meta.canopy` and `canopy.png` (FEAT-331): the key's fields, 8-bit greyscale value / 255 = score, row 0 = north, absent = 0 | `pipeline/canopy.py` `build_canopy` (`RES`, `FILE`), `grid` | the game's FEAT-330 canopy reader (SnowboardAnywhere#757) | `unity/Packages/com.snowboardanywhere.pack/Runtime/CanopyGrid.cs:27` `CanopyGrid`, `PackMeta.cs:144`, `PackReader.cs:71` `CanopyAt` | `tests/test_canopy.py` (the writer's side only) |
+| `meta.traffic` and `traffic/` (FEAT-379): the key's fields, RGB with R, G the direction `(v * 0.5 + 0.5) * 255` and B the density, 0 = none | `pipeline/traffic.py` `build_traffic` (`RES`, `TILE`), `encode` | the game's FEAT-380 traffic reader (SnowboardAnywhere#860, `MaskSet`) | `unity/Packages/com.snowboardanywhere.pack/Runtime/PackMeta.cs:142`, `PackReader.cs:36`, `MaskSet.cs` (RGB); `unity/Assets/Game/Terrain/TerrainTracks.cs:78` | `tests/test_traffic.py` (the writer's side); `pack-conformance` reads the synthetic pack's traffic bytes with the C# reader (`conformance/golden.py` `MASK_SETS`) |
+| `terrain.coarse` (FEAT-229) | `pipeline/coarse_set.py`, `pipeline/build_pack.py` stage 1 | `game/src/pack/Pack.ts` `coarse`, `skipFine`; `game/src/terrain/Terrain.ts` `update` | `unity/Packages/com.snowboardanywhere.pack/Runtime/PackMeta.cs:139`, `PackReader.cs:31`, `:92` `SkipFine`; `unity/Assets/Game/Terrain/ChunkMesh.cs:137` | `pack-conformance` reads its heights with the C# reader (`conformance/golden.py` `HEIGHT_SETS`) |
+| Terrarium heights | `pipeline/packwriter.py:17` `encode_terrarium` | `game/src/pack/HeightSet.ts:88` | `unity/Packages/com.snowboardanywhere.pack/Runtime/HeightSet.cs:36` `Decode` | `pack-conformance`: the C# reader's heights within 1/256 m of the pipeline's in every height set |
 
 `python pipeline/contract.py` prints the checked lines against each game's `main` (`--game-repo <dir>` for a TS
 checkout, `--checkout <name>=<dir>` for any consumer). Add a new value both sides hold to the JSON and its schema, a

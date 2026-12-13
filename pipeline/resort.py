@@ -364,7 +364,8 @@ def resolve(query, features, lifts_path, runs_path, pick_id=None, with_=(), alon
         "region": region,
         "osm_ski_area_way": osm_way(props[0]),
         "lonlat_bbox": [round(v, 7) for v in bb],
-        "openskidata": {"ids": chosen, "names": [p["name"] for p in props], "iso3166_2": iso,
+        "openskidata": {"ids": chosen, "sources": [build_source(p) for p in props],   # FEAT-694: build-pack checks osm_id
+                        "names": [p["name"] for p in props], "iso3166_2": iso,
                         "websites": [w for p in props for w in (p.get("websites") or [])],
                         "lifts": sum(lifts[i]["n"] for i in chosen), "runs": sum(runs[i]["n"] for i in chosen)},
     }

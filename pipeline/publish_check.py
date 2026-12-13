@@ -5,7 +5,10 @@
 For each entry in head that is new or whose pack differs from base: refuses a slug that is not `[a-z0-9][a-z0-9-]*`
 or a version that is not a positive integer (before any gh call or path), flags a `pack.url` that is not this repo's
 release url for it, downloads release `<slug>/v<version>`'s `<slug>.zip` (drafts included, with a write token),
-checks its size and sha256 against the entry, then lints it (pack_lint.py). Prints the problems per slug, exit 1 if there are any. CI runs this from main's copy of pipeline/."""
+checks its size and sha256 against the entry, then lints it (pack_lint.py). FEAT-264: a resort's new version is
+compared with the one base names (big_change.py, the table goes in the log and the job summary); a big change is a
+problem unless a maintainer added the `accept-change` label to PR `--pr` (read when the job runs, so a re-run after
+the label passes). Prints the problems per slug, exit 1 if there are any. CI runs this from main's copy of pipeline/."""
 import argparse
 import hashlib
 import json
@@ -17,8 +20,9 @@ import tempfile
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import big_change  # noqa: E402
 from pack_lint import lint_zip  # noqa: E402
-from publish_pack import all_entries, asset_url  # noqa: E402
+from publish_pack import all_entries, asset_url, find_resort, maintainers  # noqa: E402
 from releases import release_tag  # noqa: E402
 
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
@@ -68,9 +72,37 @@ def entry_problem(entry: dict) -> str | None:
     return None
 
 
-def check(base: dict, head: dict, repo: str, fetch=download) -> dict:
-    """{slug: problems} for every changed entry; `fetch(entry, repo, dest)` downloads the zip"""
+def summary(text: str) -> None:
+    """print, and add to the job summary in Actions"""
+    print(text)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write(text + "\n")
+
+
+def change_problems(old: dict, new: dict, zip_path: str, repo: str, accepted, previous) -> list:
+    """FEAT-264: the new version's report (in its zip) against the previous version's; [] when nothing big moved
+    or it is accepted"""
+    prev, version = previous(old["slug"], old["pack"]["version"], repo), old["pack"]["version"]
+    rep = big_change.zip_report(zip_path)
+    rows = big_change.compare(prev or {}, rep or {}, old, new)
+    big = [r["label"] for r in rows if r["big"]]
+    summary(f"#### {new['slug']}\n\n" + big_change.table(rows, version, bool(prev and rep)))
+    if not big:
+        return []
+    if accepted():
+        summary(f"Accepted with the `{big_change.ACCEPT}` label: {', '.join(big)}.")
+        return []
+    return [f"big change since v{version} ({', '.join(big)}): if it is intended, a maintainer adds the "
+            f"`{big_change.ACCEPT}` label, then re-runs this job"]
+
+
+def check(base: dict, head: dict, repo: str, fetch=download, accepted=lambda: False,
+          previous=big_change.previous_report) -> dict:
+    """{slug: problems} for every changed entry; `fetch(entry, repo, dest)` downloads the zip, `accepted()` says
+    whether the PR carries a trusted accept-change label, `previous(slug, version, repo)` reads an older report"""
     out = {}
+    resorts = {e.get("slug") for e in head.get("resorts", [])}
     for e in changed_entries(base, head):
         bad = entry_problem(e)
         if bad:                       # nothing below runs: the slug and version go into a gh call and a path
@@ -91,8 +123,17 @@ def check(base: dict, head: dict, repo: str, fetch=download) -> dict:
                 problems += lint_zip(path)
             except zipfile.BadZipFile:
                 problems.append("not a zip file")
+            old = find_resort(base, slug) if slug in resorts else None
+            if old and old.get("pack") and not problems:
+                problems += change_problems(old, e, path, repo, accepted, previous)
             out[slug] = problems
     return out
+
+
+def pr_accepted(pr: int, repo: str) -> bool:
+    """the PR's timeline says a maintainer (main's .github/maintainers.txt) added accept-change"""
+    from publish_merge import api_pages   # here: publish_merge imports this module
+    return big_change.accepted(api_pages(f"repos/{repo}/issues/{pr}/timeline"), maintainers())
 
 
 def main(argv=None) -> int:
@@ -100,12 +141,13 @@ def main(argv=None) -> int:
     ap.add_argument("--base", required=True)
     ap.add_argument("--head", required=True)
     ap.add_argument("--repo", required=True)
+    ap.add_argument("--pr", type=int, help="the publish PR, whose accept-change label is read (FEAT-264)")
     a = ap.parse_args(argv)
     with open(a.base, encoding="utf-8") as f:
         base = json.load(f)
     with open(a.head, encoding="utf-8") as f:
         head = json.load(f)
-    results = check(base, head, a.repo)
+    results = check(base, head, a.repo, accepted=lambda: bool(a.pr) and pr_accepted(a.pr, a.repo))
     if not results:
         print("no changed catalog entry to check")
     bad = False

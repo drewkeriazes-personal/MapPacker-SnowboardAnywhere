@@ -85,3 +85,26 @@ def test_check_refuses_a_bad_slug_or_version_before_any_download():
         e = {"slug": slug, "pack": {"version": version, "formatVersion": 1, "bytes": 3, "sha256": "0" * 64}}
         out = publish_check.check({"resorts": []}, {"resorts": [e]}, "o/r", fetch=never)
         assert len(out) == 1 and len(next(iter(out.values()))) == 1, (slug, version)
+
+
+def test_a_big_change_from_the_previous_version_fails_until_accepted(monkeypatch):
+    """FEAT-264: the new zip's report.json against the previous version's"""
+    import publish_check
+    import big_change
+    old, new = entry("demo", 3), entry("demo", 4)
+    report = lambda trees: {"build": "b", "failing": [], "lines": [], "numbers": {"treesPerKm2": trees}}  # noqa: E731
+    monkeypatch.setattr(publish_check, "lint_zip", lambda path: [])
+    monkeypatch.setattr(big_change, "zip_report", lambda path: report(17_000))
+    previous = lambda slug, version, repo: report(32_000) if (slug, version) == ("demo", 3) else None  # noqa: E731
+    base, head = {"resorts": [old]}, {"resorts": [new]}
+    fetch = good_zip_fetch()
+    monkeypatch.setattr(publish_check, "zip_problems", lambda e, p: [])
+    monkeypatch.setattr(publish_check, "asset_url", lambda slug, v, repo: new["pack"]["url"])
+    out = publish_check.check(base, head, "o/r", fetch=fetch, previous=previous)
+    assert len(out["demo"]) == 1 and "accept-change" in out["demo"][0] and "Trees" in out["demo"][0]
+    assert publish_check.check(base, head, "o/r", fetch=fetch, previous=previous, accepted=lambda: True)["demo"] == []
+    same = lambda slug, version, repo: report(17_500)   # noqa: E731
+    assert publish_check.check(base, head, "o/r", fetch=fetch, previous=same)["demo"] == []
+    first = publish_check.check({"resorts": []}, head, "o/r", fetch=fetch,
+                                previous=lambda *a: (_ for _ in ()).throw(AssertionError("no previous version")))
+    assert first["demo"] == []

@@ -8,7 +8,9 @@
 #                     against a checkout of it: the contract tests (the game's
 #                     game/src/pack/contract.json, FEAT-421), get_pack.mjs; the
 #                     contract check covers contract/consumers.json (FEAT-422)
-#                     and each game's readable formats and their synths (FEAT-423)
+#                     and each game's readable formats and their synths (FEAT-423);
+#                     the Unity twins of the tree formulas (test_unity_twins.py,
+#                     FEAT-696) against a checkout of the Unity game's main
 #   synth-pack        the synthetic pack (pipeline/synth_pack.py), cached on          pipeline/ changed
 #                     tools/ci/synth_key.sh
 #   render-budgets    the game's main, built once, draws the synthetic pack from      PRs, pipeline/ changed
@@ -21,6 +23,9 @@
 #                     `stills` ticked. Skipped (still green) when
 #                     tools/ci/local_render_budgets.mjs passed on Drew's GPU for the
 #                     same commit, merge base, tools, synthetic pack and game commit.
+#                     TS only (FEAT-696): the Unity game can't run on a hosted
+#                     runner without a paid seat, so this stays until the TS game
+#                     is frozen (T-04)
 #                     Not drawn either (FEAT-251, no stills asked for) when main and
 #                     the PR build the same pack (tools/ci/pack_content_key.py), or
 #                     when an earlier commit of the PR passed with the same two packs,
@@ -30,7 +35,9 @@
 #                     samples of the synthetic pack: heights within 1/256 m, mask
 #                     bytes, equal counts. Advisory: a mismatch is a warning
 #   publish-check     the changed catalog entry's draft zip: size, sha256,            PRs, catalog.json changed
-#                     pack_lint.py; scripts from main
+#                     pack_lint.py; scripts from main. FEAT-264: a big change from
+#                     the previous version fails it until a maintainer adds the
+#                     accept-change label and re-runs the job
 #   repo-rules        no em dashes in added Markdown, plain commit messages,          always (PRs)
 #                     docs-travel warning
 #   public-guards     no .env files, no packs, raw data or data files in git, files   always
@@ -77,6 +84,7 @@ env:
   BASE_REF: ${{ github.base_ref || 'main' }}
   # the game: public, so its main is checked out with no token
   GAME_REPO: ${{ github.repository_owner }}/SnowboardAnywhere
+  UNITY_REPO: ${{ github.repository_owner }}/SnowboardAnywhere_Unity
 
 jobs:
   changes:
@@ -113,6 +121,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write   # a draft release's assets need push access to be read
+      pull-requests: read   # FEAT-264: who added the accept-change label (the PR timeline)
     steps:
       - uses: actions/checkout@v6
         with:
@@ -133,7 +142,7 @@ jobs:
       - name: Draft zip against its catalog entry (main's scripts)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python main/pipeline/publish_check.py --base main/catalog.json --head pr/catalog.json --repo ${{ github.repository }}
+        run: python main/pipeline/publish_check.py --base main/catalog.json --head pr/catalog.json --repo ${{ github.repository }} --pr "$PR_NUMBER"
 
   pipeline-tests:
     needs: changes
@@ -166,6 +175,15 @@ jobs:
           sparse-checkout: |
             game/src
             game/tools
+      # FEAT-696: the C# twins test_unity_twins.py reads (public, so no token; only these folders, no LFS files)
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ env.UNITY_REPO }}
+          ref: main
+          path: unity-main
+          sparse-checkout: |
+            unity/Assets/Game/Trees/Generation
+            unity/Packages/com.snowboardanywhere.pack/Runtime
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
@@ -177,12 +195,14 @@ jobs:
       # read, either fails the job; an advisory game's problems are warning annotations and pass
       - name: Pack format contract (pipeline/contract.py, each game's main on GitHub)
         run: python pipeline/contract.py
-      - name: pytest -m game (the game's main, checked out)
+      - name: pytest -m game (each game's main, checked out)
         env:
           SBA_GAME_REPO: ${{ github.workspace }}/game-main
+          SBA_UNITY_REPO: ${{ github.workspace }}/unity-main
           SBA_REQUIRE_GAME: '1'
         run: |
           echo "::notice::checked against $GAME_REPO main at $(git -C game-main rev-parse HEAD)"
+          echo "::notice::and $UNITY_REPO main at $(git -C unity-main rev-parse HEAD)"
           python -m pytest pipeline/tests -v -m game
 
   # The synthetic pack (pipeline/synth_pack.py, about 2 min to build), cached on a hash of the pipeline's Python so it

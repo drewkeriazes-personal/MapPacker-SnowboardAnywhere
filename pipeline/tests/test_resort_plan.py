@@ -124,6 +124,7 @@ def test_resolve_with_merges_and_alone_excludes(ohio):
     assert st == "ok"
     assert r["name"] == "Boston Mills / Brandywine" and r["slug"] == "boston-mills"
     assert r["openskidata"]["ids"] == ["bm", "bw"] and r["osm_ski_area_way"] == 452323654
+    assert r["openskidata"]["sources"] == ["way/452323654", "way/391698033"]        # FEAT-694: build-pack's osm_id
     assert r["lonlat_bbox"] == [-81.5696, 41.2609, -81.5482, 41.2881]      # both polygons and their members
     assert r["region"] == "Ohio" and r["country"] == "US" and r["openskidata"]["iso3166_2"] == "US-OH"
     assert r["exclude"] == [{"name": "Peninsula Club", "openskidata_id": "club", "osm_ways": [3, 13]}]

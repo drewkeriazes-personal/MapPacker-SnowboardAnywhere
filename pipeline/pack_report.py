@@ -9,10 +9,10 @@ raw-data lines). The pack is **playable** when no MVP line (F and 1 to 14) is fa
 
 Reads only the pack, the resort config, the raw folder when given (file presence, no decoding), the catalog, the
 resort's published figures (`resorts/<slug>/<slug>-published.json`, published.py, FEAT-293: line 21), the compare
-spots (`resorts/<slug>/compare/`, FEAT-426: line 19), and, when there is a game checkout (../SnowboardAnywhere, or
---game-repo / SBA_GAME_REPO), a hand-made menu still in `game/public/attract/<slug>/` (line 17, which else reads the
-pack's `attract/`). The landmarks, the start and the picker (lines 10, 11, 18) are the pack's own (FEAT-243:
-pack_content.py). No line needs the game. About a minute on Vail. The numbers it measures, besides the checklist:
+spots (`resorts/<slug>/compare/`, FEAT-426: line 19), the hand-made menu (`resorts/<slug>/attract/`, FEAT-605: line
+17, else the one in `game/public/attract/<slug>/` when there is a game checkout, ../SnowboardAnywhere or --game-repo /
+SBA_GAME_REPO, else the pack's `attract/`). The landmarks, the start and the picker (lines 10, 11, 18) are the
+pack's own (FEAT-243: pack_content.py). No line needs the game. About a minute on Vail. The numbers it measures, besides the checklist:
 - surface: rock share (mask R at least half), canopy share, canopy left on run centre lines (trail cuts should
   be near 0), groomed share, the groomed mask along the groomed runs (BUG-115: line 14 fails under 50%);
 - trees: crowns + stems per km2 over the bounds and per 100 m elevation band, crowns and stems on lift lines,
@@ -402,6 +402,7 @@ class Report:
         self.numbers["areaKm2"] = round(self.area_km2, 1)
         self.runs = self.features.get("runs", [])
         self.lifts = self.features.get("lifts", [])
+        self.numbers["lifts"] = len(self.lifts)        # FEAT-264: compared with the previous version
 
         # heights
         fine = meta.get("terrain", {}).get("fine")
@@ -709,7 +710,7 @@ class Report:
         for k in ("buildings", "roads"):
             if not f.get(k):
                 notes.append(f"no {k}")
-        counts = ", ".join(f"{len(f.get(k, []))} {k}" for k in ("lifts", "terminals", "runs", "buildings", "roads", "water", "peaks", "labels"))
+        counts = ", ".join(f"{len(f.get(k, []))} {k}" for k in ("lifts", "terminals", "boundary", "runs", "buildings", "roads", "water", "peaks", "labels"))
         if spaced:
             counts += f" ({spaced} lifts with towers spaced by the pipeline, no OSM pylons)"
         self.line("9", "features.json", FAIL if probs else (WARN if notes else PASS), "; ".join(probs + notes + [counts]))
@@ -849,12 +850,16 @@ class Report:
         return (WARN if warns else PASS), (f"{names} off" if warns else f"{len(self.published_rows)} figures match") +             f" ({'; '.join(dict.fromkeys([r['source'] for r in self.published_rows if r['source']] + ([self.published_trails['source']] if self.published_trails else [])))}; table below)"
 
     def check_menu(self):
-        """line 17: the game's hand-made menu for the resort, else the pack's generated one (FEAT-175 step 4)"""
-        hand = self.has_game and os.path.isfile(os.path.join(self.game, "game", "public", "attract", self.slug, "shots.json"))
-        if hand:
-            return PASS, f"hand-made, game/public/attract/{self.slug}/"
+        """line 17: the resort's hand-made menu (resorts/<slug>/attract/, FEAT-605) as the pack carries it, else the
+        game's hand-made one, else the pack's generated one (FEAT-175 step 4)"""
         ip = os.path.join(self.pack, "attract", "index.json")
         idx = load_json(ip) if os.path.isfile(ip) else None
+        if os.path.isfile(os.path.join(paths.attract_dir(self.slug, self.resorts), "index.json")):
+            if (idx or {}).get("hand"):
+                return PASS, f"hand-made, resorts/{self.slug}/attract/: {len(idx.get('ghosts') or [])} ghost takes in the pack"
+            return FAIL, f"resorts/{self.slug}/attract/ is not in the pack (pipeline/pack_content.py)"
+        if self.has_game and os.path.isfile(os.path.join(self.game, "game", "public", "attract", self.slug, "shots.json")):
+            return PASS, f"hand-made, game/public/attract/{self.slug}/"
         if idx and idx.get("generated"):
             sp = os.path.join(self.pack, "attract", "shots.json")
             n = len(load_json(sp)) if os.path.isfile(sp) else 0
