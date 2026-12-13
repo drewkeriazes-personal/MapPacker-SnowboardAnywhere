@@ -1,6 +1,6 @@
 # Pack report: Snowbird (`snowbird`)
 
-Build `20261212T190552Z-64bf8e`, pipeline `783096c`, format 1. Report 2026-12-12T19:06:12Z by `pipeline/pack_report.py`.
+Build `20261213T194615Z-df459f`, pipeline `919a199`, format 1. Report 2026-12-13T19:46:29Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -24,7 +24,7 @@ Build `20261212T190552Z-64bf8e`, pipeline `783096c`, format 1. Report 2026-12-12
 | 7 | Trees and shrubs with species | ⚠️ | 0.02 M crowns + 0.00 M stems = 0.4 k per km2 (1% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.45 M crowns in 176 cells |
-| 9 | features.json | ✅ | 14 lifts, 264 runs, 233 buildings, 648 roads, 30 water, 669 peaks, 142 labels |
+| 9 | features.json | ✅ | 14 lifts, 22 terminals, 2 boundary, 264 runs, 225 buildings, 648 roads, 30 water, 669 peaks, 142 labels |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on Path To Paradise, top of Aerial Tram |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 125 runs of 300 m and 60 m drop or more |
@@ -79,11 +79,11 @@ Build `20261212T190552Z-64bf8e`, pipeline `783096c`, format 1. Report 2026-12-12
 |---|---:|---:|---:|---:|
 | 2300 | 1.11 | 69 | 1 | 63 |
 | 2400 | 1.81 | 497 | 2 | 276 |
-| 2500 | 2.55 | 768 | 63 | 325 |
-| 2600 | 4.0 | 1,968 | 811 | 695 |
-| 2700 | 5.93 | 3,333 | 715 | 683 |
-| 2800 | 7.57 | 4,210 | 680 | 646 |
-| 2900 | 8.51 | 4,422 | 531 | 582 |
+| 2500 | 2.55 | 768 | 62 | 325 |
+| 2600 | 4.0 | 1,968 | 807 | 694 |
+| 2700 | 5.93 | 3,333 | 711 | 682 |
+| 2800 | 7.57 | 4,210 | 676 | 645 |
+| 2900 | 8.51 | 4,422 | 528 | 581 |
 | 3000 | 8.16 | 1,982 | 58 | 250 |
 | 3100 | 6.36 | 567 | 4 | 90 |
 | 3200 | 3.88 | 111 | 0 | 29 |
@@ -109,16 +109,16 @@ Build `20261212T190552Z-64bf8e`, pipeline `783096c`, format 1. Report 2026-12-12
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 210 | 62.7 | 2026-12-12 |
-| mid heights | yes | 25 | 11.5 | 2026-12-12 |
-| far heights | yes | 16 | 2.2 | 2026-12-12 |
-| mask | yes | 56 | 9.0 | 2026-12-12 |
-| AO | yes | 56 | 4.5 | 2026-12-12 |
-| piste directions | yes | 56 | 0.0 | 2026-12-12 |
-| moguls | yes | 56 | 0.6 | 2026-12-12 |
-| cover | yes | 4 | 7.6 | 2026-12-12 |
-| trees (crowns) | yes | 51 | 0.4 | 2026-12-12 |
-| stands (stems) | yes | 37 | 1.7 | 2026-12-12 |
-| far tree ring | yes | 176 | 10.9 | 2026-12-12 |
-| shrubs | yes | 32 | 0.0 | 2026-12-12 |
-| rocks | yes | 64 | 3.3 | 2026-12-12 |
+| fine heights | yes | 210 | 62.7 | 2026-12-13 |
+| mid heights | yes | 25 | 11.5 | 2026-12-13 |
+| far heights | yes | 16 | 2.2 | 2026-12-13 |
+| mask | yes | 56 | 9.0 | 2026-12-13 |
+| AO | yes | 56 | 4.5 | 2026-12-13 |
+| piste directions | yes | 56 | 0.0 | 2026-12-13 |
+| moguls | yes | 56 | 0.8 | 2026-12-13 |
+| cover | yes | 4 | 7.6 | 2026-12-13 |
+| trees (crowns) | yes | 51 | 0.4 | 2026-12-13 |
+| stands (stems) | yes | 37 | 1.7 | 2026-12-13 |
+| far tree ring | yes | 176 | 10.9 | 2026-12-13 |
+| shrubs | yes | 32 | 0.0 | 2026-12-13 |
+| rocks | yes | 64 | 3.3 | 2026-12-13 |
