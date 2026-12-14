@@ -18,7 +18,8 @@ def ground(x, y):
     return 2000 + 0.5 * y - 15 * np.exp(-((x - GULLY) / 30) ** 2) * (600 - y) / 1200
 
 
-def make_pack(d, runs, ground=ground):
+def make_pack(d, runs, ground=ground, trunks_in=lambda x, y: True):
+    """`trunks_in(x, y)` keeps the lattice's trunks where it holds (none: no trees/*.bin, as a pack with no lidar)"""
     os.makedirs(os.path.join(d, "trees"), exist_ok=True)
     xs = np.arange(B["minX"], B["maxX"]) + 0.5
     ys = np.arange(B["maxY"], B["minY"], -1) - 0.5
@@ -27,14 +28,15 @@ def make_pack(d, runs, ground=ground):
     rng = np.random.default_rng(3)
     tx, ty = np.meshgrid(np.arange(-390, 390, 9.0), np.arange(-590, 590, 9.0))
     tx = tx.ravel() + rng.uniform(-3, 3, tx.size); ty = ty.ravel() + rng.uniform(-3, 3, ty.size)
-    keep = np.abs(tx + 100) > 14   # the run's own corridor is clear
+    keep = (np.abs(tx + 100) > 14) & trunks_in(tx, ty)   # the run's own corridor is clear
     tx, ty = tx[keep], ty[keep]
     n = len(tx)
     t = np.stack([tx, ty, ground(tx, ty), np.full(n, 18.0), np.full(n, 2.3), np.zeros(n)], 1).astype("<f4")
-    t.tofile(os.path.join(d, "trees", "0_0.bin"))
+    if n:
+        t.tofile(os.path.join(d, "trees", "0_0.bin"))
     meta = {"slug": "t", "bounds": B, "terrain": {"fine": fine},
             "instances": {"cellSize": 2000, "minX": B["minX"], "minY": B["minY"], "cellsX": 1, "cellsY": 1,
-                          "treeCount": n, "treeCells": ["0_0"]}}
+                          "treeCount": n, "treeCells": ["0_0"] if n else []}}
     with open(os.path.join(d, "meta.json"), "w") as f:
         json.dump(meta, f)
     with open(os.path.join(d, "features.json"), "w") as f:
@@ -180,6 +182,37 @@ def test_straightness_report(tmp_path):
     far = straight.copy(); far[:, 0] += 1000
     assert tree_lines.straightness([{"p": far.ravel().tolist()}, {"p": straight.ravel().tolist()}], tree_lines.Heights(d, meta),
                                    near=[[[100.0, 0.0], [100.0, 500.0]]])["lines"] == 1
+
+
+def test_no_detected_trunks_still_builds(tmp_path):
+    """BUG-249 (Whistler, Mont Tremblant: no lidar, no detected trunks): the lines are traced, the straightness in the
+    trees and the trunk rules are not measured, and the build does not crash"""
+    d, _ = make_pack(str(tmp_path / "p"), [run_down()], trunks_in=lambda x, y: np.zeros(len(x), bool))
+    logged = []
+    e = tree_lines.build_tree_lines(d, json.load(open(os.path.join(d, "meta.json"))), log=logged.append)
+    st = e["checks"]["straightness"]
+    assert e["lines"] > 0 and st["straightInTrees"] is None and st["sinuosity90"] is not None
+    assert any("not measured: no detected trunk in a corridor" in s for s in logged)
+
+
+def test_lines_all_shorter_than_90_m_still_build(tmp_path):
+    """BUG-249 (Aspen: 27 lines, the longest 72 m): trunks only in a 6 m band across the slope, so every line is cut to
+    the forest round it (OPEN_D either side) and none has a 90 m stretch to measure"""
+    d, _ = make_pack(str(tmp_path / "p"), [run_down()], trunks_in=lambda x, y: (y > 200) & (y < 206))
+    logged = []
+    e = tree_lines.build_tree_lines(d, json.load(open(os.path.join(d, "meta.json"))), log=logged.append)
+    st = e["checks"]["straightness"]
+    assert e["lines"] > 0 and st["sinuosity90"] is None and st["sinuosity30"] is not None
+    assert any("over 30 m, None over 90 m" in s for s in logged)
+
+
+def test_straightness_with_nothing_to_measure(tmp_path):
+    """a line under 3 points is left out: every measure None, none missing"""
+    d, _ = make_pack(str(tmp_path / "p"), [run_down()])
+    meta = json.load(open(os.path.join(d, "meta.json")))
+    st = tree_lines.straightness([{"p": [0, 0, 1, 1, 0, -3, 1, 1]}], tree_lines.Heights(d, meta))
+    assert st["lines"] == 0 and st["straightInTrees"] is None
+    assert st["sinuosity30"] is None and st["sinuosity90"] is None and st["drift60"] is None
 
 
 def middling(x, y):

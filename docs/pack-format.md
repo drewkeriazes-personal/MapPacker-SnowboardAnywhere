@@ -270,7 +270,10 @@ line on 25 to 35 degree ground (62 %), and each line's longest straight in the t
 median (43 m before), 41 m p90 (84 m).
 `checks.straightness` also has `straightInTrees` (each line's longest straight in the trees by pitch band, median) and
 `sTurnsPerKm` and `weaveOffFall` (the share of the weaves' length over 60 degrees off the fall line); the report is
-`pipeline/straightness.py`.
+`pipeline/straightness.py`. A measure with nothing to measure is `null`: `sinuosity90` or `drift60` when no line is that
+long (Aspen Snowmass, whose lines are cut short by its sparse trunks), a band nobody rode, and `straightInTrees` as a
+whole on a pack with no detected trunks (no lidar: Whistler Blackcomb, Mont Tremblant). On such a pack the two trunk
+rules are logged "not measured": the stands carry every tree there, and the rules see only detected trunks.
 Add them to a built pack without a rebuild: `python pipeline/tree_lines.py packs/<slug>` (`--only <run name>` for one run).
 
 ## Traffic map (optional, FEAT-379)

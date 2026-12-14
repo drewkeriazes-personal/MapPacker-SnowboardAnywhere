@@ -92,6 +92,18 @@ def test_the_gate_raises_on_a_broken_rule(tmp_path):
     tlr.enforce(d, meta, [line((10, 50), (10, -50))], logged.append)
 
 
+def test_no_detected_trunks_is_not_measured(tmp_path):
+    """BUG-249: a pack with no lidar has no detected trunks; the trunk rules say so instead of passing 0 of 0"""
+    d = tmp_path / "p"
+    d.mkdir()
+    meta = {"slug": "t", "instances": {"treeCells": []}}
+    res = tlr.check(str(d), meta, [line((0, 50), (0, -50))])
+    assert [ok for _, ok, _ in res] == [None, None] and all("not checked" in x for _, _, x in res)
+    logged = []
+    tlr.enforce(str(d), meta, [line((0, 50), (0, -50))], logged.append)
+    assert len(logged) == 2 and all("not measured" in s and "BROKEN" not in s for s in logged)
+
+
 def test_stage_12_runs_the_rules(monkeypatch, tmp_path):
     """build_tree_lines enforces them on the lines it writes, except on a partial plan (--only)"""
     seen = []
