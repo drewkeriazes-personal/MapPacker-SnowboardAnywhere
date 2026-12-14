@@ -272,3 +272,36 @@ lines (few simulated riders against `c_ref`, the 90th percentile), and double bl
 blues. Steep and Deep's own OSM line runs through trees at 10 degrees, so neither field has bumps on it. Lowering
 `mogul_turns.REF_PCT` lifts every field, not only these: 75 gives The Divide 0.13 and 431 ha, 60 gives 0.17 and
 453 ha. Left at 90 (what the FEAT-684 pack Drew rode used) until the game stills.
+
+## BUG-240: bowls drawn as area polygons
+
+FEAT-687 lays turns only along the traffic riders, and those riders follow run lines: `traffic.run_samples` skips
+OSM area runs. So a bowl drawn as a polygon got almost no turns. I rebuilt `moguls/` from the published packs
+themselves (traffic riders plus `build_moguls`, the ground taken from the pack's mask and fine heights). That matches
+the published tiles to a mean absolute 0.0004 to 0.0015. On Breckenridge v8 it split Imperial Bowl's 0.03 into a
+saturated turn count of 0.06, a kept term of 0.96 and ground of 0.80: the count was missing. `traffic/` inside the
+polygon reads 0.03, in v6 and in v8 alike.
+
+The fix seeds each area run that has a term over 0. It gets the 99th percentile of the riders' own count over the cells
+that could bump and keep some (Breckenridge 2.8 `c_ref`, Big Sky 2.0, Snowbird 2.2, Vail 2.9), blurred over
+`TURN_KERNEL`, under the area's own term. The larger of that and the riders' field is kept, so no cell falls. Every
+cell more than 48 m from an area is byte for byte as before on all five packs (Breckenridge, Big Sky, Snowbird, Vail,
+Mount Bohemia; Bohemia has no area run with a term).
+
+| Breckenridge area run (term) | v6, Nov 25 (`mogulScore` painted) | v8 (FEAT-687) | BUG-240 |
+|---|---|---|---|
+| Imperial Bowl (1.0) | 0.80 | 0.03 | 0.63 |
+| George's Thumb (1.0) | 0.96 | 0.03 | 0.76 |
+| Horseshoe Bowl (1.0) | 0.68 | 0.34 | 0.62 |
+| Whale's Tail (1.0) | 0.68 | 0.00 | 0.69 |
+| The Dunes (1.0) | 0.54 | 0.02 | 0.55 |
+| Beyond Bowl (1.0) | 0.53 | 0.13 | 0.51 |
+| Pat's Wonderland (1.0) | 0.57 | 0.05 | 0.39 |
+| Peak 7 Bowl (1.0) | 0.39 | 0.05 | 0.47 |
+| Contest Bowl / Cucumber Bowl (1.0) | 0.56 / 0.47 | 0.20 / 0.17 | 0.58 / 0.57 |
+| Ore Bucket (0.9) / Needles Eye (1.0) | 0.09 / 0.01 | 0.00 / 0.00 | 0.08 / 0.01 |
+
+Ore Bucket, Needles Eye, Xanadu and Art's Bowl stay low, as they were in v6: they are mostly under trees, on
+corduroy or too steep or flat (ground 0.01 to 0.16). Breckenridge fields go from 194 ha to 320 ha, Big Sky from 254 ha
+to 316 ha (Liberty Bowl 0.03 to 0.43) and Snowbird from 276 ha to 427 ha (its area runs from about 0.00 to 0.18 to 0.42).
+Vail goes from 410 ha to 414 ha (Kangaroo Cornice 0.00 to 0.34).

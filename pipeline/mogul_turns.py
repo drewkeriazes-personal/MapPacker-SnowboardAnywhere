@@ -49,7 +49,7 @@ LIFT_MAZE = 30.0              # m round a lift's bottom station kept smooth (the
 LIFT_MAZE_FADE = 15.0
 FIELD = 0.05                  # strength over which a cell is in a mogul field (the log line)
 # an area run's seeded turn count: this percentile of the riders' count over the cells that could bump and keep some.
-# An ungroomed bowl is worked like the resort's busiest bump lines (Breckenridge 3.8 c_ref, Vail 3.4: about 0.86)
+# An ungroomed bowl is worked like the resort's busiest bump lines (Breckenridge 2.8 c_ref, Big Sky 2.0: 0.81 and 0.76)
 AREA_PCT = 99.0
 
 

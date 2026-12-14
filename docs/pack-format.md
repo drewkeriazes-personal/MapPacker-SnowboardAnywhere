@@ -106,7 +106,10 @@ and rock (the canopy and buildings ramp it down over 6 m rather than cutting it)
 width times that run's term (`moguls.run_turn_term`: grooming reports times difficulty, so an ungroomed blue keeps
 half a black's; none on greens, cat tracks and roads, terrain parks, and blues at a resort with no grooming
 reports), which gives way to the open snow's over 9 m from 2 m past the width (BUG-065's fade). None in a lift's
-queue (30 m round its bottom station, fading over 15 m). Padding outside the data is 0. The format is unchanged;
+queue (30 m round its bottom station, fading over 15 m). BUG-240: the riders follow run lines, so a run drawn as an
+OSM area polygon (a bowl) with a term over 0 is seeded too. Its cells get the 99th percentile of the riders' turn
+count (over the cells that could bump and keep some), blurred like the riders' count, under the area's own term in
+place of the open snow's. The larger of that and the riders' field is kept. Padding outside the data is 0. The format is unchanged;
 the synthetic pack keeps its hand-painted fields, which the game's golden traces ride.
 The client turns the strength into bumps cut by rider lines down the fall line (`game/src/terrain/Moguls.ts`,
 FEAT-147: 4 to 7 m apart along a line, about 0.55 m per unit strength at 16 degrees up to 1.38 m at 32 degrees
