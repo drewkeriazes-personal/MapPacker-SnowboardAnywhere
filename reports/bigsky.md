@@ -1,6 +1,6 @@
 # Pack report: Big Sky (`bigsky`)
 
-Build `20261213T193053Z-a44277`, pipeline `6172cbb`, format 1. Report 2026-12-13T19:31:32Z by `pipeline/pack_report.py`.
+Build `20261214T141201Z-c8671f`, pipeline `e98ca46`, format 1. Report 2026-12-14T14:12:24Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -112,16 +112,16 @@ Build `20261213T193053Z-a44277`, pipeline `6172cbb`, format 1. Report 2026-12-13
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 462 | 125.9 | 2026-12-13 |
-| mid heights | yes | 25 | 11.6 | 2026-12-13 |
-| far heights | yes | 16 | 2.5 | 2026-12-13 |
-| mask | yes | 121 | 18.7 | 2026-12-13 |
-| AO | yes | 121 | 8.8 | 2026-12-13 |
-| piste directions | yes | 121 | 0.1 | 2026-12-13 |
-| moguls | yes | 121 | 0.9 | 2026-12-13 |
-| cover | yes | 4 | 19.8 | 2026-12-13 |
-| trees (crowns) | yes | 121 | 11.0 | 2026-12-13 |
-| stands (stems) | yes | 121 | 16.6 | 2026-12-13 |
-| far tree ring | yes | 212 | 15.9 | 2026-12-13 |
-| shrubs | yes | 121 | 1.8 | 2026-12-13 |
-| rocks | yes | 121 | 2.0 | 2026-12-13 |
+| fine heights | yes | 462 | 125.9 | 2026-12-14 |
+| mid heights | yes | 25 | 11.6 | 2026-12-14 |
+| far heights | yes | 16 | 2.5 | 2026-12-14 |
+| mask | yes | 121 | 18.7 | 2026-12-14 |
+| AO | yes | 121 | 8.8 | 2026-12-14 |
+| piste directions | yes | 121 | 0.1 | 2026-12-14 |
+| moguls | yes | 121 | 1.0 | 2026-12-14 |
+| cover | yes | 4 | 19.8 | 2026-12-14 |
+| trees (crowns) | yes | 121 | 11.0 | 2026-12-14 |
+| stands (stems) | yes | 121 | 16.6 | 2026-12-14 |
+| far tree ring | yes | 212 | 15.9 | 2026-12-14 |
+| shrubs | yes | 121 | 1.8 | 2026-12-14 |
+| rocks | yes | 121 | 2.0 | 2026-12-14 |
