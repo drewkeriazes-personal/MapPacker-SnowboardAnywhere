@@ -1,6 +1,6 @@
 # Pack report: Copper Mountain (`copper-mountain`)
 
-Build `20261213T193119Z-5d9506`, pipeline `6172cbb`, format 1. Report 2026-12-13T19:31:44Z by `pipeline/pack_report.py`.
+Build `20261214T140954Z-b1f637`, pipeline `e98ca46`, format 1. Report 2026-12-14T14:10:12Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -108,16 +108,16 @@ Build `20261213T193119Z-5d9506`, pipeline `6172cbb`, format 1. Report 2026-12-13
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 224 | 56.7 | 2026-12-13 |
-| mid heights | yes | 25 | 11.6 | 2026-12-13 |
-| far heights | yes | 16 | 2.8 | 2026-12-13 |
-| mask | yes | 56 | 3.7 | 2026-12-13 |
-| AO | yes | 56 | 3.9 | 2026-12-13 |
-| piste directions | yes | 56 | 0.0 | 2026-12-13 |
-| moguls | yes | 56 | 0.5 | 2026-12-13 |
-| cover | yes | 4 | 13.0 | 2026-12-13 |
-| trees (crowns) | yes | 56 | 4.4 | 2026-12-13 |
-| stands (stems) | yes | 55 | 7.0 | 2026-12-13 |
-| far tree ring | yes | 258 | 15.9 | 2026-12-13 |
-| shrubs | yes | 56 | 0.5 | 2026-12-13 |
-| rocks | yes | 55 | 0.3 | 2026-12-13 |
+| fine heights | yes | 224 | 56.7 | 2026-12-14 |
+| mid heights | yes | 25 | 11.6 | 2026-12-14 |
+| far heights | yes | 16 | 2.8 | 2026-12-14 |
+| mask | yes | 56 | 3.7 | 2026-12-14 |
+| AO | yes | 56 | 3.9 | 2026-12-14 |
+| piste directions | yes | 56 | 0.0 | 2026-12-14 |
+| moguls | yes | 56 | 0.5 | 2026-12-14 |
+| cover | yes | 4 | 13.0 | 2026-12-14 |
+| trees (crowns) | yes | 56 | 4.4 | 2026-12-14 |
+| stands (stems) | yes | 55 | 7.0 | 2026-12-14 |
+| far tree ring | yes | 258 | 15.9 | 2026-12-14 |
+| shrubs | yes | 56 | 0.5 | 2026-12-14 |
+| rocks | yes | 55 | 0.3 | 2026-12-14 |
