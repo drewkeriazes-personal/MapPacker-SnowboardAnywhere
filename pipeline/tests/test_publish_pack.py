@@ -521,11 +521,12 @@ def test_a_refresh_build_names_its_refresh_run_and_asks_for_automerge():
 import big_change  # noqa: E402
 
 
-def fake_report(build="b2", trees=32_000, rock=0.011, failing=(), lifts=33):
+def fake_report(build="b2", trees=32_000, rock=0.011, failing=(), lifts=33, moguls=None):
     lines = [{"id": "4", "item": "Raw: LANDFIRE"}, {"id": "7", "item": "Trees and shrubs with species"}]
     return {"build": build, "failing": list(failing), "lines": lines,
             "numbers": {"zMin": 2409, "zMax": 3603, "voidShare": 0.0, "rockShare": rock, "canopyShare": 0.66,
-                        "treesPerKm2": trees, "runs": 354, "lifts": lifts}}
+                        "treesPerKm2": trees, "runs": 354, "lifts": lifts,
+                        "mogulScoreByDifficulty": moguls or {"advanced": 0.45, "expert": 0.88, "intermediate": 0.05}}}
 
 
 def with_bytes(n):
@@ -551,6 +552,17 @@ def test_a_measure_an_old_report_lacks_is_skipped_and_no_old_report_flags_no_lin
     assert "Lifts" not in labels and "Runs" in labels
     rows = big_change.compare({}, fake_report(failing=["4"]), with_bytes(100e6), with_bytes(101e6))
     assert [r["label"] for r in rows] == ["Pack MB"] and not rows[0]["big"]
+
+
+def test_each_difficulty_shared_by_both_versions_gets_a_mogul_score_row_past_its_floor():
+    old = fake_report(build="b1", moguls={"advanced": 0.45, "expert": 0.88, "intermediate": 0.05, "freeride": 0.4})
+    new = fake_report(moguls={"advanced": 0.25, "expert": 0.88, "intermediate": 0.06, "extreme": 0.3})
+    rows = {r["label"]: r for r in big_change.compare(old, new, ENTRY, ENTRY)}
+    assert rows["Mogul score, advanced"]["big"], "0.45 -> 0.25 is a mogul stage gone wrong"
+    assert not rows["Mogul score, intermediate"]["big"], "0.05 -> 0.06 is +20% but under the 0.05 floor"
+    assert not rows["Mogul score, expert"]["big"]
+    assert "Mogul score, freeride" not in rows and "Mogul score, extreme" not in rows
+    assert "| Mogul score, intermediate | 0.05 | 0.06 | +20% |" in big_change.table(list(rows.values()), 12)
 
 
 def test_a_share_from_zero_is_big_only_past_the_floor():
