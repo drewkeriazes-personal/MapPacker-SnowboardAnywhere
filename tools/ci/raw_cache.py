@@ -26,9 +26,9 @@ manifest that didn't change, and fetch_index.prune fetches again only the items 
 restore downloads each part to a file and checks its size and sha256, retrying by pipeline/retry.json's `gh` rule
 (FEAT-715: one failed part threw the whole cache away), then streams it into tarfile (filter "data": no absolute
 paths, no `..`, no links out of the folder) and deletes it, so the disk holds one part. A part that still fails, or
-any other error, empties the folder, so the fetch starts fresh. The tries go to $SBA_RETRY_LOG (tool `raw_cache`). save writes
-and uploads one part at a time (the disk holds one part, not a second copy of the folder), then cache.json, then
-deletes the parts the previous cache.json named: a save that dies halfway leaves the previous set whole (its own
+any other error, empties the folder, so the fetch starts fresh. The tries go to $SBA_RETRY_LOG (tool `raw_cache`).
+save writes and uploads one part at a time (the disk holds one part, not a second copy of the folder), then
+cache.json, then deletes the parts the previous cache.json named: a save that dies halfway leaves the previous set whole (its own
 parts stay as orphans until a later save of the same key overwrites them).
 Neither ever fails the build: a miss or any error is a warning, and the fetch downloads what is missing.
 FRESH_DATA=true (Build pack's `fresh_data`) skips the restore, so everything is downloaded again and saved.
