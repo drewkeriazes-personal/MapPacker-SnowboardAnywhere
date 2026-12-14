@@ -92,7 +92,8 @@ foreach ($it in $items) {
     $url = $it.url
     if ($alts.Count -gt 0 -and $demoted.Count -gt 0) {   # retry.mirror_order: demoted hosts last, each group in order
         $all = @($it.url) + $alts
-        $all = @($all | Where-Object { $demoted -notcontains ([Uri]$_).Host }) + @($all | Where-Object { $demoted -contains ([Uri]$_).Host })
+        $last = @($all | Where-Object { $demoted -contains ([Uri]$_).Host })   # two passes: 5.1's Sort-Object isn't stable
+        $all = @($all | Where-Object { $last -notcontains $_ }) + $last
         $url = $all[0]; $alts = @($all | Select-Object -Skip 1)
     }
     $work.Add([pscustomobject]@{ url = $url; path = $it.path; dest = $dest; method = $it.method; body = $it.body; tries = 0; alts = $alts; untried = $alts.Count; mirrored = ($alts.Count -gt 0); due = [datetime]::MinValue; host0 = ([Uri]$it.url).Host })

@@ -8,8 +8,8 @@ record reads this attempt's jobs and the failed job's log (`gh api`, GH_TOKEN wi
 into a reason code (classify, below: transient or real), appends one row to `build-failures.jsonl` on the `metrics`
 branch, rewrites that branch's README.md and `host-tuning.json` (the probe's timeouts, raised for a host that keeps
 timing out; FEAT-350: `"demote": true` on a mirror host that keeps failing, which the fetch, the OpenStreetMap change
-check and the probe then try after the other mirrors), and writes the verdict and the tables to the run summary. A transient failure on attempt 1 or 2 starts
-build-pack-retry.yml (a workflow_dispatch: the one event the workflow token may start), which waits until this run
+check and the probe then try after the other mirrors), and writes the verdict and the tables to the run summary. A
+transient failure on attempt 1 or 2 starts build-pack-retry.yml (a workflow_dispatch: the one event the workflow token may start), which waits until this run
 has finished, 5 minutes after attempt 1 and 15 after attempt 2 (a Refresh packs build, FEAT-703: a random 0 to that
 again more, so the re-runs of one refresh do not all reach the data hosts together), and re-runs the failed jobs (`gh run rerun --failed`;
 their dependents, this job among them, run again too). A real failure stops with its reason as an error annotation,
