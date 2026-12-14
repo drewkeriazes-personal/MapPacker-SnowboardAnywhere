@@ -1,5 +1,5 @@
 {
-  "_doc": "FEAT-314: inline retry rules, shared by tools/ci/probe_hosts.py (pipeline/retry.py), pipeline/fetch.ps1 and the gh calls of tools/ci/build_failures.py. Retry only a call that got no answer (connect failure, timeout), HTTP 408, 429 or 5xx, or a 2xx with a bad body (Overpass busy). Never a 4xx, unless one_off_4xx lists it for that host. Wait waits_s[k] (the last one again past the end), at least Retry-After up to max_retry_after_s, plus or minus jitter. Every number is a cap: no layer retries without a bound.",
+  "_doc": "FEAT-314: inline retry rules, shared by tools/ci/probe_hosts.py (pipeline/retry.py), pipeline/fetch.ps1, and the gh calls of tools/ci/build_failures.py and tools/ci/raw_cache.py restore. Retry only a call that got no answer (connect failure, timeout), HTTP 408, 429 or 5xx, or a 2xx with a bad body (Overpass busy). Never a 4xx, unless one_off_4xx lists it for that host. Wait waits_s[k] (the last one again past the end), at least Retry-After up to max_retry_after_s, plus or minus jitter. Every number is a cap: no layer retries without a bound.",
   "transient_status": [408, 429],
   "one_off_4xx": {
     "elevation.nationalmap.gov": [400],
