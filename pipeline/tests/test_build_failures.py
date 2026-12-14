@@ -268,15 +268,29 @@ def test_job_log_waits_for_a_log_that_lags_the_job(capsys):
     """the outcome job starts seconds after the job it reads; the log can come later"""
     answers = iter([Answer(1, err="HTTP 404: Not Found"), Answer(0, ""), Answer(0, "##[error]the log")])
     waits = []
-    assert bf.job_log("o/r", 7, sleep=waits.append, api=lambda: next(answers)) == "##[error]the log"
+    assert bf.job_log("o/r", 7, sleep=waits.append, api=lambda escapes: next(answers)) == "##[error]the log"
     assert waits == [0, 10, 20] and "::warning::" not in capsys.readouterr().out
 
 
 def test_job_log_gives_up_with_the_error_as_a_warning(capsys):
     waits = []
-    assert bf.job_log("o/r", 7, sleep=waits.append, api=lambda: Answer(1, err="HTTP 403: Resource not accessible")) == ""
+    assert bf.job_log("o/r", 7, sleep=waits.append, api=lambda escapes: Answer(1, err="HTTP 403: Resource not accessible")) == ""
     assert waits == [0, *bf.LOG_WAITS]
     assert "::warning::the log of job 7 could not be read: HTTP 403: Resource not accessible" in capsys.readouterr().out
+
+
+def test_a_log_with_terminal_escapes_is_read_with_the_flag_and_classified_as_its_real_cause():
+    """newer gh refuses a log with escapes unless asked (run 49302914935): every failure read as log-unreadable"""
+    calls = []
+    log = "\x1b[36;1mTraceback (most recent call last):\x1b[0m\nKeyError: 'straightInTrees'\n##[error]Process completed with exit code 1."
+
+    def api(escapes):
+        calls.append(escapes)
+        return Answer(0, out=log) if escapes else Answer(1, err="the response contains terminal escape sequences; "
+                                                                 "pass --allow-escape-sequences to output it anyway")
+    text = bf.job_log("o/r", 7, sleep=lambda s: None, api=api)
+    assert calls == [False, True] and "\x1b" not in text
+    assert bf.classify("build", text)["reason"] == "code-error"
 
 
 def test_a_failure_whose_log_cannot_be_read_is_retried_not_stopped(monkeypatch, tmp_path):
