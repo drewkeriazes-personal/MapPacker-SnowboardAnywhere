@@ -2,7 +2,7 @@
 
 Written by `tools/ci/build_failures.py record` on every Build pack attempt; the rows are in `build-failures.jsonl`.
 
-255 attempts logged, 155 failed, 13 passed on a last good copy. Recovered inline: 282 calls; job re-runs: 76; real failures: 45. Retried runs: 41, of them passed in the end: 2 (4%).
+256 attempts logged, 156 failed, 13 passed on a last good copy. Recovered inline: 282 calls; job re-runs: 77; real failures: 45. Retried runs: 41, of them passed in the end: 2 (4%).
 
 **Inline retries by host** (a host that needs more and more of them is getting worse)
 
@@ -22,19 +22,19 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 
 | host | items |
 |---|---|
-| overpass-api.de | 81 |
+| overpass-api.de | 86 |
 
 **By host**
 
 | host | failures |
 |---|---|
-| (none) | 155 |
+| (none) | 156 |
 
 **By reason**
 
 | reason | failures |
 |---|---|
-| log-unreadable (transient) | 110 |
+| log-unreadable (transient) | 111 |
 | unknown (real) | 28 |
 | cancelled (real) | 17 |
 
@@ -43,7 +43,7 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 | job / step | failures |
 |---|---|
 | probe / data hosts | 60 |
-| build / build | 40 |
+| build / build | 41 |
 | build / fetch | 33 |
 | queue / wait for the builds started before this one | 17 |
 | build / pc setup | 2 |
