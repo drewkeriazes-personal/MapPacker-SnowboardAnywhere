@@ -14,12 +14,17 @@ each run line, and fills the open snow riders use between and beside the lines:
      ridden cells that could bump. Times the caller's ground (the slope window and the open snow), and inside each
      run's ridden width that run's term (moguls.run_turn_term), fading to all of it over FIELD_FADE past the width.
      None on cat tracks and in a lift's queue (LIFT_MAZE m round its bottom station).
+  4. Area runs (BUG-240). The riders follow run lines (traffic.run_samples skips OSM area polygons), so a bowl drawn
+     as an area gets almost none of their turns. Each area run with a term over 0 is seeded with the AREA_PCT
+     percentile of the riders' count, blurred like it, and the larger of that field and the riders' is kept. Its own
+     term holds over the polygon in place of the open snow's, and the lines' terms still hold inside their widths.
 Pure: the riders are seeded (traffic.SEED) and so are the turns (SEED).
 """
 import math
 import time
 
 import numpy as np
+from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.signal import lfilter
 
@@ -43,6 +48,9 @@ COULD_BUMP = 0.5              # ground (slope window times open snow) over which
 LIFT_MAZE = 30.0              # m round a lift's bottom station kept smooth (the queue), fading over LIFT_MAZE_FADE
 LIFT_MAZE_FADE = 15.0
 FIELD = 0.05                  # strength over which a cell is in a mogul field (the log line)
+# an area run's seeded turn count: this percentile of the riders' count over the cells that could bump and keep some.
+# An ungroomed bowl is worked like the resort's busiest bump lines (Breckenridge 2.8 c_ref, Big Sky 2.0: 0.81 and 0.76)
+AREA_PCT = 99.0
 
 
 def lay_turns(F, paths, seed=SEED):
@@ -89,17 +97,33 @@ def turn_count(g, ax, ay):
     return ndimage.gaussian_filter(c, TURN_KERNEL / T.RES)
 
 
-def run_term_grid(F, terms):
+def run_term_grid(F, terms, open_term=1.0):
     """per traffic cell, the share of the turn field kept: the nearest run's term inside its ridden width (none on a
-    cat track), fading to all of it over FIELD_FADE past FIELD_SPILL beyond the width"""
+    cat track), fading to the open snow's (`open_term`, a number or a grid) over FIELD_FADE past FIELD_SPILL beyond
+    the width"""
     g, S = F.g, F.S
+    open_term = np.broadcast_to(np.asarray(open_term, np.float64), (g.H, g.W)).ravel()
     if S is None:
-        return np.ones((g.H, g.W), np.float32)
+        return open_term.reshape(g.H, g.W).astype(np.float32)
     k = F.near
     t = np.where(S["kind"][k] == 1, 0.0, np.asarray(terms, np.float64)[S["run"][k]])
     edge = S["hw"][k] + FIELD_SPILL
     w = smoothstep(edge, edge + FIELD_FADE, F.near_d)
-    return (t + (1 - t) * w).reshape(g.H, g.W).astype(np.float32)
+    return (t + (open_term - t) * w).reshape(g.H, g.W).astype(np.float32)
+
+
+def area_term_grid(F, terms):
+    """per traffic cell, the largest term of the area runs over it (OSM polygons: a bowl), 0 off them and under an area
+    with a term of 0. Areas of another piste type or with no ring (under 4 points) are left out"""
+    g = F.g
+    out = np.zeros((g.H, g.W), np.float32)
+    for r, t in zip(F.runs, terms):
+        if not r.get("area") or r.get("pisteType") or len(r["points"]) < 4:
+            continue
+        img = Image.new("L", (g.W, g.H), 0)
+        ImageDraw.Draw(img).polygon([((p[0] - g.x0) / T.RES, (g.yT - p[1]) / T.RES) for p in r["points"]], fill=1)
+        np.maximum(out, np.asarray(img, np.float32) * t, out=out)
+    return out
 
 
 def lift_maze_grid(g, lifts):
@@ -135,13 +159,22 @@ def build_moguls(F, paths, ground, terms, lifts, res, log=print):
         return np.zeros(ground.shape, np.float32)
     ax, ay = lay_turns(F, paths)
     t1 = time.time()
-    keep = run_term_grid(F, terms) * lift_maze_grid(F.g, lifts)
+    maze = lift_maze_grid(F.g, lifts)
+    keep = to_mask_grid(run_term_grid(F, terms) * maze, F.g, ground.shape, res)
     count = to_mask_grid(turn_count(F.g, ax, ay), F.g, ground.shape, res)
-    keep = to_mask_grid(keep, F.g, ground.shape, res)
     could = (ground > COULD_BUMP) & (count > T.RIDDEN_C)
-    ref = float(np.percentile(count[could], REF_PCT)) if could.any() else 1.0
-    mog = 1 - np.exp(-np.sqrt(np.maximum(count, 0) / max(ref, 1e-6)))
-    mog = np.clip(mog * ground * keep, 0, 1).astype(np.float32)
+    ref = max(float(np.percentile(count[could], REF_PCT)) if could.any() else 1.0, 1e-6)
+    saturate = lambda c: 1 - np.exp(-np.sqrt(np.maximum(c, 0) / ref))
+    mog = saturate(count) * ground * keep
+    area = area_term_grid(F, terms)
+    seeded = could & (keep > 0)
+    if area.any() and seeded.any():
+        seed = float(np.percentile(count[seeded], AREA_PCT))
+        inside = to_mask_grid(ndimage.gaussian_filter((area > 0).astype(np.float32), TURN_KERNEL / T.RES), F.g, ground.shape, res)
+        area_keep = to_mask_grid(run_term_grid(F, terms, np.where(area > 0, area, 1.0)) * maze, F.g, ground.shape, res)
+        mog = np.maximum(mog, saturate(seed * inside) * ground * area_keep)
+        log(f"  moguls: {int((area > 0).sum() * T.RES * T.RES / 1e4)} ha of area runs seeded at {seed / ref:.2f} turn ref")
+    mog = np.clip(mog, 0, 1).astype(np.float32)
     f = mog > FIELD
     log(f"  moguls: {len(ax)} turns from {len(np.unique(paths[:, 0]))} riders, turn ref {ref:.2f}; fields "
         f"{f.sum() * res * res / 1e4:.1f} ha, mean {mog[f].mean() if f.any() else 0:.2f}; "
