@@ -1,6 +1,6 @@
 # Pack report: Vail (`vail`)
 
-Build `20261213T194516Z-38781d`, pipeline `c4e39f6`, format 1. Report 2026-12-13T19:45:53Z by `pipeline/pack_report.py`.
+Build `20261214T141220Z-7ca1f4`, pipeline `e98ca46`, format 1. Report 2026-12-14T14:12:56Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -153,16 +153,16 @@ Build `20261213T194516Z-38781d`, pipeline `c4e39f6`, format 1. Report 2026-12-13
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 529 | 143.3 | 2026-12-13 |
-| mid heights | yes | 25 | 12.0 | 2026-12-13 |
-| far heights | yes | 16 | 2.8 | 2026-12-13 |
-| mask | yes | 144 | 11.8 | 2026-12-13 |
-| AO | yes | 144 | 9.3 | 2026-12-13 |
-| piste directions | yes | 144 | 0.5 | 2026-12-13 |
-| moguls | yes | 144 | 1.1 | 2026-12-13 |
-| cover | yes | 4 | 22.8 | 2026-12-13 |
-| trees (crowns) | yes | 144 | 12.5 | 2026-12-13 |
-| stands (stems) | yes | 144 | 22.0 | 2026-12-13 |
-| far tree ring | yes | 363 | 31.4 | 2026-12-13 |
-| shrubs | yes | 144 | 1.1 | 2026-12-13 |
-| rocks | yes | 140 | 0.7 | 2026-12-13 |
+| fine heights | yes | 529 | 143.3 | 2026-12-14 |
+| mid heights | yes | 25 | 12.0 | 2026-12-14 |
+| far heights | yes | 16 | 2.8 | 2026-12-14 |
+| mask | yes | 144 | 11.8 | 2026-12-14 |
+| AO | yes | 144 | 9.3 | 2026-12-14 |
+| piste directions | yes | 144 | 0.5 | 2026-12-14 |
+| moguls | yes | 144 | 1.1 | 2026-12-14 |
+| cover | yes | 4 | 22.8 | 2026-12-14 |
+| trees (crowns) | yes | 144 | 12.5 | 2026-12-14 |
+| stands (stems) | yes | 144 | 22.0 | 2026-12-14 |
+| far tree ring | yes | 363 | 31.4 | 2026-12-14 |
+| shrubs | yes | 144 | 1.1 | 2026-12-14 |
+| rocks | yes | 140 | 0.7 | 2026-12-14 |
