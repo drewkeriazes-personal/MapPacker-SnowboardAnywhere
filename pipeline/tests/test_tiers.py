@@ -261,3 +261,10 @@ def test_report_shows_the_tier_and_judges_by_it(tmp_path):
     assert j["tier"] == "bronze" and j["sources"]["surface"]["source"] == "WorldCover 10 m"
     md = rep.to_markdown()
     assert "**Tier: bronze**" in md and "| surface | WorldCover 10 m | bronze |" in md
+    assert "\nCanopy height: ETH\n" in md           # FEAT-706: the report names the canopy source
+    meta["attribution"] = meta["attribution"][:-1]
+    json.dump(meta, open(pack / "meta.json", "w", encoding="utf-8"))
+    rep = pr.Report(str(pack), cfg, repo=str(tmp_path))
+    rep.measure()
+    rep.check()
+    assert "\nCanopy height: none\n" in rep.to_markdown()
