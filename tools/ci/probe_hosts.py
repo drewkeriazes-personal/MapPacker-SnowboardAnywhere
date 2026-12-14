@@ -95,13 +95,15 @@ def json_with(*keys: str) -> Callable:
 def any_json(code: int, body: bytes):
     """LFPS: any JSON reply, an error about the job id included, means the service is up; HTML means it is down
     (maintenance, fetch_landfire.mjs getJson). An unknown job id is HTTP 500 with {"message": "JobId not found.",
-    "success": false}, so the code alone says nothing: the reply is JSON from the API, or it is not."""
+    "success": false}, so the code alone says nothing: the reply is JSON from the API, or it is not. A pass on a
+    non-2xx code says "reachable" so the row does not read as a failure."""
     d = _json(body)
-    if isinstance(d, dict) and ("success" in d or "message" in d):
-        return True, f"HTTP {code}, LFPS JSON"
-    if d is None or code >= 500:
+    lfps = isinstance(d, dict) and ("success" in d or "message" in d)
+    if not lfps and (d is None or code >= 500):
         return False, f"HTTP {code}, not LFPS JSON: {snippet(body)}"
-    return True, f"HTTP {code}, JSON"
+    if 200 <= code < 300:
+        return True, f"HTTP {code}, LFPS JSON" if lfps else f"HTTP {code}, JSON"
+    return True, f"reachable (HTTP {code} for the dummy job id, as expected)" if lfps else f"reachable (HTTP {code} with JSON)"
 
 
 def tiff(code: int, body: bytes):

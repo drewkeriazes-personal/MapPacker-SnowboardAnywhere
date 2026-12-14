@@ -811,6 +811,8 @@ def report_present(r):
 
 def report_run(r, ctx):
     cmd = [sys.executable, os.path.join(HERE, "pack_report.py"), r.out, "--raw", r.raw, "--config", r.cfg_path]
+    for src in r.sources():     # FEAT-714: what a relocate source's fetch fell back on is in this pack too
+        cmd += ["--fallbacks", src.raw]
     code = ctx.run(cmd + (["--gate"] if ctx.gate else []))
     if code and ctx.gate:
         raise Failed("the pack report has MVP lines that do not pass (report.md in the pack): the pack is preview")  # DATA-022

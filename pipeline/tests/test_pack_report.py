@@ -9,6 +9,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from packwriter import FORMAT_VERSION, write_features, write_height_set, write_instances, write_mask_set, write_meta  # noqa: E402
+import fetch_index  # noqa: E402
 import pack_report as pr  # noqa: E402
 from publish_pack import report_status  # noqa: E402
 
@@ -154,6 +155,31 @@ def test_main_writes_json_and_markdown(tmp_path):
     assert j["slug"] == "demo" and j["playable"] is False and j["build"]
     md = open(pack / "report.md", encoding="utf-8").read()
     assert md.startswith("# Pack report: Demo Mountain") and "| 8b |" in md
+
+
+def test_the_report_names_what_was_built_on_a_cached_copy(tmp_path):
+    pack, raw, src = make_pack(tmp_path / "packs"), tmp_path / "raw" / "demo", tmp_path / "raw" / "src"
+    raw.mkdir(parents=True), src.mkdir()
+    with pytest.raises(SystemExit):
+        pr.main([str(pack), "--raw", str(raw), "--gate"])
+    assert json.load(open(pack / "report.json", encoding="utf-8"))["fallbacks"] == []    # no file: none
+    assert "Built on cached copies" not in open(pack / "report.md", encoding="utf-8").read()
+    fell = [{"path": "osm/natural.json", "host": "overpass-api.de", "fetched": "2026-11-22",
+             "why": "the OpenStreetMap change check failed"}]
+    fetch_index.write_fallbacks(str(raw), fell)
+    fetch_index.write_fallbacks(str(src), [{"path": "dem1m/a.tif", "host": "h", "fetched": "2026-10-01",
+                                            "why": "the fetch failed"}])
+    with pytest.raises(SystemExit):        # FEAT-714: --raw's, then each --fallbacks folder's, a folder read once
+        pr.main([str(pack), "--raw", str(raw), "--fallbacks", str(src), "--fallbacks", str(raw), "--gate"])
+    j = json.load(open(pack / "report.json", encoding="utf-8"))
+    assert [e["path"] for e in j["fallbacks"]] == ["osm/natural.json", "dem1m/a.tif"] and j["fallbacks"][0] == fell[0]
+    md = open(pack / "report.md", encoding="utf-8").read()
+    assert md.index("| 8b |") < md.index(fetch_index.BUILT_ON_CACHE) < md.index("## Numbers")
+    assert "- `osm/natural.json` from 2026-11-22, the OpenStreetMap change check failed\n" in md
+    open(raw / fetch_index.FALLBACKS, "w").write("{not json")       # unreadable: no section, no crash
+    with pytest.raises(SystemExit):
+        pr.main([str(pack), "--raw", str(raw), "--gate"])
+    assert json.load(open(pack / "report.json", encoding="utf-8"))["fallbacks"] == []
 
 
 def test_steepest_pitch():

@@ -106,7 +106,7 @@ def classify(step: str, log: str, conclusion: str = "failure") -> dict:
     if starts:                 # the failed step's own output
         lines = lines[starts[-1]:]
     unreachable = next((l for l in reversed(lines) if l.startswith("unreachable: ")), "")
-    if unreachable:            # probe_hosts.py: only its FAIL rows (an ok row can say "HTTP 500, LFPS JSON")
+    if unreachable:            # probe_hosts.py: only its FAIL rows (an ok row can say "reachable (HTTP 500 ...)")
         lines = [l for l in lines if "FAIL" in l]
     else:
         lines = lines[-TAIL:]

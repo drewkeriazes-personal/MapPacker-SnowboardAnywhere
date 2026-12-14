@@ -479,6 +479,19 @@ def test_a_pack_with_a_sourced_move_checks_and_fingerprints_the_source(resort):
     assert "build_pack.py" in f.calls                         # the source's config is an input of the pack
 
 
+def test_the_report_reads_what_each_relocate_sources_fetch_fell_back_on(resort):
+    cmds = []
+    ctx = B.Context(runner=lambda cmd, cwd=None, env=None: cmds.append(cmd) or 0)
+    B.report_run(resort, ctx)
+    assert "--fallbacks" not in cmds[-1] and cmds[-1][cmds[-1].index("--raw") + 1] == resort.raw
+    src = other(resort, "src", source_only=True)
+    mash = other(resort, "mash", raw_from="demo", relocate=[{"name": "Hill", "source": "src", "from": [0, 0, 1, 1],
+                                                             "to": [5, 5]}])
+    B.report_run(mash, ctx)                   # FEAT-714: --raw is demo's (raw_from), --fallbacks the source's
+    assert cmds[-1][cmds[-1].index("--raw") + 1] == resort.raw
+    assert cmds[-1][cmds[-1].index("--fallbacks") + 1] == src.raw
+
+
 def test_build_inputs_without_sources_are_the_formula_from_before(resort):
     go(resort, Fake(resort))
     r = resort

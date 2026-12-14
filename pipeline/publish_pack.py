@@ -315,9 +315,7 @@ def pr_body(entry: dict, *, why: str, release_url: str, started_by: str, run_url
     lines += ["", REBUILD_LIST] if new_resort else []
     lines += ["", changes.rstrip()] if changes else []     # FEAT-264
     if fallbacks:      # FEAT-704: built on the last good copy of what the fetch could not get this time
-        lines += ["", "Fell back to the last good copy (the fetch could not get these this time):", ""]
-        lines += [f"- `{e['path']}`, fetched {e.get('fetched') or 'unknown date'} ({e.get('why') or 'fetch failed'})"
-                  for e in fallbacks]
+        lines += ["", fetch_index.BUILT_ON_CACHE, "", *fetch_index.fallback_lines(fallbacks)]
     lines += ["",
               "Approve with the `automerge` label, not the merge button: the merge workflow publishes the draft "
               "release before it merges, so the catalog never names a download that is not live."]  # FEAT-272
@@ -559,7 +557,7 @@ def main(argv=None) -> None:
         # RELEASES.md lists this publish's draft as out (the merge workflow publishes it before it merges)
         body = pr_body(entry, why=why, release_url=release_url, started_by=login, run_url=a.run_url,
                        requested_by=a.requested_by, new_resort=not test and old is None, refresh_run=a.refresh_run,
-                       changes=changes, fallbacks=[e for d in a.fallbacks for e in fetch_index.read_fallbacks(d)])
+                       changes=changes, fallbacks=fetch_index.fallbacks_of(a.fallbacks))
         try:
             releases = [r for r in list_releases(a.repo, run) if r.get("tag_name") != tag]
             releases.append(own_release(slug, version, f"{meta['name']} v{version}", size))
