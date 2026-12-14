@@ -1,6 +1,6 @@
 # Pack report: Snowbird (`snowbird`)
 
-Build `20261213T194615Z-df459f`, pipeline `919a199`, format 1. Report 2026-12-13T19:46:29Z by `pipeline/pack_report.py`.
+Build `20261214T142407Z-4aff94`, pipeline `0bc3fbe`, format 1. Report 2026-12-14T14:24:21Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -109,16 +109,16 @@ Build `20261213T194615Z-df459f`, pipeline `919a199`, format 1. Report 2026-12-13
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 210 | 62.7 | 2026-12-13 |
-| mid heights | yes | 25 | 11.5 | 2026-12-13 |
-| far heights | yes | 16 | 2.2 | 2026-12-13 |
-| mask | yes | 56 | 9.0 | 2026-12-13 |
-| AO | yes | 56 | 4.5 | 2026-12-13 |
-| piste directions | yes | 56 | 0.0 | 2026-12-13 |
-| moguls | yes | 56 | 0.8 | 2026-12-13 |
-| cover | yes | 4 | 7.6 | 2026-12-13 |
-| trees (crowns) | yes | 51 | 0.4 | 2026-12-13 |
-| stands (stems) | yes | 37 | 1.7 | 2026-12-13 |
-| far tree ring | yes | 176 | 10.9 | 2026-12-13 |
-| shrubs | yes | 32 | 0.0 | 2026-12-13 |
-| rocks | yes | 64 | 3.3 | 2026-12-13 |
+| fine heights | yes | 210 | 62.7 | 2026-12-14 |
+| mid heights | yes | 25 | 11.5 | 2026-12-14 |
+| far heights | yes | 16 | 2.2 | 2026-12-14 |
+| mask | yes | 56 | 9.0 | 2026-12-14 |
+| AO | yes | 56 | 4.5 | 2026-12-14 |
+| piste directions | yes | 56 | 0.0 | 2026-12-14 |
+| moguls | yes | 56 | 1.1 | 2026-12-14 |
+| cover | yes | 4 | 7.6 | 2026-12-14 |
+| trees (crowns) | yes | 51 | 0.4 | 2026-12-14 |
+| stands (stems) | yes | 37 | 1.7 | 2026-12-14 |
+| far tree ring | yes | 176 | 10.9 | 2026-12-14 |
+| shrubs | yes | 32 | 0.0 | 2026-12-14 |
+| rocks | yes | 64 | 3.3 | 2026-12-14 |
