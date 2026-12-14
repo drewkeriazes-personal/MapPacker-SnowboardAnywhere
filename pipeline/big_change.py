@@ -18,6 +18,7 @@ from releases import release_tag
 
 THRESHOLD = 0.15          # relative move of a count, a range or a share
 SHARE_FLOOR = 0.005       # a share must also move half a point: rock 0.6% -> 0.7% is rounding, not a change
+MOGUL_FLOOR = 0.05        # a mean mogul score (0 to 1) must also move 0.05: Vail's intermediate 0.05 -> 0.06 is +20%
 ACCEPT = "accept-change"
 
 # (label, report.json numbers key, is a share); zRange is worked out here
@@ -55,6 +56,11 @@ def compare(old_report: dict, new_report: dict, old_entry: dict, new_entry: dict
         a, b = old_n.get(key), new_n.get(key)
         if a is not None and b is not None:
             rows.append({"label": label, "before": a, "after": b, "share": share, "big": is_big(a, b, share)})
+    old_m, new_m = old_n.get("mogulScoreByDifficulty") or {}, new_n.get("mogulScoreByDifficulty") or {}
+    for d in sorted(old_m.keys() & new_m.keys()):     # a difficulty one side lacks is a run change, counted in Runs
+        a, b = old_m[d], new_m[d]
+        rows.append({"label": f"Mogul score, {d}", "before": a, "after": b, "share": False,
+                     "big": abs(b - a) >= MOGUL_FLOOR and is_big(a, b, False)})
     a, b = (old_entry.get("pack") or {}).get("bytes"), (new_entry.get("pack") or {}).get("bytes")
     if a and b:
         rows.append({"label": "Pack MB", "before": round(a / 1e6), "after": round(b / 1e6), "share": False,

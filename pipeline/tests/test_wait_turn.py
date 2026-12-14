@@ -115,3 +115,86 @@ def test_a_cloud_run_does_not_wait_for_runs_building_on_the_pc(monkeypatch):
     assert wait_turn.main(["--poll", "5"], list_runs=lambda: next(views), sleep=slept.append, clock=lambda: 0,
                           on_pc=on_pc) == 0
     assert slept == [5] and asked.count(10) == 1, "a run found on the PC is not asked about again"
+
+
+# ------------------------------------------------------------------------------- the data-host lane (FEAT-703)
+
+def jobs(probe="in_progress", build=None, fetch=None):
+    js = [{"name": "queue", "status": "completed"}, {"name": "probe", "status": probe}]
+    if build:
+        js.append({"name": "build", "status": build, "steps": [{"name": "restore", "status": "completed"},
+                                                                {"name": "fetch", "status": fetch or "queued"}]})
+    return js
+
+
+def test_a_run_is_past_the_hosts_only_after_its_fetch_or_when_it_is_gone():
+    assert not wait_turn.past_hosts(jobs())                                   # probing
+    assert not wait_turn.past_hosts(jobs("completed", "in_progress"))         # before the fetch
+    assert not wait_turn.past_hosts(jobs("completed", "in_progress", "in_progress"))
+    assert wait_turn.past_hosts(jobs("completed", "in_progress", "completed"))
+    assert wait_turn.past_hosts(jobs("completed", "completed"))               # failed or skipped build
+    assert wait_turn.past_hosts([{"name": "queue", "status": "completed"}, {"name": "probe", "status": "completed"}])
+    assert wait_turn.past_hosts(wait_turn.GONE)
+    assert not wait_turn.past_hosts(None) and not wait_turn.past_hosts([])     # unreadable: keep waiting
+
+
+def lane_main(monkeypatch, argv, views, after="30", build_on=None, max_wait=None):
+    env(monkeypatch, own=60)
+    monkeypatch.setenv("HOST_AFTER", after)
+    if build_on:
+        monkeypatch.setenv("BUILD_ON", build_on)
+    views, asked, slept, t = iter(views), [], [], [0]
+
+    def jobs_of(i):
+        asked.append(i)
+        return next(views)
+
+    def sleep(s):
+        slept.append(s)
+        t[0] += s
+    code = wait_turn.main(argv + (["--max-wait", str(max_wait)] if max_wait else []), list_runs=lambda: [],
+                          sleep=sleep, clock=lambda: t[0], jobs_of=jobs_of)
+    return code, asked, slept
+
+
+def test_the_lane_waits_for_the_run_it_follows_to_finish_its_fetch(monkeypatch, capsys):
+    code, asked, slept = lane_main(monkeypatch, ["--wait", "lane", "--poll", "60"],
+                                   [jobs(), jobs("completed", "in_progress", "in_progress"),
+                                    jobs("completed", "in_progress", "completed")])
+    assert code == 0 and asked == ["30"] * 3 and slept == [60, 60]
+    assert "waiting for run 30" in capsys.readouterr().out
+
+
+def test_a_predecessor_re_run_holds_its_lane_again(monkeypatch):
+    """the latest attempt counts: a re-run predecessor back in its probe holds the successor's re-run"""
+    code, _, slept = lane_main(monkeypatch, ["--wait", "lane"], [jobs("in_progress"), jobs("completed", "completed")])
+    assert code == 0 and len(slept) == 1
+
+
+def test_a_gone_predecessor_frees_the_lane_and_an_unreadable_one_gives_up_open(monkeypatch, capsys):
+    assert lane_main(monkeypatch, ["--wait", "lane"], [wait_turn.GONE])[2] == []
+    code, _, slept = lane_main(monkeypatch, ["--wait", "lane", "--poll", "60"], [None] * 10, max_wait=2)
+    assert code == 0 and slept == [60] * 3, "goes on after --max-wait, never fails"
+    assert "::warning::run 30 still not past the data hosts after 2 min" in capsys.readouterr().out
+
+
+def test_a_hand_build_has_no_lane_and_never_waits_or_asks(monkeypatch):
+    for after in ("", "x1"):
+        code, asked, slept = lane_main(monkeypatch, ["--wait", "both"], [], after=after)
+        assert code == 0 and asked == [] and slept == []
+
+
+def test_a_pc_run_waits_its_lane_but_never_the_build_slots(monkeypatch):
+    """Drew's line on FEAT-703: the Vail probe runs on the free runner with the herd, so it takes a lane; its build
+    still takes no BUILD_SLOTS slot (list_runs would show nothing ahead anyway; on_pc must not be asked)"""
+    for wait in ("lane", "both"):
+        code, asked, slept = lane_main(monkeypatch, ["--wait", wait], [jobs(), jobs("completed", "completed")],
+                                       build_on="pc")
+        assert code == 0 and asked == ["30", "30"] and len(slept) == 1
+    code, asked, _ = lane_main(monkeypatch, ["--wait", "both"], [], after="", build_on="pc")
+    assert code == 0 and asked == []
+
+
+def test_the_slot_wait_alone_ignores_the_lane(monkeypatch):
+    code, asked, _ = lane_main(monkeypatch, [], [])
+    assert code == 0 and asked == []

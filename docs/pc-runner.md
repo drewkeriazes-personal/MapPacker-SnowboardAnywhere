@@ -157,6 +157,10 @@ from the run's jobs). A run whose build job does not exist yet (its queue and pr
 jobs can't be read still counts, so the error is always toward waiting. So a PC build waiting for an offline PC
 holds no cloud build back.
 
+The data-host lane (FEAT-703, README > Refresh packs) is not a slot: a PC run started by Refresh packs carries
+`host_after` like a cloud one and waits its lane, in the probe job (on the free runner, with the other probes) and
+in "still my turn" before the PC's fetch. A hand-started PC run has no lane.
+
 What that gives up: a PC build and a cloud build of the same resort can now run at the same time (Refresh packs
 never starts both: a pack goes to one or the other by its `runner.json`; only two hand-started runs can).
 `publish_pack.py` then publishes the second only when its content differs from the first's publish PR.
@@ -173,7 +177,8 @@ build_on=pc`, BUG-183). The PC's locks take only a maintainer's dispatch, and th
 starts each with Drew's token (below):
 
 ```
-build-pack.yml on main: slug=<slug>, build_on=pc, requested_by=refresh-packs, refresh_run=<the refresh run's id>
+build-pack.yml on main: slug=<slug>, build_on=pc, requested_by=refresh-packs, refresh_run=<the refresh run's id>,
+                        host_after=<the cloud build HOST_SLOTS starts back, from the refresh job's `after` output>
 ```
 
 The build's actor is then Drew, so all three locks let it through (no lock changed), `publish_pack.py` labels its

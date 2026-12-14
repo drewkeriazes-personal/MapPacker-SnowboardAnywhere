@@ -4,7 +4,8 @@
 # inputs or runner setup, out of disk, cancelled, the PC's job-started hook, the 24 hour limit: PC_FINAL there).
 # The re-run keeps the run's actor (the maintainer who started it; the bot is only the triggering actor), so it
 # passes the PC runner's locks (docs/pc-runner.md).
-# Waits for that run to finish, then 5 minutes after attempt 1 and 15 after attempt 2, and re-runs its failed jobs
+# Waits for that run to finish, then 5 minutes after attempt 1 and 15 after attempt 2 (a Refresh packs build: `wait`,
+# 5 to 10 and 15 to 30 at random, FEAT-703, so one refresh's re-runs spread out), and re-runs its failed jobs
 # (`gh run rerun --failed`), unless someone re-ran it by hand meanwhile. The re-run call is retried on no answer or a
 # 5xx (pipeline/retry.json's `gh`, under a minute); one that still fails writes a summary line and a `retry failed` row
 # on the metrics branch and fails this run. A workflow_dispatch: the one event the
@@ -24,6 +25,10 @@ on:
         description: Its attempt that failed (1 or 2)
         required: true
         type: string
+      wait:
+        description: Minutes before the re-run; empty is 5 after attempt 1, 15 after attempt 2  # FEAT-703
+        required: false
+        type: string
 
 run-name: Retry Build pack run ${{ inputs.run_id }}
 
@@ -34,7 +39,7 @@ permissions:
 jobs:
   retry:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60         # up to 20 for the run to finish, 30 of wait, the re-run
     steps:
       - uses: actions/checkout@v6
         with:
@@ -49,6 +54,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RETRY_RUN_ID: ${{ inputs.run_id }}
           RETRY_ATTEMPT: ${{ inputs.attempt }}
+          RETRY_WAIT: ${{ inputs.wait }}
         run: |
           gh auth setup-git
           python tools/ci/build_failures.py retry

@@ -10,6 +10,10 @@
 #            (tools/ci/wait_turn.py). Not `concurrency`:
 #            GitHub keeps one pending run per group and cancels the older pending one, so a third build would drop
 #            the second.
+#   lane     FEAT-703: a Refresh packs build carries host_after, the build HOST_SLOTS starts back; the probe job's
+#            first step and the build job's "still my turn" wait until that run is past the data hosts (its fetch),
+#            so at most HOST_SLOTS of a refresh probe or fetch at once, a PC run's probe included. A hand build has
+#            no host_after and never waits there (wait_turn.py)
 #   probe    one small request to every data host the build calls (tools/ci/probe_hosts.py); a host that is down
 #            fails here, in a minute, instead of hours into the fetch. FEAT-347: when the raw-data cache covers
 #            every raw folder of a rebuild on the free runner (tools/ci/raw_cache.py covered: each cache.json's data
@@ -129,6 +133,10 @@ on:
         description: The Refresh packs run that started this build; set by refresh-packs.yml, leave empty  # FEAT-342
         required: false
         type: string
+      host_after:
+        description: The build this one follows at the data hosts; set by refresh-packs.yml, leave empty  # FEAT-703
+        required: false
+        type: string
       fresh_data:
         description: "Download all the raw data again: skips the free runner's raw-data cache; the build then saves what it fetched"  # FEAT-346
         required: false
@@ -148,6 +156,7 @@ env:
   REQUESTED_BY: ${{ inputs.requested_by }}
   BUILD_ON: ${{ inputs.build_on }}
   REFRESH_RUN: ${{ inputs.refresh_run }}
+  HOST_AFTER: ${{ inputs.host_after }}
   FRESH_DATA: ${{ inputs.fresh_data }}
 
 jobs:
@@ -174,7 +183,10 @@ jobs:
   probe:
     needs: queue
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 140         # FEAT-703: up to 120 in the lane, then the probe
+    permissions:
+      actions: read              # FEAT-703: the lane reads the run it follows
+      contents: read
     outputs:
       runner: ${{ steps.where.outputs.runner }}     # cloud or pc (FEAT-344): pc only after build_pack_ci.py where's checks
     # FEAT-347: the App's secrets, for the raw cache's cache.json (a draft: only push access reads it); BUG-113's
@@ -194,6 +206,11 @@ jobs:
           python-version: '3.13'
           cache: pip
           cache-dependency-path: pipeline/requirements.txt
+      # FEAT-703: here, not in the queue job, so a re-run of the probe waits its lane again
+      - name: wait for my data-host lane
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/ci/wait_turn.py --wait lane --max-wait 120
       - name: inputs
         run: python tools/ci/build_pack_ci.py check
       - id: where
@@ -303,12 +320,13 @@ jobs:
           cache: pip
           cache-dependency-path: pipeline/requirements.txt
       - run: python -m pip install -r pipeline/requirements.txt
-      # again: "Re-run failed jobs" skips a queue job that passed, so a re-run must not jump the queue here
+      # again: "Re-run failed jobs" skips a queue job that passed, so a re-run must not jump the queue here; and the
+      # data-host lane before the fetch (FEAT-703)
       - name: still my turn
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD_SLOTS: ${{ vars.BUILD_SLOTS }}
-        run: python tools/ci/wait_turn.py
+        run: python tools/ci/wait_turn.py --wait both
       - uses: actions/setup-node@v7
         if: runner.os == 'Linux'
         with:
