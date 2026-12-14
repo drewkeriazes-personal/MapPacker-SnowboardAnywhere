@@ -46,6 +46,13 @@ def test_every_probe_has_a_url_and_a_check_and_only_grooming_is_optional():
     assert len([p for p in ps if p.host == "Overpass"]) == 3
 
 
+def test_the_overpass_rows_are_the_manifests_mirrors_in_order():
+    """FEAT-350: the probe reads gen_manifest.OVERPASS, so a mirror the fetch uses is a mirror the probe tries"""
+    rows = [p for p in ph.probes() if p.host == "Overpass"]
+    assert [p.url.split("?")[0] for p in rows] == list(ph.gen_manifest.OVERPASS)
+    assert all(p.mirror for p in rows) and rows[0].name == "Overpass"
+
+
 def by_name(ps, *names):
     return [p for p in ps if p.name in names]
 
@@ -145,6 +152,28 @@ def test_a_mirror_is_not_tried_once_its_host_answered():
     assert len(over) == 3
     ph.main(["--only", "Overpass"], fetch=fetch)
     assert seen == [over[0].url]
+
+
+def test_a_demoted_mirror_is_probed_after_its_hosts_other_mirrors(monkeypatch, tmp_path):
+    """FEAT-350: host-tuning.json's `demote` (build_failures.demoted) reorders only that host's mirror rows"""
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    t = tmp_path / "host-tuning.json"
+    t.write_text(json.dumps({"overpass-api.de": {"demote": True}, "lfps.usgs.gov": {"timeout": 90, "tries": 4}}))
+    assert ph.load_tuning(str(t)) == {"lfps.usgs.gov": {"timeout": 90, "tries": 4}}    # the demote entry kept the rest
+    before = ph.probes()
+    after = ph.demote(before, {"overpass-api.de"})
+    over = [p.url.split("?")[0] for p in after if p.host == "Overpass"]
+    assert over == [*ph.gen_manifest.OVERPASS[1:], ph.gen_manifest.OVERPASS[0]]
+    assert [p.name for p in after if p.host != "Overpass"] == [p.name for p in before if p.host != "Overpass"]
+    assert [p.name for p in after].index("Overpass mirror maps.vk.com") == [p.name for p in before].index("Overpass")
+    assert ph.demote(before, set()) == before
+    seen = []
+
+    def fetch(url, rng):
+        seen.append(url)
+        return 200, b'{"version": 0.6, "elements": []}'
+    ph.main(["--only", "Overpass", "--tuning", str(t)], fetch=fetch)
+    assert seen == [after[[p.name for p in after].index("Overpass mirror maps.vk.com")].url]
 
 
 def test_tuning_raises_one_hosts_tries_within_the_caps(monkeypatch, tmp_path, capsys):

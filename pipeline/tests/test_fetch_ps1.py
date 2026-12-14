@@ -152,3 +152,62 @@ def test_an_empty_200_rotates_to_the_mirror(tmp_path, flaky, monkeypatch):
                      monkeypatch)
     assert p.returncode == 0, p.stdout + p.stderr
     assert Flaky.hits == {"/empty": 1, "/file.bin": 1}
+
+
+# ---------------------------------------------------------------- FEAT-350: a mirror that keeps failing goes last
+
+
+class Second(Quiet):
+    """a second mirror host (127.0.0.2): the file every time, its hits counted"""
+    hits = 0
+
+    def do_GET(self):
+        Second.hits += 1
+        self.path = "/file.bin"
+        super().do_GET()
+
+
+@pytest.fixture
+def second(tmp_path, flaky):
+    site = tmp_path / "site"           # the flaky fixture's folder, with its file.bin
+    Second.hits = 0
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.2", 0), functools.partial(Second, directory=str(site)))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        yield f"http://127.0.0.2:{httpd.server_address[1]}"
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+@pytest.mark.parametrize("tuning", [None, "missing", "not json", {"127.0.0.2": {"demote": True}}])
+def test_without_a_demotion_of_the_first_mirror_the_manifest_order_holds(tmp_path, flaky, second, monkeypatch, tuning):
+    if tuning is None:
+        monkeypatch.delenv("SBA_HOST_TUNING", raising=False)
+    else:
+        path = tmp_path / "host-tuning.json"
+        if tuning != "missing":
+            path.write_text(tuning if isinstance(tuning, str) else json.dumps(tuning))
+        monkeypatch.setenv("SBA_HOST_TUNING", str(path))
+    p, rows = run_items(tmp_path, [{"url": f"{flaky}/flaky", "path": "f.bin", "alts": [f"{second}/x"]}], monkeypatch)
+    assert p.returncode == 0, p.stdout + p.stderr
+    # the 503 rotates to the second host, which answers
+    assert Flaky.hits == {"/flaky": 1} and Second.hits == 1
+    assert {"tool": "mirror", "host": "127.0.0.1", "tries": 1, "failed": 1} in rows
+    assert {"tool": "mirror", "host": "127.0.0.2", "tries": 1, "failed": 0} in rows
+
+
+def test_a_demoted_first_mirror_is_tried_after_the_others(tmp_path, flaky, second, monkeypatch):
+    """the FOSSGIS server refusing the runner for 3 runs: the next build asks the other instance first, and the
+    item's tally stays on its manifest url's host (fell_back and the fetch index name that one)"""
+    tune = tmp_path / "host-tuning.json"
+    tune.write_text(json.dumps({"127.0.0.1": {"demote": True}, "other.org": {"timeout": 90, "tries": 4}}))
+    monkeypatch.setenv("SBA_HOST_TUNING", str(tune))
+    p, rows = run_items(tmp_path, [{"url": f"{flaky}/flaky", "path": "g.bin", "alts": [f"{second}/x"]},
+                                   {"url": f"{flaky}/file.bin", "path": "h.bin"}], monkeypatch)
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert (tmp_path / "raw" / "t" / "g.bin").read_bytes() == b"x" * 100
+    assert Second.hits == 1 and "/flaky" not in Flaky.hits and Flaky.hits == {"/file.bin": 1}   # no alts: as before
+    assert {"tool": "fetch", "host": "127.0.0.1", "calls": 2, "retried": 0, "recovered": 0, "failed": 0} in rows
+    assert [r for r in rows if r["tool"] == "mirror"] == [{"tool": "mirror", "host": "127.0.0.2", "tries": 1,
+                                                          "failed": 0}]

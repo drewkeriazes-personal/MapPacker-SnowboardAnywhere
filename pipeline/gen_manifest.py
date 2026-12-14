@@ -26,7 +26,17 @@ import paths  # noqa: E402
 # 2: names/ (FEAT-235: GNIS for every state the far ring touches, Census towns)
 # 3: NAIP from Planetary Computer's /item/bbox/ route (BUG-169: /item/crop/ answers 404 since 2026-11)
 # 4: the ETH canopy tiles from this repo's mirror release first, then libdrive's WebDAV file route
-MANIFEST_VERSION = 4
+# 5: the Overpass mirrors are OVERPASS (VK Maps in, lz4.overpass-api.de out)
+MANIFEST_VERSION = 5
+# FEAT-350: the public Overpass instances, one per operator, in the order fetch.ps1 tries them (a mirror that keeps
+# failing moves to the back at fetch time: build_failures.tuning). The first is each OSM item's `url`, and an item's
+# fetch-index key hashes its url (fetch_index.item_key), so changing it fetches every resort's OSM again.
+# overpass-api.de is FOSSGIS's two servers (lz4 and z) behind one name; overpass.kumi.systems is another name for the
+# private.coffee server, so it is not listed. VK Maps: "Feel free to use our services in any project" (OSM wiki,
+# Overpass API > Public Overpass API instances).
+OVERPASS = ("https://overpass-api.de/api/interpreter",
+            "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+            "https://overpass.private.coffee/api/interpreter")
 MAPTERHORN_URL = "https://tiles.mapterhorn.com/{z}/{x}/{y}.webp"
 # BUG-169: Planetary Computer's NAIP route, and the most pixels it sends per side. The old /item/crop/ route capped
 # each side at 2048 on its own (Breckenridge's 1799 x 2691 m crop came back 1799 x 2048); /item/bbox/ sends the size
@@ -210,9 +220,8 @@ def manifest_items(cfg, resorts_dir=None):
     for name, q in queries.items():
         # GET rather than POST: .NET's POST sends "Expect: 100-continue", which Overpass rejects
         enc = quote(q, safe="")
-        add("https://overpass-api.de/api/interpreter?data=" + enc, f"osm/{name}.json",
-            alts=["https://overpass.private.coffee/api/interpreter?data=" + enc,   # kumi.systems removed: 502/504 on every try
-                  "https://lz4.overpass-api.de/api/interpreter?data=" + enc])
+        first, *rest = (base + "?data=" + enc for base in OVERPASS)
+        add(first, f"osm/{name}.json", alts=rest)
 
     # ---------------------------------------------------------------- place names (FEAT-235)
     # GNIS domestic names for each state the far ring touches (summits), the Census Gazetteer and population
