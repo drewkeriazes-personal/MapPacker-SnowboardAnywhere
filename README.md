@@ -2,21 +2,21 @@
 
 Written by `tools/ci/build_failures.py record` on every Build pack attempt; the rows are in `build-failures.jsonl`.
 
-252 attempts logged, 154 failed, 12 passed on a last good copy. Recovered inline: 280 calls; job re-runs: 75; real failures: 45. Retried runs: 40, of them passed in the end: 2 (5%).
+253 attempts logged, 155 failed, 12 passed on a last good copy. Recovered inline: 280 calls; job re-runs: 76; real failures: 45. Retried runs: 41, of them passed in the end: 2 (4%).
 
 **Inline retries by host** (a host that needs more and more of them is getting worse)
 
 | host | calls | retried | recovered | failed |
 |---|---|---|---|---|
-| overpass-api.de | 525 | 233 | 170 | 63 |
-| libdrive.ethz.ch | 345 | 148 | 1 | 147 |
-| elevation.nationalmap.gov | 2251 | 84 | 84 | 0 |
+| overpass-api.de | 526 | 233 | 170 | 63 |
+| libdrive.ethz.ch | 346 | 149 | 1 | 148 |
+| elevation.nationalmap.gov | 2252 | 84 | 84 | 0 |
 | overpass.private.coffee | 35 | 35 | 2 | 33 |
-| tnmaccess.nationalmap.gov | 191 | 32 | 12 | 20 |
-| download.geofabrik.de | 191 | 25 | 0 | 25 |
+| tnmaccess.nationalmap.gov | 192 | 33 | 12 | 21 |
+| download.geofabrik.de | 192 | 25 | 0 | 25 |
 | lz4.overpass-api.de | 33 | 23 | 7 | 16 |
-| planetarycomputer.microsoft.com | 1281 | 4 | 4 | 126 |
-| web.archive.org | 191 | 4 | 0 | 4 |
+| planetarycomputer.microsoft.com | 1283 | 4 | 4 | 126 |
+| web.archive.org | 192 | 4 | 0 | 4 |
 
 **Fallbacks by host** (items built on their last good copy: a host here keeps failing its fetches)
 
@@ -28,13 +28,13 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 
 | host | failures |
 |---|---|
-| (none) | 154 |
+| (none) | 155 |
 
 **By reason**
 
 | reason | failures |
 |---|---|
-| log-unreadable (transient) | 109 |
+| log-unreadable (transient) | 110 |
 | unknown (real) | 28 |
 | cancelled (real) | 17 |
 
@@ -43,7 +43,7 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 | job / step | failures |
 |---|---|
 | probe / data hosts | 60 |
-| build / build | 39 |
+| build / build | 40 |
 | build / fetch | 33 |
 | queue / wait for the builds started before this one | 17 |
 | build / pc setup | 2 |
