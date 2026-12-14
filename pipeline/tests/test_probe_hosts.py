@@ -30,6 +30,9 @@ def test_checks():
     # LFPS: an unknown job id is HTTP 500 with JSON (seen 2026-11-12), and that means the service is up
     assert ph.any_json(500, b'{"message":"JobId not found.","success":false}')[0]
     assert not ph.any_json(200, b"<html>maintenance</html>")[0] and not ph.any_json(503, b"{}")[0]
+    assert ph.overpass(200, b'{"version": 0.6, "elements": []}')[0]
+    assert not ph.overpass(200, b"<?xml?><remark>runtime error</remark>")[0]   # 200 with an error body
+    assert ph.cdx(200, b'[["urlkey"]]')[0] and not ph.cdx(200, b"<html>")[0]
 
 
 def test_a_pass_on_a_non_2xx_answer_reads_as_reachable():
@@ -40,9 +43,6 @@ def test_a_pass_on_a_non_2xx_answer_reads_as_reachable():
     assert ph.any_json(200, b"{}") == (True, "HTTP 200, JSON")
     assert ph.any_json(503, b"{}") == (False, "HTTP 503, not LFPS JSON: {}")
     assert not ph.any_json(500, b"<html>down</html>")[0]
-    assert ph.overpass(200, b'{"version": 0.6, "elements": []}')[0]
-    assert not ph.overpass(200, b"<?xml?><remark>runtime error</remark>")[0]   # 200 with an error body
-    assert ph.cdx(200, b'[["urlkey"]]')[0] and not ph.cdx(200, b"<html>")[0]
 
 
 def test_every_probe_has_a_url_and_a_check_and_only_grooming_is_optional():
