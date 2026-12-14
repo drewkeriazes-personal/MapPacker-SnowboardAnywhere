@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // FEAT-240 (ported from SnowboardAnywhere's FEAT-183): started detached by the pre-push hook after a local
 // render-budgets pass. A commit status can only be set once GitHub has the commit, and pre-push runs before the
-// push, so this waits until the PR's branch on GitHub points at the commit (polling once a second, up to 5 minutes), then sets the `render-budgets/local`
+// push, so this waits until the PR's branch on GitHub points at the commit (polling every 5 s, up to 5 minutes), then sets the `render-budgets/local`
 // status and writes the PR comment, as local_render_budgets.mjs does. Logs to post.log next to the job file.
 //
 //   node tools/ci/render_budgets_post.mjs <post.json>
@@ -20,7 +20,12 @@ let landed = false;
 while (Date.now() - t0 < TIMEOUT_MS) {
   const at = tryOut('gh', ['api', `repos/{owner}/{repo}/branches/${encodeURIComponent(job.branch)}`, '--jq', '.commit.sha'], { cwd: job.repo });
   if (at === job.sha) { landed = true; break; }
-  await new Promise((r) => setTimeout(r, 1000));
+  // a later push moved the branch past this commit (a merge of main on top): that push's own hook posts for it
+  if (at && tryOut('git', ['merge-base', '--is-ancestor', job.sha, at], { cwd: job.repo }) !== null) {
+    log(`gave up: ${job.branch} moved on to ${at}, past ${job.sha}. Nothing posted.`);
+    process.exit(0);
+  }
+  await new Promise((r) => setTimeout(r, 5000));
 }
 if (!landed) {
   log('gave up: the push did not reach GitHub within 5 minutes (failed, or rejected). Nothing posted; CI runs the check.');

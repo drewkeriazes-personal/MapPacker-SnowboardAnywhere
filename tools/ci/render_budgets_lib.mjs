@@ -38,7 +38,8 @@ const ENV = { ...process.env };
 for (const k of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_PREFIX', 'GIT_OBJECT_DIRECTORY', 'GIT_COMMON_DIR']) delete ENV[k];
 
 export function out(cmd, args, opts = {}) {
-  return execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20, env: ENV, ...opts }).trim();
+  return execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20, env: ENV,
+    windowsHide: true, ...opts }).trim();  // the post step runs detached with no console: each child would open a window
 }
 export function tryOut(cmd, args, opts = {}) { try { return out(cmd, args, opts); } catch { return null; } }
 
@@ -57,7 +58,7 @@ function makeLog(log) {
     info(s) { write(s); if (fd === null) console.log(s); },
     warn(s) { write(s); console.warn(s); },
     run(cmd, args, opts = {}) {
-      const r = spawnSync(cmd, args, { stdio: fd === null ? 'inherit' : ['ignore', fd, fd], env: ENV, ...opts });
+      const r = spawnSync(cmd, args, { stdio: fd === null ? 'inherit' : ['ignore', fd, fd], env: ENV, windowsHide: true, ...opts });
       if (r.error) throw r.error;
       return r.status;
     },

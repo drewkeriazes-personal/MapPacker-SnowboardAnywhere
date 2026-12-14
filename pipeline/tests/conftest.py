@@ -6,12 +6,37 @@ format-check job runs them with `-m game` against a checkout of the game's main,
 missing game file into a failure there instead of a skip. FEAT-696: `unity_file` is the same for the Unity checkout
 (paths.unity_repo: SBA_UNITY_REPO), and its tests are marked `game` too."""
 import os
+import subprocess
 import sys
 
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import paths  # noqa: E402
+
+
+class _HiddenPopen(subprocess.Popen):
+    """every child a test starts gets no console window on Windows (pytest from a shell with no console, as an agent's,
+    opened one per powershell call), and is counted for the summary"""
+    launched = {}
+
+    def __init__(self, args, *rest, **kw):
+        if os.name == "nt":
+            kw["creationflags"] = kw.get("creationflags", 0) | subprocess.CREATE_NO_WINDOW
+        exe = args if isinstance(args, str) else (args[0] if args else "")
+        name = os.path.splitext(os.path.basename(str(exe).split()[0] if exe else ""))[0].lower() or "?"
+        _HiddenPopen.launched[name] = _HiddenPopen.launched.get(name, 0) + 1
+        super().__init__(args, *rest, **kw)
+
+
+subprocess.Popen = _HiddenPopen      # subprocess.run and check_output look Popen up here at call time
+
+
+def pytest_terminal_summary(terminalreporter):
+    n = _HiddenPopen.launched
+    if n:
+        terminalreporter.write_line("child processes started by tests (no window): "
+                                    + ", ".join(f"{k} {v}" for k, v in sorted(n.items(), key=lambda kv: -kv[1])))
 
 
 def pytest_configure(config):
