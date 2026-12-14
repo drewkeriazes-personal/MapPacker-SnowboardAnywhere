@@ -13,6 +13,12 @@ def test_only_no_answer_408_429_5xx_and_listed_one_offs_are_transient():
     assert retry.transient(400, "elevation.nationalmap.gov") and not retry.transient(404, "elevation.nationalmap.gov")
 
 
+def test_status_reads_both_of_ghs_forms():
+    assert retry.status("HTTP 502: Bad Gateway (https://api.github.com/x)") == 502
+    assert retry.status("gh: Not Found (HTTP 404)") == 404
+    assert retry.status("stream error: INTERNAL_ERROR") == 0 and retry.status(None) == 0
+
+
 def test_waits_grow_respect_retry_after_and_are_capped():
     mid = lambda: 0.5                     # no jitter
     assert [retry.wait("probe", k, rand=mid) for k in (1, 2, 3)] == [10, 30, 30]

@@ -23,10 +23,12 @@ was fetched for) and `stages`; logs and the later stages' state are saved but le
 that downloaded nothing new uploads nothing, and the build_resort.json a restore puts back is the one `stages` names. The fetch stage then decides what to fetch again: build_resort.py's stage state skips a
 manifest that didn't change, and fetch_index.prune fetches again only the items whose key changed.
 
-restore streams each part into tarfile (filter "data": no absolute paths, no `..`, no links out of the folder) and
-checks its size and sha256; on any mismatch or error it empties the folder, so the fetch starts fresh. save writes
-and uploads one part at a time (the disk holds one part, not a second copy of the folder), then cache.json, then
-deletes the parts the previous cache.json named: a save that dies halfway leaves the previous set whole (its own
+restore downloads each part to a file and checks its size and sha256, retrying by pipeline/retry.json's `gh` rule
+(FEAT-715: one failed part threw the whole cache away), then streams it into tarfile (filter "data": no absolute
+paths, no `..`, no links out of the folder) and deletes it, so the disk holds one part. A part that still fails, or
+any other error, empties the folder, so the fetch starts fresh. The tries go to $SBA_RETRY_LOG (tool `raw_cache`).
+save writes and uploads one part at a time (the disk holds one part, not a second copy of the folder), then
+cache.json, then deletes the parts the previous cache.json named: a save that dies halfway leaves the previous set whole (its own
 parts stay as orphans until a later save of the same key overwrites them).
 Neither ever fails the build: a miss or any error is a warning, and the fetch downloads what is missing.
 FRESH_DATA=true (Build pack's `fresh_data`) skips the restore, so everything is downloaded again and saved.
@@ -43,7 +45,7 @@ lets every other host warn instead of fail. Anything else (a new resort, a chang
 writes no FILE, and the probe is as before. Overpass warns with the rest: FEAT-348's change check
 and a failed fetch of OpenStreetMap again keep the cached copy, so a covered build never needs it.
 Env: GH_TOKEN (the App's, contents: write: drafts need push access), GH_REPO, SBA_RAW_ROOT."""
-import argparse, hashlib, json, os, shutil, subprocess, sys, tarfile, tempfile
+import argparse, hashlib, json, os, shutil, subprocess, sys, tarfile, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -52,12 +54,14 @@ sys.path.insert(0, build_pack_ci.PIPELINE)
 import build_resort  # noqa: E402
 import fetch_index  # noqa: E402
 import paths  # noqa: E402
+import retry as inline  # noqa: E402
 
 PART = 1 << 30
 CACHE = "cache.json"
 UNSAVED = {"fetch_log.txt", "env.txt", fetch_index.FALLBACKS}         # this run's logs (FEAT-704)
 UNKEYED = UNSAVED | {"build_resort.json", fetch_index.COMPLETE}         # saved, but not data
 CHUNK = 1 << 20
+HOST = "api.github.com"       # the host build_failures.py logs gh under, so the metrics show one GitHub row
 # FEAT-347: the probed hosts a covered rebuild still calls. With every data stage skipped (nodes: ept_select.py;
 # manifest: gen_manifest.py, offline; fetch: fetch.ps1; landfire: fetch_landfire.mjs, whose clips are in the raw
 # folder; grooming: fetch_grooming.py, likewise), only the published stage reaches a probed host: OpenSkiData's
@@ -129,46 +133,62 @@ def read_cache(folder: str) -> dict | None:
     return json.loads(gh("release", "download", tag(folder), "-p", CACHE, "-O", "-"))
 
 
-def open_part(folder: str, name: str) -> subprocess.Popen:
-    """a download of one asset to a pipe (stdout), read as it arrives"""
-    return subprocess.Popen(["gh", "release", "download", tag(folder), "-p", name, "-O", "-"], stdout=subprocess.PIPE)
+def download_part(folder: str, name: str, dest: str) -> tuple[int, str]:
+    """one asset to the file `dest` (gh's exit code, its stderr). Never `-O -`: since gh 2.97 that refuses an asset
+    with terminal escape bytes, which a binary tar part has by chance. --clobber: a cut try leaves a partial file"""
+    r = subprocess.run(["gh", "release", "download", tag(folder), "-p", name, "-O", dest, "--clobber"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return r.returncode, r.stderr.strip()
+
+
+def file_matches(path: str, part: dict) -> bool:
+    """the file is the part cache.json names: its size and sha256"""
+    sha = hashlib.sha256()
+    with open(path, "rb") as f:
+        while data := f.read(CHUNK):
+            sha.update(data)
+    return os.path.getsize(path) == part["size"] and sha.hexdigest() == part["sha256"]
 
 
 class Parts:
-    """a readable stream of the parts, each downloaded as it is read and checked at its end"""
+    """a readable stream of the parts: each is downloaded to `work` and checked before its first byte is read, then
+    deleted once read. A failed download, or one with the wrong bytes, is tried again by retry.json's `gh` rule
+    (no answer, 408, 429, 5xx, a bad body; never a 4xx), each call counted in `tally`"""
 
-    def __init__(self, folder: str, parts: list[dict]):
-        self.folder, self.todo, self.proc, self.part = folder, list(parts), None, None
+    def __init__(self, folder: str, parts: list[dict], work: str, tally: inline.Tally, sleep=time.sleep):
+        self.folder, self.todo, self.work, self.tally, self.sleep = folder, list(parts), work, tally, sleep
+        self.f = None
 
-    def _start(self) -> bool:
-        if not self.todo:
-            return False
-        self.part = self.todo.pop(0)
-        self.proc = open_part(self.folder, self.part["name"])
-        self.sha, self.got = hashlib.sha256(), 0
-        return True
-
-    def _finish(self):
-        self.proc.stdout.close()
-        failed, self.proc = self.proc.wait(), None
-        if failed:
-            raise RuntimeError(f"download of {self.part['name']} failed")
-        if self.got != self.part["size"] or self.sha.hexdigest() != self.part["sha256"]:
-            raise RuntimeError(f"{self.part['name']}: size or sha256 is not cache.json's")
+    def _fetch(self, part: dict) -> str:
+        dest, tries = os.path.join(self.work, part["name"]), inline.RULES["gh"]["tries"]
+        for k in range(1, tries + 1):
+            code, err = download_part(self.folder, part["name"], dest)
+            if not code and file_matches(dest, part):
+                self.tally.add(HOST, k, True)
+                return dest
+            why = f"download of {part['name']} failed: {err[:300]}" if code else \
+                f"{part['name']}: size or sha256 is not cache.json's"
+            if k == tries or (code and not inline.transient(inline.status(err), HOST)):
+                self.tally.add(HOST, k, False)
+                raise RuntimeError(why)
+            print(f"raw cache: {why}; try {k + 1} of {tries}")
+            self.sleep(inline.wait("gh", k))
 
     def read(self, n: int = -1) -> bytes:
-        """the next bytes; b"" once every part is read and checked"""
-        while self.proc or self._start():
-            data = self.proc.stdout.read(n if n > 0 else CHUNK)
+        """the next bytes; b"" once every part is read"""
+        while self.f or self.todo:
+            if not self.f:
+                self.f = open(self._fetch(self.todo.pop(0)), "rb")
+            data = self.f.read(n if n > 0 else CHUNK)
             if data:
-                self.sha.update(data)
-                self.got += len(data)
                 return data
-            self._finish()
+            self.f.close()
+            os.remove(self.f.name)
+            self.f = None
         return b""
 
 
-def restore_one(folder: str, raw: str) -> str:
+def restore_one(folder: str, raw: str, tally: inline.Tally | None = None, sleep=time.sleep) -> str:
     if os.path.isdir(raw) and os.listdir(raw):
         return "skip: the folder already has data"
     cache = read_cache(folder)
@@ -176,11 +196,16 @@ def restore_one(folder: str, raw: str) -> str:
         return "miss: no cache yet"
     os.makedirs(raw, exist_ok=True)
     try:
-        stream = Parts(folder, cache["parts"])
-        with tarfile.open(fileobj=stream, mode="r|") as tar:
-            tar.extractall(raw, filter="data")
-        while stream.read():        # the tar's end padding, then the last part's check
-            pass
+        with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as work:
+            stream = Parts(folder, cache["parts"], work, tally or inline.Tally(), sleep)
+            try:
+                with tarfile.open(fileobj=stream, mode="r|") as tar:
+                    tar.extractall(raw, filter="data")
+                while stream.read():        # the tar's end padding: every part is downloaded and checked
+                    pass
+            finally:
+                if stream.f:
+                    stream.f.close()        # Windows can't delete an open file
     except Exception:
         shutil.rmtree(raw, ignore_errors=True)
         raise
@@ -357,15 +382,16 @@ def main(argv=None) -> int:
     except (build_pack_ci.Refused, OSError, ValueError) as e:
         print(f"::warning::raw cache: {e}")
         return 0
-    root = paths.raw_root()
+    root, tally = paths.raw_root(), inline.Tally()
     for folder in names:
         raw = os.path.join(root, folder)
         try:
-            result = (restore_one if a.action == "restore" else save_one)(folder, raw)
+            result = restore_one(folder, raw, tally) if a.action == "restore" else save_one(folder, raw)
         except Exception as e:       # never fails the build: a miss means a fresh fetch, a failed save a later one
             result = f"failed, {'fetching fresh' if a.action == 'restore' else 'not saved'}: {e}"
             print(f"::warning::raw cache {a.action} {folder}: {e}")
         build_pack_ci.summary(f"| {a.action} | {folder}: {build_pack_ci.md(result)} | |")
+    tally.save("raw_cache")         # the part downloads' retries, for the outcome job (SBA_RETRY_LOG)
     return 0
 
 

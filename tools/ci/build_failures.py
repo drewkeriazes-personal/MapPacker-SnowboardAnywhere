@@ -130,8 +130,7 @@ def gh(*args, check=True, retry_4xx=True) -> str:
         p = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if not p.returncode:
             return p.stdout
-        code = re.search(r"HTTP (\d{3})", p.stderr or "")
-        if k == tries or not (retry_4xx or inline.transient(int(code.group(1)) if code else 0, "api.github.com")):
+        if k == tries or not (retry_4xx or inline.transient(inline.status(p.stderr), "api.github.com")):
             break
         time.sleep(inline.wait("gh", k))
     if check:
