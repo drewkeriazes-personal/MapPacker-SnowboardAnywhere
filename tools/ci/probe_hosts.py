@@ -11,8 +11,9 @@ FEAT-314: a probe that got no answer, a 429 or 5xx, or a bad body is retried inl
 host. --tuning (the metrics branch's host-tuning.json, build_failures.py) raises the timeout and tries of a host that
 keeps timing out, within build_failures.CAP. The tries per host go to $SBA_RETRY_LOG (retry.Tally). Each row passes or
 fails on its own (BUG-169: two rows on one host test two things, a route or a file each), except a host's mirrors
-(Overpass, `mirror=True`): they pass when any mirror passes, tried in order, the next mirror only when the ones before
-it failed (each gets its own row). web.archive.org is only for grooming (fetch_grooming.py), so it warns instead of
+(Overpass, the ETH canopy tiles: `mirror=True`): they pass when any mirror passes, tried in order, the next mirror
+only when the ones before it failed (each gets its own row). FEAT-706: the ETH rows (libdrive, then this repo's
+mirror release, which the fetch tries first) are `always` tried, so a broken mirror shows while libdrive answers. web.archive.org is only for grooming (fetch_grooming.py), so it warns instead of
 failing.
 
 BUG-169: in a build-pack run (REBUILD or SLUG set, as build_pack_ci.py reads them) the row "NAIP items of <slug>"
@@ -150,6 +151,7 @@ class Probe:
     required: bool = True      # False: warn, do not fail
     mirror: bool = False       # one of the host's mirrors: the host passes when any of them passes
     plan_only: bool = False    # BUG-170: only resort.py resolve/plan calls it (a new resort): a rebuild only warns
+    always: bool = False       # FEAT-706: a mirror probed even when one before it answered
 
 
 def vail():
@@ -163,8 +165,8 @@ def probes() -> list:
     cfg = vail()
     epsg = cfg["crs"].split(":")[1]
     x0, y0 = cfg["utm_bbox"][:2]
-    # gen_manifest.py builds these inline (EXPORT, WC, ETH, the Overpass URLs); kept here in the same form. The NAIP
-    # URL is gen_manifest.naip_url's own (BUG-169)
+    # gen_manifest.py builds these inline (EXPORT, WC, the Overpass URLs); kept here in the same form. The NAIP
+    # URL is gen_manifest.naip_url's own (BUG-169), the ETH ones its constants (FEAT-706)
     export = ("https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?" +
               urlencode({"bbox": f"{x0},{y0},{x0 + 16},{y0 + 16}", "bboxSR": epsg, "imageSR": epsg, "size": "16,16",
                          "format": "tiff", "pixelType": "F32", "noData": "-9999",
@@ -207,9 +209,10 @@ def probes() -> list:
         Probe("ESA WorldCover", "esa-worldcover.s3.eu-central-1.amazonaws.com",
               f"https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif",
               range_ok, range=True),
-        Probe("ETH canopy height", "libdrive.ethz.ch",
-              "https://libdrive.ethz.ch/index.php/s/cO8or7iOe5dT2Rt/download?path=%2F3deg_cogs&files="
-              f"ETH_GlobalCanopyHeight_10m_2020_{tile}_Map.tif", range_ok, range=True),
+        Probe("ETH canopy height", "ETH-canopy", gen_manifest.ETH_URL.format(t=tile), range_ok, range=True,
+              mirror=True, always=True),
+        Probe("ETH canopy mirror release", "ETH-canopy", gen_manifest.ETH_MIRROR_URL.format(t=tile), range_ok,
+              range=True, mirror=True, always=True),
         Probe("USGS GNIS names", "prd-tnm.s3.amazonaws.com", placenames.GNIS_URL.format(st="CO"), range_ok, range=True),
         Probe("Census gazetteer", "www2.census.gov", placenames.GAZ_URL, range_ok, range=True),
         Probe("Census population", "www2.census.gov", placenames.POP_URL, range_ok, range=True),
@@ -463,7 +466,7 @@ def main(argv=None, fetch: Callable | None = None) -> int:
     results = []
     tally, budget = retry.Tally(), [retry.RULES["probe"]["budget_s"]]
     for p in todo:
-        if p.mirror and verdicts(results).get(p.host):     # a mirror of a host that already answered: not needed
+        if p.mirror and not p.always and verdicts(results).get(p.host):   # its host already answered: not needed
             results.append((p, None, "", 0.0))
             continue
         t = tune.get(p.host, {})

@@ -79,7 +79,7 @@ foreach ($it in $items) {
     $dest = Join-Path $rawDir ($it.path -replace "/", [System.IO.Path]::DirectorySeparatorChar)
     if ((Test-Path $dest) -and ((Get-Item $dest).Length -gt 0)) { $skipped++; continue }
     $alts = @(); if ($it.alts) { $alts = @($it.alts) }
-    $work.Add([pscustomobject]@{ url = $it.url; path = $it.path; dest = $dest; method = $it.method; body = $it.body; tries = 0; alts = $alts; due = [datetime]::MinValue; host0 = ([Uri]$it.url).Host })
+    $work.Add([pscustomobject]@{ url = $it.url; path = $it.path; dest = $dest; method = $it.method; body = $it.body; tries = 0; alts = $alts; untried = $alts.Count; due = [datetime]::MinValue; host0 = ([Uri]$it.url).Host })
 }
 Log "Skipping $skipped already downloaded; $($work.Count) to fetch"
 
@@ -176,12 +176,22 @@ while ($queue.Count -gt 0 -or $inflight.Count -gt 0 -or $deferred.Count -gt 0) {
     }
     if ($ok) { Count $it $true $it.tries }
     else {
-        $it.tries++
         $retry = IsTransient $code $h
-        if ($retry -and $it.alts.Count -gt 0) {
-            # rotate to the next mirror
+        $moved = $false
+        if ($it.alts.Count -gt 0 -and ($retry -or $it.untried -gt 0)) {
+            # rotate to the next mirror. FEAT-706: a 4xx moves on too while some mirror has not been tried (the ETH
+            # mirror lacks a new resort's tile), and costs no try; the old url goes to the back of the list, so
+            # `untried` is what stops a 4xx from going round again
+            $moved = (-not $retry)
+            if ($it.untried -gt 0) { $it.untried-- }
             $next = $it.alts[0]; $it.alts = @($it.alts | Select-Object -Skip 1) + @($it.url); $it.url = $next
         }
+        if ($moved) {
+            Log ("  {0}: {1} from {2}, trying {3}" -f $it.path, $err, $h, ([Uri]$it.url).Host)
+            $queue.Enqueue($it)
+            continue
+        }
+        $it.tries++
         if ($retry -and $it.tries -lt [int]$rules.fetch.tries) {
             $s = RetryWait $it.tries $after
             Log ("  retry {0} ({1}) in {2:N0} s after error: {3} -> {4}" -f $it.path, $it.tries, $s, $err, ([Uri]$it.url).Host)
