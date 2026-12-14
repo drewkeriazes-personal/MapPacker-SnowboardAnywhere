@@ -46,7 +46,7 @@ def test_the_mirror_tag_is_not_a_pack_release():
 
 
 def test_missing_and_a_release_that_is_not_there():
-    assets = {gen_manifest.ETH_FILE.format(t="N39W108"): 1}
+    assets = {gen_manifest.ETH_FILE.format(t="N39W108")}
     assert em.missing(["N36W108", "N39W108"], assets) == ["N36W108"]
     assert em.missing(["N39W108"], None) == ["N39W108"]
     assert em.release_assets(lambda *a: done(1, err="release not found")) is None

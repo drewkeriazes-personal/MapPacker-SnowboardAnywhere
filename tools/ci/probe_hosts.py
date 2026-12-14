@@ -12,8 +12,8 @@ host. --tuning (the metrics branch's host-tuning.json, build_failures.py) raises
 keeps timing out, within build_failures.CAP. The tries per host go to $SBA_RETRY_LOG (retry.Tally). Each row passes or
 fails on its own (BUG-169: two rows on one host test two things, a route or a file each), except a host's mirrors
 (Overpass, the ETH canopy tiles: `mirror=True`): they pass when any mirror passes, tried in order, the next mirror
-only when the ones before it failed (each gets its own row). FEAT-706: the ETH rows (libdrive, then this repo's mirror
-release, which the fetch tries first) are `always` tried, so a broken mirror shows even while libdrive answers. web.archive.org is only for grooming (fetch_grooming.py), so it warns instead of
+only when the ones before it failed (each gets its own row). FEAT-706: the ETH rows (libdrive, then this repo's
+mirror release, which the fetch tries first) are `always` tried, so a broken mirror shows while libdrive answers. web.archive.org is only for grooming (fetch_grooming.py), so it warns instead of
 failing.
 
 BUG-169: in a build-pack run (REBUILD or SLUG set, as build_pack_ci.py reads them) the row "NAIP items of <slug>"
@@ -466,7 +466,7 @@ def main(argv=None, fetch: Callable | None = None) -> int:
     results = []
     tally, budget = retry.Tally(), [retry.RULES["probe"]["budget_s"]]
     for p in todo:
-        if p.mirror and not p.always and verdicts(results).get(p.host):     # a mirror of a host that already answered: not needed
+        if p.mirror and not p.always and verdicts(results).get(p.host):   # its host already answered: not needed
             results.append((p, None, "", 0.0))
             continue
         t = tune.get(p.host, {})

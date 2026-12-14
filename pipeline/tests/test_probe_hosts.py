@@ -475,7 +475,8 @@ def test_both_eth_sources_down_fail_a_new_resort(monkeypatch, capsys):
 
 def test_the_eth_rows_probe_the_manifests_urls():
     with open(ph.paths.config_path("vail"), encoding="utf-8") as f:
-        items = [i for i in gen_manifest.manifest_items(json.load(f)) if i["path"] == "landcover/eth_canopy/N39W108.tif"]
+        items = [i for i in gen_manifest.manifest_items(json.load(f))
+                 if i["path"] == "landcover/eth_canopy/N39W108.tif"]
     rows = [p.url for p in ph.probes() if p.host == "ETH-canopy"]
     assert sorted(rows) == sorted([items[0]["url"], *items[0]["alts"]])
     assert items[0]["url"].startswith("https://github.com/") and "/public.php/dav/files/" in items[0]["alts"][0]

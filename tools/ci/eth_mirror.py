@@ -46,14 +46,14 @@ def gh(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8")
 
 
-def release_assets(run=gh) -> dict | None:
-    """{asset name: size} of the mirror release, None when there is none"""
+def release_assets(run=gh) -> set | None:
+    """the asset names of the mirror release, None when there is none"""
     r = run("release", "view", TAG, "-R", REPO, "--json", "assets")
     if r.returncode:
         if "not found" in (r.stderr or "").lower():
             return None
         raise RuntimeError(f"gh release view {TAG}: {r.stderr.strip()[:300]}")
-    return {a["name"]: a["size"] for a in json.loads(r.stdout)["assets"]}
+    return {a["name"] for a in json.loads(r.stdout)["assets"]}
 
 
 def missing(tiles, assets) -> list[str]:
