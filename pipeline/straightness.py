@@ -30,7 +30,8 @@ def straightness(lines, hts, near=None, trunks=None):
     (PITCH_BANDS, degrees; the ground smoothed over PITCH_SMOOTH m). Medians and p90s over all stretches of all lines;
     `near` (runs' points) keeps the lines with a point within NEAR_M m of one. With `trunks` (a cKDTree of the detected
     trunks), each line's longest straight stretch in the trees (never more than STRAIGHT_TOL m off its chord, every
-    point within TREES_D m of a trunk) by the stretch's pitch band: median and p90 over the lines."""
+    point within TREES_D m of a trunk) by the stretch's pitch band: median and p90 over the lines; None without `trunks`.
+    A measure with nothing to measure (no line has a stretch that long, no line in a band) is None."""
     from scipy import ndimage
     from scipy.spatial import cKDTree
     from pack_report import resample
@@ -94,5 +95,5 @@ def straightness(lines, hts, near=None, trunks=None):
             "fallLine": {f"{edges[k]:g}-{edges[k + 1]:g}": (round(float(bands[k, 0] / bands[k, 1]), 3) if bands[k, 1] > 0 else None)
                          for k in range(len(edges) - 1)},
             "km": {f"{edges[k]:g}-{edges[k + 1]:g}": round(float(bands[k, 1] / 1000), 2) for k in range(len(edges) - 1)},
-            **({"straightInTrees": {f"{edges[k]:g}-{edges[k + 1]:g}": q(longest[k]) for k in range(len(edges) - 1)}}
-               if trunks is not None else {})}
+            "straightInTrees": {f"{edges[k]:g}-{edges[k + 1]:g}": q(longest[k]) for k in range(len(edges) - 1)}
+            if trunks is not None else None}
