@@ -142,11 +142,16 @@ def trunks(sg, pack_dir, meta):
 
 
 def check(pack_dir, meta, lines, rules=None):
-    """[(rule, ok, detail)] for the pack's baked `lines`; `rules` the resort's spots (tree-line-rules.json)"""
+    """[(rule, ok, detail)] for the pack's baked `lines`; `rules` the resort's spots (tree-line-rules.json); ok None
+    when the rule could not be measured"""
     sg = Segments(lines)
     inside, wall, total = trunks(sg, pack_dir, meta)
-    out = [("no detected trunk in a corridor", inside == 0, f"{inside} of {total}"),
-           ("no detected trunk in a trench wall", wall == 0, f"{wall} of {total} where the snow is dug over {WALL_DIG} m")]
+    if total:
+        out = [("no detected trunk in a corridor", inside == 0, f"{inside} of {total}"),
+               ("no detected trunk in a trench wall", wall == 0, f"{wall} of {total} where the snow is dug over {WALL_DIG} m")]
+    else:   # no lidar: the stands carry every tree, and these rules never see them
+        out = [(name, None, "no detected trunks (the stands' trees are not checked)")
+               for name in ("no detected trunk in a corridor", "no detected trunk in a trench wall")]
     for r in (rules or {}).get("rules", []):
         if r["rule"] == "beside":
             ok, d = beside(sg, r["at"], r["lines"])
@@ -171,8 +176,8 @@ def enforce(pack_dir, meta, lines, log=print):
     """log every rule and raise when one breaks (stage 12, `tree_lines.build_tree_lines`)"""
     res = check(pack_dir, meta, lines, resort_rules(meta.get("slug")))
     for name, ok, detail in res:
-        log(f"  tree line rule {'ok' if ok else 'BROKEN'}: {name}: {detail}")
-    broken = [name for name, ok, _ in res if not ok]
+        log(f"  tree line rule {'not measured' if ok is None else 'ok' if ok else 'BROKEN'}: {name}: {detail}")
+    broken = [name for name, ok, _ in res if ok is False]
     if broken:
         raise RuntimeError(f"tree line rules broken: {'; '.join(broken)} (FEAT-690, tree_line_rules.py)")
 

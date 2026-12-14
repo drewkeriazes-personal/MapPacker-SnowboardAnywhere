@@ -268,15 +268,29 @@ def test_job_log_waits_for_a_log_that_lags_the_job(capsys):
     """the outcome job starts seconds after the job it reads; the log can come later"""
     answers = iter([Answer(1, err="HTTP 404: Not Found"), Answer(0, ""), Answer(0, "##[error]the log")])
     waits = []
-    assert bf.job_log("o/r", 7, sleep=waits.append, api=lambda: next(answers)) == "##[error]the log"
+    assert bf.job_log("o/r", 7, sleep=waits.append, api=lambda escapes: next(answers)) == "##[error]the log"
     assert waits == [0, 10, 20] and "::warning::" not in capsys.readouterr().out
 
 
 def test_job_log_gives_up_with_the_error_as_a_warning(capsys):
     waits = []
-    assert bf.job_log("o/r", 7, sleep=waits.append, api=lambda: Answer(1, err="HTTP 403: Resource not accessible")) == ""
+    assert bf.job_log("o/r", 7, sleep=waits.append, api=lambda escapes: Answer(1, err="HTTP 403: Resource not accessible")) == ""
     assert waits == [0, *bf.LOG_WAITS]
     assert "::warning::the log of job 7 could not be read: HTTP 403: Resource not accessible" in capsys.readouterr().out
+
+
+def test_a_log_with_terminal_escapes_is_read_with_the_flag_and_classified_as_its_real_cause():
+    """newer gh refuses a log with escapes unless asked (run 49302914935): every failure read as log-unreadable"""
+    calls = []
+    log = "\x1b[36;1mTraceback (most recent call last):\x1b[0m\nKeyError: 'straightInTrees'\n##[error]Process completed with exit code 1."
+
+    def api(escapes):
+        calls.append(escapes)
+        return Answer(0, out=log) if escapes else Answer(1, err="the response contains terminal escape sequences; "
+                                                                 "pass --allow-escape-sequences to output it anyway")
+    text = bf.job_log("o/r", 7, sleep=lambda s: None, api=api)
+    assert calls == [False, True] and "\x1b" not in text
+    assert bf.classify("build", text)["reason"] == "code-error"
 
 
 def test_a_failure_whose_log_cannot_be_read_is_retried_not_stopped(monkeypatch, tmp_path):
@@ -478,3 +492,59 @@ def test_the_summary_shows_hosts_that_keep_falling_back_and_counts_them_as_passe
     assert text.startswith("3 attempts logged, 1 failed, 2 passed on a last good copy.")
     assert "**Fallbacks by host**" in text and "| libdrive.ethz.ch | 4 |" in text and "| overpass-api.de | 3 |" in text
     assert "| (none) |" not in text
+
+
+# ---------------------------------------------------------------- FEAT-350
+
+
+def test_mirror_lines_go_to_the_row_and_stay_out_of_the_inline_counts(monkeypatch, tmp_path):
+    """fetch.ps1's and osm_check's mirror lines: summed per host into `mirrors`, never an all-zero inline row"""
+    inline = tmp_path / "inline"
+    inline.mkdir()
+    (inline / "inline-retries.jsonl").write_text("".join(json.dumps(d) + "\n" for d in [
+        {"tool": "fetch", "host": "overpass-api.de", "calls": 2, "retried": 1, "recovered": 1, "failed": 0},
+        {"tool": "mirror", "host": "overpass-api.de", "tries": 3, "failed": 3},
+        {"tool": "mirror", "host": "maps.vk.com", "tries": 2, "failed": 0},
+        {"tool": "mirror", "host": "overpass-api.de", "tries": 1, "failed": 1}]))
+    monkeypatch.setenv("INLINE_DIR", str(inline))
+    row, _, _ = run_record(monkeypatch, tmp_path, [job("build", "success"), job("outcome", None)], 1)
+    assert row["inline"] == {"overpass-api.de": {"calls": 2, "retried": 1, "recovered": 1, "failed": 0}}
+    assert row["mirrors"] == {"overpass-api.de": {"tries": 4, "failed": 4}, "maps.vk.com": {"tries": 2, "failed": 0}}
+
+
+def mirror_rows(*runs, host="a.org"):
+    """one row per run: True = every try of `host` failed, False = one answered, None = not tried"""
+    return [{"run_id": k, "attempt": 1, "host": "", "reason": "passed", "job": "outcome", "outcome": "passed",
+             "mirrors": {} if bad is None else {host: {"tries": 2, "failed": 2 if bad else 1}}}
+            for k, bad in enumerate(runs)]
+
+
+def test_a_mirror_that_failed_its_last_three_runs_is_demoted():
+    assert bf.tuning(mirror_rows(True, True, True)) == {"a.org": {"demote": True}}
+    assert bf.tuning(mirror_rows(True, True)) == {}                               # two runs are not enough
+    assert bf.tuning(mirror_rows(True, True, False)) == {}                        # one answer ends the streak
+    assert bf.tuning(mirror_rows(False, True, True, True)) == {"a.org": {"demote": True}}
+    assert bf.tuning(mirror_rows(True, None, True, None, True)) == {"a.org": {"demote": True}}   # untried runs skip
+    assert bf.tuning([{"run_id": 1, "host": "a.org", "reason": "passed", "job": "build"}]) == {}   # rows before it
+    # the window (10 runs) moves on: once a failed run leaves it, the host is back in its place, tried or not
+    assert bf.tuning(mirror_rows(True, True, True, *[None] * 7)) == {"a.org": {"demote": True}}
+    assert bf.tuning(mirror_rows(True, True, True, *[None] * 8)) == {}
+
+
+def test_a_runs_attempts_count_as_one_run():
+    rows = [{"run_id": 7, "attempt": k, "host": "", "reason": "x", "job": "build",
+             "mirrors": {"a.org": {"tries": 1, "failed": 1}}} for k in (1, 2, 3)]
+    assert bf.tuning(rows) == {}
+    rows[1]["mirrors"]["a.org"]["failed"] = 0                                   # it answered once in that run
+    assert bf.tuning(mirror_rows(True, True) + [dict(r, run_id=99) for r in rows]) == {}
+
+
+def test_a_demoted_mirror_is_listed_and_joins_a_raised_timeout():
+    rows = mirror_rows(True, True, True) + [{"run_id": 50 + k, "attempt": 1, "host": "a.org", "reason": "timeout",
+                                             "transient": True, "job": "probe", "step": "data hosts",
+                                             "outcome": "retrying"} for k in range(2)]
+    tune = bf.tuning(rows)
+    assert tune == {"a.org": {"timeout": 90, "tries": 4, "demote": True}}
+    text = bf.summary_md(rows, tune)
+    assert "| a.org | 90 s | 4 |" in text and "**Mirrors tried last**" in text and ": a.org" in text
+    assert "Probe timeouts raised" not in bf.summary_md(mirror_rows(True, True, True), {"a.org": {"demote": True}})

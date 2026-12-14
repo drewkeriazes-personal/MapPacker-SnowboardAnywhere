@@ -5,6 +5,8 @@
 # a 408, 429 or 5xx, or a bad body is retried up to fetch.tries times after the listed waits (Retry-After respected,
 # with jitter; other downloads go on meanwhile). A 4xx is not retried (unless listed for its host) and ends the fetch
 # with exit 3 instead of 2. Per host calls / retried / recovered / failed go to $env:SBA_RETRY_LOG when it is set.
+# FEAT-350: so do the tries and failures of each mirror an item with alts tried ("mirror" lines); a host that
+# build_failures.py's host-tuning.json ($env:SBA_HOST_TUNING) marks "demote" is tried after the item's other mirrors.
 param(
     [string]$Slug = "vail",
     [int]$Concurrency = 6,
@@ -34,6 +36,14 @@ function RetryWait($k, $after) {
     $w = @($rules.fetch.waits_s); $s = [double]$w[[Math]::Min($k, $w.Count) - 1]
     if ($after) { $s = [Math]::Max($s, [Math]::Min([double]$after, [double]$rules.max_retry_after_s)) }
     return $s * (1 + [double]$rules.jitter * (2 * (Get-Random -Minimum 0.0 -Maximum 1.0) - 1))
+}
+# FEAT-350: the mirror hosts to try last (retry.demoted in Python); none without a readable file
+$demoted = @()
+if ($env:SBA_HOST_TUNING -and (Test-Path -LiteralPath $env:SBA_HOST_TUNING)) {
+    try {
+        $tuned = Get-Content -Raw -LiteralPath $env:SBA_HOST_TUNING | ConvertFrom-Json
+        $demoted = @($tuned.PSObject.Properties | Where-Object { $_.Value.demote -eq $true } | ForEach-Object { $_.Name })
+    } catch { $demoted = @() }
 }
 function Log($msg) { $line = "{0}  {1}" -f (Get-Date -Format "HH:mm:ss"), $msg; Write-Host $line; Add-Content -Path $log -Value $line }
 
@@ -79,7 +89,14 @@ foreach ($it in $items) {
     $dest = Join-Path $rawDir ($it.path -replace "/", [System.IO.Path]::DirectorySeparatorChar)
     if ((Test-Path $dest) -and ((Get-Item $dest).Length -gt 0)) { $skipped++; continue }
     $alts = @(); if ($it.alts) { $alts = @($it.alts) }
-    $work.Add([pscustomobject]@{ url = $it.url; path = $it.path; dest = $dest; method = $it.method; body = $it.body; tries = 0; alts = $alts; due = [datetime]::MinValue; host0 = ([Uri]$it.url).Host })
+    $url = $it.url
+    if ($alts.Count -gt 0 -and $demoted.Count -gt 0) {   # retry.mirror_order: demoted hosts last, each group in order
+        $all = @($it.url) + $alts
+        $last = @($all | Where-Object { $demoted -contains ([Uri]$_).Host })   # two passes: 5.1's Sort-Object isn't stable
+        $all = @($all | Where-Object { $last -notcontains $_ }) + $last
+        $url = $all[0]; $alts = @($all | Select-Object -Skip 1)
+    }
+    $work.Add([pscustomobject]@{ url = $url; path = $it.path; dest = $dest; method = $it.method; body = $it.body; tries = 0; alts = $alts; untried = $alts.Count; mirrored = ($alts.Count -gt 0); due = [datetime]::MinValue; host0 = ([Uri]$it.url).Host })
 }
 Log "Skipping $skipped already downloaded; $($work.Count) to fetch"
 
@@ -87,6 +104,7 @@ $inflight = @{}      # task -> item
 $hostCounts = @{}
 $done = 0; $failed = New-Object System.Collections.Generic.List[object]; $bytes = 0L; $refused = 0
 $tally = @{}     # host -> calls, retried, recovered, failed (FEAT-314)
+$mirrors = @{}   # FEAT-350: mirror host -> tries, failed (every try of an item with alts)
 function Count($it, $ok, $retries) {     # $retries: how many times it was retried
     $h = $it.host0
     if (-not $script:tally.ContainsKey($h)) { $script:tally[$h] = [ordered]@{ calls = 0; retried = 0; recovered = 0; failed = 0 } }
@@ -174,14 +192,28 @@ while ($queue.Count -gt 0 -or $inflight.Count -gt 0 -or $deferred.Count -gt 0) {
         $err = $_.Exception.Message
         if (Test-Path ($it.dest + ".part")) { Remove-Item ($it.dest + ".part") -Force }
     }
+    if ($it.mirrored) {
+        if (-not $mirrors.ContainsKey($h)) { $mirrors[$h] = [ordered]@{ tries = 0; failed = 0 } }
+        $mirrors[$h].tries++; if (-not $ok) { $mirrors[$h].failed++ }
+    }
     if ($ok) { Count $it $true $it.tries }
     else {
-        $it.tries++
         $retry = IsTransient $code $h
-        if ($retry -and $it.alts.Count -gt 0) {
-            # rotate to the next mirror
+        $moved = $false
+        if ($it.alts.Count -gt 0 -and ($retry -or $it.untried -gt 0)) {
+            # rotate to the next mirror. FEAT-706: a 4xx moves on too while some mirror has not been tried (the ETH
+            # mirror lacks a new resort's tile), and costs no try; the old url goes to the back of the list, so
+            # `untried` is what stops a 4xx from going round again
+            $moved = (-not $retry)
+            if ($it.untried -gt 0) { $it.untried-- }
             $next = $it.alts[0]; $it.alts = @($it.alts | Select-Object -Skip 1) + @($it.url); $it.url = $next
         }
+        if ($moved) {
+            Log ("  {0}: {1} from {2}, trying {3}" -f $it.path, $err, $h, ([Uri]$it.url).Host)
+            $queue.Enqueue($it)
+            continue
+        }
+        $it.tries++
         if ($retry -and $it.tries -lt [int]$rules.fetch.tries) {
             $s = RetryWait $it.tries $after
             Log ("  retry {0} ({1}) in {2:N0} s after error: {3} -> {4}" -f $it.path, $it.tries, $s, $err, ([Uri]$it.url).Host)
@@ -205,6 +237,12 @@ foreach ($h in $tally.Keys) {
     if ($t.retried) { Log ("  {0}: {1} downloads, {2} retried, {3} recovered, {4} failed" -f $h, $t.calls, $t.retried, $t.recovered, $t.failed) }
     if ($env:SBA_RETRY_LOG) {
         $line = [ordered]@{ tool = "fetch"; host = $h; calls = $t.calls; retried = $t.retried; recovered = $t.recovered; failed = $t.failed }
+        Add-Content -Path $env:SBA_RETRY_LOG -Value ($line | ConvertTo-Json -Compress)
+    }
+}
+if ($env:SBA_RETRY_LOG) {
+    foreach ($h in $mirrors.Keys) {
+        $line = [ordered]@{ tool = "mirror"; host = $h; tries = $mirrors[$h].tries; failed = $mirrors[$h].failed }
         Add-Content -Path $env:SBA_RETRY_LOG -Value ($line | ConvertTo-Json -Compress)
     }
 }

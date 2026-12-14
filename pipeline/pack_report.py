@@ -955,6 +955,9 @@ class Report:
                f", format {j['formatVersion']}. Report {j['generated']} by `pipeline/pack_report.py`.", "",  # FEAT-175
                f"**Tier: {j['tier']}** (the weakest layer's)", "", "| Layer | Source | Tier |", "|---|---|---|"]  # FEAT-225
         out += [f"| {k} | {v['source']} | {v['tier']} |" for k, v in j["sources"].items()]
+        # FEAT-706: the canopy height product behind the stands, the far ring and the far cover, from the pack's credit
+        canopy = next((a for a in self.meta.get("attribution", []) if a.startswith("Canopy height:")), None)
+        out += ["", canopy or "Canopy height: none"]
         out += ["",
                f"**{'Playable' if j['playable'] else 'Preview'}**: " +
                ("every MVP line passes." if j["playable"] else f"MVP lines {', '.join(j['failing'])} hold it back."),

@@ -56,6 +56,13 @@ def test_every_probe_has_a_url_and_a_check_and_only_grooming_is_optional():
     assert len([p for p in ps if p.host == "Overpass"]) == 3
 
 
+def test_the_overpass_rows_are_the_manifests_mirrors_in_order():
+    """FEAT-350: the probe reads gen_manifest.OVERPASS, so a mirror the fetch uses is a mirror the probe tries"""
+    rows = [p for p in ph.probes() if p.host == "Overpass"]
+    assert [p.url.split("?")[0] for p in rows] == list(ph.gen_manifest.OVERPASS)
+    assert all(p.mirror for p in rows) and rows[0].name == "Overpass"
+
+
 def by_name(ps, *names):
     return [p for p in ps if p.name in names]
 
@@ -157,6 +164,28 @@ def test_a_mirror_is_not_tried_once_its_host_answered():
     assert seen == [over[0].url]
 
 
+def test_a_demoted_mirror_is_probed_after_its_hosts_other_mirrors(monkeypatch, tmp_path):
+    """FEAT-350: host-tuning.json's `demote` (build_failures.demoted) reorders only that host's mirror rows"""
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    t = tmp_path / "host-tuning.json"
+    t.write_text(json.dumps({"overpass-api.de": {"demote": True}, "lfps.usgs.gov": {"timeout": 90, "tries": 4}}))
+    assert ph.load_tuning(str(t)) == {"lfps.usgs.gov": {"timeout": 90, "tries": 4}}    # the demote entry kept the rest
+    before = ph.probes()
+    after = ph.demote(before, {"overpass-api.de"})
+    over = [p.url.split("?")[0] for p in after if p.host == "Overpass"]
+    assert over == [*ph.gen_manifest.OVERPASS[1:], ph.gen_manifest.OVERPASS[0]]
+    assert [p.name for p in after if p.host != "Overpass"] == [p.name for p in before if p.host != "Overpass"]
+    assert [p.name for p in after].index("Overpass mirror maps.vk.com") == [p.name for p in before].index("Overpass")
+    assert ph.demote(before, set()) == before
+    seen = []
+
+    def fetch(url, rng):
+        seen.append(url)
+        return 200, b'{"version": 0.6, "elements": []}'
+    ph.main(["--only", "Overpass", "--tuning", str(t)], fetch=fetch)
+    assert seen == [after[[p.name for p in after].index("Overpass mirror maps.vk.com")].url]
+
+
 def test_tuning_raises_one_hosts_tries_within_the_caps(monkeypatch, tmp_path, capsys):
     """FEAT-314: host-tuning.json from the metrics branch; a bad file is the defaults"""
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
@@ -247,7 +276,7 @@ def test_the_manifest_asks_for_the_capped_size_and_keeps_the_meta():
     with open(ph.paths.config_path("vail"), encoding="utf-8") as f:
         cfg = json.load(f)
     naip = [i for i in gen_manifest.manifest_items(cfg) if i["path"].startswith("naip1m/")]
-    assert naip and gen_manifest.MANIFEST_VERSION == 3
+    assert naip and gen_manifest.MANIFEST_VERSION >= 3
     for it in naip:
         w, h = it["meta"]["size"]
         bx0, by0, bx1, by1 = it["meta"]["bbox"]
@@ -423,6 +452,7 @@ def test_is_rebuild_needs_a_config(tmp_path):
 # ---------------------------------------------------------------- FEAT-704
 
 ETH_EMPTY = {"libdrive.ethz.ch": (200, b"")}
+ETH_DOWN = {**ETH_EMPTY, "eth-canopy-2020": (404, b"Not Found")}
 OVERPASS_DOWN = {"interpreter": (0, b"curl: (7) Failed to connect")}
 
 
@@ -436,11 +466,12 @@ def test_a_rebuild_never_fails_on_a_probe(tmp_path, monkeypatch, capsys, build_o
     monkeypatch.setenv("REBUILD", "vail")
     monkeypatch.setenv("BUILD_ON", build_on)
     monkeypatch.delenv("FRESH_DATA", raising=False)
-    assert ph.main([], fetch=fake({**ETH_EMPTY, **OVERPASS_DOWN})) == 0
+    assert ph.main([], fetch=fake({**ETH_DOWN, **OVERPASS_DOWN})) == 0
     out, text = capsys.readouterr().out, summary.read_text(encoding="utf-8")
     assert "| ETH canopy height | warn |" in text and "| Overpass | warn |" in text
+    assert "| ETH canopy mirror release | warn |" in text
     assert "A rebuild of vail: no host fails the run" in text
-    assert ("warning: Overpass, libdrive.ethz.ch unreachable (a rebuild: the fetch falls back to the last good copy)"
+    assert ("warning: ETH-canopy, Overpass unreachable (a rebuild: the fetch falls back to the last good copy)"
             in out)
 
 
@@ -451,3 +482,40 @@ def test_a_new_resort_still_fails_on_a_probe(monkeypatch, capsys):
     monkeypatch.setenv("SLUG", "brand-new-resort")
     assert ph.main([], fetch=fake(OVERPASS_DOWN)) == 1
     assert "unreachable: Overpass" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- FEAT-706
+
+
+@pytest.mark.parametrize("down,up", [("libdrive.ethz.ch", "ETH canopy mirror release"),
+                                     ("eth-canopy-2020", "ETH canopy height")])
+def test_either_eth_source_down_is_down_mirror_ok(monkeypatch, capsys, down, up):
+    """a new resort (strict): libdrive's empty answer, or a mirror that lacks the tile, is "down (mirror ok)" while
+    the other answers, and both rows are probed whichever answers first"""
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    monkeypatch.setattr(ph.time, "sleep", lambda s: None)
+    monkeypatch.setenv("SLUG", "brand-new-resort")
+    seen = []
+    answers = fake({down: (200, b"") if "libdrive" in down else (404, b"Not Found")})
+    assert ph.main(["--only", "ETH"], fetch=lambda url, rng: seen.append(url) or answers(url, rng)) == 0
+    out = capsys.readouterr().out
+    assert len(seen) >= 2 and any("libdrive" in u for u in seen) and any("eth-canopy-2020" in u for u in seen)
+    rows = {ln.split("  ")[0]: ln for ln in out.splitlines() if ln.startswith("ETH canopy")}
+    assert "down (mirror ok)" in rows[next(k for k in rows if k != up)] and " ok " in rows[up]
+
+
+def test_both_eth_sources_down_fail_a_new_resort(monkeypatch, capsys):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    monkeypatch.setattr(ph.time, "sleep", lambda s: None)
+    monkeypatch.setenv("SLUG", "brand-new-resort")
+    assert ph.main(["--only", "ETH"], fetch=fake(ETH_DOWN)) == 1
+    assert "unreachable: ETH-canopy" in capsys.readouterr().out
+
+
+def test_the_eth_rows_probe_the_manifests_urls():
+    with open(ph.paths.config_path("vail"), encoding="utf-8") as f:
+        items = [i for i in gen_manifest.manifest_items(json.load(f))
+                 if i["path"] == "landcover/eth_canopy/N39W108.tif"]
+    rows = [p.url for p in ph.probes() if p.host == "ETH-canopy"]
+    assert sorted(rows) == sorted([items[0]["url"], *items[0]["alts"]])
+    assert items[0]["url"].startswith("https://github.com/") and "/public.php/dav/files/" in items[0]["alts"][0]

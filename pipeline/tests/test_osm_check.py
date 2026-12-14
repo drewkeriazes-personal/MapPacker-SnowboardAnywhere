@@ -11,6 +11,7 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "tools", "ci"))
 import build_resort as B  # noqa: E402
+import gen_manifest  # noqa: E402
 import fetch_index as F  # noqa: E402
 import osm_check as O  # noqa: E402
 import raw_cache  # noqa: E402
@@ -23,8 +24,7 @@ BB = "41.2458829,-81.5845512,41.3030709,-81.5332085"
 SKI_Q = ('[out:json][timeout:180][maxsize:536870912];(way["piste:type"](' + BB + ');relation["piste:type"](' + BB
          + ');way["landuse"="winter_sports"](' + BB + '););out geom;')
 PEAKS_Q = '[out:json][timeout:300][maxsize:536870912];node["natural"="peak"]["ele"](' + BB + ');out;'
-HOSTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter",
-         "https://lz4.overpass-api.de/api/interpreter"]
+HOSTS = list(gen_manifest.OVERPASS)
 
 
 def overpass_item(name, q):
@@ -69,6 +69,24 @@ def test_the_real_manifests_queries_all_rewrite():
     assert q.count('(newer:"2026-11-08T10:00:00Z")') == sum(len(O.statements(O.query_of(i))) for i in items)
 
 
+def test_every_committed_manifest_asks_the_overpass_instances_in_order():
+    """FEAT-350: one instance per operator (FOSSGIS, VK Maps, private.coffee). The first stays each OSM item's url,
+    the one its fetch-index key hashes, so the cached OSM of every resort keeps its key"""
+    hosts = [h.split("/")[2] for h in gen_manifest.OVERPASS]
+    assert hosts == ["overpass-api.de", "maps.vk.com", "overpass.private.coffee"]
+    assert len({".".join(h.split(".")[-2:]) for h in hosts}) == len(hosts)    # no second name for one operator
+    folder = os.path.join(os.path.dirname(__file__), "..", "..", "manifests")
+    seen = 0
+    for name in (n for n in os.listdir(folder) if n.endswith(".json")):
+        for i in json.load(open(os.path.join(folder, name), encoding="utf-8"))["items"]:
+            if i["path"].startswith(O.PREFIX):
+                q = i["url"].split("?", 1)[1]
+                assert i["url"].startswith(gen_manifest.OVERPASS[0] + "?"), name
+                assert i["alts"] == [f"{h}?{q}" for h in gen_manifest.OVERPASS[1:]], name
+                seen += 1
+    assert seen >= 5
+
+
 def test_a_query_the_check_cannot_filter_is_a_failed_check():
     with pytest.raises(O.CheckFailed):
         O.statements('[out:json];way["a"](1,2,3,4)->.a;out;')
@@ -93,11 +111,38 @@ def test_the_check_tries_the_fetchs_hosts_in_order_and_reads_one_count_per_item(
     assert tried == HOSTS[:2]
 
 
+def test_the_check_tries_a_demoted_host_last_and_logs_each_try(tmp_path, monkeypatch):
+    """FEAT-350: host-tuning.json demotes overpass-api.de: the other mirrors first; a mirror line per host tried"""
+    tune, log = tmp_path / "host-tuning.json", tmp_path / "inline.jsonl"
+    tune.write_text(json.dumps({"overpass-api.de": {"demote": True}, "a.org": {"timeout": 90, "tries": 4}}))
+    monkeypatch.setenv("SBA_HOST_TUNING", str(tune))
+    monkeypatch.setenv("SBA_RETRY_LOG", str(log))
+    tried = []
+
+    def sender(base, query, timeout):
+        tried.append(base)
+        if len(tried) == 1:
+            raise OSError("HTTP Error 504")
+        return answer(2)
+    assert O.check([OSM], {OSM["path"]: "t"}, sender) == {"osm/ski.json": 2}
+    assert tried == HOSTS[1:3]
+    host = [h.split("/")[2] for h in HOSTS]
+    assert [json.loads(ln) for ln in log.read_text().splitlines()] == [
+        {"tool": "mirror", "host": host[1], "tries": 1, "failed": 1},
+        {"tool": "mirror", "host": host[2], "tries": 1, "failed": 0}]
+
+
+def test_a_retry_log_it_cannot_write_never_fails_the_check(tmp_path, monkeypatch):
+    monkeypatch.setenv("SBA_RETRY_LOG", str(tmp_path))          # a folder: open() fails
+    monkeypatch.delenv("SBA_HOST_TUNING", raising=False)
+    assert O.check([OSM], {OSM["path"]: "t"}, lambda b, q, t: answer(0)) == {"osm/ski.json": 0}
+
+
 @pytest.mark.parametrize("reply", [b"<html>busy</html>", answer(0),
                                    json.dumps({"elements": [], "remark": "runtime error: timed out"}).encode()])
 def test_an_unreadable_answer_from_every_host_is_a_failed_check(reply):
     since = {OSM["path"]: "t", PEAKS["path"]: "t"}
-    with pytest.raises(O.CheckFailed, match="lz4.overpass-api.de"):
+    with pytest.raises(O.CheckFailed, match="overpass.private.coffee"):
         O.check([OSM, PEAKS], since, lambda b, q, t: reply)
 
 
@@ -282,7 +327,8 @@ def test_a_refused_refetch_with_a_kept_copy_falls_back_too(resort, capsys, monke
     monkeypatch.setattr(B.Context, "__init__", exit3)
     calls, _ = osm_build(again(resort), NOW, Overpass(5), fetch_fails=["osm/ski.json"])
     assert "build_pack.py" not in calls and "fell back: osm/ski.json" in capsys.readouterr().out
-    assert [json.loads(ln) for ln in open(log)] == [{"tool": "fallback", "host": "overpass-api.de", "fallbacks": 1}]
+    assert [json.loads(ln) for ln in open(log)] == [{"tool": "mirror", "host": "overpass-api.de", "tries": 1, "failed": 0},
+                                                    {"tool": "fallback", "host": "overpass-api.de", "fallbacks": 1}]
 
 
 def test_a_fallback_with_an_unknown_fetch_time_says_so(resort, capsys):

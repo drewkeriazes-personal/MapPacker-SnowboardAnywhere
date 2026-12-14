@@ -16,6 +16,7 @@ class Release:
 
     def __init__(self):
         self.releases, self.calls = {}, []      # tag -> {asset name: bytes}
+        self.downloads, self.fails = [], {}
 
     def gh(self, *args):
         self.calls.append(args)
@@ -39,22 +40,23 @@ class Release:
             return ""
         raise AssertionError(args)
 
-    def open_part(self, folder, name):
+    def download_part(self, folder, name, dest):
+        """the asset to `dest`; a scripted failure in `fails[name]` first: (gh's exit code, its stderr), and a
+        failed try leaves half the file behind, as a cut stream does"""
+        self.downloads.append(name)
+        assert set(os.listdir(os.path.dirname(dest))) <= {name}, "the disk holds one part at a time"
         data = self.releases[C.tag(folder)][name]
-
-        class Proc:
-            stdout = io.BytesIO(data)
-
-            def wait(self):
-                return 0
-        return Proc()
+        code, err = self.fails[name].pop(0) if self.fails.get(name) else (0, "")
+        with open(dest, "wb") as f:
+            f.write(data[: len(data) // 2] if code else data)
+        return code, err
 
 
 @pytest.fixture
 def rel(monkeypatch, tmp_path):
     r = Release()
     monkeypatch.setattr(C, "gh", r.gh)
-    monkeypatch.setattr(C, "open_part", r.open_part)
+    monkeypatch.setattr(C, "download_part", r.download_part)
     monkeypatch.setattr(C, "PART", 4096)          # several parts from a small folder
     monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
     return r
@@ -123,9 +125,89 @@ def test_a_corrupt_part_empties_the_folder(rel, tmp_path):
     last = json.loads(assets["cache.json"])["parts"][-1]["name"]     # the tar's end padding: only the hash sees it
     assets[last] = assets[last][:-1] + bytes([assets[last][-1] ^ 1])
     out = str(tmp_path / "b" / "demo")
+    slept = []
     with pytest.raises(RuntimeError, match="sha256"):
-        C.restore_one("demo", out)
+        C.restore_one("demo", out, sleep=slept.append)
     assert not os.path.exists(out)
+    assert rel.downloads.count(last) == C.inline.RULES["gh"]["tries"]          # a bad body is retried, then given up
+
+
+CUT = (1, "stream error: stream ID 1; INTERNAL_ERROR; received from peer")     # no HTTP status: no answer
+
+
+def saved(rel, tmp_path):
+    raw = raw_folder(str(tmp_path / "a"))
+    C.save_one("demo", raw)
+    parts = [p["name"] for p in json.loads(rel.releases["raw/demo"]["cache.json"])["parts"]]
+    return raw, parts
+
+
+def leftovers(tmp_path):
+    return [n for d, _, names in os.walk(tmp_path / "temp") for n in names]
+
+
+def test_a_part_that_fails_once_is_downloaded_again(rel, tmp_path, monkeypatch):
+    raw, parts = saved(rel, tmp_path)
+    (tmp_path / "temp").mkdir()
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path / "temp"))
+    rel.fails[parts[1]] = [CUT]
+    tally, slept, out = C.inline.Tally(), [], str(tmp_path / "b" / "demo")
+    assert C.restore_one("demo", out, tally, slept.append).startswith("restored")
+    want = {k: v for k, v in tree(raw).items() if k not in ("fetch_log.txt", "naip1m/b.tif.part")}
+    assert tree(out) == want
+    assert rel.downloads.count(parts[1]) == 2 and len(slept) == 1
+    assert tally.hosts == {"api.github.com": {"calls": len(parts), "retried": 1, "recovered": 1, "failed": 0}}
+    assert leftovers(tmp_path) == []                         # each part is deleted once read
+
+
+def test_a_part_that_keeps_failing_falls_back_to_a_fresh_fetch(rel, tmp_path, monkeypatch):
+    _, parts = saved(rel, tmp_path)
+    (tmp_path / "temp").mkdir()
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path / "temp"))
+    tries = C.inline.RULES["gh"]["tries"]
+    rel.fails[parts[1]] = [(1, "HTTP 502: Bad Gateway (https://github.com/x)")] * tries
+    tally, slept, out = C.inline.Tally(), [], str(tmp_path / "b" / "demo")
+    with pytest.raises(RuntimeError, match=f"download of {parts[1]} failed: HTTP 502"):
+        C.restore_one("demo", out, tally, slept.append)
+    assert rel.downloads.count(parts[1]) == tries and len(slept) == tries - 1
+    assert tally.hosts["api.github.com"]["failed"] == 1
+    assert not os.path.exists(out) and leftovers(tmp_path) == []
+
+
+def test_a_4xx_is_not_retried(rel, tmp_path):
+    _, parts = saved(rel, tmp_path)
+    rel.fails[parts[0]] = [(1, "HTTP 404: Not Found (https://github.com/x)")]
+    slept = []
+    with pytest.raises(RuntimeError, match="HTTP 404"):
+        C.restore_one("demo", str(tmp_path / "b" / "demo"), sleep=slept.append)
+    assert rel.downloads == [parts[0]] and slept == []
+
+
+def test_restore_logs_its_part_retries(rel, tmp_path, monkeypatch):
+    _, parts = saved(rel, tmp_path)
+    rel.fails[parts[0]] = [CUT]
+    monkeypatch.setenv("SBA_RAW_ROOT", str(tmp_path / "root"))
+    monkeypatch.setattr(C.build_pack_ci, "from_env", lambda: {"slug": "demo", "deps": []})
+    monkeypatch.setattr(C.build_pack_ci, "data_slug", lambda s: (s, {}))
+    monkeypatch.setattr(C.inline, "wait", lambda tool, k: 0)
+    log = tmp_path / "retries.jsonl"
+    monkeypatch.setenv("SBA_RETRY_LOG", str(log))
+    assert C.main(["restore"]) == 0
+    row = json.loads(log.read_text())
+    assert row == {"tool": "raw_cache", "host": "api.github.com", "calls": len(parts), "retried": 1, "recovered": 1,
+                   "failed": 0}
+    C.main(["save"])                                         # a save downloads no part: no line
+    assert log.read_text().count("\n") == 1
+
+
+def test_a_part_is_downloaded_to_a_file_never_to_stdout(monkeypatch, tmp_path):
+    """gh 2.97 and later refuse `-O -` for an asset with escape bytes; a cut try leaves a file gh must overwrite"""
+    seen = []
+    monkeypatch.setattr(C.subprocess, "run", lambda cmd, **kw: seen.append(cmd) or C.subprocess.CompletedProcess(
+        cmd, 0, "", ""))
+    assert C.download_part("demo", "k.tar.000", str(tmp_path / "k.tar.000")) == (0, "")
+    cmd = seen[0]
+    assert cmd[cmd.index("-O") + 1] == str(tmp_path / "k.tar.000") and "--clobber" in cmd
 
 
 def test_a_tar_that_climbs_out_of_the_folder_is_refused(rel, tmp_path):
@@ -204,7 +286,7 @@ def run_env(monkeypatch, tmp_path):
     monkeypatch.setattr(C.build_pack_ci, "from_env", lambda: {"slug": "ohio", "deps": ["bm", "mad"]})
     monkeypatch.setattr(C.build_pack_ci, "data_slug", lambda s: ({"ohio": "bm"}.get(s, s), {}))
     seen = []
-    monkeypatch.setattr(C, "restore_one", lambda folder, raw: seen.append(folder) or "miss: no cache yet")
+    monkeypatch.setattr(C, "restore_one", lambda folder, raw, tally: seen.append(folder) or "miss: no cache yet")
     return seen
 
 

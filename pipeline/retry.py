@@ -3,10 +3,15 @@ one-second blip is retried in the call instead of failing the job. tools/ci/prob
 fetch.ps1 reads the same retry.json and does the same in PowerShell.
 
     transient(code, host)        retry this answer? (code 0: no answer at all)
+    status(text)                 the HTTP status a failed gh call printed (0: none, so no answer)
     wait(tool, k, retry_after)   seconds before retry k (1 = the first retry)
     Tally                        per host: calls, retried, recovered, failed; save() appends them to $SBA_RETRY_LOG
+    demoted(path)                FEAT-350: the mirror hosts host-tuning.json ($SBA_HOST_TUNING) moves to the back
+    mirror_order(urls, demoted)  a mirror list with the demoted hosts last, otherwise in its order
+    log_mirror(host, ok)         one try of a mirror, for build_failures.py's demotion ($SBA_RETRY_LOG)
 """
-import json, os, random
+import json, os, random, re
+from urllib.parse import urlsplit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(HERE, "retry.json"), encoding="utf-8") as _f:
@@ -18,6 +23,12 @@ def transient(code: int, host: str = "") -> bool:
     if code < 400 or code >= 500 or code in RULES["transient_status"]:
         return True
     return code in RULES["one_off_4xx"].get(host, [])
+
+
+def status(text: str) -> int:
+    """gh prints `HTTP 502: Bad Gateway (url)` or `gh: Not Found (HTTP 404)`; 0 when it names none"""
+    m = re.search(r"HTTP (\d{3})", text or "")
+    return int(m.group(1)) if m else 0
 
 
 def wait(tool: str, k: int, retry_after=None, rand=random.random) -> float:
@@ -65,3 +76,32 @@ class Tally:
         with open(path, "a", encoding="utf-8") as f:
             for h, t in sorted(self.hosts.items()):
                 f.write(json.dumps({"tool": tool, "host": h, **t}) + "\n")
+
+
+def demoted(path: str | None = None) -> set[str]:
+    """the hosts build_failures.tuning marked `demote` in host-tuning.json (default $SBA_HOST_TUNING); none when
+    there is no such file or it can't be read"""
+    path = path or os.environ.get("SBA_HOST_TUNING")
+    try:
+        with open(path, encoding="utf-8") as f:
+            return {h for h, t in json.load(f).items() if isinstance(t, dict) and t.get("demote") is True}
+    except (OSError, TypeError, ValueError, AttributeError):
+        return set()
+
+
+def mirror_order(urls: list[str], hosts: set[str]) -> list[str]:
+    """`urls` with those on a demoted host after the rest, each group in its own order (fetch.ps1 does the same)"""
+    return sorted(urls, key=lambda u: urlsplit(u).hostname in hosts)
+
+
+def log_mirror(host: str, ok: bool, path: str | None = None):
+    """one try of one mirror, as fetch.ps1 writes them; a log it can't write is skipped (a check must not fail on
+    it)"""
+    path = path or os.environ.get("SBA_RETRY_LOG")
+    if not path:
+        return
+    try:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"tool": "mirror", "host": host, "tries": 1, "failed": int(not ok)}) + "\n")
+    except OSError:
+        pass
