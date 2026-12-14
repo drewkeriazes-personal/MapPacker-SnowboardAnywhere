@@ -3,13 +3,14 @@ one-second blip is retried in the call instead of failing the job. tools/ci/prob
 fetch.ps1 reads the same retry.json and does the same in PowerShell.
 
     transient(code, host)        retry this answer? (code 0: no answer at all)
+    status(text)                 the HTTP status a failed gh call printed (0: none, so no answer)
     wait(tool, k, retry_after)   seconds before retry k (1 = the first retry)
     Tally                        per host: calls, retried, recovered, failed; save() appends them to $SBA_RETRY_LOG
     demoted(path)                FEAT-350: the mirror hosts host-tuning.json ($SBA_HOST_TUNING) moves to the back
     mirror_order(urls, demoted)  a mirror list with the demoted hosts last, otherwise in its order
     log_mirror(host, ok)         one try of a mirror, for build_failures.py's demotion ($SBA_RETRY_LOG)
 """
-import json, os, random
+import json, os, random, re
 from urllib.parse import urlsplit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,6 +23,12 @@ def transient(code: int, host: str = "") -> bool:
     if code < 400 or code >= 500 or code in RULES["transient_status"]:
         return True
     return code in RULES["one_off_4xx"].get(host, [])
+
+
+def status(text: str) -> int:
+    """gh prints `HTTP 502: Bad Gateway (url)` or `gh: Not Found (HTTP 404)`; 0 when it names none"""
+    m = re.search(r"HTTP (\d{3})", text or "")
+    return int(m.group(1)) if m else 0
 
 
 def wait(tool: str, k: int, retry_after=None, rand=random.random) -> float:

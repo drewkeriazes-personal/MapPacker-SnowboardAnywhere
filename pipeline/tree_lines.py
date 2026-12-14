@@ -908,11 +908,13 @@ def build_tree_lines(pack_dir, meta, features=None, only=None, log=print):
         return None
     chk = validate(lines, pl)
     sl = straightness(lines, pl.hts, trunks=pl.kd)
-    chk["straightness"] = {"sinuosity30": sl["sinuosity30"]["median"], "sinuosity90": sl["sinuosity90"]["median"],
-                           "drift60": sl["drift60"]["median"], "fallLine": sl["fallLine"],
-                           "straightInTrees": {k: v and v["median"] for k, v in sl["straightInTrees"].items()},
-                           "sTurnsPerKm": round(sum(pl.s_turns.get(k, 0) for k in WEAVES) / max(chk["km"], 1e-6), 1),
-                           "weaveOffFall": round(pl.weave_off[1] / max(pl.weave_off[0], 1e-6), 3)}
+    med = lambda v: v and v["median"]   # None: not measured (lines all shorter than the stretch, no detected trunks)
+    trees = sl["straightInTrees"]
+    cs = chk["straightness"] = {"sinuosity30": med(sl["sinuosity30"]), "sinuosity90": med(sl["sinuosity90"]),
+                                "drift60": med(sl["drift60"]), "fallLine": sl["fallLine"],
+                                "straightInTrees": trees and {k: med(v) for k, v in trees.items()},
+                                "sTurnsPerKm": round(sum(pl.s_turns.get(k, 0) for k in WEAVES) / max(chk["km"], 1e-6), 1),
+                                "weaveOffFall": round(pl.weave_off[1] / max(pl.weave_off[0], 1e-6), 3)}
     path = os.path.join(pack_dir, FILE)
     with open(path, "w") as f:
         json.dump({"version": VERSION, "step": STEP, "lines": lines}, f, separators=(",", ":"))
@@ -922,9 +924,9 @@ def build_tree_lines(pack_dir, meta, features=None, only=None, log=print):
         f"over {STALL_M:g} m, spacing median {sp.get('median')} m ({(sp.get('inBand') or 0) * 100:.0f}% in "
         f"{SPACING_BAND[0]:g} to {SPACING_BAND[1]:g} m); {os.path.getsize(path) / 1e3:.0f} KB")
     log(f"  tree lines ridden: " + ", ".join(f"{k} {v / 1000:.1f} km" for k, v in sorted(pl.kinds.items())) +
-        f"; path over chord {sl['sinuosity30']['median']} over 30 m, {sl['sinuosity90']['median']} over 90 m, drift "
-        f"{sl['drift60']['median']} m over 60 m; within {FALL_DEG:g} degrees of the fall line by pitch {sl['fallLine']}; "
-        f"longest straight in the trees by pitch (median) {chk['straightness']['straightInTrees']}; S-turns {pl.s_turns}")
+        f"; path over chord {cs['sinuosity30']} over 30 m, {cs['sinuosity90']} over 90 m, drift {cs['drift60']} m over 60 m; "
+        f"within {FALL_DEG:g} degrees of the fall line by pitch {sl['fallLine']}; "
+        f"longest straight in the trees by pitch (median) {cs['straightInTrees']}; S-turns {pl.s_turns}")
     if only is None:   # FEAT-690: the lines as the game reads them; a broken rule fails the build
         import tree_line_rules
         tree_line_rules.enforce(pack_dir, meta, lines, log)

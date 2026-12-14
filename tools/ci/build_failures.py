@@ -136,8 +136,7 @@ def gh(*args, check=True, retry_4xx=True) -> str:
         p = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if not p.returncode:
             return p.stdout
-        code = re.search(r"HTTP (\d{3})", p.stderr or "")
-        if k == tries or not (retry_4xx or inline.transient(int(code.group(1)) if code else 0, "api.github.com")):
+        if k == tries or not (retry_4xx or inline.transient(inline.status(p.stderr), "api.github.com")):
             break
         time.sleep(inline.wait("gh", k))
     if check:
@@ -149,20 +148,28 @@ def attempt_jobs(repo: str, run_id: str, attempt: int) -> list:
     return json.loads(gh("api", f"repos/{repo}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100"))["jobs"]
 
 
+ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")   # colour codes in a job log, which classify's patterns don't expect
 LOG_WAITS = (10, 20, 40, 60, 60)   # BUG-171: s between tries; a job's log can lag its end (about 3 min in all)
 
 
 def job_log(repo: str, job_id, sleep=time.sleep, api=None) -> str:
     """the job's log; "" when it still can't be read after LOG_WAITS, with the last error as a warning (BUG-171:
     the outcome job starts seconds after the job it reads, and an empty log read as `unknown` stopped every retry)"""
-    api = api or (lambda: subprocess.run(["gh", "api", f"repos/{repo}/actions/jobs/{job_id}/logs"],
-                                         capture_output=True, text=True, encoding="utf-8", errors="replace"))
+    def read(escapes):
+        flag = ["--allow-escape-sequences"] if escapes else []
+        return subprocess.run(["gh", "api", *flag, f"repos/{repo}/actions/jobs/{job_id}/logs"],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+    api = api or read
+    escapes = False   # newer gh refuses a log with terminal escapes without the flag; older gh has no such flag
     err = ""
     for wait in (0, *LOG_WAITS):
         sleep(wait)
-        p = api()
+        p = api(escapes)
+        if p.returncode and "--allow-escape-sequences" in (p.stderr or "") and not escapes:
+            escapes = True
+            p = api(escapes)
         if not p.returncode and p.stdout.strip():
-            return p.stdout
+            return ANSI.sub("", p.stdout)
         err = (p.stderr or "").strip()[:300] or "an empty log"
     print(f"::warning::the log of job {job_id} could not be read: {err}")
     return ""
