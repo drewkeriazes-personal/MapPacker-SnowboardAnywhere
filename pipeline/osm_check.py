@@ -12,7 +12,8 @@ Overpass answers one `count` element per `out count;`, in order: a total above 0
 or edited since its fetch. `newer:` compares an element's own timestamp, so it can't see a deleted element (or a
 way whose nodes moved but whose own version didn't change): fetch_index.MAX_AGE_DAYS is the backstop for those.
 
-The hosts are the item's url and then its alts, the order fetch.ps1 tries them in, each tried once, all within
+The hosts are the item's url and then its alts, the order fetch.ps1 tries them in (a demoted host last, FEAT-350:
+retry.mirror_order), each tried once, each try logged for build_failures.py (retry.log_mirror), all within
 BUDGET_S (a host that hangs gets its share of it). check() raises CheckFailed on any trouble (no host answered, an error, an answer it can't read), and the
 caller keeps the cached copy: the check never fails a build."""
 import json
@@ -20,6 +21,8 @@ import re
 import time
 import urllib.parse
 import urllib.request
+
+import retry
 
 # seconds for the whole check: a busy Overpass took 31 s for one small count (2026-11-22), and a check that runs out
 # of time keeps OSM until the backstop
@@ -90,9 +93,10 @@ def check_query(queries: list[tuple[str, str]], timeout: int) -> str:
     return f"[out:json][timeout:{timeout}];" + body
 
 
-def hosts(item: dict) -> list[str]:
+def hosts(item: dict, demoted: set[str] = frozenset()) -> list[str]:
     """the interpreter URLs fetch.ps1 would try, in its order"""
-    return list(dict.fromkeys(u.split("?")[0] for u in [item["url"], *item.get("alts", [])]))
+    urls = dict.fromkeys(u.split("?")[0] for u in [item["url"], *item.get("alts", [])])
+    return retry.mirror_order(list(urls), demoted)
 
 
 def send(base: str, query: str, timeout: float) -> bytes:
@@ -117,15 +121,19 @@ def counts(answer: bytes, n: int) -> list[int]:
 def check(items: list[dict], since: dict, sender=send, budget=BUDGET_S, clock=time.monotonic) -> dict:
     """{path: elements added or edited since since[path]} for the manifest items, one request; raises CheckFailed"""
     query = check_query([(query_of(i), since[i["path"]]) for i in items], max(10, int(budget) - 15))
-    end, errors, urls = clock() + budget, [], hosts(items[0])
+    end, errors, urls = clock() + budget, [], hosts(items[0], retry.demoted())
     for k, base in enumerate(urls):
         left = end - clock()
         if left < 1:
             errors.append("out of time")
             break
+        host = urllib.parse.urlsplit(base).hostname
         try:     # a host that hangs leaves time for the ones after it
-            answer = sender(base, query, left / (len(urls) - k))
-            return dict(zip((i["path"] for i in items), counts(answer, len(items))))
+            got = counts(sender(base, query, left / (len(urls) - k)), len(items))
         except Exception as e:   # noqa: BLE001  anything at all: the next host, then keep the cached copy
-            errors.append(f"{urllib.parse.urlsplit(base).hostname}: {str(e)[:160]}")
+            errors.append(f"{host}: {str(e)[:160]}")
+            retry.log_mirror(host, False)
+            continue
+        retry.log_mirror(host, True)
+        return dict(zip((i["path"] for i in items), got))
     raise CheckFailed("; ".join(errors))

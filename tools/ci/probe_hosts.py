@@ -9,7 +9,8 @@ back (a TIFF, a WebP tile, JSON with the fields the pipeline reads, a 200 or 206
 FEAT-314: a probe that got no answer, a 429 or 5xx, or a bad body is retried inline by pipeline/retry.json's rules
 (3 tries, waits 10 then 30 s, at most 300 s of waiting per run); a 4xx is not, unless retry.json lists it for the
 host. --tuning (the metrics branch's host-tuning.json, build_failures.py) raises the timeout and tries of a host that
-keeps timing out, within build_failures.CAP. The tries per host go to $SBA_RETRY_LOG (retry.Tally). Each row passes or
+keeps timing out, within build_failures.CAP, and (FEAT-350) moves a mirror it marks `demote` after its host's other
+mirrors. The tries per host go to $SBA_RETRY_LOG (retry.Tally). Each row passes or
 fails on its own (BUG-169: two rows on one host test two things, a route or a file each), except a host's mirrors
 (Overpass, the ETH canopy tiles: `mirror=True`): they pass when any mirror passes, tried in order, the next mirror
 only when the ones before it failed (each gets its own row). FEAT-706: the ETH rows (libdrive, then this repo's
@@ -165,8 +166,8 @@ def probes() -> list:
     cfg = vail()
     epsg = cfg["crs"].split(":")[1]
     x0, y0 = cfg["utm_bbox"][:2]
-    # gen_manifest.py builds these inline (EXPORT, WC, the Overpass URLs); kept here in the same form. The NAIP
-    # URL is gen_manifest.naip_url's own (BUG-169), the ETH ones its constants (FEAT-706)
+    # gen_manifest.py builds these inline (EXPORT, WC); kept here in the same form. The NAIP URL is
+    # gen_manifest.naip_url's own (BUG-169), the ETH ones its constants (FEAT-706), the Overpass ones its OVERPASS
     export = ("https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?" +
               urlencode({"bbox": f"{x0},{y0},{x0 + 16},{y0 + 16}", "bboxSR": epsg, "imageSR": epsg, "size": "16,16",
                          "format": "tiff", "pixelType": "F32", "noData": "-9999",
@@ -200,11 +201,8 @@ def probes() -> list:
         Probe("Mapterhorn tile", "tiles.mapterhorn.com", resort.MAPTERHORN_TILE.format(z=0, x=0, y=0), webp),
         Probe("Mapterhorn attribution", "download.mapterhorn.com", resort.INDEXES["mapterhorn_attribution.json"], http_ok,
               plan_only=True),
-        Probe("Overpass", "Overpass", "https://overpass-api.de/api/interpreter?data=" + q, overpass, mirror=True),
-        Probe("Overpass mirror private.coffee", "Overpass", "https://overpass.private.coffee/api/interpreter?data=" + q,
-              overpass, mirror=True),
-        Probe("Overpass mirror lz4", "Overpass", "https://lz4.overpass-api.de/api/interpreter?data=" + q, overpass,
-              mirror=True),
+        *(Probe("Overpass" + (f" mirror {urlparse(base).hostname}" if k else ""), "Overpass", base + "?data=" + q,
+                overpass, mirror=True) for k, base in enumerate(gen_manifest.OVERPASS)),
         Probe("LANDFIRE LFPS", "lfps.usgs.gov", "https://lfps.usgs.gov/api/job/status?JobId=probe", any_json),
         Probe("ESA WorldCover", "esa-worldcover.s3.eu-central-1.amazonaws.com",
               f"https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif",
@@ -399,16 +397,28 @@ def table(results: list, markdown: bool = False) -> str:
 
 
 def load_tuning(path) -> dict:
-    """{host: {timeout, tries}} from build_failures.py's host-tuning.json, each value clamped to its cap"""
+    """{host: {timeout, tries}} from build_failures.py's host-tuning.json, each value clamped to its cap; a host with
+    only `demote` (FEAT-350, retry.demoted reads it) has neither"""
     if not path:
         return {}
     try:
         with open(path, encoding="utf-8") as f:
             d = json.load(f)
         return {h: {"timeout": max(1, min(180, int(t["timeout"]))), "tries": max(1, min(4, int(t["tries"])))}
-                for h, t in d.items()}
+                for h, t in d.items() if "timeout" in t or "tries" in t}
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return {}
+
+
+def demote(todo: list, hosts: set) -> list:
+    """FEAT-350: the rows with each mirror on a demoted host after its host's other mirrors, every other row where
+    it was"""
+    first = {}
+    for k, p in enumerate(todo):
+        first.setdefault(p.host, k)
+    key = {id(p): (first[p.host] if p.mirror else k, bool(p.mirror and urlparse(p.url).hostname in hosts), k)
+           for k, p in enumerate(todo)}
+    return sorted(todo, key=lambda p: key[id(p)])
 
 
 def raw_cache_covers(path) -> tuple:
@@ -432,7 +442,7 @@ def main(argv=None, fetch: Callable | None = None) -> int:
     tune = load_tuning(a.tuning)
     for h, t in tune.items():
         print(f"tuned: {h} {t['timeout']} s, {t['tries']} tries (build_failures.py host-tuning.json)")
-    todo = probes()
+    todo = demote(probes(), retry.demoted(a.tuning))
     if a.only:
         keys = [o.lower() for o in a.only]
         todo = [p for p in todo if any(k in p.name.lower() or k in p.host.lower() for k in keys)]

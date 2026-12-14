@@ -304,6 +304,14 @@ jobs:
           ref: main
           fetch-depth: 0
           persist-credentials: false
+      # FEAT-350: the mirrors build_failures.py demoted (host-tuning.json on `metrics`, as the probe job reads it), which
+      # the fetch and the OpenStreetMap change check try last; no branch or no file: the manifest's order. No --depth:
+      # it would make this whole checkout shallow
+      - name: mirror order
+        run: |
+          if git fetch -q origin metrics; then git show FETCH_HEAD:host-tuning.json > "$RUNNER_TEMP/host-tuning.json" || true; fi
+          echo "SBA_HOST_TUNING=$RUNNER_TEMP/host-tuning.json" >> "$GITHUB_ENV"
+          cat "$RUNNER_TEMP/host-tuning.json" 2>/dev/null || echo "no host-tuning.json: the manifest's order"
       # FEAT-344: on Drew's PC the game's main, for the attract stage (the game's own tool, on the GPU);
       # never Drew's own checkout, which may be on any branch. Removed with the rest by the next run's checkout.
       - uses: actions/checkout@v6

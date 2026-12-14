@@ -7,8 +7,9 @@
 record reads this attempt's jobs and the failed job's log (`gh api`, GH_TOKEN with actions: read), sorts the failure
 into a reason code (classify, below: transient or real), appends one row to `build-failures.jsonl` on the `metrics`
 branch, rewrites that branch's README.md and `host-tuning.json` (the probe's timeouts, raised for a host that keeps
-timing out), and writes the verdict and the tables to the run summary. A transient failure on attempt 1 or 2 starts
-build-pack-retry.yml (a workflow_dispatch: the one event the workflow token may start), which waits until this run
+timing out; FEAT-350: `"demote": true` on a mirror host that keeps failing, which the fetch, the OpenStreetMap change
+check and the probe then try after the other mirrors), and writes the verdict and the tables to the run summary. A
+transient failure on attempt 1 or 2 starts build-pack-retry.yml (a workflow_dispatch: the one event the workflow token may start), which waits until this run
 has finished, 5 minutes after attempt 1 and 15 after attempt 2 (a Refresh packs build, FEAT-703: a random 0 to that
 again more, so the re-runs of one refresh do not all reach the data hosts together), and re-runs the failed jobs (`gh run rerun --failed`;
 their dependents, this job among them, run again too). A real failure stops with its reason as an error annotation,
@@ -20,7 +21,8 @@ passed, fell back (passed, with items built on their last good copy: `fallbacks`
 retrying, pc retry (real, the PC's one free re-run), stopped (real), gave up (transient, out of
 retries) or retry failed (written by `retry`: the re-run call still failed after retry.json's `gh` tries). The job
 re-run is the second layer: the probe and the fetch first retry a flaky call inline (pipeline/retry.json), and `inline` is what they logged this attempt ({host: {calls, retried, recovered, failed}},
-from the *.jsonl files in $INLINE_DIR: the jobs' SBA_RETRY_LOG).
+from the *.jsonl files in $INLINE_DIR: the jobs' SBA_RETRY_LOG), and `mirrors` the tries of each mirror host
+({host: {tries, failed}}, FEAT-350).
 """
 import argparse, json, os, random, re, subprocess, sys, tempfile, time
 from collections import Counter
@@ -38,6 +40,10 @@ TUNING = "host-tuning.json"
 # probe_hosts.py defaults and the most the tuning may raise them to: never unlimited
 BASE = {"timeout": 60, "tries": inline.RULES["probe"]["tries"]}
 CAP = {"timeout": 180, "tries": 4}
+# FEAT-350: a mirror host that failed every try in its last DEMOTE["runs"] runs among the last DEMOTE["window"] runs
+# (of any pack) goes to the back of the mirror list. Never dropped: it is still tried after the others, and it comes
+# back once a run where it answered, or the window moving past its failures, ends the streak.
+DEMOTE = {"runs": 3, "window": 10}
 
 # FEAT-388
 # a build on Drew's PC takes hours and starts only when he starts it, so its first real failure gets one re-run too,
@@ -218,7 +224,7 @@ def inline_counts(folder) -> dict:
     """{host: {calls, retried, recovered, failed}} summed over the retry.Tally lines in folder/**/*.jsonl"""
     out = {}
     for d in log_lines(folder):
-        if d.get("tool") == "fallback":
+        if d.get("tool") in ("fallback", "mirror"):
             continue
         t = out.setdefault(d["host"], {"calls": 0, "retried": 0, "recovered": 0, "failed": 0})
         try:
@@ -236,6 +242,20 @@ def fallback_counts(folder) -> dict:
         if d.get("tool") == "fallback":
             try:
                 out[d["host"]] = out.get(d["host"], 0) + int(d.get("fallbacks", 0))
+            except (ValueError, TypeError):
+                pass
+    return out
+
+
+def mirror_counts(folder) -> dict:
+    """FEAT-350: {host: {tries, failed}} from the fetch's and the change check's "mirror" lines"""
+    out = {}
+    for d in log_lines(folder):
+        if d.get("tool") == "mirror":
+            t = out.setdefault(d["host"], {"tries": 0, "failed": 0})
+            try:
+                t["tries"] += int(d.get("tries", 0))
+                t["failed"] += int(d.get("failed", 0))
             except (ValueError, TypeError):
                 pass
     return out
@@ -268,6 +288,28 @@ def tuning(rows: list, last: int = 10) -> dict:
         if n >= 2:
             out[host] = {"timeout": min(CAP["timeout"], int(BASE["timeout"] * 1.5 ** (n - 1))),
                          "tries": min(CAP["tries"], BASE["tries"] + n // 2)}
+    for host in demoted(rows):
+        out.setdefault(host, {})["demote"] = True
+    return out
+
+
+def demoted(rows: list) -> list:
+    """FEAT-350: the mirror hosts whose last DEMOTE["runs"] runs that tried them, within the last DEMOTE["window"]
+    runs, failed every try; a run's attempts count together"""
+    runs = {}
+    for r in rows:
+        runs.setdefault(r.get("run_id"), []).append(r)
+    out = []
+    recent = list(runs.values())[-DEMOTE["window"]:]
+    for host in sorted({h for v in recent for r in v for h in (r.get("mirrors") or {})}):
+        tried = []
+        for v in recent:
+            got = [(r.get("mirrors") or {}).get(host) or {} for r in v]
+            tries, failed = sum(g.get("tries", 0) for g in got), sum(g.get("failed", 0) for g in got)
+            if tries:
+                tried.append(failed >= tries)
+        if len(tried) >= DEMOTE["runs"] and all(tried[-DEMOTE["runs"]:]):
+            out.append(host)
     return out
 
 
@@ -313,10 +355,15 @@ def summary_md(rows: list, tune: dict) -> str:
     out += table("By reason", Counter(f"{r['reason']} ({'transient' if r['transient'] else 'real'})" for r in fails),
                  "reason")
     out += table("By step", Counter(f"{r['job']} / {r['step']}" for r in fails), "job / step")
-    if tune:
+    raised = {h: t for h, t in tune.items() if "timeout" in t}
+    if raised:
         out += ("**Probe timeouts raised** (`host-tuning.json`, from the last 10 rows per host; most "
                 f"{CAP['timeout']} s and {CAP['tries']} tries):\n\n| host | timeout | tries |\n|---|---|---|\n"
-                + "\n".join(f"| {h} | {t['timeout']} s | {t['tries']} |" for h, t in tune.items()) + "\n\n")
+                + "\n".join(f"| {h} | {t['timeout']} s | {t['tries']} |" for h, t in raised.items()) + "\n\n")
+    last = [h for h, t in tune.items() if t.get("demote")]
+    if last:            # FEAT-350
+        out += (f"**Mirrors tried last** (`host-tuning.json`: every try failed in their last {DEMOTE['runs']} runs "
+                f"among the last {DEMOTE['window']}): {', '.join(last)}\n\n")
     return out
 
 
@@ -405,7 +452,7 @@ def record(save=save_row, jobs=None, log_of=None, dispatch=None, rand=random.ran
                       bool((os.environ.get("REFRESH_RUN") or "").strip()), rand)
     row = {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "run_id": int(run_id), "pack": pack_name(),
            "attempt": attempt, **v, "outcome": outcome, "inline": inline_counts(os.environ.get("INLINE_DIR")),
-           "fallbacks": fell}
+           "fallbacks": fell, "mirrors": mirror_counts(os.environ.get("INLINE_DIR"))}
     head = {"passed": f"passed on attempt {attempt}",
             "fell back": f"passed on attempt {attempt}, on the last good copy of "
                          f"{', '.join(f'{n} item(s) from {h}' for h, n in fell.items())}",
