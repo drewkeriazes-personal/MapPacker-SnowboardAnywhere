@@ -103,12 +103,14 @@ def test_pr_body_names_the_requester_and_the_build():
     new = publish_pack.pr_body(ENTRY, why="w", release_url="u", started_by="d", run_url=None, requested_by=None,
                                new_resort=True)
     assert "rebuild_choices.py --write" in new and "rebuild list" in new
-    assert "Fell back" not in local
+    assert "Built on cached copies" not in local
     fell = publish_pack.pr_body(ENTRY, why="w", release_url="u", started_by="d", run_url=None, requested_by=None,
-                                fallbacks=[{"path": "osm/ski.json", "fetched": "2026-12-12", "why": "the fetch failed"},
+                                fallbacks=[{"path": "osm/natural.json", "fetched": "2026-11-22",
+                                            "why": "the OpenStreetMap change check failed"},
                                            {"path": "osm/x.json", "fetched": None}])       # FEAT-704
-    assert "- `osm/ski.json`, fetched 2026-12-12 (the fetch failed)" in fell
-    assert "- `osm/x.json`, fetched unknown date (fetch failed)" in fell
+    assert "\nBuilt on cached copies (this run could not refresh them, so the pack has their last good fetch):\n" in fell
+    assert "- `osm/natural.json` from 2026-11-22, the OpenStreetMap change check failed" in fell
+    assert "- `osm/x.json` from unknown date, the fetch failed" in fell
 
 
 def test_publish_opens_a_pr_and_never_pushes_main(tmp_path, monkeypatch):

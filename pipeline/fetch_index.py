@@ -185,6 +185,21 @@ def read_fallbacks(raw: str) -> list[dict]:
     return [e for e in fell if isinstance(e, dict) and "path" in e] if isinstance(fell, list) else []
 
 
+BUILT_ON_CACHE = "Built on cached copies (this run could not refresh them, so the pack has their last good fetch):"
+
+
+def fallbacks_of(raws) -> list[dict]:
+    """read_fallbacks of each raw folder in `raws` (None skipped), a folder named twice read once"""
+    folders = dict.fromkeys(os.path.abspath(d) for d in raws if d)
+    return [e for d in folders for e in read_fallbacks(d)]
+
+
+def fallback_lines(fell: list[dict]) -> list[str]:
+    """one Markdown line per fallback, for the pack report and the publish PR"""
+    return [f"- `{e['path']}` from {e.get('fetched') or 'unknown date'}, {e.get('why') or 'the fetch failed'}"
+            for e in fell]
+
+
 def record(raw: str, items: list[dict], fetched=(), now: datetime | None = None) -> None:
     old, fetched, when = load(raw), set(fetched), stamp(now or utc_now())
     index = {}

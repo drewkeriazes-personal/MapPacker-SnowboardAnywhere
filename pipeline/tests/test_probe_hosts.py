@@ -35,6 +35,16 @@ def test_checks():
     assert ph.cdx(200, b'[["urlkey"]]')[0] and not ph.cdx(200, b"<html>")[0]
 
 
+def test_a_pass_on_a_non_2xx_answer_reads_as_reachable():
+    lfps = b'{"message":"JobId not found.","success":false}'
+    assert ph.any_json(500, lfps) == (True, "reachable (HTTP 500 for the dummy job id, as expected)")
+    assert ph.any_json(200, lfps) == (True, "HTTP 200, LFPS JSON")
+    assert ph.any_json(404, b'{"error": "x"}') == (True, "reachable (HTTP 404 with JSON)")
+    assert ph.any_json(200, b"{}") == (True, "HTTP 200, JSON")
+    assert ph.any_json(503, b"{}") == (False, "HTTP 503, not LFPS JSON: {}")
+    assert not ph.any_json(500, b"<html>down</html>")[0]
+
+
 def test_every_probe_has_a_url_and_a_check_and_only_grooming_is_optional():
     ps = ph.probes()
     assert all(p.url.startswith("https://") and callable(p.check) for p in ps)

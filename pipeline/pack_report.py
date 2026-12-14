@@ -37,6 +37,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from canopy_spots import run_half_width  # noqa: E402
 from contract import SHARED  # noqa: E402
+import fetch_index  # noqa: E402
 import lift_towers  # noqa: E402
 from packwriter import FORMAT_VERSION, decode_terrarium  # noqa: E402
 from species import COLORADO_TREELINE, UNKNOWN_WARN  # noqa: E402
@@ -366,7 +367,7 @@ def gate(lines):
 # ------------------------------------------------------------------ the report
 
 class Report:
-    def __init__(self, pack_dir, cfg, raw=None, repo=REPO, reference=None, game=None, resorts=None):
+    def __init__(self, pack_dir, cfg, raw=None, repo=REPO, reference=None, game=None, resorts=None, fallback_raws=()):
         self.pack = pack_dir
         self.meta = load_json(os.path.join(pack_dir, "meta.json"))
         fpath = os.path.join(pack_dir, "features.json")
@@ -387,6 +388,7 @@ class Report:
         self.lines, self.numbers = [], {}
         self.bands, self.spots, self.layers, self.outliers = [], [], [], {}
         self.published_rows, self.published_trails, self.published_record = [], None, None
+        self.fallbacks = fetch_index.fallbacks_of([raw, *fallback_raws])   # FEAT-714: built on a last good copy
 
     def line(self, id_, item, status, detail, mvp=True):
         self.lines.append({"id": id_, "item": item, "status": status, "detail": detail, "mvp": mvp})
@@ -911,7 +913,7 @@ class Report:
                 "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "reference": self.ref, "playable": playable, "failing": failing, "lines": self.lines,
                 "numbers": self.numbers, "outliers": self.outliers, "bands": self.bands, "spots": self.spots,
-                "layers": self.layers, "published": self.published_json()}
+                "layers": self.layers, "published": self.published_json(), "fallbacks": self.fallbacks}
 
     def published_json(self):
         if self.published_record is None:
@@ -964,6 +966,7 @@ class Report:
             if ln["id"] == "15":
                 out += ["| | **Polish (not gated)** | | |"]
             out.append(f"| {ln['id']} | {ln['item']} | {ICON[ln['status']]} | {ln['detail']} |")
+        out += ["", fetch_index.BUILT_ON_CACHE, "", *fetch_index.fallback_lines(self.fallbacks)] if self.fallbacks else []
         n, ref = self.numbers, self.ref
         out += ["", f"## Numbers (reference: {ref.get('slug')} `{ref.get('build')}`)", "", "| Measure | This pack | Reference |",
                 "|---|---:|---:|"]
@@ -1018,7 +1021,7 @@ def find_config(slug, repo=REPO):
     return p if os.path.isfile(p) else None
 
 
-def build_report(pack_dir, raw=None, config=None, against=None, repo=REPO, game=None):
+def build_report(pack_dir, raw=None, config=None, against=None, repo=REPO, game=None, fallback_raws=()):
     meta = load_json(os.path.join(pack_dir, "meta.json"))
     cfg_path = config or find_config(meta["slug"], repo)
     cfg = load_json(cfg_path) if cfg_path else None
@@ -1027,7 +1030,7 @@ def build_report(pack_dir, raw=None, config=None, against=None, repo=REPO, game=
         a = load_json(against)
         ref = {"slug": a["slug"], "build": a.get("build"), **{k: a["numbers"].get(k) for k in ("treesPerKm2", "rockShare", "canopyShare", "runCanopy")}}
     resorts = os.path.dirname(os.path.dirname(os.path.abspath(cfg_path))) if cfg_path else None
-    r = Report(pack_dir, cfg, raw=raw, repo=repo, reference=ref, game=game, resorts=resorts)
+    r = Report(pack_dir, cfg, raw=raw, repo=repo, reference=ref, game=game, resorts=resorts, fallback_raws=fallback_raws)
     r.measure()
     r.check()
     return r
@@ -1043,8 +1046,11 @@ def main(argv=None):
     ap.add_argument("--against", help="another pack's report.json to compare with, instead of the built-in Vail numbers")
     ap.add_argument("--out", help="folder for report.json and report.md (default the pack)")
     ap.add_argument("--gate", action="store_true", help="exit 1 unless every MVP line passes")
+    ap.add_argument("--fallbacks", action="append", default=[], metavar="RAW_DIR", help="another raw folder the pack "
+                    "was built from (a relocate source): the report names what its fetch fell back on, as --raw's")
     a = ap.parse_args(argv)
-    r = build_report(a.pack_dir, raw=a.raw, config=a.config, against=a.against, game=a.game_repo)
+    r = build_report(a.pack_dir, raw=a.raw, config=a.config, against=a.against, game=a.game_repo,
+                     fallback_raws=a.fallbacks)
     out = a.out or a.pack_dir
     os.makedirs(out, exist_ok=True)
     j = r.to_json()
