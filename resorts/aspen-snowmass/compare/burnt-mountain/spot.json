@@ -1,0 +1,38 @@
+{
+  "name": "Burnt Mountain",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot burnt-mountain/<view> --add",
+  "latlon": [
+    39.1709907,
+    -106.9230318
+  ],
+  "maps": "https://www.google.com/maps/@39.1709907,-106.9230318,17z",
+  "game": {
+    "x": 2276,
+    "y": -1687
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 316.3,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 2276.5,
+      "y": -1686.9,
+      "h": 317.5,
+      "game": "http://localhost:5173/?pack=aspen-snowmass&x=2276.5&y=-1686.9&h=317.5&pitch=-6.0&fov=75.0&cam=eye&spot=burnt-mountain/resort"
+    },
+    {
+      "id": "away",
+      "heading": 136.3,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 2276.5,
+      "y": -1686.9,
+      "h": 137.5,
+      "game": "http://localhost:5173/?pack=aspen-snowmass&x=2276.5&y=-1686.9&h=137.5&pitch=-3.0&fov=75.0&cam=eye&spot=burnt-mountain/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

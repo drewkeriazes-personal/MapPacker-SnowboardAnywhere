@@ -1,0 +1,38 @@
+{
+  "name": "Top of Cirque T-Bar",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-cirque-t-bar/<view> --add",
+  "latlon": [
+    39.1602495,
+    -106.9644997
+  ],
+  "maps": "https://www.google.com/maps/@39.1602495,-106.9644997,17z",
+  "game": {
+    "x": -1332,
+    "y": -2802
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 346.1,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1331.9,
+      "y": -2802.2,
+      "h": 347.4,
+      "game": "http://localhost:5173/?pack=aspen-snowmass&x=-1331.9&y=-2802.2&h=347.4&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-cirque-t-bar/down"
+    },
+    {
+      "id": "across",
+      "heading": 76.1,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1331.9,
+      "y": -2802.2,
+      "h": 77.4,
+      "game": "http://localhost:5173/?pack=aspen-snowmass&x=-1331.9&y=-2802.2&h=77.4&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-cirque-t-bar/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

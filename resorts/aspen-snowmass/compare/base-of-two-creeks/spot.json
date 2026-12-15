@@ -1,0 +1,38 @@
+{
+  "name": "Base of Two Creeks",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-two-creeks/<view> --add",
+  "latlon": [
+    39.2126962,
+    -106.9206131
+  ],
+  "maps": "https://www.google.com/maps/@39.2126962,-106.9206131,17z",
+  "game": {
+    "x": 2584,
+    "y": 2937
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 206.6,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 2583.5,
+      "y": 2937.5,
+      "h": 207.8,
+      "game": "http://localhost:5173/?pack=aspen-snowmass&x=2583.5&y=2937.5&h=207.8&pitch=6.0&fov=75.0&cam=eye&spot=base-of-two-creeks/up"
+    },
+    {
+      "id": "across",
+      "heading": 296.6,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 2583.5,
+      "y": 2937.5,
+      "h": 297.8,
+      "game": "http://localhost:5173/?pack=aspen-snowmass&x=2583.5&y=2937.5&h=297.8&pitch=0.0&fov=75.0&cam=eye&spot=base-of-two-creeks/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

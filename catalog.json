@@ -13,15 +13,15 @@
    "tier": "silver",
    "status": "playable",
    "pack": {
-    "version": 2,
+    "version": 3,
     "formatVersion": 1,
-    "build": "20261122T160405Z-ac0fa6",
-    "built": "2026-11-22",
-    "pipeline": "4d3807e",
-    "bytes": 125047201,
-    "sha256": "3ad39b634ae1185d5fb587c4b6218ccd5c2ed29af72b380a64befa5530605e3f",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/aspen-snowmass/v2/aspen-snowmass.zip",
-    "content": "c6b503d0687f5abb"
+    "build": "20261215T000735Z-3fbc1e",
+    "built": "2026-12-15",
+    "pipeline": "4ba315a",
+    "bytes": 127968263,
+    "sha256": "2c59f6357b958de839a32ed1e4baf8ff3683b79df6dc5d598caf693cb8100259",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/aspen-snowmass/v3/aspen-snowmass.zip",
+    "content": "a405d8dae0ad34a1"
    },
    "report": "reports/aspen-snowmass.md"
   },

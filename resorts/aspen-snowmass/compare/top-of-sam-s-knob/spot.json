@@ -1,0 +1,38 @@
+{
+  "name": "Top of Sam's Knob",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-sam-s-knob/<view> --add",
+  "latlon": [
+    39.1879525,
+    -106.9726346
+  ],
+  "maps": "https://www.google.com/maps/@39.1879525,-106.9726346,17z",
+  "game": {
+    "x": -1968,
+    "y": 288
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 10.8,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1967.9,
+      "y": 287.8,
+      "h": 12.0,
+      "game": "http://localhost:5173/?pack=aspen-snowmass&x=-1967.9&y=287.8&h=12.0&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-sam-s-knob/down"
+    },
+    {
+      "id": "across",
+      "heading": 280.8,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1967.9,
+      "y": 287.8,
+      "h": 282.0,
+      "game": "http://localhost:5173/?pack=aspen-snowmass&x=-1967.9&y=287.8&h=282.0&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-sam-s-knob/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

@@ -1,0 +1,38 @@
+{
+  "name": "Top of Elk Camp",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-elk-camp/<view> --add",
+  "latlon": [
+    39.1690332,
+    -106.9269391
+  ],
+  "maps": "https://www.google.com/maps/@39.1690332,-106.9269391,17z",
+  "game": {
+    "x": 1934,
+    "y": -1897
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 341.0,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1934.3,
+      "y": -1896.9,
+      "h": 342.3,
+      "game": "http://localhost:5173/?pack=aspen-snowmass&x=1934.3&y=-1896.9&h=342.3&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-elk-camp/down"
+    },
+    {
+      "id": "across",
+      "heading": 251.0,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1934.3,
+      "y": -1896.9,
+      "h": 252.3,
+      "game": "http://localhost:5173/?pack=aspen-snowmass&x=1934.3&y=-1896.9&h=252.3&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-elk-camp/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
