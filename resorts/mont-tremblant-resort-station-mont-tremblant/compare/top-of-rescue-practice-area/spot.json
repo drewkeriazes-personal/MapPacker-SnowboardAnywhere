@@ -1,0 +1,38 @@
+{
+  "name": "Top of Rescue Practice Area",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-rescue-practice-area/<view> --add",
+  "latlon": [
+    46.2219298,
+    -74.5691414
+  ],
+  "maps": "https://www.google.com/maps/@46.2219298,-74.5691414,17z",
+  "game": {
+    "x": -1021,
+    "y": -354
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 257.8,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1021.3,
+      "y": -353.9,
+      "h": 257.5,
+      "game": "http://localhost:5173/?pack=mont-tremblant-resort-station-mont-tremblant&x=-1021.3&y=-353.9&h=257.5&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-rescue-practice-area/down"
+    },
+    {
+      "id": "across",
+      "heading": 347.8,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1021.3,
+      "y": -353.9,
+      "h": 347.5,
+      "game": "http://localhost:5173/?pack=mont-tremblant-resort-station-mont-tremblant&x=-1021.3&y=-353.9&h=347.5&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-rescue-practice-area/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
