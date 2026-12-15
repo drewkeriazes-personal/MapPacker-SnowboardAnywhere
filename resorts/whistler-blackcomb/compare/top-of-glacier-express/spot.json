@@ -1,0 +1,38 @@
+{
+  "name": "Top of Glacier Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-glacier-express/<view> --add",
+  "latlon": [
+    50.0960772,
+    -122.8812584
+  ],
+  "maps": "https://www.google.com/maps/@50.0960772,-122.8812584,17z",
+  "game": {
+    "x": 3193,
+    "y": 1720
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 311.6,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 3192.9,
+      "y": 1719.8,
+      "h": 311.5,
+      "game": "http://localhost:5173/?pack=whistler-blackcomb&x=3192.9&y=1719.8&h=311.5&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-glacier-express/down"
+    },
+    {
+      "id": "across",
+      "heading": 41.6,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 3192.9,
+      "y": 1719.8,
+      "h": 41.5,
+      "game": "http://localhost:5173/?pack=whistler-blackcomb&x=3192.9&y=1719.8&h=41.5&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-glacier-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
