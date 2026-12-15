@@ -1,0 +1,38 @@
+{
+  "name": "Base of Village Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-village-express/<view> --add",
+  "latlon": [
+    39.2084347,
+    -106.9494608
+  ],
+  "maps": "https://www.google.com/maps/@39.2084347,-106.9494608,17z",
+  "game": {
+    "x": 83,
+    "y": 2518
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 220.6,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 82.6,
+      "y": 2517.7,
+      "h": 221.8,
+      "game": "http://localhost:5173/?pack=aspen-snowmass&x=82.6&y=2517.7&h=221.8&pitch=6.0&fov=75.0&cam=eye&spot=base-of-village-express/up"
+    },
+    {
+      "id": "across",
+      "heading": 310.6,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 82.6,
+      "y": 2517.7,
+      "h": 311.8,
+      "game": "http://localhost:5173/?pack=aspen-snowmass&x=82.6&y=2517.7&h=311.8&pitch=0.0&fov=75.0&cam=eye&spot=base-of-village-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
