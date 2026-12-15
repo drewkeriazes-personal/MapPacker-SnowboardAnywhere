@@ -1,6 +1,6 @@
 # Pack report: Big Sky (`bigsky`)
 
-Build `20261215T001419Z-4bbe93`, pipeline `4ba315a`, format 1. Report 2026-12-15T00:14:54Z by `pipeline/pack_report.py`.
+Build `20261215T020615Z-6d2b54`, pipeline `2a837ef`, format 1. Report 2026-12-15T02:06:43Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -40,13 +40,6 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ✅ | 10 spots with a Street View or photo in resorts/bigsky/compare, 1 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 2700 m measured; canopy.grow_ndvi 0.15; canopy.leaf_ndvi 0.5135; canopy.veg_ndvi 0.3615; rock.bare_ndvi 0.3615; rock.dark 35.0; rock.grey_sat 0.0833; rock.ndvi 0.18; treeline 2700 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Big Sky Resort; table below) |
-
-Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
-
-- `osm/ski.json` from 2026-12-12, the OpenStreetMap change check failed
-- `osm/built.json` from 2026-12-12, the OpenStreetMap change check failed
-- `osm/natural.json` from 2026-11-22, the OpenStreetMap change check failed
-- `osm/peaks_far.json` from 2026-11-22, the OpenStreetMap change check failed
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
