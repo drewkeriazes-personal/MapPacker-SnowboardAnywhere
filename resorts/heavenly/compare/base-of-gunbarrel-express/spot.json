@@ -1,0 +1,38 @@
+{
+  "name": "Base of Gunbarrel Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-gunbarrel-express/<view> --add",
+  "latlon": [
+    38.9347055,
+    -119.9399098
+  ],
+  "maps": "https://www.google.com/maps/@38.9347055,-119.9399098,17z",
+  "game": {
+    "x": -2429,
+    "y": -559
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 131.2,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -2429.5,
+      "y": -558.6,
+      "h": 133.1,
+      "game": "http://localhost:5173/?pack=heavenly&x=-2429.5&y=-558.6&h=133.1&pitch=6.0&fov=75.0&cam=eye&spot=base-of-gunbarrel-express/up"
+    },
+    {
+      "id": "across",
+      "heading": 221.2,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -2429.5,
+      "y": -558.6,
+      "h": 223.1,
+      "game": "http://localhost:5173/?pack=heavenly&x=-2429.5&y=-558.6&h=223.1&pitch=0.0&fov=75.0&cam=eye&spot=base-of-gunbarrel-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

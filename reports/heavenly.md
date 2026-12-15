@@ -1,6 +1,6 @@
 # Pack report: Heavenly Mountain (`heavenly`)
 
-Build `20261125T171642Z-884a98`, pipeline `fe446d9`, format 1. Report 2026-11-25T17:16:58Z by `pipeline/pack_report.py`.
+Build `20261215T002335Z-e9c1ac`, pipeline `74d7c2d`, format 1. Report 2026-12-15T00:23:54Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -9,6 +9,8 @@ Build `20261125T171642Z-884a98`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | terrain | 3DEP 1 m | gold |
 | trees | lidar crowns + stands | gold |
 | surface | NAIP | gold |
+
+Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (CC BY 4.0)
 
 **Playable**: every MVP line passes.
 
@@ -21,21 +23,21 @@ Build `20261125T171642Z-884a98`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | 4 | Raw: LANDFIRE | ⚠️ | EVT, EVC and EVH; 41.2% of the forest in EVT classes the species rules don't name (west rules): over 20%, map them in species.classify_evt |
 | 5 | Heights fine, mid, far | ✅ | 1790 to 3066 m, void 0.00% inside the bounds |
 | 6 | Surface: mask, AO, directions, moguls, rocks | ✅ | rock 2.2% (reference 1.1%), canopy 54% |
-| 7 | Trees and shrubs with species | ⚠️ | 0.20 M crowns + 1.03 M stems = 18.9 k per km2 (48% of the reference) |
+| 7 | Trees and shrubs with species | ⚠️ | 0.20 M crowns + 1.03 M stems = 18.8 k per km2 (48% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.50 M crowns in 174 cells |
-| 9 | features.json | ⚠️ | 9 runs without a difficulty; 24 lifts, 173 runs, 2090 buildings, 1841 roads, 20 water, 918 peaks, 183 labels |
+| 9 | features.json | ⚠️ | 9 runs without a difficulty; 24 lifts, 42 terminals, 1 boundary, 173 runs, 2057 buildings, 1844 roads, 20 water, 918 peaks, 183 labels |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on Skyline Trail, top of Sky Express |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 99 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 9 lines |
-| 14 | Validated | ⚠️ | 1 advanced+ runs never over 15 deg; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | 1 advanced+ runs never over 15 deg; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
 | 15 | Grooming history | ✅ | 35% of runs with a grooming record, 37 reports in raw; 96% of the green and blue run length groomed |
 | 16 | Place names | ✅ | GNIS CA, NV; 918 peaks, 183 town labels |
 | 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them) |
 | 18 | Landmark | ❌ | none (optional: resorts/heavenly/landmarks.json) |
-| 19 | Compare spots against photos | ➖ | no SnowboardAnywhere checkout at /home/runner/work/MapPacker-SnowboardAnywhere/SnowboardAnywhere (--game-repo or SBA_GAME_REPO) |
+| 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/heavenly/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 2800 m measured; canopy.grow_ndvi 0.08; canopy.leaf_ndvi 0.3; canopy.veg_ndvi 0.2; rock.bare_ndvi 0.2; rock.dark 90.0; rock.grey_sat 0.05; rock.ndvi 0.0763; treeline 2800 |
 | 21 | Published figures | ⚠️ | skiable area off (Wikipedia: Heavenly Mountain Resort; table below) |
 
@@ -44,7 +46,7 @@ Build `20261125T171642Z-884a98`, pipeline `fe446d9`, format 1. Report 2026-11-25
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 65.5 |  |
-| Trees (crowns + stems) per km2 | 18,865 | 39,201 |
+| Trees (crowns + stems) per km2 | 18,824 | 39,201 |
 | Rock share | 2.2% | 1.1% |
 | Canopy share | 54% | 66% |
 | Canopy on run centre lines | 2.9% | 3.7% |
@@ -77,34 +79,49 @@ Build `20261125T171642Z-884a98`, pipeline `fe446d9`, format 1. Report 2026-11-25
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
-| 1800 | 2.23 | 1,722 | 7,246 | 4,020 |
-| 1900 | 12.98 | 37,338 | 162,538 | 15,403 |
-| 2000 | 7.55 | 24,375 | 105,096 | 17,147 |
-| 2100 | 6.89 | 21,743 | 145,032 | 24,200 |
-| 2200 | 6.52 | 18,911 | 141,980 | 24,674 |
-| 2300 | 5.08 | 16,470 | 102,882 | 23,482 |
-| 2400 | 5.49 | 18,163 | 100,237 | 21,583 |
-| 2500 | 4.99 | 17,922 | 92,492 | 22,130 |
-| 2600 | 5.4 | 17,464 | 88,700 | 19,652 |
-| 2700 | 4.12 | 14,444 | 56,973 | 17,330 |
-| 2800 | 2.61 | 8,831 | 22,651 | 12,048 |
-| 2900 | 1.39 | 4,268 | 6,904 | 8,066 |
-| 3000 | 0.27 | 663 | 948 | 5,993 |
+| 1800 | 2.23 | 1,722 | 7,226 | 4,011 |
+| 1900 | 12.98 | 37,338 | 161,888 | 15,353 |
+| 2000 | 7.55 | 24,375 | 104,641 | 17,087 |
+| 2100 | 6.89 | 21,743 | 144,606 | 24,138 |
+| 2200 | 6.52 | 18,911 | 141,689 | 24,630 |
+| 2300 | 5.08 | 16,470 | 102,645 | 23,435 |
+| 2400 | 5.49 | 18,163 | 99,991 | 21,538 |
+| 2500 | 4.99 | 17,922 | 92,213 | 22,074 |
+| 2600 | 5.4 | 17,464 | 88,574 | 19,629 |
+| 2700 | 4.12 | 14,444 | 57,007 | 17,338 |
+| 2800 | 2.61 | 8,831 | 22,670 | 12,055 |
+| 2900 | 1.39 | 4,268 | 6,911 | 8,071 |
+| 3000 | 0.27 | 663 | 948 | 5,994 |
+
+## Compare spots: trees per hectare within 100 m
+
+| Spot | Trees per ha |
+|---|---:|
+| base-of-gunbarrel-express | 44 |
+| base-of-powderbowl-express | 30 |
+| base-of-sky-express | 40 |
+| ledge | 279 |
+| monument-peak | 45 |
+| top-of-canyon-express | 27 |
+| top-of-comet-express | 50 |
+| top-of-dipper-express | 37 |
+| top-of-olympic-express | 15 |
+| top-of-sky-express | 42 |
 
 ## Layers
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 272 | 70.8 | 2026-11-25 |
-| mid heights | yes | 25 | 8.8 | 2026-11-25 |
-| far heights | yes | 16 | 2.6 | 2026-11-25 |
-| mask | yes | 72 | 11.3 | 2026-11-25 |
-| AO | yes | 72 | 4.6 | 2026-11-25 |
-| piste directions | yes | 72 | 0.3 | 2026-11-25 |
-| moguls | yes | 72 | 0.1 | 2026-11-25 |
-| cover | yes | 4 | 15.0 | 2026-11-25 |
-| trees (crowns) | yes | 70 | 4.9 | 2026-11-25 |
-| stands (stems) | yes | 70 | 10.2 | 2026-11-25 |
-| far tree ring | yes | 174 | 12.0 | 2026-11-25 |
-| shrubs | yes | 72 | 0.2 | 2026-11-25 |
-| rocks | yes | 69 | 0.8 | 2026-11-25 |
+| fine heights | yes | 272 | 70.8 | 2026-12-15 |
+| mid heights | yes | 25 | 8.8 | 2026-12-15 |
+| far heights | yes | 16 | 2.6 | 2026-12-15 |
+| mask | yes | 72 | 11.3 | 2026-12-15 |
+| AO | yes | 72 | 4.6 | 2026-12-15 |
+| piste directions | yes | 72 | 0.3 | 2026-12-15 |
+| moguls | yes | 72 | 0.4 | 2026-12-15 |
+| cover | yes | 4 | 15.0 | 2026-12-15 |
+| trees (crowns) | yes | 70 | 4.9 | 2026-12-15 |
+| stands (stems) | yes | 70 | 10.2 | 2026-12-15 |
+| far tree ring | yes | 174 | 12.0 | 2026-12-15 |
+| shrubs | yes | 72 | 0.2 | 2026-12-15 |
+| rocks | yes | 69 | 0.8 | 2026-12-15 |

@@ -1,0 +1,38 @@
+{
+  "name": "Ledge",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot ledge/<view> --add",
+  "latlon": [
+    38.9505836,
+    -119.8749456
+  ],
+  "maps": "https://www.google.com/maps/@38.9505836,-119.8749456,17z",
+  "game": {
+    "x": 3258,
+    "y": 1024
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 243.9,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 3258.2,
+      "y": 1024.1,
+      "h": 245.7,
+      "game": "http://localhost:5173/?pack=heavenly&x=3258.2&y=1024.1&h=245.7&pitch=-6.0&fov=75.0&cam=eye&spot=ledge/resort"
+    },
+    {
+      "id": "away",
+      "heading": 63.9,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 3258.2,
+      "y": 1024.1,
+      "h": 65.7,
+      "game": "http://localhost:5173/?pack=heavenly&x=3258.2&y=1024.1&h=65.7&pitch=-3.0&fov=75.0&cam=eye&spot=ledge/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

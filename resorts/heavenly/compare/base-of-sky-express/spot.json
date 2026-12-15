@@ -1,0 +1,38 @@
+{
+  "name": "Base of Sky Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-sky-express/<view> --add",
+  "latlon": [
+    38.9231589,
+    -119.9163063
+  ],
+  "maps": "https://www.google.com/maps/@38.9231589,-119.9163063,17z",
+  "game": {
+    "x": -424,
+    "y": -1906
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 118.0,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -424.2,
+      "y": -1906.1,
+      "h": 119.9,
+      "game": "http://localhost:5173/?pack=heavenly&x=-424.2&y=-1906.1&h=119.9&pitch=6.0&fov=75.0&cam=eye&spot=base-of-sky-express/up"
+    },
+    {
+      "id": "across",
+      "heading": 208.0,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -424.2,
+      "y": -1906.1,
+      "h": 209.9,
+      "game": "http://localhost:5173/?pack=heavenly&x=-424.2&y=-1906.1&h=209.9&pitch=0.0&fov=75.0&cam=eye&spot=base-of-sky-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

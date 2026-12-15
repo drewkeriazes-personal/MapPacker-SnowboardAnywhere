@@ -1,0 +1,38 @@
+{
+  "name": "Top of Dipper Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-dipper-express/<view> --add",
+  "latlon": [
+    38.9278077,
+    -119.9027428
+  ],
+  "maps": "https://www.google.com/maps/@38.9278077,-119.9027428,17z",
+  "game": {
+    "x": 768,
+    "y": -1428
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 18.8,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 768.3,
+      "y": -1427.6,
+      "h": 20.7,
+      "game": "http://localhost:5173/?pack=heavenly&x=768.3&y=-1427.6&h=20.7&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-dipper-express/down"
+    },
+    {
+      "id": "across",
+      "heading": 288.8,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 768.3,
+      "y": -1427.6,
+      "h": 290.7,
+      "game": "http://localhost:5173/?pack=heavenly&x=768.3&y=-1427.6&h=290.7&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-dipper-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

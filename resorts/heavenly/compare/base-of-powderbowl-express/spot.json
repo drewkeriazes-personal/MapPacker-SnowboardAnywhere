@@ -1,0 +1,38 @@
+{
+  "name": "Base of Powderbowl Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-powderbowl-express/<view> --add",
+  "latlon": [
+    38.9249947,
+    -119.9273913
+  ],
+  "maps": "https://www.google.com/maps/@38.9249947,-119.9273913,17z",
+  "game": {
+    "x": -1379,
+    "y": -1671
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 135.7,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1378.8,
+      "y": -1671.5,
+      "h": 137.5,
+      "game": "http://localhost:5173/?pack=heavenly&x=-1378.8&y=-1671.5&h=137.5&pitch=6.0&fov=75.0&cam=eye&spot=base-of-powderbowl-express/up"
+    },
+    {
+      "id": "across",
+      "heading": 225.7,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1378.8,
+      "y": -1671.5,
+      "h": 227.5,
+      "game": "http://localhost:5173/?pack=heavenly&x=-1378.8&y=-1671.5&h=227.5&pitch=0.0&fov=75.0&cam=eye&spot=base-of-powderbowl-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

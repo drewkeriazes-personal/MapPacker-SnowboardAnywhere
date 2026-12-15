@@ -1,0 +1,38 @@
+{
+  "name": "Top of Comet Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-comet-express/<view> --add",
+  "latlon": [
+    38.9330818,
+    -119.9037713
+  ],
+  "maps": "https://www.google.com/maps/@38.9330818,-119.9037713,17z",
+  "game": {
+    "x": 698,
+    "y": -839
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 33.0,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 697.8,
+      "y": -839.3,
+      "h": 34.8,
+      "game": "http://localhost:5173/?pack=heavenly&x=697.8&y=-839.3&h=34.8&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-comet-express/down"
+    },
+    {
+      "id": "across",
+      "heading": 123.0,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 697.8,
+      "y": -839.3,
+      "h": 124.8,
+      "game": "http://localhost:5173/?pack=heavenly&x=697.8&y=-839.3&h=124.8&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-comet-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
