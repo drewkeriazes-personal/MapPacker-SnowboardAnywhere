@@ -1,0 +1,38 @@
+{
+  "name": "Monument Peak",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot monument-peak/<view> --add",
+  "latlon": [
+    38.922806,
+    -119.89765
+  ],
+  "maps": "https://www.google.com/maps/@38.9228060,-119.8976500,17z",
+  "game": {
+    "x": 1192,
+    "y": -1997
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 316.4,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1192.2,
+      "y": -1996.8,
+      "h": 318.2,
+      "game": "http://localhost:5173/?pack=heavenly&x=1192.2&y=-1996.8&h=318.2&pitch=-6.0&fov=75.0&cam=eye&spot=monument-peak/resort"
+    },
+    {
+      "id": "away",
+      "heading": 136.4,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1192.2,
+      "y": -1996.8,
+      "h": 138.2,
+      "game": "http://localhost:5173/?pack=heavenly&x=1192.2&y=-1996.8&h=138.2&pitch=-3.0&fov=75.0&cam=eye&spot=monument-peak/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

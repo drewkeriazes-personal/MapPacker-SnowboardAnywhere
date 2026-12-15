@@ -205,15 +205,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 5,
+    "version": 6,
     "formatVersion": 1,
-    "build": "20261125T171642Z-884a98",
-    "built": "2026-11-25",
-    "pipeline": "fe446d9",
-    "bytes": 154191037,
-    "sha256": "51871d64bdd38d41a66230d4261d36a0c08159a0a1bff5db6d9906088bc1487c",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/heavenly/v5/heavenly.zip",
-    "content": "ec040968b8975c3f"
+    "build": "20261215T002335Z-e9c1ac",
+    "built": "2026-12-15",
+    "pipeline": "74d7c2d",
+    "bytes": 154476319,
+    "sha256": "c044bfd52a3e371a2d6175831dfed25a2092b7fddffd6448c15255ca6ee56397",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/heavenly/v6/heavenly.zip",
+    "content": "678f8d3ab71b08b3"
    },
    "report": "reports/heavenly.md"
   },

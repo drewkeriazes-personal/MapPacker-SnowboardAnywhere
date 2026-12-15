@@ -1,0 +1,38 @@
+{
+  "name": "Top of Canyon Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-canyon-express/<view> --add",
+  "latlon": [
+    38.9144528,
+    -119.9092489
+  ],
+  "maps": "https://www.google.com/maps/@38.9144528,-119.9092489,17z",
+  "game": {
+    "x": 157,
+    "y": -2892
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 326.0,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 156.9,
+      "y": -2892.0,
+      "h": 327.8,
+      "game": "http://localhost:5173/?pack=heavenly&x=156.9&y=-2892.0&h=327.8&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-canyon-express/down"
+    },
+    {
+      "id": "across",
+      "heading": 56.0,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 156.9,
+      "y": -2892.0,
+      "h": 57.8,
+      "game": "http://localhost:5173/?pack=heavenly&x=156.9&y=-2892.0&h=57.8&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-canyon-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
