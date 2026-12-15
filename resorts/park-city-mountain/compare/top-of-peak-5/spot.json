@@ -1,0 +1,38 @@
+{
+  "name": "Top of Peak 5",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-peak-5/<view> --add",
+  "latlon": [
+    40.656743,
+    -111.5801282
+  ],
+  "maps": "https://www.google.com/maps/@40.6567430,-111.5801282,17z",
+  "game": {
+    "x": -2642,
+    "y": 315
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 27.0,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -2642.0,
+      "y": 315.2,
+      "h": 27.3,
+      "game": "http://localhost:5173/?pack=park-city-mountain&x=-2642.0&y=315.2&h=27.3&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-peak-5/down"
+    },
+    {
+      "id": "across",
+      "heading": 117.0,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -2642.0,
+      "y": 315.2,
+      "h": 117.3,
+      "game": "http://localhost:5173/?pack=park-city-mountain&x=-2642.0&y=315.2&h=117.3&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-peak-5/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

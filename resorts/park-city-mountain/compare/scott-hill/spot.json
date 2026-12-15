@@ -1,0 +1,38 @@
+{
+  "name": "Scott Hill",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot scott-hill/<view> --add",
+  "latlon": [
+    40.6243702,
+    -111.5673589
+  ],
+  "maps": "https://www.google.com/maps/@40.6243702,-111.5673589,17z",
+  "game": {
+    "x": -1586,
+    "y": -3285
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 23.2,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1585.7,
+      "y": -3285.4,
+      "h": 23.5,
+      "game": "http://localhost:5173/?pack=park-city-mountain&x=-1585.7&y=-3285.4&h=23.5&pitch=-6.0&fov=75.0&cam=eye&spot=scott-hill/resort"
+    },
+    {
+      "id": "away",
+      "heading": 203.2,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1585.7,
+      "y": -3285.4,
+      "h": 203.5,
+      "game": "http://localhost:5173/?pack=park-city-mountain&x=-1585.7&y=-3285.4&h=203.5&pitch=-3.0&fov=75.0&cam=eye&spot=scott-hill/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
