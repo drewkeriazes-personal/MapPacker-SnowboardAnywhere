@@ -43,7 +43,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Breckenridge
 
-- [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v9) (latest) 227 MB, 2026-12-14
+- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v10) (latest) 227 MB, 2026-12-15
+- [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v9) 227 MB, 2026-12-14
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v8) 227 MB, 2026-12-13
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v7) 227 MB, 2026-12-13
 - [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v6) 227 MB, 2026-11-25
