@@ -1,0 +1,38 @@
+{
+  "name": "Top of Edge",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-edge/<view> --add",
+  "latlon": [
+    46.2317944,
+    -74.5528249
+  ],
+  "maps": "https://www.google.com/maps/@46.2317944,-74.5528249,17z",
+  "game": {
+    "x": 231,
+    "y": 749
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 82.7,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 230.9,
+      "y": 749.1,
+      "h": 82.3,
+      "game": "http://localhost:5173/?pack=mont-tremblant-resort-station-mont-tremblant&x=230.9&y=749.1&h=82.3&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-edge/down"
+    },
+    {
+      "id": "across",
+      "heading": 172.7,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 230.9,
+      "y": 749.1,
+      "h": 172.3,
+      "game": "http://localhost:5173/?pack=mont-tremblant-resort-station-mont-tremblant&x=230.9&y=749.1&h=172.3&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-edge/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

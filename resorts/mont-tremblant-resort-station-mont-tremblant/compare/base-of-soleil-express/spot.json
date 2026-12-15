@@ -1,0 +1,38 @@
+{
+  "name": "Base of Soleil Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-soleil-express/<view> --add",
+  "latlon": [
+    46.202592,
+    -74.5662599
+  ],
+  "maps": "https://www.google.com/maps/@46.2025920,-74.5662599,17z",
+  "game": {
+    "x": -787,
+    "y": -2501
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 29.0,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -787.3,
+      "y": -2501.3,
+      "h": 28.6,
+      "game": "http://localhost:5173/?pack=mont-tremblant-resort-station-mont-tremblant&x=-787.3&y=-2501.3&h=28.6&pitch=6.0&fov=75.0&cam=eye&spot=base-of-soleil-express/up"
+    },
+    {
+      "id": "across",
+      "heading": 119.0,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -787.3,
+      "y": -2501.3,
+      "h": 118.6,
+      "game": "http://localhost:5173/?pack=mont-tremblant-resort-station-mont-tremblant&x=-787.3&y=-2501.3&h=118.6&pitch=0.0&fov=75.0&cam=eye&spot=base-of-soleil-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

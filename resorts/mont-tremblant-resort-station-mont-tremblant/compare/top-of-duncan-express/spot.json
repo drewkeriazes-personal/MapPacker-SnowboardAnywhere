@@ -1,0 +1,38 @@
+{
+  "name": "Top of Duncan Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-duncan-express/<view> --add",
+  "latlon": [
+    46.2202287,
+    -74.5517849
+  ],
+  "maps": "https://www.google.com/maps/@46.2202287,-74.5517849,17z",
+  "game": {
+    "x": 318,
+    "y": -535
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 78.3,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 318.4,
+      "y": -535.5,
+      "h": 77.9,
+      "game": "http://localhost:5173/?pack=mont-tremblant-resort-station-mont-tremblant&x=318.4&y=-535.5&h=77.9&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-duncan-express/down"
+    },
+    {
+      "id": "across",
+      "heading": 348.3,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 318.4,
+      "y": -535.5,
+      "h": 347.9,
+      "game": "http://localhost:5173/?pack=mont-tremblant-resort-station-mont-tremblant&x=318.4&y=-535.5&h=347.9&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-duncan-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
