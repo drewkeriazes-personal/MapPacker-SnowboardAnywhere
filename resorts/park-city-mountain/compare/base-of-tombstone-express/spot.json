@@ -1,0 +1,38 @@
+{
+  "name": "Base of Tombstone Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-tombstone-express/<view> --add",
+  "latlon": [
+    40.6756038,
+    -111.5606654
+  ],
+  "maps": "https://www.google.com/maps/@40.6756038,-111.5606654,17z",
+  "game": {
+    "x": -983,
+    "y": 2398
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 246.8,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -983.4,
+      "y": 2398.1,
+      "h": 247.1,
+      "game": "http://localhost:5173/?pack=park-city-mountain&x=-983.4&y=2398.1&h=247.1&pitch=6.0&fov=75.0&cam=eye&spot=base-of-tombstone-express/up"
+    },
+    {
+      "id": "across",
+      "heading": 336.8,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -983.4,
+      "y": 2398.1,
+      "h": 337.1,
+      "game": "http://localhost:5173/?pack=park-city-mountain&x=-983.4&y=2398.1&h=337.1&pitch=0.0&fov=75.0&cam=eye&spot=base-of-tombstone-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

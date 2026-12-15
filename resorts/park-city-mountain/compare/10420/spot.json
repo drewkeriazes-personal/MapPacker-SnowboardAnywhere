@@ -1,0 +1,38 @@
+{
+  "name": "10420",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot 10420/<view> --add",
+  "latlon": [
+    40.6000003,
+    -111.5583778
+  ],
+  "maps": "https://www.google.com/maps/@40.6000003,-111.5583778,17z",
+  "game": {
+    "x": -843,
+    "y": -5995
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 7.5,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -843.3,
+      "y": -5995.3,
+      "h": 7.8,
+      "game": "http://localhost:5173/?pack=park-city-mountain&x=-843.3&y=-5995.3&h=7.8&pitch=-6.0&fov=75.0&cam=eye&spot=10420/resort"
+    },
+    {
+      "id": "away",
+      "heading": 187.5,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -843.3,
+      "y": -5995.3,
+      "h": 187.8,
+      "game": "http://localhost:5173/?pack=park-city-mountain&x=-843.3&y=-5995.3&h=187.8&pitch=-3.0&fov=75.0&cam=eye&spot=10420/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

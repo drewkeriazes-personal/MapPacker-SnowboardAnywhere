@@ -1,0 +1,38 @@
+{
+  "name": "Top of Ninety-Nine 90 Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-ninety-nine-90-express/<view> --add",
+  "latlon": [
+    40.6580478,
+    -111.5937025
+  ],
+  "maps": "https://www.google.com/maps/@40.6580478,-111.5937025,17z",
+  "game": {
+    "x": -3789,
+    "y": 468
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 67.5,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -3788.6,
+      "y": 467.7,
+      "h": 67.9,
+      "game": "http://localhost:5173/?pack=park-city-mountain&x=-3788.6&y=467.7&h=67.9&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-ninety-nine-90-express/down"
+    },
+    {
+      "id": "across",
+      "heading": 157.5,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -3788.6,
+      "y": 467.7,
+      "h": 157.9,
+      "game": "http://localhost:5173/?pack=park-city-mountain&x=-3788.6&y=467.7&h=157.9&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-ninety-nine-90-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

@@ -1,0 +1,38 @@
+{
+  "name": "Top of Jupiter Lift",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-jupiter-lift/<view> --add",
+  "latlon": [
+    40.6100357,
+    -111.5528648
+  ],
+  "maps": "https://www.google.com/maps/@40.6100357,-111.5528648,17z",
+  "game": {
+    "x": -370,
+    "y": -4884
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 25.9,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -369.9,
+      "y": -4884.3,
+      "h": 26.2,
+      "game": "http://localhost:5173/?pack=park-city-mountain&x=-369.9&y=-4884.3&h=26.2&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-jupiter-lift/down"
+    },
+    {
+      "id": "across",
+      "heading": 115.9,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -369.9,
+      "y": -4884.3,
+      "h": 116.2,
+      "game": "http://localhost:5173/?pack=park-city-mountain&x=-369.9&y=-4884.3&h=116.2&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-jupiter-lift/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

@@ -1,0 +1,38 @@
+{
+  "name": "Top of McConkey's Hi-Speed Six-Pack",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-mcconkey-s-hi-speed-six-pack/<view> --add",
+  "latlon": [
+    40.6124032,
+    -111.5336581
+  ],
+  "maps": "https://www.google.com/maps/@40.6124032,-111.5336581,17z",
+  "game": {
+    "x": 1257,
+    "y": -4632
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 41.8,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1256.6,
+      "y": -4631.6,
+      "h": 42.1,
+      "game": "http://localhost:5173/?pack=park-city-mountain&x=1256.6&y=-4631.6&h=42.1&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-mcconkey-s-hi-speed-six-pack/down"
+    },
+    {
+      "id": "across",
+      "heading": 131.8,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1256.6,
+      "y": -4631.6,
+      "h": 132.1,
+      "game": "http://localhost:5173/?pack=park-city-mountain&x=1256.6&y=-4631.6&h=132.1&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-mcconkey-s-hi-speed-six-pack/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
