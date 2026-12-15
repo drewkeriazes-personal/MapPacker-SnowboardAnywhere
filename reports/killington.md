@@ -1,6 +1,6 @@
 # Pack report: Killington (`killington`)
 
-Build `20261213T194221Z-655361`, pipeline `c4e39f6`, format 1. Report 2026-12-13T19:42:40Z by `pipeline/pack_report.py`.
+Build `20261215T020910Z-0185b5`, pipeline `2a837ef`, format 1. Report 2026-12-15T02:09:36Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -9,6 +9,8 @@ Build `20261213T194221Z-655361`, pipeline `c4e39f6`, format 1. Report 2026-12-13
 | terrain | 3DEP 1 m | gold |
 | trees | lidar crowns + stands | gold |
 | surface | NAIP | gold |
+
+Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (CC BY 4.0)
 
 **Playable**: every MVP line passes.
 
@@ -106,16 +108,16 @@ Build `20261213T194221Z-655361`, pipeline `c4e39f6`, format 1. Report 2026-12-13
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 224 | 58.1 | 2026-12-13 |
-| mid heights | yes | 25 | 11.1 | 2026-12-13 |
-| far heights | yes | 16 | 2.4 | 2026-12-13 |
-| mask | yes | 56 | 4.0 | 2026-12-13 |
-| AO | yes | 56 | 4.2 | 2026-12-13 |
-| piste directions | yes | 56 | 0.3 | 2026-12-13 |
-| moguls | yes | 56 | 0.2 | 2026-12-13 |
-| cover | yes | 4 | 10.9 | 2026-12-13 |
-| trees (crowns) | yes | 56 | 4.9 | 2026-12-13 |
-| stands (stems) | yes | 56 | 9.0 | 2026-12-13 |
-| far tree ring | yes | 199 | 17.4 | 2026-12-13 |
-| shrubs | yes | 50 | 0.0 | 2026-12-13 |
-| rocks | yes | 45 | 0.0 | 2026-12-13 |
+| fine heights | yes | 224 | 58.1 | 2026-12-15 |
+| mid heights | yes | 25 | 11.1 | 2026-12-15 |
+| far heights | yes | 16 | 2.4 | 2026-12-15 |
+| mask | yes | 56 | 4.0 | 2026-12-15 |
+| AO | yes | 56 | 4.2 | 2026-12-15 |
+| piste directions | yes | 56 | 0.3 | 2026-12-15 |
+| moguls | yes | 56 | 0.2 | 2026-12-15 |
+| cover | yes | 4 | 10.9 | 2026-12-15 |
+| trees (crowns) | yes | 56 | 4.9 | 2026-12-15 |
+| stands (stems) | yes | 56 | 9.0 | 2026-12-15 |
+| far tree ring | yes | 199 | 17.4 | 2026-12-15 |
+| shrubs | yes | 50 | 0.0 | 2026-12-15 |
+| rocks | yes | 45 | 0.0 | 2026-12-15 |
