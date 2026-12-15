@@ -1,6 +1,6 @@
 # Pack report: Snowbird (`snowbird`)
 
-Build `20261214T142407Z-4aff94`, pipeline `0bc3fbe`, format 1. Report 2026-12-14T14:24:21Z by `pipeline/pack_report.py`.
+Build `20261215T003036Z-fff95b`, pipeline `0fb41f2`, format 1. Report 2026-12-15T00:30:49Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -9,6 +9,8 @@ Build `20261214T142407Z-4aff94`, pipeline `0bc3fbe`, format 1. Report 2026-12-14
 | terrain | 3DEP 1 m | gold |
 | trees | lidar crowns + stands | silver |
 | surface | NAIP | gold |
+
+Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (CC BY 4.0)
 
 **Playable**: every MVP line passes.
 
@@ -109,16 +111,16 @@ Build `20261214T142407Z-4aff94`, pipeline `0bc3fbe`, format 1. Report 2026-12-14
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 210 | 62.7 | 2026-12-14 |
-| mid heights | yes | 25 | 11.5 | 2026-12-14 |
-| far heights | yes | 16 | 2.2 | 2026-12-14 |
-| mask | yes | 56 | 9.0 | 2026-12-14 |
-| AO | yes | 56 | 4.5 | 2026-12-14 |
-| piste directions | yes | 56 | 0.0 | 2026-12-14 |
-| moguls | yes | 56 | 1.1 | 2026-12-14 |
-| cover | yes | 4 | 7.6 | 2026-12-14 |
-| trees (crowns) | yes | 51 | 0.4 | 2026-12-14 |
-| stands (stems) | yes | 37 | 1.7 | 2026-12-14 |
-| far tree ring | yes | 176 | 10.9 | 2026-12-14 |
-| shrubs | yes | 32 | 0.0 | 2026-12-14 |
-| rocks | yes | 64 | 3.3 | 2026-12-14 |
+| fine heights | yes | 210 | 62.7 | 2026-12-15 |
+| mid heights | yes | 25 | 11.5 | 2026-12-15 |
+| far heights | yes | 16 | 2.2 | 2026-12-15 |
+| mask | yes | 56 | 9.0 | 2026-12-15 |
+| AO | yes | 56 | 4.5 | 2026-12-15 |
+| piste directions | yes | 56 | 0.0 | 2026-12-15 |
+| moguls | yes | 56 | 1.1 | 2026-12-15 |
+| cover | yes | 4 | 7.6 | 2026-12-15 |
+| trees (crowns) | yes | 51 | 0.4 | 2026-12-15 |
+| stands (stems) | yes | 37 | 1.7 | 2026-12-15 |
+| far tree ring | yes | 176 | 10.9 | 2026-12-15 |
+| shrubs | yes | 32 | 0.0 | 2026-12-15 |
+| rocks | yes | 64 | 3.3 | 2026-12-15 |
