@@ -1,0 +1,38 @@
+{
+  "name": "Top of Expo Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-expo-express/<view> --add",
+  "latlon": [
+    46.2235442,
+    -74.5400831
+  ],
+  "maps": "https://www.google.com/maps/@46.2235442,-74.5400831,17z",
+  "game": {
+    "x": 1219,
+    "y": -162
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 82.2,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1218.7,
+      "y": -161.9,
+      "h": 81.8,
+      "game": "http://localhost:5173/?pack=mont-tremblant-resort-station-mont-tremblant&x=1218.7&y=-161.9&h=81.8&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-expo-express/down"
+    },
+    {
+      "id": "across",
+      "heading": 352.2,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1218.7,
+      "y": -161.9,
+      "h": 351.8,
+      "game": "http://localhost:5173/?pack=mont-tremblant-resort-station-mont-tremblant&x=1218.7&y=-161.9&h=351.8&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-expo-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

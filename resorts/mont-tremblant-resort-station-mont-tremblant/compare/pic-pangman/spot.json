@@ -1,0 +1,38 @@
+{
+  "name": "Pic Pangman",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot pic-pangman/<view> --add",
+  "latlon": [
+    46.2417496,
+    -74.5595606
+  ],
+  "maps": "https://www.google.com/maps/@46.2417496,-74.5595606,17z",
+  "game": {
+    "x": -295,
+    "y": 1852
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 172.5,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -294.6,
+      "y": 1852.4,
+      "h": 172.2,
+      "game": "http://localhost:5173/?pack=mont-tremblant-resort-station-mont-tremblant&x=-294.6&y=1852.4&h=172.2&pitch=-6.0&fov=75.0&cam=eye&spot=pic-pangman/resort"
+    },
+    {
+      "id": "away",
+      "heading": 352.5,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -294.6,
+      "y": 1852.4,
+      "h": 352.2,
+      "game": "http://localhost:5173/?pack=mont-tremblant-resort-station-mont-tremblant&x=-294.6&y=1852.4&h=352.2&pitch=-3.0&fov=75.0&cam=eye&spot=pic-pangman/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
