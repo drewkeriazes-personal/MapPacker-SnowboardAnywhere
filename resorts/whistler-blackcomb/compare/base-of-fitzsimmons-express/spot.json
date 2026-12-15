@@ -1,0 +1,38 @@
+{
+  "name": "Base of Fitzsimmons Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-fitzsimmons-express/<view> --add",
+  "latlon": [
+    50.1129856,
+    -122.9536979
+  ],
+  "maps": "https://www.google.com/maps/@50.1129856,-122.9536979,17z",
+  "game": {
+    "x": -1989,
+    "y": 3594
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 179.0,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1989.4,
+      "y": 3594.1,
+      "h": 178.9,
+      "game": "http://localhost:5173/?pack=whistler-blackcomb&x=-1989.4&y=3594.1&h=178.9&pitch=6.0&fov=75.0&cam=eye&spot=base-of-fitzsimmons-express/up"
+    },
+    {
+      "id": "across",
+      "heading": 269.0,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1989.4,
+      "y": 3594.1,
+      "h": 268.9,
+      "game": "http://localhost:5173/?pack=whistler-blackcomb&x=-1989.4&y=3594.1&h=268.9&pitch=0.0&fov=75.0&cam=eye&spot=base-of-fitzsimmons-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

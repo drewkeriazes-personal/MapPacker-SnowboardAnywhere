@@ -1,0 +1,38 @@
+{
+  "name": "Base of Blackcomb Gondola Lower",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-blackcomb-gondola-lower/<view> --add",
+  "latlon": [
+    50.1153069,
+    -122.9476367
+  ],
+  "maps": "https://www.google.com/maps/@50.1153069,-122.9476367,17z",
+  "game": {
+    "x": -1556,
+    "y": 3852
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 118.2,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1556.3,
+      "y": 3852.5,
+      "h": 118.1,
+      "game": "http://localhost:5173/?pack=whistler-blackcomb&x=-1556.3&y=3852.5&h=118.1&pitch=6.0&fov=75.0&cam=eye&spot=base-of-blackcomb-gondola-lower/up"
+    },
+    {
+      "id": "across",
+      "heading": 208.2,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1556.3,
+      "y": 3852.5,
+      "h": 208.1,
+      "game": "http://localhost:5173/?pack=whistler-blackcomb&x=-1556.3&y=3852.5&h=208.1&pitch=0.0&fov=75.0&cam=eye&spot=base-of-blackcomb-gondola-lower/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

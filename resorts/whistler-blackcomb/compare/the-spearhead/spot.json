@@ -1,0 +1,38 @@
+{
+  "name": "The Spearhead",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot the-spearhead/<view> --add",
+  "latlon": [
+    50.086329,
+    -122.8639212
+  ],
+  "maps": "https://www.google.com/maps/@50.0863290,-122.8639212,17z",
+  "game": {
+    "x": 4435,
+    "y": 638
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 276.0,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 4434.9,
+      "y": 638.1,
+      "h": 275.9,
+      "game": "http://localhost:5173/?pack=whistler-blackcomb&x=4434.9&y=638.1&h=275.9&pitch=-6.0&fov=75.0&cam=eye&spot=the-spearhead/resort"
+    },
+    {
+      "id": "away",
+      "heading": 96.0,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 4434.9,
+      "y": 638.1,
+      "h": 95.9,
+      "game": "http://localhost:5173/?pack=whistler-blackcomb&x=4434.9&y=638.1&h=95.9&pitch=-3.0&fov=75.0&cam=eye&spot=the-spearhead/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
