@@ -181,15 +181,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 5,
+    "version": 6,
     "formatVersion": 1,
-    "build": "20261214T141049Z-cd7215",
-    "built": "2026-12-14",
-    "pipeline": "e98ca46",
-    "bytes": 196382705,
-    "sha256": "342917722a875173bb477ebd22df5cbd21c299c2d3ef7c162221c0ccd716936d",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/deer-valley/v5/deer-valley.zip",
-    "content": "e112ee2da65efed0"
+    "build": "20261215T002108Z-ba2290",
+    "built": "2026-12-15",
+    "pipeline": "74d7c2d",
+    "bytes": 196382812,
+    "sha256": "e23c39eb2b870812459b69f42239bdb398366513c84e943704dd6e2089404509",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/deer-valley/v6/deer-valley.zip",
+    "content": "ccce9d30c2e7707e"
    },
    "report": "reports/deer-valley.md"
   },

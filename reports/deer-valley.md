@@ -1,6 +1,6 @@
 # Pack report: Deer Valley (`deer-valley`)
 
-Build `20261214T141049Z-cd7215`, pipeline `e98ca46`, format 1. Report 2026-12-14T14:11:07Z by `pipeline/pack_report.py`.
+Build `20261215T002108Z-ba2290`, pipeline `74d7c2d`, format 1. Report 2026-12-15T00:21:42Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -9,6 +9,8 @@ Build `20261214T141049Z-cd7215`, pipeline `e98ca46`, format 1. Report 2026-12-14
 | terrain | 3DEP 1 m | gold |
 | trees | lidar crowns + stands | gold |
 | surface | NAIP | gold |
+
+Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (CC BY 4.0)
 
 **Playable**: every MVP line passes.
 
@@ -98,16 +100,16 @@ Build `20261214T141049Z-cd7215`, pipeline `e98ca46`, format 1. Report 2026-12-14
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 360 | 96.8 | 2026-12-14 |
-| mid heights | yes | 25 | 11.4 | 2026-12-14 |
-| far heights | yes | 16 | 2.3 | 2026-12-14 |
-| mask | yes | 90 | 11.4 | 2026-12-14 |
-| AO | yes | 90 | 6.1 | 2026-12-14 |
-| piste directions | yes | 90 | 0.0 | 2026-12-14 |
-| moguls | yes | 90 | 0.6 | 2026-12-14 |
-| cover | yes | 4 | 14.3 | 2026-12-14 |
-| trees (crowns) | yes | 100 | 6.6 | 2026-12-14 |
-| stands (stems) | yes | 100 | 11.0 | 2026-12-14 |
-| far tree ring | yes | 190 | 15.1 | 2026-12-14 |
-| shrubs | yes | 100 | 0.6 | 2026-12-14 |
-| rocks | yes | 100 | 0.4 | 2026-12-14 |
+| fine heights | yes | 360 | 96.8 | 2026-12-15 |
+| mid heights | yes | 25 | 11.4 | 2026-12-15 |
+| far heights | yes | 16 | 2.3 | 2026-12-15 |
+| mask | yes | 90 | 11.4 | 2026-12-15 |
+| AO | yes | 90 | 6.1 | 2026-12-15 |
+| piste directions | yes | 90 | 0.0 | 2026-12-15 |
+| moguls | yes | 90 | 0.6 | 2026-12-15 |
+| cover | yes | 4 | 14.3 | 2026-12-15 |
+| trees (crowns) | yes | 100 | 6.6 | 2026-12-15 |
+| stands (stems) | yes | 100 | 11.0 | 2026-12-15 |
+| far tree ring | yes | 190 | 15.1 | 2026-12-15 |
+| shrubs | yes | 100 | 0.6 | 2026-12-15 |
+| rocks | yes | 100 | 0.4 | 2026-12-15 |
