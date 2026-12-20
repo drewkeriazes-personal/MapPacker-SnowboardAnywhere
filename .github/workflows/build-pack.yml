@@ -103,6 +103,7 @@ on:
           - ohio-hills
           - park-city-mountain
           - snowbird
+          - steamboat
           - vail
           - whistler-blackcomb
       slug:
