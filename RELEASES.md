@@ -72,7 +72,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Crystal Mountain
 
-- [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v7) (latest) 96 MB, 2026-12-15
+- [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v8) (latest) 96 MB, 2026-12-20
+- [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v7) 96 MB, 2026-12-15
 - [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v6) 96 MB, 2026-12-14
 - [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v5) 96 MB, 2026-12-13
 - [v4](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v4) 96 MB, 2026-12-12
