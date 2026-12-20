@@ -1,6 +1,6 @@
 # Pack report: Steamboat (`steamboat`)
 
-Build `20261220T155556Z-e9db49`, pipeline `70b7c9c`, format 1. Report 2026-12-20T15:56:16Z by `pipeline/pack_report.py`.
+Build `20261220T191300Z-b810c8`, pipeline `409047a`, format 1. Report 2026-12-20T19:13:17Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -28,7 +28,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.50 M crowns in 143 cells |
 | 9 | features.json | ✅ | 24 lifts, 38 terminals, 1 boundary, 213 runs, 2687 buildings, 1566 roads, 46 water, 835 peaks, 54 labels (1 lifts with towers spaced by the pipeline, no OSM pylons) |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on Over Easy, top of Morningside Lift |
-| 11 | In the resort picker | ✅ | in packs/index.json |
+| 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 127 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 9 lines |
 | 14 | Validated | ⚠️ | 7 advanced+ runs never over 15 deg; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
