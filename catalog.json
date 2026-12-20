@@ -469,15 +469,15 @@
    "tier": "bronze",
    "status": "playable",
    "pack": {
-    "version": 4,
+    "version": 5,
     "formatVersion": 1,
-    "build": "20261215T004145Z-4ece51",
-    "built": "2026-12-15",
-    "pipeline": "66ff4b8",
-    "bytes": 224903386,
-    "sha256": "aee0053112ed1e8ea1e1583d1d64ef10b804888c84a8fa65da2da2ac8c1e075a",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/whistler-blackcomb/v4/whistler-blackcomb.zip",
-    "content": "a743b7448e1099c3"
+    "build": "20261220T192432Z-dd9ff8",
+    "built": "2026-12-20",
+    "pipeline": "0c97b91",
+    "bytes": 225368051,
+    "sha256": "db05ad6b19f473a8fe8141a5484a03e4e71e26b5d9374df1f612ffc432b1c4ea",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/whistler-blackcomb/v5/whistler-blackcomb.zip",
+    "content": "7f064b0a06320594"
    },
    "report": "reports/whistler-blackcomb.md"
   }
