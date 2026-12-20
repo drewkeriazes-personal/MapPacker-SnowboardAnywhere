@@ -1,6 +1,6 @@
 # Pack report: Big Sky (`bigsky`)
 
-Build `20261215T020615Z-6d2b54`, pipeline `2a837ef`, format 1. Report 2026-12-15T02:06:43Z by `pipeline/pack_report.py`.
+Build `20261220T184825Z-1d8ee7`, pipeline `645b14c`, format 1. Report 2026-12-20T18:49:04Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -114,16 +114,16 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 462 | 125.9 | 2026-12-15 |
-| mid heights | yes | 25 | 11.6 | 2026-12-15 |
-| far heights | yes | 16 | 2.5 | 2026-12-15 |
-| mask | yes | 121 | 18.7 | 2026-12-15 |
-| AO | yes | 121 | 8.8 | 2026-12-15 |
-| piste directions | yes | 121 | 0.1 | 2026-12-15 |
-| moguls | yes | 121 | 1.0 | 2026-12-15 |
-| cover | yes | 4 | 19.8 | 2026-12-15 |
-| trees (crowns) | yes | 121 | 11.0 | 2026-12-15 |
-| stands (stems) | yes | 121 | 16.6 | 2026-12-15 |
-| far tree ring | yes | 212 | 15.9 | 2026-12-15 |
-| shrubs | yes | 121 | 1.8 | 2026-12-15 |
-| rocks | yes | 121 | 2.0 | 2026-12-15 |
+| fine heights | yes | 462 | 125.9 | 2026-12-20 |
+| mid heights | yes | 25 | 11.6 | 2026-12-20 |
+| far heights | yes | 16 | 2.5 | 2026-12-20 |
+| mask | yes | 121 | 18.7 | 2026-12-20 |
+| AO | yes | 121 | 8.8 | 2026-12-20 |
+| piste directions | yes | 121 | 0.1 | 2026-12-20 |
+| moguls | yes | 121 | 1.0 | 2026-12-20 |
+| cover | yes | 4 | 19.8 | 2026-12-20 |
+| trees (crowns) | yes | 121 | 11.0 | 2026-12-20 |
+| stands (stems) | yes | 121 | 16.6 | 2026-12-20 |
+| far tree ring | yes | 212 | 15.9 | 2026-12-20 |
+| shrubs | yes | 121 | 1.8 | 2026-12-20 |
+| rocks | yes | 121 | 2.0 | 2026-12-20 |
