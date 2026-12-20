@@ -1,6 +1,6 @@
 # Pack report: Jackson Hole Mountain (`jackson-hole-mountain`)
 
-Build `20261215T002129Z-9fc7e3`, pipeline `a92c605`, format 1. Report 2026-12-15T00:21:47Z by `pipeline/pack_report.py`.
+Build `20261220T185535Z-fb880c`, pipeline `253d1e6`, format 1. Report 2026-12-20T18:55:48Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -109,16 +109,16 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 156 | 40.5 | 2026-12-15 |
-| mid heights | yes | 25 | 11.1 | 2026-12-15 |
-| far heights | yes | 16 | 2.5 | 2026-12-15 |
-| mask | yes | 42 | 6.2 | 2026-12-15 |
-| AO | yes | 42 | 3.0 | 2026-12-15 |
-| piste directions | yes | 42 | 0.1 | 2026-12-15 |
-| moguls | yes | 42 | 0.5 | 2026-12-15 |
-| cover | yes | 4 | 9.9 | 2026-12-15 |
-| trees (crowns) | yes | 42 | 1.8 | 2026-12-15 |
-| stands (stems) | yes | 41 | 3.6 | 2026-12-15 |
-| far tree ring | yes | 121 | 5.2 | 2026-12-15 |
-| shrubs | yes | 42 | 0.5 | 2026-12-15 |
-| rocks | yes | 39 | 1.6 | 2026-12-15 |
+| fine heights | yes | 156 | 40.5 | 2026-12-20 |
+| mid heights | yes | 25 | 11.1 | 2026-12-20 |
+| far heights | yes | 16 | 2.5 | 2026-12-20 |
+| mask | yes | 42 | 6.2 | 2026-12-20 |
+| AO | yes | 42 | 3.0 | 2026-12-20 |
+| piste directions | yes | 42 | 0.1 | 2026-12-20 |
+| moguls | yes | 42 | 0.5 | 2026-12-20 |
+| cover | yes | 4 | 9.9 | 2026-12-20 |
+| trees (crowns) | yes | 42 | 1.8 | 2026-12-20 |
+| stands (stems) | yes | 41 | 3.6 | 2026-12-20 |
+| far tree ring | yes | 121 | 5.2 | 2026-12-20 |
+| shrubs | yes | 42 | 0.5 | 2026-12-20 |
+| rocks | yes | 39 | 1.6 | 2026-12-20 |
