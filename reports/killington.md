@@ -1,6 +1,6 @@
 # Pack report: Killington (`killington`)
 
-Build `20261215T020910Z-0185b5`, pipeline `2a837ef`, format 1. Report 2026-12-15T02:09:36Z by `pipeline/pack_report.py`.
+Build `20261220T190151Z-bee736`, pipeline `547f42b`, format 1. Report 2026-12-20T19:02:17Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -40,6 +40,10 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/killington/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 1200 m measured; canopy.grow_ndvi 0.08; canopy.leaf_ndvi 0.3; canopy.veg_ndvi 0.2185; rock.bare_ndvi 0.2185; rock.dark 88.0; rock.grey_sat 0.2; rock.ndvi 0.0927; treeline 1200 |
 | 21 | Published figures | ✅ | 5 figures match (Wikipedia: Killington Ski Resort; table below) |
+
+Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
+
+- `osm/peaks_far.json` from 2026-12-13, the fetch failed
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -108,16 +112,16 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 224 | 58.1 | 2026-12-15 |
-| mid heights | yes | 25 | 11.1 | 2026-12-15 |
-| far heights | yes | 16 | 2.4 | 2026-12-15 |
-| mask | yes | 56 | 4.0 | 2026-12-15 |
-| AO | yes | 56 | 4.2 | 2026-12-15 |
-| piste directions | yes | 56 | 0.3 | 2026-12-15 |
-| moguls | yes | 56 | 0.2 | 2026-12-15 |
-| cover | yes | 4 | 10.9 | 2026-12-15 |
-| trees (crowns) | yes | 56 | 4.9 | 2026-12-15 |
-| stands (stems) | yes | 56 | 9.0 | 2026-12-15 |
-| far tree ring | yes | 199 | 17.4 | 2026-12-15 |
-| shrubs | yes | 50 | 0.0 | 2026-12-15 |
-| rocks | yes | 45 | 0.0 | 2026-12-15 |
+| fine heights | yes | 224 | 58.1 | 2026-12-20 |
+| mid heights | yes | 25 | 11.1 | 2026-12-20 |
+| far heights | yes | 16 | 2.4 | 2026-12-20 |
+| mask | yes | 56 | 4.0 | 2026-12-20 |
+| AO | yes | 56 | 4.2 | 2026-12-20 |
+| piste directions | yes | 56 | 0.3 | 2026-12-20 |
+| moguls | yes | 56 | 0.2 | 2026-12-20 |
+| cover | yes | 4 | 10.9 | 2026-12-20 |
+| trees (crowns) | yes | 56 | 4.9 | 2026-12-20 |
+| stands (stems) | yes | 56 | 9.0 | 2026-12-20 |
+| far tree ring | yes | 199 | 17.4 | 2026-12-20 |
+| shrubs | yes | 50 | 0.0 | 2026-12-20 |
+| rocks | yes | 45 | 0.0 | 2026-12-20 |
