@@ -59,9 +59,10 @@ def test_the_width_draws_area_is_the_games(unity_file):
 
 
 def read_keys(unity_file, cls):
-    """the meta keys a PackMeta.cs class reads (o.Num("res"), o.Texts("cells") ...)"""
+    """the meta keys a PackMeta.cs class reads: [JsonProperty("res")] on its typed members (Unity FEAT-498), or the
+    hand reader's o.Num("res"), o.Texts("cells") before it"""
     body = found(r"class " + cls + r"\b(.*?)\n    }", source(unity_file, *PACK_RUNTIME, "PackMeta.cs"), f"class {cls}")[1]
-    return set(re.findall(r'o\.\w+\("(\w+)"\)', body))
+    return set(re.findall(r'(?:JsonProperty|o\.\w+)\("(\w+)"', body))
 
 
 def test_the_game_reads_only_stands_keys_the_pipeline_writes(unity_file, tmp_path):
