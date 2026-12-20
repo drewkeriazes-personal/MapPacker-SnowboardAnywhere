@@ -157,15 +157,15 @@
    "tier": "silver",
    "status": "playable",
    "pack": {
-    "version": 7,
+    "version": 8,
     "formatVersion": 1,
-    "build": "20261215T020644Z-5d9183",
-    "built": "2026-12-15",
-    "pipeline": "2a837ef",
-    "bytes": 96109510,
-    "sha256": "51e4eb7df34692b970c5137b6e0ab13c2487a180d5ba98e036f26321538adcb2",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/crystal-mountain/v7/crystal-mountain.zip",
-    "content": "a859069214ae1318"
+    "build": "20261220T184949Z-f53ca4",
+    "built": "2026-12-20",
+    "pipeline": "e0b5628",
+    "bytes": 96118586,
+    "sha256": "ed16b7cb15badd5c1d6ad4e08c5bb17469846656aac89ae19ebfbae425b1b67e",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/crystal-mountain/v8/crystal-mountain.zip",
+    "content": "81e9edc482d3d4ef"
    },
    "report": "reports/crystal-mountain.md"
   },

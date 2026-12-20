@@ -1,6 +1,6 @@
 # Pack report: Crystal Mountain (`crystal-mountain`)
 
-Build `20261215T020644Z-5d9183`, pipeline `2a837ef`, format 1. Report 2026-12-15T02:06:59Z by `pipeline/pack_report.py`.
+Build `20261220T184949Z-f53ca4`, pipeline `e0b5628`, format 1. Report 2026-12-20T18:50:03Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -115,16 +115,16 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 165 | 45.7 | 2026-12-15 |
-| mid heights | yes | 25 | 12.2 | 2026-12-15 |
-| far heights | yes | 16 | 2.6 | 2026-12-15 |
-| mask | yes | 48 | 3.0 | 2026-12-15 |
-| AO | yes | 48 | 2.7 | 2026-12-15 |
-| piste directions | yes | 48 | 0.0 | 2026-12-15 |
-| moguls | yes | 48 | 0.6 | 2026-12-15 |
-| cover | yes | 4 | 8.6 | 2026-12-15 |
-| trees (crowns) | yes | 20 | 0.7 | 2026-12-15 |
-| stands (stems) | yes | 20 | 1.4 | 2026-12-15 |
-| far tree ring | yes | 131 | 11.3 | 2026-12-15 |
-| shrubs | yes | 46 | 0.2 | 2026-12-15 |
-| rocks | yes | 48 | 1.0 | 2026-12-15 |
+| fine heights | yes | 165 | 45.7 | 2026-12-20 |
+| mid heights | yes | 25 | 12.2 | 2026-12-20 |
+| far heights | yes | 16 | 2.6 | 2026-12-20 |
+| mask | yes | 48 | 3.0 | 2026-12-20 |
+| AO | yes | 48 | 2.7 | 2026-12-20 |
+| piste directions | yes | 48 | 0.0 | 2026-12-20 |
+| moguls | yes | 48 | 0.6 | 2026-12-20 |
+| cover | yes | 4 | 8.6 | 2026-12-20 |
+| trees (crowns) | yes | 20 | 0.7 | 2026-12-20 |
+| stands (stems) | yes | 20 | 1.4 | 2026-12-20 |
+| far tree ring | yes | 131 | 11.3 | 2026-12-20 |
+| shrubs | yes | 46 | 0.2 | 2026-12-20 |
+| rocks | yes | 48 | 1.0 | 2026-12-20 |
