@@ -1,10 +1,4 @@
 {
-  "maps.vk.com": {
-    "demote": true
-  },
-  "overpass-api.de": {
-    "demote": true
-  },
   "overpass.private.coffee": {
     "demote": true
   }
