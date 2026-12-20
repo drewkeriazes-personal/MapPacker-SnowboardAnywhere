@@ -2,28 +2,28 @@
 
 Written by `tools/ci/build_failures.py record` on every Build pack attempt; the rows are in `build-failures.jsonl`.
 
-299 attempts logged, 168 failed, 24 passed on a last good copy. Recovered inline: 327 calls; job re-runs: 84; real failures: 45. Retried runs: 44, of them passed in the end: 3 (6%).
+300 attempts logged, 168 failed, 25 passed on a last good copy. Recovered inline: 328 calls; job re-runs: 84; real failures: 45. Retried runs: 44, of them passed in the end: 3 (6%).
 
 **Inline retries by host** (a host that needs more and more of them is getting worse)
 
 | host | calls | retried | recovered | failed |
 |---|---|---|---|---|
-| overpass-api.de | 598 | 279 | 208 | 71 |
-| libdrive.ethz.ch | 396 | 167 | 1 | 166 |
-| elevation.nationalmap.gov | 2636 | 87 | 87 | 0 |
+| overpass-api.de | 599 | 280 | 208 | 72 |
+| libdrive.ethz.ch | 397 | 167 | 1 | 166 |
+| elevation.nationalmap.gov | 2637 | 87 | 87 | 0 |
 | overpass.private.coffee | 36 | 36 | 2 | 34 |
-| tnmaccess.nationalmap.gov | 228 | 33 | 12 | 21 |
-| download.geofabrik.de | 228 | 28 | 0 | 28 |
+| tnmaccess.nationalmap.gov | 229 | 33 | 12 | 21 |
+| download.geofabrik.de | 229 | 28 | 0 | 28 |
 | lz4.overpass-api.de | 34 | 23 | 7 | 16 |
-| planetarycomputer.microsoft.com | 1510 | 6 | 6 | 126 |
-| web.archive.org | 228 | 5 | 1 | 4 |
-| maps.vk.com | 7 | 3 | 3 | 0 |
+| planetarycomputer.microsoft.com | 1513 | 6 | 6 | 126 |
+| web.archive.org | 229 | 6 | 2 | 4 |
+| maps.vk.com | 8 | 3 | 3 | 0 |
 
 **Fallbacks by host** (items built on their last good copy: a host here keeps failing its fetches)
 
 | host | items |
 |---|---|
-| overpass-api.de | 144 |
+| overpass-api.de | 149 |
 
 **By host**
 
@@ -54,5 +54,5 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 | build /  | 1 |
 | build / publish | 1 |
 
-**Mirrors tried last** (`host-tuning.json`: every try failed in their last 3 runs among the last 10): overpass.private.coffee
+**Mirrors tried last** (`host-tuning.json`: every try failed in their last 3 runs among the last 10): maps.vk.com, overpass-api.de, overpass.private.coffee
 
