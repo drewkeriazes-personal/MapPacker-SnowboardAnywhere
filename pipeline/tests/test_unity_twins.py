@@ -1,5 +1,5 @@
 """FEAT-696: the tree formulas the pipeline and the Unity game each hold, pinned against the C# twins in the Unity
-checkout (unity/Assets/Game/Trees/Generation/, unity/Packages/com.snowboardanywhere.pack/Runtime/). Values both
+checkout (unity/Assets/Game/Trees/Generation/, unity/Packages/com.snowboardanywhere.pack/Runtime/, unity/Packages/com.snowboardanywhere.sim/Runtime/). Values both
 sides read from contract/pack-contract.json are test_contract.py's; these are the ones written down twice. Skipped
 without the Unity checkout (paths.unity_repo: SBA_UNITY_REPO); format-check runs them against the Unity game's main.
 
