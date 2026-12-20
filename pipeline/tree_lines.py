@@ -36,21 +36,25 @@ Per run that gets lines (gladed, or advanced / expert / freeride / extreme), on 
      (FORK_P, FORK_MAX_OFF). The line keeps a conifer's crown
      radius from its trunk (the tree well, WELL_SPECIES). It rides until it gets out, stalls or meets a line already
      ridden below it (within JOIN cells): then it joins it, and that line carries one more rider from there down. So
-     lines merge in gullies and funnel at flats by themselves, and the busy ones are the deep ones.
+     lines merge in gullies and funnel at flats by themselves, and the busy ones are the deep ones. FEAT-768: it carries
+     a speed (line_speed: the game's board on a worn line's snow), gaining it on the pitch and checking it to MARGIN of
+     what this turn or the next allows, and no turn is tighter than its board holds at that speed.
   5. Smooth. Resampled every STEP m, smoothed lightly (SMOOTH_PASSES) with the ends held, curvature clamped to R_MIN
      (the tightest turn the game's trench draws), then the corridor checked
      against the trunks: squeezed to SQUEEZE_HW past one closer than its rim, broken for a step (ramped over RAMP_STEPS)
      where even that hits. Stretches more than OPEN_D m from any trunk are left out (no forest, nothing to wear; the
      game gates by its cover levels too). Each point carries its half-width and strength (riders: STR_LO at one rider
-     up to 1 at STR_RIDERS or more), fading in at a seed and out at an exit.
+     up to 1 at STR_RIDERS or more), fading in at a seed and out at an exit, and its speed: the one carried, no faster
+     than the written line's curvature allows (`line_speed.profile`).
   6. Validate. No trunk inside a corridor; stall stretches (flatter than STALL_TAN for over STALL_M m) counted; the
-     spacing between neighbouring lines in the glades; how straight they run (`straightness.py`). Logged, and kept in meta
-     `treeLines.checks`. --straightness reports it on a pack's lines as they are, round one run.
+     spacing between neighbouring lines in the glades (`tree_line_checks.py`); how straight they run (`straightness.py`);
+     the speeds against the board (`line_speed.report`). Logged, and kept in meta `treeLines.checks`. --straightness
+     reports it on a pack's lines as they are, round one run.
 Pure: the same pack gives the same lines.
 
-treeLines.json: {"version": 1, "step": STEP, "lines": [{"p": [x, y, half-width, strength, ...], "open": m}, ...]}, pack
-metres (x east, y north); `open` (optional) is how many metres from a line's start the game's forest gate does not
-apply (an entrance leaving the cat track).
+treeLines.json: {"version": 1, "step": STEP, "lines": [{"p": [x, y, half-width, strength, ...], "v": [m/s, ...],
+"open": m}, ...]}, pack metres (x east, y north); `v` (FEAT-768) is the speed at each point; `open` (optional) is how
+many metres from a line's start the game's forest gate does not apply (an entrance leaving the cat track).
 """
 import json, math, os, sys
 import numpy as np
@@ -59,6 +63,8 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from straightness import FALL_DEG, TREES_D, off_chord, straightness  # noqa: E402
 from pack_geom import Heights, along, h01, run_line, seg_dist, smooth  # noqa: E402,F401
+import line_speed  # noqa: E402
+from line_speed import MARGIN, V_MIN, V_START, brake, glide, grip  # noqa: E402
 
 FILE = "treeLines.json"
 VERSION = 1
@@ -196,6 +202,7 @@ class Planner:
                             # none (s-free); the forks round a trunk dead ahead and those the gate left out (fork-gated);
                             # the weaves that went the other side from the v2 rule (side-changed)
         self.weave_off = [0.0, 0.0]   # metres of weave, and of those more than FORK_MAX_OFF off the fall line
+        self.wide = 0.0      # metres ridden in a turn wider than planned, too fast for it
         self.occ = {}       # global cell (col, row) -> (line id, point index)
         self.lines = []     # each: dict(xy=[(x, y)...], riders=np.array, join=(id, idx) or None, seed kind)
 
@@ -353,6 +360,7 @@ class Planner:
         zs = ndimage.gaussian_filter(zf, TURN_SMOOTH / RES, mode="nearest")
         gr, gc = np.gradient(zs, RES)
         g = np.hypot(gr, gc).ravel()
+        nz = 1 / np.sqrt(1 + g * g)   # the ground normal's z: the board's grip and brake
         cur, acc, ahead = idx, np.zeros(n), idx
         k_run, k_course = int(round(RUNUP_M / RES)), int(round(COURSE_M / RES))
         for k in range(max(k_run, k_course)):
@@ -382,7 +390,8 @@ class Planner:
                    "cy": (cy / L).ravel().tolist(), "pitch": g.tolist(), "ahead": (acc / max(k_run, 1)).tolist(),
                    "tight": smooth(*TIGHT, dens).ravel().tolist(), "dist": np.minimum(dist, OPEN_D).ravel().tolist(),
                    "exit": exits.ravel().tolist(), "nxt": nxt.tolist(), "join": self.join_r.ravel().tolist(),
-                   "z": zs.ravel().tolist(), "fall": np.arctan2(gr, -gc).ravel().tolist(), "trees": trees}
+                   "z": zs.ravel().tolist(), "fall": np.arctan2(gr, -gc).ravel().tolist(), "trees": trees,
+                   "grip": grip(nz).tolist(), "brake": brake(nz).tolist()}
 
     def probe(self, x, y):
         """the cell under (x, y) (-1 outside the window), and the ground and the clearance there, bilinear between cell
@@ -403,22 +412,33 @@ class Planner:
         return (i, z[j] * a + z[j + 1] * b + z[j + w] * cc + z[j + w + 1] * d,
                 dist[j] * a + dist[j + 1] * b + dist[j + w] * cc + dist[j + w + 1] * d)
 
-    def sim(self, x, y, hd, segs, look, clear_min=BLOCK, ztop=math.inf, n_first=1):
-        """ride `segs` from (x, y) heading `hd` (radians from east), DS m a step, for `look` m or to an exit. Each segment
-        (angle off the course, radius, metres held) turns toward the course plus its angle no tighter than its radius,
-        then holds that heading off the course for its metres. Returns the points, the heading at each, how many points
-        the first `n_first` segments rode (None if it didn't get that far), the cost of passing near trunks, the field's cost at
-        the last point, and whether it got through to the end (no trunk nearer than `clear_min`, nothing off the field,
-        nothing higher than `ztop`); when it didn't, the points stop short."""
+    def sim(self, x, y, hd, segs, look, clear_min=BLOCK, ztop=math.inf, n_first=1, v=V_START):
+        """ride `segs` from (x, y) heading `hd` (radians from east) at `v` m/s, DS m a step, for `look` m or to an exit.
+        Each segment (angle off the course, radius, metres held) turns toward the course plus its angle no tighter than
+        its radius, nor than the board holds at the speed carried (FEAT-768, line_speed), then holds that heading off
+        the course for its metres; faster than this turn or the next fits, the rider checks its speed (`brake`).
+        Returns the points, the heading and the speed at each, how many points the first `n_first` segments rode (None
+        if it didn't get that far), the cost of passing near trunks, the field's cost at the last point, whether it got
+        through to the end (no trunk nearer than `clear_min`, nothing off the field, nothing higher than `ztop`, no turn
+        too tight for the board even at V_MIN; when it didn't, the points stop short), and the metres the first
+        segments turned wider than planned (too fast to fit)."""
         f = self.rf
         T, cxl, cyl, ex, fall, pitch = f["T"], f["cx"], f["cy"], f["exit"], f["fall"], f["pitch"]
-        pts, hds, near, first, L = [], [], 0.0, None, 0.0
-        i = self.probe(x, y)[0]
+        a_lat, brk = f["grip"], f["brake"]
+        pts, hds, vs, near, first, L, wide = [], [], [], 0.0, None, 0.0, 0.0
+        i, z0, _ = self.probe(x, y)
         t_last = T[i]
         for k, (rel, rad, hold) in enumerate(segs):
-            held, turning, lim = 0.0, True, DS / rad
+            if rad * a_lat[i] < V_MIN * V_MIN:
+                return pts, hds, vs, first, near, t_last, False, wide
+            held, turning = 0.0, True
             most = max(math.radians(FINISH_MAX), abs(rel))
+            aim = min(rad, segs[k + 1][1]) if k + 1 < len(segs) else rad
             while L < look:
+                a = a_lat[i]
+                slow = brk[i] if v * v > MARGIN * MARGIN * aim * a else 0.0
+                tight = v * v / a
+                lim = DS / max(rad, tight)
                 want = math.atan2(cyl[i], cxl[i]) + rel
                 if pitch[i] > ANGLE_LO:
                     # never further round than the finish (or the traverse) off the fall line: no turning back up the hill
@@ -429,27 +449,29 @@ class Planner:
                     turning = False
                 if turning:
                     hd += lim if dif > 0 else -lim
+                    wide += DS * (tight > 1.1 * rad and k < n_first)
                 else:
                     hd += max(-lim, min(lim, dif))
                     held += DS
                 x += DS * math.cos(hd); y += DS * math.sin(hd); L += DS
                 i, z, d = self.probe(x, y)
                 if i < 0 or T[i] == math.inf or z > ztop or d < clear_min:
-                    return pts, hds, first, near, t_last, False
+                    return pts, hds, vs, first, near, t_last, False, wide
+                v, z0 = glide(v, z0 - z, DS, slow), z
                 t_last = T[i]
                 if d < CLEAR:
                     t = (d - BLOCK) / (CLEAR - BLOCK)
                     near += 1 - t * t * (3 - 2 * t)
-                pts.append((x, y)); hds.append(hd)
+                pts.append((x, y)); hds.append(hd); vs.append(v)
                 if ex[i]:
-                    return pts, hds, first or len(pts), near, T[i], True
+                    return pts, hds, vs, first or len(pts), near, T[i], True, wide
                 if not turning and held >= hold:
                     break
             if first is None and k == n_first - 1:
                 first = len(pts)
             if L >= look:
                 break
-        return pts, hds, first, near, T[i], True
+        return pts, hds, vs, first, near, T[i], True, wide
 
     def finish(self, pitch_tan, ahead_tan):
         """the finish angle off the course for this pitch (radians), straightened for a run-up to a flat ahead"""
@@ -551,9 +573,10 @@ class Planner:
 
     def ride(self, sx, sy, rng, fork=None):
         """one rider from (sx, sy) down the field in linked turns until it gets out, stalls or meets a ridden line (then
-        it joins it). Returns its points every DS m (about) and the (line id, point index) it joined, or None. A `fork`
-        (heading, side) starts it on another rider's line, round the trunk ahead on the other side; it joins no line for
-        its first FORK_FREE m. It may ask for a fork of its own line (`self.fork`)."""
+        it joins it). Returns its points every DS m (about), its speed at each (m/s, FEAT-768) and the (line id, point
+        index) it joined, or None. A `fork` (heading, side, speed) starts it on another rider's line, round the trunk
+        ahead on the other side; it joins no line for its first FORK_FREE m. It may ask for a fork of its own line
+        (`self.fork`)."""
         self.fork = None
         f = self.rf
         i = self.probe(sx, sy)[0]
@@ -568,13 +591,14 @@ class Planner:
                         best = (dr * dr + dc * dc, a, b)
             if not best:
                 self.why = "stuck"
-                return [], None
+                return [], [], None
             sx, sy = f["x0"] + (best[2] + 0.5) * RES, f["y1"] - (best[1] + 0.5) * RES
             i = self.probe(sx, sy)[0]
         x, y = sx, sy
         hd = math.atan2(f["cy"][i], f["cx"][i]) if fork is None else fork[0]
         side = 1 if rng.uniform() < 0.5 else -1
-        pts = [(x, y)]
+        pts, v = [(x, y)], V_START if fork is None else fork[2]
+        vs = [v]
         gc0 = int(round((f["x0"] - self.gx0) / RES)); gr0 = int(round((self.gy1 - f["y1"]) / RES))
         t_best, since, zlow = f["T"][i], 0.0, self.probe(x, y)[1]
         free = FORK_FREE if fork else 0.0
@@ -598,17 +622,18 @@ class Planner:
                 plans += more
             ok_sides = set()   # the sides a weave round a trunk dead ahead gets through on (for a fork)
             for kind, ex, lk, bias, cmin in plans:
-                p, hs, first, near, t_end, ok = self.sim(x, y, hd, ex + lk, LOOK_M + sum(e[2] for e in ex), cmin, zlow + CLIMB_M, len(ex))
+                p, hs, pv, first, near, t_end, ok, wide = self.sim(x, y, hd, ex + lk, LOOK_M + sum(e[2] for e in ex), cmin,
+                                                                  zlow + CLIMB_M, len(ex), v)
                 if not first or not (ok or len(p) >= first + LOOK_SURE / DS):
                     continue
                 if kind == "s-centre" and ok:
                     ok_sides.add(1 if ex[0][0] > 0 else -1)
                 cost = bias + (0 if ok else BLOCKED_COST) + (CLEAR_K * near - PROG_K * (f["T"][i] - t_end)) / len(p) + PLAN_NOISE * rng.standard_normal()
                 if best is None or cost < best[0]:
-                    best = (cost, kind, p[:first], hs[first - 1], ex[-1][0], ex[0][0])
+                    best = (cost, kind, p[:first], hs[first - 1], ex[-1][0], ex[0][0], pv[:first], wide)
             if best is None and fork_at:
                 self.why = "fork-blocked"   # a fork goes round its side or not at all
-                return [], None
+                return [], [], None
             if best is None:
                 # no plan gets through: a few of the field's own cheapest steps (round the trunk), then plan again
                 cells, j = [], i
@@ -617,19 +642,27 @@ class Planner:
                     cells.append((f["x0"] + (j % f["w"] + 0.5) * RES, f["y1"] - (j // f["w"] + 0.5) * RES))
                 if j == i:
                     self.why = "stuck"
-                    return pts, None
+                    return pts, vs, None
                 step = []
                 for a, b in zip([(x, y)] + cells[:-1], cells):
                     nn = max(1, int(round(math.hypot(b[0] - a[0], b[1] - a[1]) / DS)))
                     step += [(a[0] + (b[0] - a[0]) * k / nn, a[1] + (b[1] - a[1]) * k / nn) for k in range(1, nn + 1)]
                 hd = math.atan2(cells[-1][1] - cells[0][1], cells[-1][0] - cells[0][0]) if len(set(cells)) > 1 else hd
+                kind, sv, z0 = "field", [], self.probe(x, y)[1]
+                for q in step:
+                    zq = self.probe(*q)[1]
+                    # picking round a trunk: slow enough for the tightest turn
+                    slow = v * v > MARGIN * MARGIN * R_MIN * f["grip"][i]
+                    v, z0 = glide(v, z0 - zq, DS, f["brake"][i] if slow else 0.0), zq
+                    sv.append(v)
             else:
-                _, kind, step, hd, rel, rel0 = best
+                _, kind, step, hd, rel, rel0, sv, wide = best
+                self.wide += wide
                 went = 1 if rel0 > 0 else -1
                 if kind == "s-centre" and not fork_at and not self.fork and rng.uniform() < FORK_P:
                     # a trunk dead ahead: now and then a second rider goes round it the other way (rejoining below)
                     if fork_ok(info, went, ok_sides):
-                        self.fork = (x, y, hd, -went)
+                        self.fork = (x, y, hd, -went, v)
                     else:
                         self.s_turns["fork-gated"] = self.s_turns.get("fork-gated", 0) + 1
                 side = 1 if rel > 0 else -1   # the side the plan finished on
@@ -649,9 +682,9 @@ class Planner:
             since_s += len(step) * DS
             if kind.startswith("s-"):
                 self.s_turns[kind] = self.s_turns.get(kind, 0) + 1
-            for (px, py) in step:
+            for (px, py), v in zip(step, sv):
                 j, zp, _ = self.probe(px, py)
-                pts.append((px, py))
+                pts.append((px, py)); vs.append(v)
                 jr, c, r = (f["join"][j] if len(pts) * DS > free else -1), j % f["w"], j // f["w"]
                 for dr in range(-jr, jr + 1):
                     for dc in range(-jr, jr + 1):
@@ -666,11 +699,11 @@ class Planner:
                                 k = min(near, key=lambda q: (self.probe(*xy[q])[1], -q)) if near else k
                                 if self.probe(*xy[k])[1] <= zp + JOIN_CLIMB:
                                     self.why = "join"
-                                    return pts, (lid, k)
+                                    return pts, vs, (lid, k)
                                 # it lies above: ride on alongside (it joins further down)
                 if f["exit"][j]:
                     self.why = "exit"
-                    return pts, None
+                    return pts, vs, None
                 zlow = min(zlow, zp)
                 if f["T"][j] < t_best - 1:
                     t_best, since = f["T"][j], 0.0
@@ -678,10 +711,10 @@ class Planner:
                     since += DS
                     if since > STALL_RIDE:
                         self.why = "stall"
-                        return pts, None
+                        return pts, vs, None
             x, y = pts[-1]
         self.why = "long"
-        return pts, None
+        return pts, vs, None
 
     def plan(self, only=None):
         order = sorted((i for i, r in enumerate(self.runs) if eligible(r) and run_line(r)),
@@ -711,7 +744,7 @@ class Planner:
             todo = [(sd[k], None) for k in np.argsort(-np.asarray(zsd), kind="stable")][::-1]
             while todo:
                 (sx, sy, op), fork = todo.pop()
-                xy, join = self.ride(sx, sy, rng, fork)
+                xy, vs, join = self.ride(sx, sy, rng, fork)
                 if self.fork:
                     self.s_turns["fork"] = self.s_turns.get("fork", 0) + 1
                     todo.append(((self.fork[0], self.fork[1], 0.0), self.fork[2:]))
@@ -723,7 +756,8 @@ class Planner:
                     self.whys[self.why] = self.whys.get(self.why, 0) + 1
                     continue
                 lid = len(self.lines)
-                self.lines.append({"xy": xy, "riders": np.ones(len(xy)), "join": join, "open": op, "run": ri, "exit": join is None})
+                self.lines.append({"xy": xy, "v": vs, "riders": np.ones(len(xy)), "join": join, "open": op, "run": ri,
+                                   "exit": join is None})
                 if join is not None:
                     self.add_rider(join)
                 self.whys[self.why] = self.whys.get(self.why, 0) + 1
@@ -747,6 +781,7 @@ class Planner:
             tail = np.asarray(pl["xy"][ln["join"][1]], np.float64)
             xy = np.vstack([xy, tail])
         rd = np.concatenate([ln["riders"], ln["riders"][-1:]]) if tail is not None else ln["riders"]
+        vs = np.asarray(ln["v"] + ln["v"][-1:] if tail is not None else ln["v"], np.float64)
         seg = np.hypot(*np.diff(xy, axis=0).T)
         s = np.concatenate([[0.0], np.cumsum(seg)])
         if s[-1] < MIN_LEN:
@@ -755,6 +790,7 @@ class Planner:
         q = np.linspace(0, s[-1], n)
         P = np.column_stack([np.interp(q, s, xy[:, 0]), np.interp(q, s, xy[:, 1])])
         R = np.interp(q, s, rd)
+        V = np.interp(q, s, vs)
         # smooth with the ends held (the grid's 45-degree steps out, a Catmull-Rom-like curve left)
         for _ in range(SMOOTH_PASSES):
             P[1:-1] = 0.25 * P[:-2] + 0.5 * P[1:-1] + 0.25 * P[2:]
@@ -768,16 +804,16 @@ class Planner:
                 break
             m = 0.5 * (P[bad] + P[bad + 2])
             P[bad + 1] = 0.5 * P[bad + 1] + 0.5 * m
-        return P, R, q
+        return P, R, q, V
 
     def export(self):
         out = []
-        stats = {"broken": 0, "squeezed": 0, "trunksIn": 0}
+        stats = {"broken": 0, "squeezed": 0, "trunksIn": 0, "cut": 0.0}
         for ln in self.lines:
             sh = self.shape(ln)
             if sh is None:
                 continue
-            P, R, q = sh
+            P, R, q, V = sh
             n = len(P)
             L = q[-1]
             str_ = STR_LO + (1 - STR_LO) * smooth(1, STR_RIDERS, R)
@@ -830,7 +866,11 @@ class Planner:
                     pts = []
                     for k in range(a, b + 1):
                         pts += [round(float(P[k, 0]), 2), round(float(P[k, 1]), 2), round(float(hw[k]), 2), round(float(str_[k]) if a < k < b else 0.0, 3)]
-                    e = {"p": pts}
+                    # the speed carried, made to fit the points as written (smoothing and joins reshape the ride)
+                    pp = np.asarray(pts, np.float64).reshape(-1, 4)[:, :2]
+                    v = line_speed.profile(pp, *line_speed.ground(self.hts, pp), V[a:b + 1])
+                    stats["cut"] += STEP * float(np.sum(V[a:b + 1] - v > 0.15))
+                    e = {"p": pts, "v": v.tolist()}
                     op = ln["open"] - q[a]
                     if op > 0:
                         e["open"] = round(float(op), 1)
@@ -846,53 +886,6 @@ def fork_ok(info, went, ok_sides):
     return -went in ok_sides and info["off"][went] <= gate and info["off"][-went] <= gate
 
 
-def validate(lines, planner):
-    """trunks inside a corridor (0 is the rule), stall stretches, spacing between neighbouring lines"""
-    from scipy.spatial import cKDTree
-    inside, stalls, km = 0, 0, 0.0
-    pts, owner = [], []
-    for li, ln in enumerate(lines):
-        p = np.asarray(ln["p"], np.float64).reshape(-1, 4)
-        seg = np.hypot(*np.diff(p[:, :2], axis=0).T); km += seg.sum() / 1000
-        if planner.kd is not None:
-            for i in range(len(p) - 1):
-                if p[i, 3] < 0.15:
-                    continue
-                for t in planner.kd.query_ball_point(0.5 * (p[i, :2] + p[i + 1, :2]), p[i, 2] + STEP):
-                    if seg_dist(planner.trunks[t], p[i, :2], p[i + 1, :2]) < p[i, 2]:
-                        inside += 1
-        # stall: the ground along the line flatter than STALL_TAN for over STALL_M m
-        x0, x1 = p[:, 0].min() - 4, p[:, 0].max() + 4
-        y0, y1 = p[:, 1].min() - 4, p[:, 1].max() + 4
-        w, h = int(math.ceil((x1 - x0) / RES)), int(math.ceil((y1 - y0) / RES))
-        z = planner.hts.window(x0, y1, w, h, RES)
-        c = np.clip(((p[:, 0] - x0) / RES).astype(int), 0, w - 1); r = np.clip(((y1 - p[:, 1]) / RES).astype(int), 0, h - 1)
-        zz = z[r, c]
-        run = 0.0
-        for i in range(len(p) - 1):
-            flat = np.isfinite(zz[i]) and np.isfinite(zz[i + 1]) and (zz[i] - zz[i + 1]) < STALL_TAN * seg[i]
-            run = run + seg[i] if flat else 0.0
-            if flat and run > STALL_M and run - seg[i] <= STALL_M:
-                stalls += 1
-        strong = p[:, 3] >= 0.3
-        pts.append(p[strong, :2]); owner.append(np.full(int(strong.sum()), li))
-    spacing = None
-    if pts and sum(len(a) for a in pts) > 10:
-        P = np.concatenate(pts); O = np.concatenate(owner)
-        kd = cKDTree(P)
-        d, j = kd.query(P, k=min(12, len(P)))
-        near = np.full(len(P), np.inf)
-        for col in range(1, d.shape[1]):
-            have = j[:, col] < len(P)
-            other = have & (O[np.minimum(j[:, col], len(P) - 1)] != O)
-            near = np.where(np.isinf(near) & other & np.isfinite(d[:, col]), d[:, col], near)
-        f = np.isfinite(near) & (near < 40)
-        if f.any():
-            lo, hi = SPACING_BAND
-            spacing = {"median": round(float(np.median(near[f])), 1), "inBand": round(float(np.mean((near[f] >= lo) & (near[f] <= hi))), 3)}
-    return {"km": round(km, 1), "trunksInCorridor": inside, "stalls": stalls, "spacing": spacing}
-
-
 def build_tree_lines(pack_dir, meta, features=None, only=None, log=print):
     """write treeLines.json and return the meta entry (None when no run gets lines)"""
     if features is None:
@@ -906,6 +899,7 @@ def build_tree_lines(pack_dir, meta, features=None, only=None, log=print):
         if os.path.exists(p):
             os.remove(p)
         return None
+    from tree_line_checks import validate
     chk = validate(lines, pl)
     sl = straightness(lines, pl.hts, trunks=pl.kd)
     med = lambda v: v and v["median"]   # None: not measured (lines all shorter than the stretch, no detected trunks)
@@ -915,6 +909,9 @@ def build_tree_lines(pack_dir, meta, features=None, only=None, log=print):
                                 "straightInTrees": trees and {k: med(v) for k, v in trees.items()},
                                 "sTurnsPerKm": round(sum(pl.s_turns.get(k, 0) for k in WEAVES) / max(chk["km"], 1e-6), 1),
                                 "weaveOffFall": round(pl.weave_off[1] / max(pl.weave_off[0], 1e-6), 3)}
+    sv = chk["speed"] = line_speed.report(lines, pl.hts)
+    ridden = max(sum(pl.kinds.values()), 1e-6)
+    sv.update(cut=round(st["cut"] / max(chk["km"] * 1000, 1e-6), 4), wide=round(pl.wide / ridden, 4))
     path = os.path.join(pack_dir, FILE)
     with open(path, "w") as f:
         json.dump({"version": VERSION, "step": STEP, "lines": lines}, f, separators=(",", ":"))
@@ -927,6 +924,9 @@ def build_tree_lines(pack_dir, meta, features=None, only=None, log=print):
         f"; path over chord {cs['sinuosity30']} over 30 m, {cs['sinuosity90']} over 90 m, drift {cs['drift60']} m over 60 m; "
         f"within {FALL_DEG:g} degrees of the fall line by pitch {sl['fallLine']}; "
         f"longest straight in the trees by pitch (median) {cs['straightInTrees']}; S-turns {pl.s_turns}")
+    log(f"  tree line speeds: median {sv['median']} m/s, p90 {sv['p90']}; over the board's limit {sv['overShare'] * 100:g}% "
+        f"of the length ({sv['linesOver']} lines); cut to fit after the ride {sv['cut'] * 100:g}%; "
+        f"turned wider than planned (too fast) {sv['wide'] * 100:g}% of the ride")
     if only is None:   # FEAT-690: the lines as the game reads them; a broken rule fails the build
         import tree_line_rules
         tree_line_rules.enforce(pack_dir, meta, lines, log)
@@ -950,7 +950,8 @@ def main(argv):
         from scipy.spatial import cKDTree
         tr = [t[:, :2] for t in cover.tree_records(pack_dir, meta)]
         kd = cKDTree(np.concatenate(tr)) if tr else None
-        print(json.dumps(straightness(lines, Heights(pack_dir, meta), near, kd), indent=1))
+        hts = Heights(pack_dir, meta)
+        print(json.dumps({**straightness(lines, hts, near, kd), "speed": line_speed.report(lines, hts)}, indent=1))
         return
     e = build_tree_lines(pack_dir, meta, only=only)
     if e:

@@ -1,9 +1,11 @@
 """FEAT-696: the tree formulas the pipeline and the Unity game each hold, pinned against the C# twins in the Unity
-checkout (unity/Assets/Game/Trees/Generation/, unity/Packages/com.snowboardanywhere.pack/Runtime/). Values both
-sides read from contract/pack-contract.json are test_contract.py's; these are the ones written down twice. Skipped
-without the Unity checkout (paths.unity_repo: SBA_UNITY_REPO); format-check runs them against the Unity game's main.
+checkout (unity/Assets/Game/Trees/Generation/, unity/Packages/com.snowboardanywhere.pack/Runtime/,
+unity/Packages/com.snowboardanywhere.sim/Runtime/). Values both sides read from contract/pack-contract.json are
+test_contract.py's; these are the ones written down twice. Skipped without the Unity checkout (paths.unity_repo:
+SBA_UNITY_REPO); format-check runs them against the Unity game's main.
 
 species.py has no twin here: the game reads species ids from the records, and its hash is its own (widths.py)."""
+import math
 import os
 import re
 import sys
@@ -76,3 +78,30 @@ def test_the_game_reads_only_crown_widths_keys_the_pipeline_writes(unity_file):
     reads = read_keys(unity_file, "CrownWidthsMeta")
     wrote = set(widths.meta_block(np.ones(len(stands.CROWN_RATIO)), 1.0))
     assert reads and reads <= wrote, f"CrownWidthsMeta reads keys meta_block does not write: {reads - wrote}"
+
+
+SIM_RUNTIME = ("unity", "Packages", "com.snowboardanywhere.sim", "Runtime")
+
+
+def test_the_line_speed_board_is_the_games(unity_file):
+    """FEAT-768: the board and snow numbers line_speed.py traces the tree lines' speeds with (Tuning.cs, the chop row of
+    SnowConditions.cs, Brake.cs's snow cut, Ride.cs's chop share of powder)"""
+    import line_speed
+    tuning = source(unity_file, *SIM_RUNTIME, "Rider", "Tuning.cs")
+    assert float(found(r"double G = " + NUM, tuning, "G")[1]) == line_speed.G
+    assert float(found(r"PhiMax = " + NUM + r" \* D2R", tuning, "PhiMax")[1]) == pytest.approx(math.degrees(line_speed.PHI_MAX))
+    feel = found(r"FeelBoard = new Feel\(([^)]*)\)", tuning, "FeelBoard")[1].replace("* D2R", "").split(",")
+    board = [float(v) for v in feel[:8]]
+    assert board[4] == pytest.approx(math.degrees(line_speed.PSI_MAX))
+    assert board[5] == pytest.approx(math.degrees(line_speed.PSI_POWDER))
+    assert board[7] == line_speed.ANGULATION and float(feel[12]) == line_speed.AERO
+    snow = source(unity_file, *SIM_RUNTIME, "SnowConditions.cs")
+    kinds = found(r"enum SnowKind \{([^}]*)\}", snow, "SnowKind")[1].replace(" ", "").split(",")
+    rows = re.findall(r"new\[\] \{ ([^}]*) \}", found(r"static readonly double\[\]\[\] K =(.*?)};", snow, "the K table")[1])
+    _, drag0, drag1, turn = (float(v) for v in rows[kinds.index("chop")].split(",")[:4])
+    assert (drag0, drag1, turn) == (line_speed.DRAG0, line_speed.DRAG1, line_speed.TURN)
+    ride = source(unity_file, *SIM_RUNTIME, "Rider", "Ride.cs")
+    assert float(found(NUM + r" \* snow\.chop", ride, "the chop share of powder")[1]) == line_speed.CHOP_POWDER
+    brake = source(unity_file, *SIM_RUNTIME, "Rider", "Brake.cs")
+    m = found(r"Math\.Max\(" + NUM + r", r\.SlopeDeg \+ " + NUM + r"\)\) \* D2R;\s*double cut = " + NUM + r" \* D2R", brake, "the snow cut")
+    assert math.degrees(line_speed.BRAKE_CUT) == pytest.approx(float(m[3]) + (float(m[1]) - float(m[3])) * 0.5)

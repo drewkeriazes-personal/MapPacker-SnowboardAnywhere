@@ -455,6 +455,9 @@ class Report:
         self.numbers["shrubs"] = int(meta.get("instances", {}).get("shrubCount", 0))
         self.numbers["rocks"] = int(meta.get("instances", {}).get("rockCount", 0))
         self.numbers["farTrees"] = int(meta.get("instances", {}).get("farTreeCount", 0))
+        sp = ((meta.get("treeLines") or {}).get("checks") or {}).get("speed")
+        if sp:   # FEAT-768: the tree lines' stored speeds against the board (tree_lines.py)
+            self.numbers["treeLineSpeed"] = sp
         if len(self.trees):
             sp = np.bincount(self.trees[:, 5].astype(int), minlength=8)
             self.numbers["speciesShare"] = {str(i): round(float(v / sp.sum()), 3) for i, v in enumerate(sp) if v}

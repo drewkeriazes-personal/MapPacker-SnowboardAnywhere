@@ -184,6 +184,7 @@ jobs:
           sparse-checkout: |
             unity/Assets/Game/Trees/Generation
             unity/Packages/com.snowboardanywhere.pack/Runtime
+            unity/Packages/com.snowboardanywhere.sim/Runtime
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'

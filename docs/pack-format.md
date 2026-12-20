@@ -219,15 +219,23 @@ and fetches no tree cells for them (they are already clear of the detected trunk
 ```
 
 ```
-{ "version": 1, "step": 3.0, "lines": [ { "p": [x, y, halfWidth, strength, x, y, halfWidth, strength, ...], "open": 70.0 }, ... ] }
+{ "version": 1, "step": 3.0, "lines": [ { "p": [x, y, halfWidth, strength, x, y, halfWidth, strength, ...], "v": [6.2, 6.4, ...], "open": 70.0 }, ... ] }
 ```
 
 Each line is its points every `step` m in local metres, each with the corridor's half-width (m, 0.5 to about 2.2) and
-strength (0..1: how worn, which sets the trench's depth and the mogul amplitude; 0 at a line's ends). `open` (optional) is
+strength (0..1: how worn, which sets the trench's depth and the mogul amplitude; 0 at a line's ends). `v` (FEAT-768,
+optional) is the speed a rider carries at each point, m/s, one per point of `p`: never faster than the game's board
+holds the line's turn there (below). Packs from before FEAT-768 leave it out, and a reader treats a `v` whose length
+differs from the points as absent. It is additive: `version` stays 1, since both games drop a file of any other version
+(Unity `BakedTreeLines.cs` `Parse`, TS `game/src/pack/Pack.ts`). `open` (optional) is
 how many metres from the line's start the game's forest gate does not apply (an entrance leaving the cat track). `lines`
 and `km` are for the log; `checks` is the build's own validation (`trunksInCorridor` is 0 by construction; `stalls`
 counts stretches flatter than 9 degrees for over 30 m; `spacing` is the distance from a line to its nearest neighbour,
-median and share in 3 to 10 m), which the game does not read. FEAT-690: the build then reads the lines as the game
+median and share in 3 to 10 m; `speed`, FEAT-768: `overShare`, the share of the length where a point's `v` is over the
+board's limit for its turn, 0 by construction, with `overShareMax` and `linesOver`, the `median` and `p90` speed, `cut`,
+the share the export lowered below the speed the ride carried, and `wide`, the share of the ride turned wider than
+planned because it was too fast), which the game does not read. `pack_report.py` copies `speed` into the report's
+numbers as `treeLineSpeed`. FEAT-690: the build then reads the lines as the game
 does and fails on a broken rule (`pipeline/tree_line_rules.py`, also `python pipeline/tree_line_rules.py packs/<slug>`
 on any built pack): no detected trunk in a corridor or in a trench wall, and a resort's own spots in
 `resorts/<slug>/tree-line-rules.json` (Vail: Steep and Deep's 3 or 4 bobsled runs, its drop-ins from the cat track,
@@ -258,8 +266,16 @@ now and then a gentler S with no trunk. A quarter of the weaves round a trunk de
 other side, rejoining below (a fork), but only where both ways stay within 60 degrees of the fall line and get through. The line keeps a conifer's (spruce, fir, Douglas-fir, hemlock) crown radius from its trunk, out of the tree well
 (FEAT-378 v2). It joins a line already ridden when it comes within 2 m of it (never onto a point above it) (8 m on the flat, where
 nobody breaks trail), so lines merge in gullies and funnel at the runouts, and a line's strength grows with the riders
-on it (0.6 for one, 1 from four). Then each line is resampled every 3 m, lightly smoothed, its turns held to a 4 m
-radius (the tightest the game's trench draws: past a full corridor's rim, 3.3 m), squeezed past any trunk nearer than
+on it (0.6 for one, 1 from four). FEAT-768: each rider carries a speed (`pipeline/line_speed.py`, the Unity game's
+board on chop, the tracked snow of a worn line): it starts at 5 m/s, gains it on the pitch less the snow's drag (0.18 +
+0.003 v m/s^2) and the air's (0.0055 v^2), never drops under 3 m/s (the game pushes on the flat below that), and
+checks it (half a brake swing, 0.58 g n_z) whenever it is over 90 % of what the turn it is in, or the next one, allows.
+No turn is tighter than the board holds at that speed: v^2 / (1.13 g n_z), the game's carve limit on chop
+(`EdgeModel.Balance`: an edge cap of 58.5 degrees, a lean of 51.5, chop's turn 0.9), against 1.73 g for the full 60
+degree edge on firm snow; a turn too tight even at 3 m/s is not ridden. Then each line is resampled every 3 m, lightly smoothed, its turns held to a 4 m
+radius (the tightest the game's trench draws: past a full corridor's rim, 3.3 m), its speeds made to fit the line as
+written (capped at its curvature's limit, braked into each cut at the check's 0.58 g, regaining no faster than the pitch
+gives), squeezed past any trunk nearer than
 its rim (half-width plus 1.1 m) and broken for a step where even 0.5 m does not pass, and left out more than 30 m from
 any trunk (no forest). `checks.straightness` (a log) has the path over chord over 30 and 90 m, the drift off the chord
 over 60 m (medians) and the share within 15 degrees of the fall line by pitch band; `python pipeline/tree_lines.py
