@@ -60,7 +60,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Copper Mountain
 
-- [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v7) (latest) 130 MB, 2026-12-14
+- [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v8) (latest) 130 MB, 2026-12-20
+- [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v7) 130 MB, 2026-12-14
 - [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v6) 130 MB, 2026-12-13
 - [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v5) 130 MB, 2026-12-12
 - [v4](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v4) 130 MB, 2026-11-25
