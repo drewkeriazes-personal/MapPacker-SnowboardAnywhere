@@ -1,6 +1,6 @@
 # Pack report: Heavenly Mountain (`heavenly`)
 
-Build `20261215T002335Z-e9c1ac`, pipeline `74d7c2d`, format 1. Report 2026-12-15T00:23:54Z by `pipeline/pack_report.py`.
+Build `20261220T185800Z-6a0eee`, pipeline `f7174d5`, format 1. Report 2026-12-20T18:58:31Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -112,16 +112,16 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 272 | 70.8 | 2026-12-15 |
-| mid heights | yes | 25 | 8.8 | 2026-12-15 |
-| far heights | yes | 16 | 2.6 | 2026-12-15 |
-| mask | yes | 72 | 11.3 | 2026-12-15 |
-| AO | yes | 72 | 4.6 | 2026-12-15 |
-| piste directions | yes | 72 | 0.3 | 2026-12-15 |
-| moguls | yes | 72 | 0.4 | 2026-12-15 |
-| cover | yes | 4 | 15.0 | 2026-12-15 |
-| trees (crowns) | yes | 70 | 4.9 | 2026-12-15 |
-| stands (stems) | yes | 70 | 10.2 | 2026-12-15 |
-| far tree ring | yes | 174 | 12.0 | 2026-12-15 |
-| shrubs | yes | 72 | 0.2 | 2026-12-15 |
-| rocks | yes | 69 | 0.8 | 2026-12-15 |
+| fine heights | yes | 272 | 70.8 | 2026-12-20 |
+| mid heights | yes | 25 | 8.8 | 2026-12-20 |
+| far heights | yes | 16 | 2.6 | 2026-12-20 |
+| mask | yes | 72 | 11.3 | 2026-12-20 |
+| AO | yes | 72 | 4.6 | 2026-12-20 |
+| piste directions | yes | 72 | 0.3 | 2026-12-20 |
+| moguls | yes | 72 | 0.4 | 2026-12-20 |
+| cover | yes | 4 | 15.0 | 2026-12-20 |
+| trees (crowns) | yes | 70 | 4.9 | 2026-12-20 |
+| stands (stems) | yes | 70 | 10.2 | 2026-12-20 |
+| far tree ring | yes | 174 | 12.0 | 2026-12-20 |
+| shrubs | yes | 72 | 0.2 | 2026-12-20 |
+| rocks | yes | 69 | 0.8 | 2026-12-20 |
