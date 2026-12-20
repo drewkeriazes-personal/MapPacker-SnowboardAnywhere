@@ -1,6 +1,6 @@
 # Pack report: Mount Bohemia (`mount-bohemia`)
 
-Build `20261213T194200Z-ab9f14`, pipeline `4afdc49`, format 1. Report 2026-12-13T19:42:07Z by `pipeline/pack_report.py`.
+Build `20261220T190749Z-5128e8`, pipeline `7aa44a6`, format 1. Report 2026-12-20T19:07:56Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -9,6 +9,8 @@ Build `20261213T194200Z-ab9f14`, pipeline `4afdc49`, format 1. Report 2026-12-13
 | terrain | 3DEP 1 m | gold |
 | trees | lidar crowns + stands | gold |
 | surface | NAIP | gold |
+
+Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (CC BY 4.0)
 
 **Playable**: every MVP line passes.
 
@@ -90,16 +92,16 @@ Build `20261213T194200Z-ab9f14`, pipeline `4afdc49`, format 1. Report 2026-12-13
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 48 | 9.7 | 2026-12-13 |
-| mid heights | yes | 25 | 4.1 | 2026-12-13 |
-| far heights | yes | 16 | 0.5 | 2026-12-13 |
-| mask | yes | 12 | 0.7 | 2026-12-13 |
-| AO | yes | 12 | 0.8 | 2026-12-13 |
-| piste directions | yes | 12 | 0.0 | 2026-12-13 |
-| moguls | yes | 12 | 0.0 | 2026-12-13 |
-| cover | yes | 4 | 2.4 | 2026-12-13 |
-| trees (crowns) | yes | 12 | 1.1 | 2026-12-13 |
-| stands (stems) | yes | 12 | 1.8 | 2026-12-13 |
-| far tree ring | yes | 161 | 14.4 | 2026-12-13 |
-| shrubs | yes | 10 | 0.0 | 2026-12-13 |
-| rocks | yes | 9 | 0.0 | 2026-12-13 |
+| fine heights | yes | 48 | 9.7 | 2026-12-20 |
+| mid heights | yes | 25 | 4.1 | 2026-12-20 |
+| far heights | yes | 16 | 0.5 | 2026-12-20 |
+| mask | yes | 12 | 0.7 | 2026-12-20 |
+| AO | yes | 12 | 0.8 | 2026-12-20 |
+| piste directions | yes | 12 | 0.0 | 2026-12-20 |
+| moguls | yes | 12 | 0.0 | 2026-12-20 |
+| cover | yes | 4 | 2.4 | 2026-12-20 |
+| trees (crowns) | yes | 12 | 1.1 | 2026-12-20 |
+| stands (stems) | yes | 12 | 1.8 | 2026-12-20 |
+| far tree ring | yes | 161 | 14.4 | 2026-12-20 |
+| shrubs | yes | 10 | 0.0 | 2026-12-20 |
+| rocks | yes | 9 | 0.0 | 2026-12-20 |
