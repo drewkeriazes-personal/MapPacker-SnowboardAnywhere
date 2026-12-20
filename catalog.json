@@ -421,15 +421,15 @@
    "tier": "silver",
    "status": "playable",
    "pack": {
-    "version": 1,
+    "version": 2,
     "formatVersion": 1,
-    "build": "20261220T155556Z-e9db49",
+    "build": "20261220T191300Z-b810c8",
     "built": "2026-12-20",
-    "pipeline": "70b7c9c",
-    "bytes": 138577865,
-    "sha256": "3e9fe7cf1a8ba34ae1b3731c549147c4ef917e41d56d33f9c1f6f14056e88748",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/steamboat/v1/steamboat.zip",
-    "content": "2bffa0636c7f31a9"
+    "pipeline": "409047a",
+    "bytes": 138864679,
+    "sha256": "3eff2279bac153644308bd80276217081982197b2ddfcda1d92c1baa759dc21c",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/steamboat/v2/steamboat.zip",
+    "content": "bf9dd7da45ab8f95"
    },
    "report": "reports/steamboat.md"
   },
