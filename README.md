@@ -2,22 +2,22 @@
 
 Written by `tools/ci/build_failures.py record` on every Build pack attempt; the rows are in `build-failures.jsonl`.
 
-296 attempts logged, 168 failed, 22 passed on a last good copy. Recovered inline: 319 calls; job re-runs: 84; real failures: 45. Retried runs: 44, of them passed in the end: 2 (4%).
+297 attempts logged, 168 failed, 22 passed on a last good copy. Recovered inline: 325 calls; job re-runs: 84; real failures: 45. Retried runs: 44, of them passed in the end: 3 (6%).
 
 **Inline retries by host** (a host that needs more and more of them is getting worse)
 
 | host | calls | retried | recovered | failed |
 |---|---|---|---|---|
-| overpass-api.de | 591 | 274 | 203 | 71 |
-| libdrive.ethz.ch | 393 | 167 | 1 | 166 |
-| elevation.nationalmap.gov | 2593 | 86 | 86 | 0 |
+| overpass-api.de | 596 | 277 | 206 | 71 |
+| libdrive.ethz.ch | 394 | 167 | 1 | 166 |
+| elevation.nationalmap.gov | 2634 | 87 | 87 | 0 |
 | overpass.private.coffee | 36 | 36 | 2 | 34 |
-| tnmaccess.nationalmap.gov | 225 | 33 | 12 | 21 |
-| download.geofabrik.de | 225 | 28 | 0 | 28 |
+| tnmaccess.nationalmap.gov | 226 | 33 | 12 | 21 |
+| download.geofabrik.de | 226 | 28 | 0 | 28 |
 | lz4.overpass-api.de | 34 | 23 | 7 | 16 |
-| planetarycomputer.microsoft.com | 1490 | 6 | 6 | 126 |
-| web.archive.org | 225 | 4 | 0 | 4 |
-| maps.vk.com | 6 | 2 | 2 | 0 |
+| planetarycomputer.microsoft.com | 1504 | 6 | 6 | 126 |
+| web.archive.org | 226 | 5 | 1 | 4 |
+| maps.vk.com | 7 | 3 | 3 | 0 |
 
 **Fallbacks by host** (items built on their last good copy: a host here keeps failing its fetches)
 
@@ -54,5 +54,5 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 | build /  | 1 |
 | build / publish | 1 |
 
-**Mirrors tried last** (`host-tuning.json`: every try failed in their last 3 runs among the last 10): overpass-api.de, overpass.private.coffee
+**Mirrors tried last** (`host-tuning.json`: every try failed in their last 3 runs among the last 10): overpass.private.coffee
 
