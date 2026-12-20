@@ -1,6 +1,6 @@
 # Pack report: Boston Mills / Brandywine (`boston-mills`)
 
-Build `20261213T192539Z-9e22b5`, pipeline `6172cbb`, format 1. Report 2026-12-13T19:25:48Z by `pipeline/pack_report.py`.
+Build `20261220T184316Z-611b4f`, pipeline `645b14c`, format 1. Report 2026-12-20T18:43:28Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -9,6 +9,8 @@ Build `20261213T192539Z-9e22b5`, pipeline `6172cbb`, format 1. Report 2026-12-13
 | terrain | 3DEP 1 m | gold |
 | trees | lidar crowns + stands | gold |
 | surface | NAIP | gold |
+
+Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (CC BY 4.0)
 
 **Playable**: every MVP line passes.
 
@@ -38,6 +40,14 @@ Build `20261213T192539Z-9e22b5`, pipeline `6172cbb`, format 1. Report 2026-12-13
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/boston-mills/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | no treeline: forested to the top of the box (measured); canopy.grow_ndvi 0.25; canopy.leaf_ndvi 0.45; canopy.veg_ndvi 0.4276; rock.bare_ndvi 0.4276; rock.dark 67.6667; rock.grey_sat 0.1075; rock.ndvi 0.25; Brandywine relocated (turned -25 deg, height shift +3.0 m) |
 | 21 | Published figures | ✅ | 4 figures match (Wikipedia: Boston Mills/Brandywine Ski Resorts; table below) |
+
+Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
+
+- `osm/ski.json` from 2026-11-22, the OpenStreetMap change check failed
+- `osm/built.json` from 2026-12-12, the OpenStreetMap change check failed
+- `osm/natural.json` from 2026-12-12, the OpenStreetMap change check failed
+- `osm/peaks_far.json` from 2026-11-22, the OpenStreetMap change check failed
+- `osm/pistes_wide.json` from 2026-11-22, the OpenStreetMap change check failed
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -97,16 +107,16 @@ Build `20261213T192539Z-9e22b5`, pipeline `6172cbb`, format 1. Report 2026-12-13
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 16 | 3.7 | 2026-12-13 |
-| mid heights | yes | 25 | 9.7 | 2026-12-13 |
-| far heights | yes | 16 | 1.3 | 2026-12-13 |
-| mask | yes | 4 | 0.3 | 2026-12-13 |
-| AO | yes | 4 | 0.3 | 2026-12-13 |
-| piste directions | yes | 4 | 0.0 | 2026-12-13 |
-| moguls | yes | 4 | 0.0 | 2026-12-13 |
-| cover | yes | 4 | 8.7 | 2026-12-13 |
-| trees (crowns) | yes | 4 | 0.2 | 2026-12-13 |
-| stands (stems) | yes | 4 | 0.5 | 2026-12-13 |
-| far tree ring | yes | 238 | 13.0 | 2026-12-13 |
-| shrubs | yes | 3 | 0.0 | 2026-12-13 |
-| rocks | yes | 4 | 0.0 | 2026-12-13 |
+| fine heights | yes | 16 | 3.7 | 2026-12-20 |
+| mid heights | yes | 25 | 9.7 | 2026-12-20 |
+| far heights | yes | 16 | 1.3 | 2026-12-20 |
+| mask | yes | 4 | 0.3 | 2026-12-20 |
+| AO | yes | 4 | 0.3 | 2026-12-20 |
+| piste directions | yes | 4 | 0.0 | 2026-12-20 |
+| moguls | yes | 4 | 0.0 | 2026-12-20 |
+| cover | yes | 4 | 8.7 | 2026-12-20 |
+| trees (crowns) | yes | 4 | 0.2 | 2026-12-20 |
+| stands (stems) | yes | 4 | 0.5 | 2026-12-20 |
+| far tree ring | yes | 238 | 13.0 | 2026-12-20 |
+| shrubs | yes | 3 | 0.0 | 2026-12-20 |
+| rocks | yes | 4 | 0.0 | 2026-12-20 |
