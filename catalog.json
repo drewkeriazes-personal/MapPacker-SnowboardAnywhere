@@ -410,6 +410,30 @@
    "report": "reports/snowbird.md"
   },
   {
+   "slug": "steamboat",
+   "name": "Steamboat",
+   "region": "Colorado",
+   "country": "US",
+   "lonlat": [
+    -106.77022167429206,
+    40.455769637794845
+   ],
+   "tier": "silver",
+   "status": "playable",
+   "pack": {
+    "version": 1,
+    "formatVersion": 1,
+    "build": "20261220T155556Z-e9db49",
+    "built": "2026-12-20",
+    "pipeline": "70b7c9c",
+    "bytes": 138577865,
+    "sha256": "3e9fe7cf1a8ba34ae1b3731c549147c4ef917e41d56d33f9c1f6f14056e88748",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/steamboat/v1/steamboat.zip",
+    "content": "2bffa0636c7f31a9"
+   },
+   "report": "reports/steamboat.md"
+  },
+  {
    "slug": "vail",
    "name": "Vail",
    "region": "Colorado",

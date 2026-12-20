@@ -1,0 +1,38 @@
+{
+  "name": "Base of Steamboat Gondola",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-steamboat-gondola/<view> --add",
+  "latlon": [
+    40.4578589,
+    -106.8032356
+  ],
+  "maps": "https://www.google.com/maps/@40.4578589,-106.8032356,17z",
+  "game": {
+    "x": -2795,
+    "y": 289
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 101.5,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -2794.7,
+      "y": 288.6,
+      "h": 102.6,
+      "game": "http://localhost:5173/?pack=steamboat&x=-2794.7&y=288.6&h=102.6&pitch=6.0&fov=75.0&cam=eye&spot=base-of-steamboat-gondola/up"
+    },
+    {
+      "id": "across",
+      "heading": 191.5,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -2794.7,
+      "y": 288.6,
+      "h": 192.6,
+      "game": "http://localhost:5173/?pack=steamboat&x=-2794.7&y=288.6&h=192.6&pitch=0.0&fov=75.0&cam=eye&spot=base-of-steamboat-gondola/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

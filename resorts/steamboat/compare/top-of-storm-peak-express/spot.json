@@ -1,0 +1,38 @@
+{
+  "name": "Top of Storm Peak Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-storm-peak-express/<view> --add",
+  "latlon": [
+    40.4522375,
+    -106.7501494
+  ],
+  "maps": "https://www.google.com/maps/@40.4522375,-106.7501494,17z",
+  "game": {
+    "x": 1694,
+    "y": -426
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 302.7,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1694.3,
+      "y": -426.0,
+      "h": 303.9,
+      "game": "http://localhost:5173/?pack=steamboat&x=1694.3&y=-426.0&h=303.9&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-storm-peak-express/down"
+    },
+    {
+      "id": "across",
+      "heading": 212.7,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1694.3,
+      "y": -426.0,
+      "h": 213.9,
+      "game": "http://localhost:5173/?pack=steamboat&x=1694.3&y=-426.0&h=213.9&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-storm-peak-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
