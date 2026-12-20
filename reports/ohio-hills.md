@@ -1,6 +1,6 @@
 # Pack report: Ohio Hills (custom mashup) (`ohio-hills`)
 
-Build `20261213T194308Z-1f266a`, pipeline `4afdc49`, format 1. Report 2026-12-13T19:43:27Z by `pipeline/pack_report.py`.
+Build `20261220T190452Z-6b9fac`, pipeline `204faa9`, format 1. Report 2026-12-20T19:05:06Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -9,6 +9,8 @@ Build `20261213T194308Z-1f266a`, pipeline `4afdc49`, format 1. Report 2026-12-13
 | terrain | 3DEP 1 m | gold |
 | trees | lidar crowns + stands | gold |
 | surface | NAIP | gold |
+
+Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (CC BY 4.0)
 
 **Playable**: every MVP line passes.
 
@@ -38,6 +40,13 @@ Build `20261213T194308Z-1f266a`, pipeline `4afdc49`, format 1. Report 2026-12-13
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/ohio-hills/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | no treeline: forested to the top of the box (measured); canopy.grow_ndvi 0.25; canopy.leaf_ndvi 0.5288; canopy.veg_ndvi 0.45; rock.bare_ndvi 0.45; rock.dark 63.6667; rock.grey_sat 0.1124; rock.ndvi 0.25; Brandywine relocated (turned -25 deg, height shift +3.0 m); Mad River Mountain relocated (turned -90 deg, height shift -135.6 m) |
 | 21 | Published figures | ➖ | a mashup: Mad River Mountain is pasted in from another resort's data, so no one resort's figures fit |
+
+Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
+
+- `osm/ski.json` from 2026-12-13, the OpenStreetMap change check failed
+- `osm/built.json` from 2026-12-13, the OpenStreetMap change check failed
+- `osm/natural.json` from 2026-12-13, the OpenStreetMap change check failed
+- `osm/peaks_far.json` from 2026-12-13, the OpenStreetMap change check failed
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -88,16 +97,16 @@ Build `20261213T194308Z-1f266a`, pipeline `4afdc49`, format 1. Report 2026-12-13
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 24 | 5.2 | 2026-12-13 |
-| mid heights | yes | 25 | 9.7 | 2026-12-13 |
-| far heights | yes | 16 | 1.3 | 2026-12-13 |
-| mask | yes | 6 | 0.4 | 2026-12-13 |
-| AO | yes | 6 | 0.4 | 2026-12-13 |
-| piste directions | yes | 6 | 0.0 | 2026-12-13 |
-| moguls | yes | 6 | 0.0 | 2026-12-13 |
-| cover | yes | 4 | 8.9 | 2026-12-13 |
-| trees (crowns) | yes | 6 | 0.3 | 2026-12-13 |
-| stands (stems) | yes | 6 | 0.7 | 2026-12-13 |
-| far tree ring | yes | 238 | 12.9 | 2026-12-13 |
-| shrubs | yes | 5 | 0.0 | 2026-12-13 |
-| rocks | yes | 5 | 0.0 | 2026-12-13 |
+| fine heights | yes | 24 | 5.2 | 2026-12-20 |
+| mid heights | yes | 25 | 9.7 | 2026-12-20 |
+| far heights | yes | 16 | 1.3 | 2026-12-20 |
+| mask | yes | 6 | 0.4 | 2026-12-20 |
+| AO | yes | 6 | 0.4 | 2026-12-20 |
+| piste directions | yes | 6 | 0.0 | 2026-12-20 |
+| moguls | yes | 6 | 0.0 | 2026-12-20 |
+| cover | yes | 4 | 8.9 | 2026-12-20 |
+| trees (crowns) | yes | 6 | 0.3 | 2026-12-20 |
+| stands (stems) | yes | 6 | 0.7 | 2026-12-20 |
+| far tree ring | yes | 238 | 12.9 | 2026-12-20 |
+| shrubs | yes | 5 | 0.0 | 2026-12-20 |
+| rocks | yes | 5 | 0.0 | 2026-12-20 |
