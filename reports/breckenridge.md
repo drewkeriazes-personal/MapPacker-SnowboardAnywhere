@@ -1,6 +1,6 @@
 # Pack report: Breckenridge (`breckenridge`)
 
-Build `20261215T001922Z-ecc50a`, pipeline `4ba315a`, format 1. Report 2026-12-15T00:20:03Z by `pipeline/pack_report.py`.
+Build `20261220T185156Z-e81e55`, pipeline `645b14c`, format 1. Report 2026-12-20T18:52:18Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -121,16 +121,16 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 420 | 108.4 | 2026-12-15 |
-| mid heights | yes | 25 | 11.6 | 2026-12-15 |
-| far heights | yes | 16 | 2.7 | 2026-12-15 |
-| mask | yes | 110 | 10.5 | 2026-12-15 |
-| AO | yes | 110 | 7.7 | 2026-12-15 |
-| piste directions | yes | 110 | 0.4 | 2026-12-15 |
-| moguls | yes | 110 | 0.7 | 2026-12-15 |
-| cover | yes | 4 | 17.9 | 2026-12-15 |
-| trees (crowns) | yes | 120 | 7.6 | 2026-12-15 |
-| stands (stems) | yes | 111 | 12.5 | 2026-12-15 |
-| far tree ring | yes | 332 | 24.3 | 2026-12-15 |
-| shrubs | yes | 120 | 0.6 | 2026-12-15 |
-| rocks | yes | 111 | 1.5 | 2026-12-15 |
+| fine heights | yes | 420 | 108.4 | 2026-12-20 |
+| mid heights | yes | 25 | 11.6 | 2026-12-20 |
+| far heights | yes | 16 | 2.7 | 2026-12-20 |
+| mask | yes | 110 | 10.5 | 2026-12-20 |
+| AO | yes | 110 | 7.7 | 2026-12-20 |
+| piste directions | yes | 110 | 0.4 | 2026-12-20 |
+| moguls | yes | 110 | 0.7 | 2026-12-20 |
+| cover | yes | 4 | 17.9 | 2026-12-20 |
+| trees (crowns) | yes | 120 | 7.6 | 2026-12-20 |
+| stands (stems) | yes | 111 | 12.5 | 2026-12-20 |
+| far tree ring | yes | 332 | 24.3 | 2026-12-20 |
+| shrubs | yes | 120 | 0.6 | 2026-12-20 |
+| rocks | yes | 111 | 1.5 | 2026-12-20 |
