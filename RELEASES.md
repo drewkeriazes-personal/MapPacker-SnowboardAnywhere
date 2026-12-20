@@ -142,7 +142,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Mount Bohemia
 
-- [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mount-bohemia/v6) (latest) 38 MB, 2026-12-13
+- [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mount-bohemia/v7) (latest) 38 MB, 2026-12-20
+- [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mount-bohemia/v6) 38 MB, 2026-12-13
 - [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mount-bohemia/v5) 38 MB, 2026-12-12
 - [v4](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mount-bohemia/v4) 38 MB, 2026-11-25
 - [v3](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mount-bohemia/v3) 38 MB, 2026-11-22
