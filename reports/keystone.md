@@ -1,6 +1,6 @@
 # Pack report: Keystone (`keystone`)
 
-Build `20261215T021002Z-a99e78`, pipeline `2a837ef`, format 1. Report 2026-12-15T02:10:19Z by `pipeline/pack_report.py`.
+Build `20261220T190706Z-175fa6`, pipeline `2b31785`, format 1. Report 2026-12-20T19:07:23Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -109,16 +109,16 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 300 | 75.6 | 2026-12-15 |
-| mid heights | yes | 25 | 11.7 | 2026-12-15 |
-| far heights | yes | 16 | 2.7 | 2026-12-15 |
-| mask | yes | 80 | 5.3 | 2026-12-15 |
-| AO | yes | 80 | 4.8 | 2026-12-15 |
-| piste directions | yes | 80 | 0.2 | 2026-12-15 |
-| moguls | yes | 80 | 0.4 | 2026-12-15 |
-| cover | yes | 4 | 15.6 | 2026-12-15 |
-| trees (crowns) | yes | 80 | 7.1 | 2026-12-15 |
-| stands (stems) | yes | 78 | 10.4 | 2026-12-15 |
-| far tree ring | yes | 280 | 22.4 | 2026-12-15 |
-| shrubs | yes | 79 | 0.3 | 2026-12-15 |
-| rocks | yes | 77 | 0.3 | 2026-12-15 |
+| fine heights | yes | 300 | 75.6 | 2026-12-20 |
+| mid heights | yes | 25 | 11.7 | 2026-12-20 |
+| far heights | yes | 16 | 2.7 | 2026-12-20 |
+| mask | yes | 80 | 5.3 | 2026-12-20 |
+| AO | yes | 80 | 4.8 | 2026-12-20 |
+| piste directions | yes | 80 | 0.2 | 2026-12-20 |
+| moguls | yes | 80 | 0.4 | 2026-12-20 |
+| cover | yes | 4 | 15.6 | 2026-12-20 |
+| trees (crowns) | yes | 80 | 7.1 | 2026-12-20 |
+| stands (stems) | yes | 78 | 10.4 | 2026-12-20 |
+| far tree ring | yes | 280 | 22.4 | 2026-12-20 |
+| shrubs | yes | 79 | 0.3 | 2026-12-20 |
+| rocks | yes | 77 | 0.3 | 2026-12-20 |
