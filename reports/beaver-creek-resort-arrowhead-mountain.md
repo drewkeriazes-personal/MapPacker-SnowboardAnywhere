@@ -1,6 +1,6 @@
 # Pack report: Beaver Creek Resort (Arrowhead Mountain) (`beaver-creek-resort-arrowhead-mountain`)
 
-Build `20261215T001232Z-1ea923`, pipeline `4ba315a`, format 1. Report 2026-12-15T00:12:55Z by `pipeline/pack_report.py`.
+Build `20261220T184343Z-dc6d6a`, pipeline `645b14c`, format 1. Report 2026-12-20T18:44:05Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -40,6 +40,14 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/beaver-creek-resort-arrowhead-mountain/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 3525 m measured; canopy.grow_ndvi 0.1224; canopy.leaf_ndvi 0.3296; canopy.veg_ndvi 0.2407; rock.bare_ndvi 0.2407; rock.dark 72.3333; rock.grey_sat 0.189; rock.ndvi 0.1503; treeline 3525 |
 | 21 | Published figures | ✅ | 1 figures match (beavercreek.com terrain status, 2026-04-18; table below) |
+
+Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
+
+- `osm/ski.json` from 2026-12-12, the OpenStreetMap change check failed
+- `osm/built.json` from 2026-12-12, the OpenStreetMap change check failed
+- `osm/natural.json` from 2026-11-22, the OpenStreetMap change check failed
+- `osm/peaks_far.json` from 2026-11-22, the OpenStreetMap change check failed
+- `osm/pistes_wide.json` from 2026-12-15, the OpenStreetMap change check failed
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -140,16 +148,16 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 304 | 81.9 | 2026-12-15 |
-| mid heights | yes | 25 | 11.9 | 2026-12-15 |
-| far heights | yes | 16 | 2.8 | 2026-12-15 |
-| mask | yes | 80 | 8.3 | 2026-12-15 |
-| AO | yes | 80 | 5.5 | 2026-12-15 |
-| piste directions | yes | 80 | 0.4 | 2026-12-15 |
-| moguls | yes | 80 | 0.5 | 2026-12-15 |
-| cover | yes | 4 | 16.5 | 2026-12-15 |
-| trees (crowns) | yes | 80 | 5.9 | 2026-12-15 |
-| stands (stems) | yes | 80 | 11.4 | 2026-12-15 |
-| far tree ring | yes | 288 | 23.8 | 2026-12-15 |
-| shrubs | yes | 80 | 0.3 | 2026-12-15 |
-| rocks | yes | 80 | 0.7 | 2026-12-15 |
+| fine heights | yes | 304 | 81.9 | 2026-12-20 |
+| mid heights | yes | 25 | 11.9 | 2026-12-20 |
+| far heights | yes | 16 | 2.8 | 2026-12-20 |
+| mask | yes | 80 | 8.3 | 2026-12-20 |
+| AO | yes | 80 | 5.5 | 2026-12-20 |
+| piste directions | yes | 80 | 0.4 | 2026-12-20 |
+| moguls | yes | 80 | 0.5 | 2026-12-20 |
+| cover | yes | 4 | 16.5 | 2026-12-20 |
+| trees (crowns) | yes | 80 | 5.9 | 2026-12-20 |
+| stands (stems) | yes | 80 | 11.4 | 2026-12-20 |
+| far tree ring | yes | 288 | 23.8 | 2026-12-20 |
+| shrubs | yes | 80 | 0.3 | 2026-12-20 |
+| rocks | yes | 80 | 0.7 | 2026-12-20 |
