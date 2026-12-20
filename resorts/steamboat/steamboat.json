@@ -1,0 +1,158 @@
+{
+  "slug": "steamboat",
+  "name": "Steamboat",
+  "country": "US",
+  "region": "Colorado",
+  "osm_ski_area_way": 530998526,
+  "crs": "EPSG:26913",
+  "utm_zone": "13N",
+  "lonlat_bbox": [
+    -106.8041788,
+    40.4305359,
+    -106.7362716,
+    40.4814382
+  ],
+  "buffer_m": 1000,
+  "utm_bbox": [
+    345900,
+    4475900,
+    353900,
+    4483800
+  ],
+  "origin": [
+    349900,
+    4479850
+  ],
+  "elevation_range_m": [
+    2050,
+    3250
+  ],
+  "mid_ring": {
+    "size_m": 40000,
+    "res_m": 10
+  },
+  "far_ring": {
+    "size_m": 200000,
+    "mapterhorn_zoom": 11
+  },
+  "dem": {
+    "source": "3DEP ImageServer",
+    "res_m": 1,
+    "chunk_px": 1500
+  },
+  "naip": {
+    "source": "Planetary Computer naip 2023 30cm",
+    "res_m": 1,
+    "max_px": 4000,
+    "items": [
+      "co_m_4010634_ne_13_030_20230926_20240104",
+      "co_m_4010634_nw_13_030_20230924_20240104",
+      "co_m_4010634_se_13_030_20230926_20240104",
+      "co_m_4010634_sw_13_030_20230924_20240104",
+      "co_m_4010635_nw_13_030_20230829_20240104",
+      "co_m_4010635_sw_13_030_20230829_20240104"
+    ],
+    "item_bboxes_ll": {
+      "co_m_4010634_ne_13_030_20230926_20240104": [
+        -106.818,
+        40.434,
+        -106.745,
+        40.504
+      ],
+      "co_m_4010634_nw_13_030_20230924_20240104": [
+        -106.88,
+        40.434,
+        -106.807,
+        40.504
+      ],
+      "co_m_4010634_se_13_030_20230926_20240104": [
+        -106.818,
+        40.371,
+        -106.745,
+        40.441
+      ],
+      "co_m_4010634_sw_13_030_20230924_20240104": [
+        -106.88,
+        40.371,
+        -106.807,
+        40.441
+      ],
+      "co_m_4010635_nw_13_030_20230829_20240104": [
+        -106.755,
+        40.434,
+        -106.682,
+        40.504
+      ],
+      "co_m_4010635_sw_13_030_20230829_20240104": [
+        -106.755,
+        40.371,
+        -106.682,
+        40.441
+      ]
+    }
+  },
+  "lidar": {
+    "ept": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CO_NWCO_2_2020/",
+    "dataset": "CO_NWCO_2_2020",
+    "max_depth_resort": 10,
+    "max_depth_outside": 9,
+    "nodes_file": "steamboat_ept_nodes.txt",
+    "far": {
+      "pad_m": 5000,
+      "max_depth": 9,
+      "nodes_file": "steamboat_ept_far_nodes.txt"
+    }
+  },
+  "attribution": [
+    "Elevation: USGS 3DEP 1 m lidar DEM (CO_CONMGaps_D24, CO_NorthwestCO_2020_D20), public domain",
+    "Canopy: USGS 3DEP lidar point cloud CO_NWCO_2_2020 via AWS usgs-lidar-public, public domain",
+    "Imagery: USDA NAIP 2023 via Microsoft Planetary Computer, public domain",
+    "Background terrain: Mapterhorn (mapterhorn.com)",
+    "Runs, lifts, buildings, roads, names: OpenStreetMap contributors (ODbL)"
+  ],
+  "start_run": null,
+  "osm": {
+    "geofabrik": "us/colorado",
+    "pbf": "https://download.geofabrik.de/north-america/us/colorado/colorado-latest.osm.pbf"
+  },
+  "openskidata": {
+    "ids": [
+      "5267096488ef4504f32f94de066e28cd88b7830e"
+    ],
+    "sources": [
+      "way/530998526"
+    ],
+    "names": [
+      "Steamboat Ski Resort"
+    ],
+    "iso3166_2": "US-CO",
+    "websites": [
+      "https://www.steamboat.com/"
+    ],
+    "lifts": 0,
+    "runs": 0
+  },
+  "names": {
+    "states": [
+      "CO",
+      "WY"
+    ],
+    "source": "USGS GNIS",
+    "towns": "US Census 2024 Gazetteer and population estimates"
+  },
+  "tier": "silver",
+  "sources": {
+    "terrain": {
+      "source": "3DEP 1 m",
+      "tier": "gold"
+    },
+    "trees": {
+      "source": "lidar crowns + stands",
+      "tier": "silver"
+    },
+    "surface": {
+      "source": "NAIP",
+      "tier": "gold"
+    }
+  }
+}

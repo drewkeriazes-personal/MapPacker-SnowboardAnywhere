@@ -1,0 +1,38 @@
+{
+  "name": "Mount Werner",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot mount-werner/<view> --add",
+  "latlon": [
+    40.4560895,
+    -106.7403244
+  ],
+  "maps": "https://www.google.com/maps/@40.4560895,-106.7403244,17z",
+  "game": {
+    "x": 2536,
+    "y": -15
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 268.4,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 2535.9,
+      "y": -14.9,
+      "h": 269.6,
+      "game": "http://localhost:5173/?pack=steamboat&x=2535.9&y=-14.9&h=269.6&pitch=-6.0&fov=75.0&cam=eye&spot=mount-werner/resort"
+    },
+    {
+      "id": "away",
+      "heading": 88.4,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 2535.9,
+      "y": -14.9,
+      "h": 89.6,
+      "game": "http://localhost:5173/?pack=steamboat&x=2535.9&y=-14.9&h=89.6&pitch=-3.0&fov=75.0&cam=eye&spot=mount-werner/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

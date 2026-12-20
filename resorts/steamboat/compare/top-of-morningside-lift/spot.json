@@ -1,0 +1,38 @@
+{
+  "name": "Top of Morningside Lift",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-morningside-lift/<view> --add",
+  "latlon": [
+    40.4548714,
+    -106.7442615
+  ],
+  "maps": "https://www.google.com/maps/@40.4548714,-106.7442615,17z",
+  "game": {
+    "x": 2199,
+    "y": -144
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 156.9,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 2199.3,
+      "y": -143.5,
+      "h": 158.0,
+      "game": "http://localhost:5173/?pack=steamboat&x=2199.3&y=-143.5&h=158.0&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-morningside-lift/down"
+    },
+    {
+      "id": "across",
+      "heading": 246.9,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 2199.3,
+      "y": -143.5,
+      "h": 248.0,
+      "game": "http://localhost:5173/?pack=steamboat&x=2199.3&y=-143.5&h=248.0&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-morningside-lift/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

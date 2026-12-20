@@ -1,0 +1,38 @@
+{
+  "name": "Top of Pony Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-pony-express/<view> --add",
+  "latlon": [
+    40.4649399,
+    -106.754491
+  ],
+  "maps": "https://www.google.com/maps/@40.4649399,-106.7544910,17z",
+  "game": {
+    "x": 1354,
+    "y": 991
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 267.6,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1354.1,
+      "y": 991.3,
+      "h": 268.8,
+      "game": "http://localhost:5173/?pack=steamboat&x=1354.1&y=991.3&h=268.8&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-pony-express/down"
+    },
+    {
+      "id": "across",
+      "heading": 177.6,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1354.1,
+      "y": 991.3,
+      "h": 178.8,
+      "game": "http://localhost:5173/?pack=steamboat&x=1354.1&y=991.3&h=178.8&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-pony-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

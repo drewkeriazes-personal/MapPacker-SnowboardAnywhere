@@ -161,6 +161,10 @@ Every published pack, grouped by resort, newest version first. The game download
 - [v2](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v2) 123 MB, 2026-11-22
 - [v1](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v1) 122 MB, 2026-11-14
 
+## Steamboat
+
+- [v1](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/steamboat/v1) (latest) 139 MB, 2026-12-20
+
 ## Vail
 
 - [v13](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v13) (latest) 303 MB, 2026-12-14

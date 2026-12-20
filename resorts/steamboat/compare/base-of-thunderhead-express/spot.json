@@ -1,0 +1,38 @@
+{
+  "name": "Base of Thunderhead Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-thunderhead-express/<view> --add",
+  "latlon": [
+    40.4640423,
+    -106.7862224
+  ],
+  "maps": "https://www.google.com/maps/@40.4640423,-106.7862224,17z",
+  "game": {
+    "x": -1338,
+    "y": 946
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 136.1,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1338.2,
+      "y": 945.7,
+      "h": 137.3,
+      "game": "http://localhost:5173/?pack=steamboat&x=-1338.2&y=945.7&h=137.3&pitch=6.0&fov=75.0&cam=eye&spot=base-of-thunderhead-express/up"
+    },
+    {
+      "id": "across",
+      "heading": 226.1,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1338.2,
+      "y": 945.7,
+      "h": 227.3,
+      "game": "http://localhost:5173/?pack=steamboat&x=-1338.2&y=945.7&h=227.3&pitch=0.0&fov=75.0&cam=eye&spot=base-of-thunderhead-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

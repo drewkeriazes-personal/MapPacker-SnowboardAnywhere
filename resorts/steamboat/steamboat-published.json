@@ -1,0 +1,25 @@
+{
+ "version": 2,
+ "slug": "steamboat",
+ "fetched": "2026-12-20",
+ "areas": [
+  {
+   "openskidata_id": "5267096488ef4504f32f94de066e28cd88b7830e",
+   "name": "Steamboat Ski Resort",
+   "wikidata": "Q7605410",
+   "found_by": "OpenSkiData wikidataID",
+   "wikipedia": null,
+   "infobox": false
+  }
+ ],
+ "figures": {},
+ "trails": null,
+ "why": "no English Wikipedia article with an Infobox ski area for Steamboat Ski Resort",
+ "outside": [],
+ "box": [
+  345900,
+  4475900,
+  353900,
+  4483800
+ ]
+}

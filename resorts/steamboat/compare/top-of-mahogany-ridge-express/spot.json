@@ -1,0 +1,38 @@
+{
+  "name": "Top of Mahogany Ridge Express",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-mahogany-ridge-express/<view> --add",
+  "latlon": [
+    40.468715,
+    -106.7519888
+  ],
+  "maps": "https://www.google.com/maps/@40.4687150,-106.7519888,17z",
+  "game": {
+    "x": 1575,
+    "y": 1406
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 279.2,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1574.6,
+      "y": 1406.2,
+      "h": 280.4,
+      "game": "http://localhost:5173/?pack=steamboat&x=1574.6&y=1406.2&h=280.4&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-mahogany-ridge-express/down"
+    },
+    {
+      "id": "across",
+      "heading": 189.2,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1574.6,
+      "y": 1406.2,
+      "h": 190.4,
+      "game": "http://localhost:5173/?pack=steamboat&x=1574.6&y=1406.2&h=190.4&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-mahogany-ridge-express/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

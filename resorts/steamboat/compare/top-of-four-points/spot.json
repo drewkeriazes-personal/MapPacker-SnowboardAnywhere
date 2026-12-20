@@ -1,0 +1,38 @@
+{
+  "name": "Top of Four Points",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-four-points/<view> --add",
+  "latlon": [
+    40.4547009,
+    -106.756523
+  ],
+  "maps": "https://www.google.com/maps/@40.4547009,-106.7565230,17z",
+  "game": {
+    "x": 1159,
+    "y": -142
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 296.9,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1159.2,
+      "y": -141.8,
+      "h": 298.1,
+      "game": "http://localhost:5173/?pack=steamboat&x=1159.2&y=-141.8&h=298.1&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-four-points/down"
+    },
+    {
+      "id": "across",
+      "heading": 206.9,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 1159.2,
+      "y": -141.8,
+      "h": 208.1,
+      "game": "http://localhost:5173/?pack=steamboat&x=1159.2&y=-141.8&h=208.1&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-four-points/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
