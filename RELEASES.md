@@ -185,7 +185,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Vail
 
-- [v13](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v13) (latest) 303 MB, 2026-12-14
+- [v14](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v14) (latest) 304 MB, 2026-12-20
+- [v13](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v13) 303 MB, 2026-12-14
 - [v12](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v12) 303 MB, 2026-12-13
 - [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v11) 303 MB, 2026-12-13
 - [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v10) 294 MB, 2026-11-25
