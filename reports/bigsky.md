@@ -1,6 +1,6 @@
 # Pack report: Big Sky (`bigsky`)
 
-Build `20261220T184825Z-1d8ee7`, pipeline `645b14c`, format 1. Report 2026-12-20T18:49:04Z by `pipeline/pack_report.py`.
+Build `20261221T151304Z-db651c`, pipeline `e036c84`, format 1. Report 2026-12-21T15:13:29Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -40,6 +40,14 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ✅ | 10 spots with a Street View or photo in resorts/bigsky/compare, 1 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 2700 m measured; canopy.grow_ndvi 0.15; canopy.leaf_ndvi 0.5135; canopy.veg_ndvi 0.3615; rock.bare_ndvi 0.3615; rock.dark 35.0; rock.grey_sat 0.0833; rock.ndvi 0.18; treeline 2700 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Big Sky Resort; table below) |
+
+Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
+
+- `osm/ski.json` from 2026-12-12, the OpenStreetMap change check failed
+- `osm/built.json` from 2026-12-20, the OpenStreetMap change check failed
+- `osm/natural.json` from 2026-12-20, the OpenStreetMap change check failed
+- `osm/peaks_far.json` from 2026-11-22, the OpenStreetMap change check failed
+- `osm/pistes_wide.json` from 2026-12-15, the OpenStreetMap change check failed
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -114,16 +122,16 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 462 | 125.9 | 2026-12-20 |
-| mid heights | yes | 25 | 11.6 | 2026-12-20 |
-| far heights | yes | 16 | 2.5 | 2026-12-20 |
-| mask | yes | 121 | 18.7 | 2026-12-20 |
-| AO | yes | 121 | 8.8 | 2026-12-20 |
-| piste directions | yes | 121 | 0.1 | 2026-12-20 |
-| moguls | yes | 121 | 1.0 | 2026-12-20 |
-| cover | yes | 4 | 19.8 | 2026-12-20 |
-| trees (crowns) | yes | 121 | 11.0 | 2026-12-20 |
-| stands (stems) | yes | 121 | 16.6 | 2026-12-20 |
-| far tree ring | yes | 212 | 15.9 | 2026-12-20 |
-| shrubs | yes | 121 | 1.8 | 2026-12-20 |
-| rocks | yes | 121 | 2.0 | 2026-12-20 |
+| fine heights | yes | 462 | 125.9 | 2026-12-21 |
+| mid heights | yes | 25 | 11.6 | 2026-12-21 |
+| far heights | yes | 16 | 2.5 | 2026-12-21 |
+| mask | yes | 121 | 18.7 | 2026-12-21 |
+| AO | yes | 121 | 8.8 | 2026-12-21 |
+| piste directions | yes | 121 | 0.1 | 2026-12-21 |
+| moguls | yes | 121 | 1.0 | 2026-12-21 |
+| cover | yes | 4 | 19.8 | 2026-12-21 |
+| trees (crowns) | yes | 121 | 11.0 | 2026-12-21 |
+| stands (stems) | yes | 121 | 16.6 | 2026-12-21 |
+| far tree ring | yes | 212 | 15.9 | 2026-12-21 |
+| shrubs | yes | 121 | 1.8 | 2026-12-21 |
+| rocks | yes | 121 | 2.0 | 2026-12-21 |
