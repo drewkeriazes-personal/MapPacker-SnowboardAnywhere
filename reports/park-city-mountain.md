@@ -1,6 +1,6 @@
 # Pack report: Park City Mountain (`park-city-mountain`)
 
-Build `20261220T192443Z-25cc52`, pipeline `313e518`, format 1. Report 2026-12-20T19:25:15Z by `pipeline/pack_report.py`.
+Build `20261221T174248Z-06cc5d`, pipeline `bb56f38`, format 1. Report 2026-12-21T17:43:20Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -140,16 +140,16 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 528 | 136.3 | 2026-12-20 |
-| mid heights | yes | 25 | 11.7 | 2026-12-20 |
-| far heights | yes | 16 | 2.3 | 2026-12-20 |
-| mask | yes | 132 | 17.8 | 2026-12-20 |
-| AO | yes | 132 | 8.8 | 2026-12-20 |
-| piste directions | yes | 132 | 0.6 | 2026-12-20 |
-| moguls | yes | 132 | 1.7 | 2026-12-20 |
-| cover | yes | 4 | 15.7 | 2026-12-20 |
-| trees (crowns) | yes | 124 | 5.9 | 2026-12-20 |
-| stands (stems) | yes | 124 | 12.9 | 2026-12-20 |
-| far tree ring | yes | 82 | 3.4 | 2026-12-20 |
-| shrubs | yes | 112 | 0.3 | 2026-12-20 |
-| rocks | yes | 139 | 1.4 | 2026-12-20 |
+| fine heights | yes | 528 | 136.3 | 2026-12-21 |
+| mid heights | yes | 25 | 11.7 | 2026-12-21 |
+| far heights | yes | 16 | 2.3 | 2026-12-21 |
+| mask | yes | 132 | 17.8 | 2026-12-21 |
+| AO | yes | 132 | 8.8 | 2026-12-21 |
+| piste directions | yes | 132 | 0.6 | 2026-12-21 |
+| moguls | yes | 132 | 1.7 | 2026-12-21 |
+| cover | yes | 4 | 15.7 | 2026-12-21 |
+| trees (crowns) | yes | 124 | 5.9 | 2026-12-21 |
+| stands (stems) | yes | 124 | 12.9 | 2026-12-21 |
+| far tree ring | yes | 82 | 3.4 | 2026-12-21 |
+| shrubs | yes | 112 | 0.3 | 2026-12-21 |
+| rocks | yes | 139 | 1.4 | 2026-12-21 |
