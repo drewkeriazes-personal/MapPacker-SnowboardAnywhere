@@ -11,7 +11,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Beaver Creek Resort (Arrowhead Mountain)
 
-- [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/beaver-creek-resort-arrowhead-mountain/v8) (latest) 185 MB, 2026-12-20
+- [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/beaver-creek-resort-arrowhead-mountain/v9) (latest) 185 MB, 2026-12-21
+- [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/beaver-creek-resort-arrowhead-mountain/v8) 185 MB, 2026-12-20
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/beaver-creek-resort-arrowhead-mountain/v7) 185 MB, 2026-12-15
 - [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/beaver-creek-resort-arrowhead-mountain/v6) 185 MB, 2026-12-14
 - [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/beaver-creek-resort-arrowhead-mountain/v5) 185 MB, 2026-12-13
