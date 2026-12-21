@@ -1,6 +1,6 @@
 # Pack report: Steamboat (`steamboat`)
 
-Build `20261220T191300Z-b810c8`, pipeline `409047a`, format 1. Report 2026-12-20T19:13:17Z by `pipeline/pack_report.py`.
+Build `20261221T173321Z-c399db`, pipeline `e557739`, format 1. Report 2026-12-21T17:33:35Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -100,16 +100,16 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 256 | 66.0 | 2026-12-20 |
-| mid heights | yes | 25 | 11.1 | 2026-12-20 |
-| far heights | yes | 16 | 2.6 | 2026-12-20 |
-| mask | yes | 64 | 6.0 | 2026-12-20 |
-| AO | yes | 64 | 4.5 | 2026-12-20 |
-| piste directions | yes | 64 | 0.0 | 2026-12-20 |
-| moguls | yes | 64 | 0.6 | 2026-12-20 |
-| cover | yes | 4 | 12.3 | 2026-12-20 |
-| trees (crowns) | yes | 42 | 2.9 | 2026-12-20 |
-| stands (stems) | yes | 42 | 6.6 | 2026-12-20 |
-| far tree ring | yes | 143 | 11.9 | 2026-12-20 |
-| shrubs | yes | 64 | 0.3 | 2026-12-20 |
-| rocks | yes | 64 | 0.3 | 2026-12-20 |
+| fine heights | yes | 256 | 66.0 | 2026-12-21 |
+| mid heights | yes | 25 | 11.1 | 2026-12-21 |
+| far heights | yes | 16 | 2.6 | 2026-12-21 |
+| mask | yes | 64 | 6.0 | 2026-12-21 |
+| AO | yes | 64 | 4.5 | 2026-12-21 |
+| piste directions | yes | 64 | 0.0 | 2026-12-21 |
+| moguls | yes | 64 | 0.6 | 2026-12-21 |
+| cover | yes | 4 | 12.3 | 2026-12-21 |
+| trees (crowns) | yes | 42 | 2.9 | 2026-12-21 |
+| stands (stems) | yes | 42 | 6.6 | 2026-12-21 |
+| far tree ring | yes | 143 | 11.9 | 2026-12-21 |
+| shrubs | yes | 64 | 0.3 | 2026-12-21 |
+| rocks | yes | 64 | 0.3 | 2026-12-21 |
