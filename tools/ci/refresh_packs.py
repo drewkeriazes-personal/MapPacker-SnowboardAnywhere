@@ -4,7 +4,7 @@ current pipeline, by starting one Build pack run per pack.
     python tools/ci/refresh_packs.py --mode "list only"        the plan, nothing started (also on Drew's PC)
     python tools/ci/refresh_packs.py --mode "needs updating"   start a build for each pack behind main
     python tools/ci/refresh_packs.py --mode all                start a build for every pack it can
-    [--packs "vail only"] [--base origin/main] [--json plan.json] [--no-attract]
+    [--packs "vail only" | "breckenridge only"] [--base origin/main] [--json plan.json] [--no-attract]
     python tools/ci/refresh_packs.py --start-pc [--json pc.json]   the workflow's `pc` job: start PC_SLUGS on Drew's PC
 
 Pick: every resort in catalog.json (and its test packs, which are always left out: `publish_pack.py --synth`
@@ -15,8 +15,9 @@ Markdown, contract/ (FEAT-420), the resort's own resorts/<slug>/ (not its compar
 counts as behind. A wrong pick only costs runner time: publish_pack.py publishes nothing when the content is the
 published version's.
 
-Scope (FEAT-780, --packs, the workflow's `packs` input): *every pack* (the default) or *vail only*, the pack Drew tests
-the Unity game on and its default (SnowboardAnywhere_Unity GameConfig._defaultPack). The mode then applies to the
+Scope (FEAT-780, --packs, the workflow's `packs` input): *every pack* (the default), *vail only*, the pack Drew tests
+the Unity game on and its default (SnowboardAnywhere_Unity GameConfig._defaultPack), or *breckenridge only*, the
+resort whose terrain park build Drew checks (resorts/breckenridge/parks.json). The mode then applies to the
 packs in scope: all + vail only rebuilds Vail, needs updating + vail only rebuilds it when it is behind. The rest are
 left out as not_picked, without a git or release read.
 
@@ -28,7 +29,7 @@ maintainer's dispatch (docs/pc-runner.md > Refresh packs and the PC).
 
 Left out, each with a reason code (the JSON plan's `reason`):
   test_pack          a catalog test pack (synth): publish_pack.py --synth, not Build pack
-  not_picked         not in --packs (vail only)
+  not_picked         not in --packs (vail only, breckenridge only)
   no_config          no resorts/<slug>/<slug>.json, or a source_only one: Build pack can't rebuild it
   attract_unread     the published pack's attract/ could not be read (the release zip, by ranged reads of its
                      directory and that one file): left out rather than risk dropping a menu
@@ -62,7 +63,8 @@ import rebuild_choices  # noqa: E402
 import wait_turn  # noqa: E402
 
 MODES = ("needs updating", "all", "list only")
-PACKS = {"every pack": None, "vail only": ("vail",)}   # FEAT-780: the packs a run looks at; None is every pack
+# FEAT-780: the packs a run looks at; None is every pack. A fixed choice, never free text (the workflow's security note)
+PACKS = {"every pack": None, "vail only": ("vail",), "breckenridge only": ("breckenridge",)}
 WORKFLOW = "build-pack.yml"
 REQUESTED_BY = "refresh-packs"
 # what a build reads besides the resorts' own folders; pipeline/resorts and pipeline/manifests are where the configs
