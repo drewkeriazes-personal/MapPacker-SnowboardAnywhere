@@ -85,15 +85,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 8,
+    "version": 9,
     "formatVersion": 1,
-    "build": "20261220T184316Z-611b4f",
-    "built": "2026-12-20",
-    "pipeline": "645b14c",
-    "bytes": 39206098,
-    "sha256": "05dcaa6c0bdd1106fa873cea8ede25ecda610bf37067abb2c2801c629bd5873a",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/boston-mills/v8/boston-mills.zip",
-    "content": "bea34317c1a4a235"
+    "build": "20261221T151142Z-9f7579",
+    "built": "2026-12-21",
+    "pipeline": "e036c84",
+    "bytes": 39204333,
+    "sha256": "871756246b4e67fc59f4207d77bc225ba0db0f62e4081cdf8af0ff9bb96353ed",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/boston-mills/v9/boston-mills.zip",
+    "content": "04ffbf01d5b9ab97"
    },
    "report": "reports/boston-mills.md"
   },
