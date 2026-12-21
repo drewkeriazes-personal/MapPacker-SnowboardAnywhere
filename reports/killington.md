@@ -1,6 +1,6 @@
 # Pack report: Killington (`killington`)
 
-Build `20261220T190151Z-bee736`, pipeline `547f42b`, format 1. Report 2026-12-20T19:02:17Z by `pipeline/pack_report.py`.
+Build `20261221T172301Z-b85e09`, pipeline `82e6b55`, format 1. Report 2026-12-21T17:23:23Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -112,16 +112,16 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 224 | 58.1 | 2026-12-20 |
-| mid heights | yes | 25 | 11.1 | 2026-12-20 |
-| far heights | yes | 16 | 2.4 | 2026-12-20 |
-| mask | yes | 56 | 4.0 | 2026-12-20 |
-| AO | yes | 56 | 4.2 | 2026-12-20 |
-| piste directions | yes | 56 | 0.3 | 2026-12-20 |
-| moguls | yes | 56 | 0.2 | 2026-12-20 |
-| cover | yes | 4 | 10.9 | 2026-12-20 |
-| trees (crowns) | yes | 56 | 4.9 | 2026-12-20 |
-| stands (stems) | yes | 56 | 9.0 | 2026-12-20 |
-| far tree ring | yes | 199 | 17.4 | 2026-12-20 |
-| shrubs | yes | 50 | 0.0 | 2026-12-20 |
-| rocks | yes | 45 | 0.0 | 2026-12-20 |
+| fine heights | yes | 224 | 58.1 | 2026-12-21 |
+| mid heights | yes | 25 | 11.1 | 2026-12-21 |
+| far heights | yes | 16 | 2.4 | 2026-12-21 |
+| mask | yes | 56 | 4.0 | 2026-12-21 |
+| AO | yes | 56 | 4.2 | 2026-12-21 |
+| piste directions | yes | 56 | 0.3 | 2026-12-21 |
+| moguls | yes | 56 | 0.2 | 2026-12-21 |
+| cover | yes | 4 | 10.9 | 2026-12-21 |
+| trees (crowns) | yes | 56 | 4.9 | 2026-12-21 |
+| stands (stems) | yes | 56 | 9.0 | 2026-12-21 |
+| far tree ring | yes | 199 | 17.4 | 2026-12-21 |
+| shrubs | yes | 50 | 0.0 | 2026-12-21 |
+| rocks | yes | 45 | 0.0 | 2026-12-21 |
