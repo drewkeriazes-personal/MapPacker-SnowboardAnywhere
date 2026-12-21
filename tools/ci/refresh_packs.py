@@ -4,7 +4,7 @@ current pipeline, by starting one Build pack run per pack.
     python tools/ci/refresh_packs.py --mode "list only"        the plan, nothing started (also on Drew's PC)
     python tools/ci/refresh_packs.py --mode "needs updating"   start a build for each pack behind main
     python tools/ci/refresh_packs.py --mode all                start a build for every pack it can
-    [--base origin/main] [--json plan.json] [--no-attract]
+    [--packs "vail only"] [--base origin/main] [--json plan.json] [--no-attract]
     python tools/ci/refresh_packs.py --start-pc [--json pc.json]   the workflow's `pc` job: start PC_SLUGS on Drew's PC
 
 Pick: every resort in catalog.json (and its test packs, which are always left out: `publish_pack.py --synth`
@@ -15,6 +15,11 @@ Markdown, contract/ (FEAT-420), the resort's own resorts/<slug>/ (not its compar
 counts as behind. A wrong pick only costs runner time: publish_pack.py publishes nothing when the content is the
 published version's.
 
+Scope (FEAT-780, --packs, the workflow's `packs` input): *every pack* (the default) or *vail only*, the pack Drew tests
+the Unity game on and its default (SnowboardAnywhere_Unity GameConfig._defaultPack). The mode then applies to the
+packs in scope: all + vail only rebuilds Vail, needs updating + vail only rebuilds it when it is behind. The rest are
+left out as not_picked, without a git or release read.
+
 To Drew's PC (action `pc`, reason `too_big`): a pack whose resorts/<slug>/runner.json says the free runner can't
 build it ({"cloud": false, "reason": "too_big", "why": "..."}: Vail), picked by the same rules. The refresh job
 does not start these: it hands their slugs to the workflow's `pc` job (the `pc` step output), which starts each
@@ -23,6 +28,7 @@ maintainer's dispatch (docs/pc-runner.md > Refresh packs and the PC).
 
 Left out, each with a reason code (the JSON plan's `reason`):
   test_pack          a catalog test pack (synth): publish_pack.py --synth, not Build pack
+  not_picked         not in --packs (vail only)
   no_config          no resorts/<slug>/<slug>.json, or a source_only one: Build pack can't rebuild it
   attract_unread     the published pack's attract/ could not be read (the release zip, by ranged reads of its
                      directory and that one file): left out rather than risk dropping a menu
@@ -56,6 +62,7 @@ import rebuild_choices  # noqa: E402
 import wait_turn  # noqa: E402
 
 MODES = ("needs updating", "all", "list only")
+PACKS = {"every pack": None, "vail only": ("vail",)}   # FEAT-780: the packs a run looks at; None is every pack
 WORKFLOW = "build-pack.yml"
 REQUESTED_BY = "refresh-packs"
 # what a build reads besides the resorts' own folders; pipeline/resorts and pipeline/manifests are where the configs
@@ -65,6 +72,7 @@ BUILD_PATHS = ["pipeline", ":(exclude)pipeline/tests", ":(exclude,glob)pipeline/
                ":(exclude)contract/consumers.json"]   # FEAT-422: the games contract.py checks, not a build input
 REASONS = {
     "test_pack": "a test pack: publish_pack.py --synth builds and publishes it",
+    "not_picked": "not in this run's packs",
     "no_config": "no config in resorts/ that Build pack can rebuild",
     "too_big": "too big for the free runner: built on Drew's PC",
     "attract_unread": "could not read the published menu (attract/): build on Drew's PC, or run again",
@@ -128,7 +136,7 @@ def needs_gpu(index: dict | None) -> bool:
 
 
 def plan(catalog: dict, mode: str, base: str, resorts=None, git=git, attract: Callable | None = published_attract,
-         ) -> list[dict]:
+         packs: str = "every pack") -> list[dict]:
     """one row per catalog pack: {slug, name, stamp, action: start | up_to_date | left_out, reason, detail}"""
     rows = []
     for e in catalog.get("test") or []:
@@ -142,6 +150,9 @@ def plan(catalog: dict, mode: str, base: str, resorts=None, git=git, attract: Ca
 
         def out(reason, detail=None):
             row.update(action="left_out", reason=reason, detail=detail or REASONS[reason])
+        if PACKS[packs] is not None and slug not in PACKS[packs]:
+            out("not_picked", f"{REASONS['not_picked']} ({packs})")
+            continue
         if not build_pack_ci.SLUG_RE.fullmatch(slug) or                 not rebuild_choices.rebuildable(slug, resorts or paths.RESORTS):
             out("no_config")
             continue
@@ -195,11 +206,11 @@ def dispatch(repo: str, slug: str, refresh_run: str | None, build_on: str = "clo
         return f"https://github.com/{repo}/actions/workflows/{WORKFLOW}"
 
 
-def table(rows: list[dict], mode: str, base_sha: str) -> str:
+def table(rows: list[dict], mode: str, base_sha: str, packs: str = "every pack") -> str:
     words = {"start": "would start" if mode == "list only" else "started", "up_to_date": "up to date",
              "pc": "would go to Drew's PC" if mode == "list only" else "to Drew's PC (the pc job's table)",
              "left_out": "left out", "start_failed": "**start failed**"}
-    lines = [f"## Refresh packs ({mode})", "",
+    lines = [f"## Refresh packs ({mode}, {packs})", "",
              f"Against `{base_sha}`. " + ", ".join(f"{sum(r['action'] == a for r in rows)} {w}"
                                                     for a, w in words.items() if any(r['action'] == a for r in rows))
              + ".", "", "| pack | stamp | result | why |", "|---|---|---|---|"]
@@ -278,6 +289,7 @@ def report(text: str, path: str | None, doc: dict) -> None:
 def main(argv=None, start: Callable = dispatch, status: Callable = runner_status) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--mode", choices=MODES, default=os.environ.get("MODE") or "needs updating")
+    ap.add_argument("--packs", choices=PACKS, default=os.environ.get("PACKS") or "every pack")
     ap.add_argument("--base", default=None, help="the commit packs are compared with (default origin/main, else HEAD)")
     ap.add_argument("--catalog", default=os.path.join(ROOT, "catalog.json"))
     ap.add_argument("--json", help="write the plan here as JSON (rows with a reason code each)")
@@ -308,7 +320,7 @@ def main(argv=None, start: Callable = dispatch, status: Callable = runner_status
     base_sha = git("rev-parse", "--short", base).stdout.strip() or base
     with open(a.catalog, encoding="utf-8") as f:
         catalog = json.load(f)
-    rows = plan(catalog, a.mode, base, attract=None if a.no_attract else published_attract)
+    rows = plan(catalog, a.mode, base, attract=None if a.no_attract else published_attract, packs=a.packs)
     if a.mode != "list only":
         if os.environ.get("GITHUB_OUTPUT"):     # the pc job's packs, written first so a failed cloud start keeps them
             with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
@@ -328,7 +340,7 @@ def main(argv=None, start: Callable = dispatch, status: Callable = runner_status
         if os.environ.get("GITHUB_OUTPUT"):     # the pc job carries on these lanes
             with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
                 f.write(f"after={json.dumps(ids[-slots:])}\n")
-    report(table(rows, a.mode, base_sha), a.json, {"mode": a.mode, "base": base_sha, "packs": rows,
+    report(table(rows, a.mode, base_sha, a.packs), a.json, {"mode": a.mode, "scope": a.packs, "base": base_sha, "packs": rows,
                                                    "left_out": [r for r in rows if r["action"] == "left_out"]})
     return 1 if any(r["action"] == "start_failed" for r in rows) else 0
 
