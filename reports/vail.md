@@ -1,6 +1,6 @@
 # Pack report: Vail (`vail`)
 
-Build `20261221T210643Z-fdbde6`, pipeline `ca7355f`, format 1. Report 2026-12-21T21:07:19Z by `pipeline/pack_report.py`.
+Build `20261221T213826Z-6ff2fc`, pipeline `d5c3d80`, format 1. Report 2026-12-21T21:39:07Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -40,13 +40,6 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ✅ | 15 spots with a Street View or photo in resorts/vail/compare, 3 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 3550 m measured; canopy.grow_ndvi 0.15; canopy.leaf_ndvi 0.45; canopy.veg_ndvi 0.3; rock.bare_ndvi 0.3; rock.dark 60.0; rock.grey_sat 0.2; rock.ndvi 0.18; treeline 3550 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Vail Ski Resort; vail.com terrain status, 2026-04-01; table below) |
-
-Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
-
-- `osm/built.json` from 2026-12-13, the OpenStreetMap change check failed
-- `osm/natural.json` from 2026-12-13, the OpenStreetMap change check failed
-- `osm/peaks_far.json` from 2026-11-22, the OpenStreetMap change check failed
-- `osm/pistes_wide.json` from 2026-12-13, the OpenStreetMap change check failed
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
