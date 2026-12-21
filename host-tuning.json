@@ -1,4 +1,7 @@
 {
+  "maps.vk.com": {
+    "demote": true
+  },
   "overpass-api.de": {
     "demote": true
   },
