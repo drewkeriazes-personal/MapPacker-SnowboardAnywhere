@@ -1,6 +1,6 @@
 # Pack report: Mont Tremblant Resort, Station Mont Tremblant (`mont-tremblant-resort-station-mont-tremblant`)
 
-Build `20261220T190505Z-23b297`, pipeline `204faa9`, format 1. Report 2026-12-20T19:05:14Z by `pipeline/pack_report.py`.
+Build `20261221T172714Z-5c5b8f`, pipeline `82e6b55`, format 1. Report 2026-12-21T17:27:29Z by `pipeline/pack_report.py`.
 
 **Tier: bronze** (the weakest layer's)
 
@@ -41,14 +41,6 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 20 | Values derived for the resort, not copied from Vail | ❌ | no treeline: forested to the top of the box (measured); rock and canopy thresholds are Vail's |
 | 21 | Published figures | ➖ | no English Wikipedia article with an Infobox ski area for Mont Tremblant Resort, Station Mont Tremblant |
 
-Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
-
-- `osm/ski.json` from 2026-12-12, the OpenStreetMap change check failed
-- `osm/built.json` from 2026-12-12, the OpenStreetMap change check failed
-- `osm/natural.json` from 2026-11-22, the OpenStreetMap change check failed
-- `osm/peaks_far.json` from 2026-12-12, the OpenStreetMap change check failed
-- `osm/pistes_wide.json` from 2026-12-12, the OpenStreetMap change check failed
-
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
 | Measure | This pack | Reference |
@@ -73,7 +65,7 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
 | 200 | 9.18 | 0 | 98,607 | 10,742 |
-| 300 | 13.8 | 0 | 200,473 | 14,525 |
+| 300 | 13.8 | 0 | 200,467 | 14,525 |
 | 400 | 10.66 | 0 | 148,951 | 13,971 |
 | 500 | 9.13 | 0 | 130,021 | 14,233 |
 | 600 | 9.6 | 0 | 157,405 | 16,400 |
@@ -85,7 +77,7 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 | Spot | Trees per ha |
 |---|---:|
 | base-of-duncan-express | 9 |
-| base-of-soleil-express | 53 |
+| base-of-soleil-express | 55 |
 | base-of-t-l-cabine-express | 13 |
 | pic-johannsen | 552 |
 | pic-pangman | 594 |
@@ -99,16 +91,16 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 256 | 64.3 | 2026-12-20 |
-| mid heights | yes | 25 | 10.9 | 2026-12-20 |
-| far heights | yes | 16 | 2.1 | 2026-12-20 |
-| mask | yes | 64 | 0.6 | 2026-12-20 |
-| AO | yes | 64 | 4.1 | 2026-12-20 |
-| piste directions | yes | 64 | 0.2 | 2026-12-20 |
-| moguls | yes | 64 | 0.1 | 2026-12-20 |
-| cover | yes | 4 | 7.3 | 2026-12-20 |
+| fine heights | yes | 256 | 64.3 | 2026-12-21 |
+| mid heights | yes | 25 | 10.9 | 2026-12-21 |
+| far heights | yes | 16 | 2.1 | 2026-12-21 |
+| mask | yes | 64 | 0.6 | 2026-12-21 |
+| AO | yes | 64 | 4.1 | 2026-12-21 |
+| piste directions | yes | 64 | 0.2 | 2026-12-21 |
+| moguls | yes | 64 | 0.1 | 2026-12-21 |
+| cover | yes | 4 | 7.3 | 2026-12-21 |
 | trees (crowns) | no | 0 | 0.0 |  |
-| stands (stems) | yes | 72 | 7.0 | 2026-12-20 |
-| far tree ring | yes | 286 | 22.3 | 2026-12-20 |
-| shrubs | yes | 14 | 0.0 | 2026-12-20 |
-| rocks | yes | 9 | 0.0 | 2026-12-20 |
+| stands (stems) | yes | 72 | 7.0 | 2026-12-21 |
+| far tree ring | yes | 286 | 22.3 | 2026-12-21 |
+| shrubs | yes | 14 | 0.0 | 2026-12-21 |
+| rocks | yes | 9 | 0.0 | 2026-12-21 |
