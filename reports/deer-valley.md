@@ -1,6 +1,6 @@
 # Pack report: Deer Valley (`deer-valley`)
 
-Build `20261220T190005Z-260fae`, pipeline `253d1e6`, format 1. Report 2026-12-20T19:00:27Z by `pipeline/pack_report.py`.
+Build `20261221T152332Z-d06a40`, pipeline `29a9596`, format 1. Report 2026-12-21T15:23:54Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -43,7 +43,11 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
 
-- `osm/pistes_wide.json` from 2026-11-25, the fetch failed
+- `osm/ski.json` from 2026-12-20, the OpenStreetMap change check failed
+- `osm/built.json` from 2026-12-20, the OpenStreetMap change check failed
+- `osm/natural.json` from 2026-11-22, the OpenStreetMap change check failed
+- `osm/peaks_far.json` from 2026-12-20, the OpenStreetMap change check failed
+- `osm/pistes_wide.json` from 2026-11-25, the OpenStreetMap change check failed
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -104,16 +108,16 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 360 | 96.8 | 2026-12-20 |
-| mid heights | yes | 25 | 11.4 | 2026-12-20 |
-| far heights | yes | 16 | 2.3 | 2026-12-20 |
-| mask | yes | 90 | 11.4 | 2026-12-20 |
-| AO | yes | 90 | 6.1 | 2026-12-20 |
-| piste directions | yes | 90 | 0.0 | 2026-12-20 |
-| moguls | yes | 90 | 0.7 | 2026-12-20 |
-| cover | yes | 4 | 14.4 | 2026-12-20 |
-| trees (crowns) | yes | 100 | 6.6 | 2026-12-20 |
-| stands (stems) | yes | 100 | 11.1 | 2026-12-20 |
-| far tree ring | yes | 190 | 15.1 | 2026-12-20 |
-| shrubs | yes | 100 | 0.6 | 2026-12-20 |
-| rocks | yes | 100 | 0.4 | 2026-12-20 |
+| fine heights | yes | 360 | 96.8 | 2026-12-21 |
+| mid heights | yes | 25 | 11.4 | 2026-12-21 |
+| far heights | yes | 16 | 2.3 | 2026-12-21 |
+| mask | yes | 90 | 11.4 | 2026-12-21 |
+| AO | yes | 90 | 6.1 | 2026-12-21 |
+| piste directions | yes | 90 | 0.0 | 2026-12-21 |
+| moguls | yes | 90 | 0.7 | 2026-12-21 |
+| cover | yes | 4 | 14.4 | 2026-12-21 |
+| trees (crowns) | yes | 100 | 6.6 | 2026-12-21 |
+| stands (stems) | yes | 100 | 11.1 | 2026-12-21 |
+| far tree ring | yes | 190 | 15.1 | 2026-12-21 |
+| shrubs | yes | 100 | 0.6 | 2026-12-21 |
+| rocks | yes | 100 | 0.4 | 2026-12-21 |
