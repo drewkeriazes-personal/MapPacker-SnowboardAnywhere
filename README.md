@@ -2,22 +2,22 @@
 
 Written by `tools/ci/build_failures.py record` on every Build pack attempt; the rows are in `build-failures.jsonl`.
 
-347 attempts logged, 177 failed, 49 passed on a last good copy. Recovered inline: 366 calls; job re-runs: 84; real failures: 54. Retried runs: 44, of them passed in the end: 3 (6%).
+348 attempts logged, 178 failed, 49 passed on a last good copy. Recovered inline: 367 calls; job re-runs: 85; real failures: 54. Retried runs: 45, of them passed in the end: 3 (6%).
 
 **Inline retries by host** (a host that needs more and more of them is getting worse)
 
 | host | calls | retried | recovered | failed |
 |---|---|---|---|---|
-| overpass-api.de | 664 | 322 | 236 | 86 |
-| libdrive.ethz.ch | 440 | 167 | 1 | 166 |
-| elevation.nationalmap.gov | 2680 | 87 | 87 | 0 |
+| overpass-api.de | 666 | 324 | 236 | 88 |
+| libdrive.ethz.ch | 441 | 167 | 1 | 166 |
+| elevation.nationalmap.gov | 2681 | 87 | 87 | 0 |
 | overpass.private.coffee | 38 | 38 | 2 | 36 |
-| tnmaccess.nationalmap.gov | 272 | 37 | 16 | 21 |
-| download.geofabrik.de | 272 | 32 | 0 | 32 |
+| tnmaccess.nationalmap.gov | 273 | 37 | 16 | 21 |
+| download.geofabrik.de | 273 | 33 | 0 | 33 |
 | lz4.overpass-api.de | 34 | 23 | 7 | 16 |
-| web.archive.org | 272 | 8 | 4 | 4 |
-| maps.vk.com | 21 | 7 | 6 | 1 |
-| planetarycomputer.microsoft.com | 1637 | 6 | 6 | 126 |
+| web.archive.org | 273 | 8 | 4 | 4 |
+| maps.vk.com | 22 | 8 | 7 | 1 |
+| planetarycomputer.microsoft.com | 1640 | 6 | 6 | 126 |
 
 **Fallbacks by host** (items built on their last good copy: a host here keeps failing its fetches)
 
@@ -29,7 +29,7 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 
 | host | failures |
 |---|---|
-| (none) | 176 |
+| (none) | 177 |
 | download.geofabrik.de | 1 |
 
 **By reason**
@@ -40,6 +40,7 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 | unknown (real) | 28 |
 | cancelled (real) | 26 |
 | connect (transient) | 1 |
+| fetch-incomplete (transient) | 1 |
 
 **By step**
 
@@ -47,7 +48,7 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 |---|---|
 | probe / data hosts | 61 |
 | build / build | 49 |
-| build / fetch | 38 |
+| build / fetch | 39 |
 | queue / wait for the builds started before this one | 18 |
 | build /  | 3 |
 | build / pc setup | 2 |
@@ -55,6 +56,4 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 | build / paths | 1 |
 | build / publish | 1 |
 | build / restore | 1 |
-
-**Mirrors tried last** (`host-tuning.json`: every try failed in their last 3 runs among the last 10): overpass.private.coffee
 
