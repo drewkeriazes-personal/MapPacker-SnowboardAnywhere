@@ -229,15 +229,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 7,
+    "version": 8,
     "formatVersion": 1,
-    "build": "20261220T185535Z-fb880c",
-    "built": "2026-12-20",
-    "pipeline": "253d1e6",
-    "bytes": 95780662,
-    "sha256": "8702843e9ec00e5639d31451a1b12cbac81892f31f2f32d9ebb2eee8fcc9b55e",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/jackson-hole-mountain/v7/jackson-hole-mountain.zip",
-    "content": "e0bff1a85f4388e1"
+    "build": "20261221T152536Z-15a516",
+    "built": "2026-12-21",
+    "pipeline": "ad12e55",
+    "bytes": 95700527,
+    "sha256": "6ae0d50940b7c37941cfcabd3722645fa63131d70ba1599fcf41b6e4e69a1dfd",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/jackson-hole-mountain/v8/jackson-hole-mountain.zip",
+    "content": "d52ba60102e3a88d"
    },
    "report": "reports/jackson-hole-mountain.md"
   },
