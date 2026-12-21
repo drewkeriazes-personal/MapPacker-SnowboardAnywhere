@@ -1,0 +1,232 @@
+"""DATA-018: the terrain parks of a pack, from the resort's hand layout and OpenStreetMap.
+
+A park is a run: OSM maps most parks as a `downhill` way named after the park (Vail's `Golden Peak Terrain Park`,
+Breckenridge's `Freeway Terrain Park & Pipe`), some as `piste:type=snow_park`, and a halfpipe as
+`man_made=piste:halfpipe`. What is in a park changes every season and OSM does not say, so the lineup is hand
+written in `resorts/<slug>/parks.json` against the resort's own park list, and `pack_content.py` turns it into
+`features.json` `parks` (docs/pack-format.md > Terrain parks has both shapes).
+
+The layout places each feature by `at`, metres along the park's run from its higher end, and `offset`, metres to the
+rider's right facing down it, so it survives small OSM edits; the pack also gets each feature's `x`, `y` and
+`heading` (degrees clockwise from north), so a game never walks the line itself.
+"""
+import math
+
+import numpy as np
+from shapely.geometry import LineString, Point, Polygon
+
+from canopy_spots import run_half_width
+from pack_geom import along
+
+SIZES = ("small", "medium", "large")      # a park's and a jump's: the Unity game's JumpSize (Small, Medium, Large)
+JIB_KINDS = ("flat", "down", "flat-down", "down-flat-down", "rainbow", "kinked")
+FEATURE_TYPES = ("jump", "rail", "box")
+HALFPIPE = "piste:halfpipe"               # OSM man_made=piste:halfpipe: a way down the pipe, or its area
+
+
+def _metres(tag):
+    """an OSM length tag in metres ("19", "19 m"), or None"""
+    try:
+        v = float(str(tag).split()[0].rstrip("m"))
+    except (ValueError, IndexError):
+        return None
+    return v if v > 0 else None
+
+
+def osm_halfpipes(elements, way_points, ground):
+    """the man_made=piste:halfpipe ways of an Overpass document as {osmId, name, points: [[x, y, z]...], area}, with
+    the way's `width` and `height` tags in metres when it has them (build_pack.py writes them as `halfpipes`)"""
+    out = []
+    for el in elements:
+        t = el.get("tags", {})
+        if el.get("type") != "way" or t.get("man_made") != HALFPIPE:
+            continue
+        pts = way_points(el)
+        if len(pts) < 2:
+            continue
+        rec = {"osmId": el["id"], "name": t.get("name"), "points": [[x, y, ground(x, y)] for x, y in pts],
+               "area": len(pts) > 3 and pts[0] == pts[-1]}
+        for k in ("width", "height"):
+            if _metres(t.get(k)):
+                rec[k] = _metres(t[k])
+        out.append(rec)
+    return out
+
+
+class Line:
+    """a park's centre line, from its higher end, walked by distance"""
+
+    def __init__(self, pts):
+        self.p = np.asarray(pts, np.float64)
+        self.s = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(self.p[:, :2], axis=0).T))])
+        self.length = float(self.s[-1])
+
+    def point(self, d, offset=0.0):
+        """(x, y, heading in radians clockwise from north) `d` m along the line and `offset` m to its right"""
+        x, y, tx, ty = along(self.p, self.s, d)
+        return float(x + offset * ty), float(y - offset * tx), math.atan2(tx, ty)
+
+
+def centre_line(points, area):
+    """a run's or a halfpipe's points as a line from its higher end: a way whose first point is lower than its last
+    reversed (traffic.py's rule, whatever the way does between), an area's long axis (of its minimum rotated
+    rectangle), each end as high as the ring's nearest point"""
+    if not area:
+        return [list(p) for p in (points[::-1] if points[0][2] < points[-1][2] else points)]
+    rect = list(Polygon([(p[0], p[1]) for p in points]).minimum_rotated_rectangle.exterior.coords)[:4]
+    sides = [(rect[i], rect[(i + 1) % 4]) for i in range(4)]
+    i = 0 if math.dist(*sides[0]) < math.dist(*sides[1]) else 1        # the short sides are i and i + 2
+    ends = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in (sides[i], sides[i + 2])]
+    line = [[x, y, min(points, key=lambda p: math.hypot(p[0] - x, p[1] - y))[2]] for x, y in ends]
+    return line if line[0][2] >= line[1][2] else line[::-1]
+
+
+def outline(run, line, width):
+    """the park's ground as one open ring of [x, y]: an area run's own ring, else its line `width` m wide"""
+    if run.get("area"):
+        ring = [[p[0], p[1]] for p in run["points"]]
+        return ring[:-1] if ring[0] == ring[-1] else ring
+    poly = LineString([(p[0], p[1]) for p in line]).buffer(width / 2, cap_style="flat")
+    return [[round(x, 2), round(y, 2)] for x, y in list(poly.exterior.coords)[:-1]]
+
+
+def _fail(where, what):
+    raise SystemExit(f"{where}: {what}")
+
+
+def _number(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def _place(line, at, offset, half, where):
+    if not _number(at) or not 0 <= at <= line.length:
+        _fail(where, f"at {at!r} is not on its run (0 to {line.length:.0f} m)")
+    if not _number(offset) or abs(offset) > half:
+        _fail(where, f"offset {offset!r} is outside the park ({half:g} m either side)")
+    return line.point(at, offset)
+
+
+def _feature(f, line, half, where):
+    kind = f.get("type")
+    if kind not in FEATURE_TYPES:
+        _fail(where, f"type {kind!r} is not one of {', '.join(FEATURE_TYPES)}")
+    out = {"type": kind}
+    if kind == "jump":
+        if f.get("size") not in SIZES:
+            _fail(where, f"jump size {f.get('size')!r} is not one of {', '.join(SIZES)}")
+        out["size"] = f["size"]
+    else:
+        if f.get("kind") not in JIB_KINDS:
+            _fail(where, f"{kind} kind {f.get('kind')!r} is not one of {', '.join(JIB_KINDS)}")
+        if not _number(f.get("length")) or f["length"] <= 0:
+            _fail(where, f"{kind} length {f.get('length')!r} is not metres")
+        out.update(kind=f["kind"], length=f["length"])
+    offset = f.get("offset", 0)
+    x, y, h = _place(line, f.get("at"), offset, half, where)
+    out.update(at=f["at"], offset=offset, x=round(x, 2), y=round(y, 2), heading=round(math.degrees(h) % 360, 1))
+    return out
+
+
+def _rounded(pts):
+    return [[round(v, 2) for v in q] for q in pts]
+
+
+def _park(p, runs, where):
+    run = runs.get(p.get("osm"))
+    if run is None:
+        _fail(where, f"its run, OSM way {p.get('osm')}, is not in the pack's runs (an OSM edit? fix `osm`)")
+    if p.get("size") not in SIZES:
+        _fail(where, f"size {p.get('size')!r} is not one of {', '.join(SIZES)}")
+    pts = centre_line(run["points"], run.get("area"))
+    width = p.get("width") or 2 * run_half_width(run)    # default: the corridor build_pack.py clears of trees
+    if not _number(width) or width <= 0:
+        _fail(where, f"width {width!r} is not metres")
+    line = Line(pts)
+    lines = [{"name": ln.get("name"),
+              "features": [_feature(f, line, width / 2, f"{where}, line {ln.get('name')!r}, feature {i + 1}")
+                           for i, f in enumerate(ln.get("features") or [])]}
+             for ln in p.get("lines") or []]
+    park = {"name": p.get("name") or run.get("name"), "osmId": run["osmId"], "size": p["size"], "width": width,
+            "line": _rounded(pts), "outline": outline(run, pts, width), "lines": lines}
+    return park, line
+
+
+def _osm_park(run):
+    """an OSM snow park no layout describes: its place and name, no lineup"""
+    pts = centre_line(run["points"], run.get("area"))
+    width = 2 * run_half_width(run)
+    return {"name": run.get("name"), "osmId": run["osmId"], "width": width, "line": _rounded(pts),
+            "outline": outline(run, pts, width), "lines": []}
+
+
+def _osm_pipe(hp):
+    pts = centre_line(hp["points"], hp["area"])
+    out = {"name": hp.get("name"), "osmId": hp["osmId"], "line": [[round(q[0], 2), round(q[1], 2)] for q in pts]}
+    if hp.get("width"):
+        out["width"] = hp["width"]
+    if hp.get("height"):
+        out["wall"] = hp["height"]
+    return out
+
+
+def _layout_pipe(p, halfpipes, lines, where):
+    if "osm" in p:
+        hp = halfpipes.get(p["osm"])
+        if hp is None:
+            _fail(where, f"OSM halfpipe {p['osm']} is not in the pack's halfpipes")
+        pipe = _osm_pipe(hp)
+        pipe["name"] = p.get("name") or pipe["name"]
+    else:
+        if p.get("park") not in lines:
+            _fail(where, f"park {p.get('park')!r} is not a park of the layout")
+        line, half = lines[p["park"]]
+        if not _number(p.get("length")) or p["length"] <= 0:
+            _fail(where, "a pipe placed in a park needs its `length` in metres")
+        off = p.get("offset", 0)
+        ax, ay, _ = _place(line, p.get("at"), off, half, where)
+        bx, by, _ = _place(line, p["at"] + p["length"], off, half, where + " (its bottom)")
+        pipe = {"name": p.get("name"), "at": p["at"], "offset": off,
+                "line": [[round(ax, 2), round(ay, 2)], [round(bx, 2), round(by, 2)]]}
+    if p.get("park"):
+        pipe["park"] = p["park"]
+    for k in ("wall", "length", "width"):
+        if k in p:
+            if not _number(p[k]) or p[k] <= 0:
+                _fail(where, f"{k} {p[k]!r} is not metres")
+            pipe[k] = p[k]
+    return pipe
+
+
+def build(features, layout, where="parks.json"):
+    """the pack's `parks` block from its features (runs, halfpipes) and the resort's layout (None: no layout), or None
+    when there is no park at all. Raises SystemExit naming the layout's bad entry."""
+    runs = {r.get("osmId"): r for r in features.get("runs") or [] if len(r.get("points") or []) >= 2}
+    halfpipes = {h["osmId"]: h for h in features.get("halfpipes") or []}
+    if layout is not None:
+        for k in ("season", "sources"):
+            if not layout.get(k):
+                _fail(where, f"no `{k}`: say which season the layout is and what it is drawn from")
+    layout = layout or {}
+    parks, lines = [], {}
+    for i, p in enumerate(layout.get("parks") or []):
+        park, line = _park(p, runs, f"{where}: park {p.get('name') or i + 1}")
+        parks.append(park)
+        lines[park["name"]] = (line, park["width"] / 2)
+    claimed = {p["osmId"] for p in parks}
+    parks += [_osm_park(r) for r in runs.values() if r.get("pisteType") == "snow_park" and r["osmId"] not in claimed]
+    pipes = [_layout_pipe(p, halfpipes, lines, f"{where}: pipe {p.get('name') or i + 1}")
+             for i, p in enumerate(layout.get("pipes") or [])]
+    used = {p.get("osmId") for p in pipes}
+    pipes += [_osm_pipe(hp) for hp in halfpipes.values() if hp["osmId"] not in used]
+    for pipe in pipes:
+        pipe["heading"] = round(math.degrees(math.atan2(pipe["line"][-1][0] - pipe["line"][0][0],
+                                                        pipe["line"][-1][1] - pipe["line"][0][1])) % 360, 1)
+        if "park" not in pipe:
+            mid = Point(*pipe["line"][len(pipe["line"]) // 2])
+            pipe["park"] = next((p["name"] for p in parks if Polygon(p["outline"]).contains(mid)), None)
+    if not parks and not pipes:
+        return None
+    out = {"parks": parks, "pipes": pipes}
+    if layout.get("season"):
+        out["season"] = layout["season"]
+    return out

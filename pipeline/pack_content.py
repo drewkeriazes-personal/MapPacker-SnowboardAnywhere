@@ -20,6 +20,9 @@ The game knows nothing about a resort that its pack does not carry. What a perso
   one included), only the listed files, and `meta.attract = {"generated": false}`. The copied `index.json` gets
   `"hand": true`, so gen_content.py leaves it alone and a later run with no hand folder takes it back out.
   A file listed but missing stops the step. No folder: the pack's generated `attract/`, if any, stays.
+- **the terrain parks** (DATA-018, `resorts/<slug>/parks.json`, parks.py): `features.json` `parks`, from the layout,
+  the pack's own runs and the OSM halfpipes the build wrote. No layout and no OSM park: no `parks`. A bad layout
+  (a run the pack lacks, a feature off its run) stops the step.
 
 `write_meta(..., stamp=False)`: `meta.build` does not change, so a menu still rendered from this build stays valid.
 The format does not change either: every key here is optional and a game that does not read it ignores it.
@@ -36,10 +39,11 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import parks  # noqa: E402
 import paths  # noqa: E402
 import release_zip  # noqa: E402
 from pack_report import nearest_run  # noqa: E402
-from packwriter import write_meta  # noqa: E402
+from packwriter import write_features, write_meta  # noqa: E402
 
 START_BACK_M = 15.0          # the rider spawns this far uphill of a start landmark (the game's old landmarkStart)
 HAND_STARTS = ("landmark", "placed")
@@ -89,6 +93,39 @@ def resolve_start(base, landmarks, placed):
             s["label"] = placed["label"]
         return s, "placed"
     return base, "build"
+
+
+def read_parks(slug, resorts=None):
+    """resorts/<slug>/parks.json, or None without the file"""
+    p = paths.parks_path(slug, resorts)
+    return _load(p) if os.path.isfile(p) else None
+
+
+def parks_for(pack_dir, slug, resorts=None):
+    """-> (the pack's features, the `parks` block its runs and the resort's layout make, or None); (None, None)
+    when the pack has no features.json"""
+    fp = os.path.join(pack_dir, "features.json")
+    if not os.path.isfile(fp):
+        return None, None
+    feats = _load(fp)
+    return feats, parks.build(feats, read_parks(slug, resorts), f"resorts/{slug}/parks.json")
+
+
+def apply_parks(pack_dir, slug, resorts=None):
+    """write the pack's `parks` (or take an old one out); -> (parks, pipes, lineup features) counted"""
+    feats, block = parks_for(pack_dir, slug, resorts)
+    if feats is None:
+        return 0, 0, 0
+    if feats.get("parks") != block:
+        if block:
+            feats["parks"] = block
+        else:
+            feats.pop("parks", None)
+        write_features(pack_dir, feats)
+    if not block:
+        return 0, 0, 0
+    return (len(block["parks"]), len(block["pipes"]),
+            sum(len(ln["features"]) for p in block["parks"] for ln in p["lines"]))
 
 
 def attract_files(idx):
@@ -159,14 +196,18 @@ def apply(pack_dir, slug=None, resorts=None, log=print):
         log("  the hand-made menu copied earlier is gone from the resort folder: removed from the pack too "
             "(gen_content.py makes a generated one: build_resort.py --force content)")
     write_meta(pack_dir, meta, stamp=False)      # same build: a still rendered from it stays valid
-    out = {"slug": slug, "landmarks": len(landmarks), "start": kind, "attract": copied or 0}
+    n_parks, n_pipes, n_features = apply_parks(pack_dir, slug, resorts)
+    out = {"slug": slug, "landmarks": len(landmarks), "start": kind, "attract": copied or 0, "parks": n_parks,
+           "pipes": n_pipes}
     off = start_off_run(pack_dir, start) if kind != "build" else None
     if off:
         out["startOffRun"] = round(off[0], 1)
     said = {"landmark": "a landmark", "placed": "start.json", "build": "the build"}[kind]
     log(f"{slug}: {out['landmarks']} landmarks, start from {said}"
         + (f" ({start.get('label')})" if kind != "build" and start.get("label") else "")
-        + (f", hand-made menu ({copied} files)" if copied else "") + f"; build {meta.get('build')} kept")
+        + (f", hand-made menu ({copied} files)" if copied else "")
+        + (f", {n_parks} parks ({n_features} features), {n_pipes} pipes" if n_parks or n_pipes else "")
+        + f"; build {meta.get('build')} kept")
     if off:
         home = f"resorts/{slug}/" + ("landmarks.json" if kind == "landmark" else "start.json")
         log(f"  the start is {off[0]:.0f} m off the nearest run" + (f" ({off[1]})" if off[1] else "")
@@ -174,10 +215,11 @@ def apply(pack_dir, slug=None, resorts=None, log=print):
     return out
 
 
-def missing(meta, slug=None, resorts=None):
+def missing(meta, slug=None, resorts=None, pack_dir=None):
     """BUG-156: why the pack (its meta.json) lacks the hand content its resort folder has, or None: the landmarks
     differ from resorts/<slug>/landmarks.json, the folder gives a hand start the pack does not use, or it has a
-    hand-made menu (attract/index.json) the pack does not carry (FEAT-605)"""
+    hand-made menu (attract/index.json) the pack does not carry (FEAT-605); with `pack_dir`, its features.json
+    `parks` are not what resorts/<slug>/parks.json makes (DATA-018)"""
     slug = slug or meta.get("slug")
     want, have = read_landmarks(slug, resorts), meta.get("landmarks") or []
     if want != have:
@@ -190,6 +232,10 @@ def missing(meta, slug=None, resorts=None):
     menu = os.path.isfile(os.path.join(paths.attract_dir(slug, resorts), "index.json"))
     if menu and meta.get("attract") != {"generated": False}:
         return f"{slug}'s pack does not carry resorts/{slug}/attract/ (the hand-made menu)"
+    if pack_dir:
+        feats, block = parks_for(pack_dir, slug, resorts)
+        if feats is not None and feats.get("parks") != block:
+            return f"{slug}'s features.json parks are not what resorts/{slug}/parks.json makes"
     return None
 
 

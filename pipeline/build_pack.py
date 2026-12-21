@@ -818,6 +818,8 @@ for el in ski["elements"]:
     rec["mogulTag"] = grooming == "mogul"   # FEAT-059: popped before writing
     runs.append(rec)
 log(f"  runs {len(runs)}")
+import parks   # DATA-018: OSM halfpipes; pack_content.py folds them into the parks
+halfpipes = parks.osm_halfpipes(ski["elements"], way_points, ground)
 
 # real grooming: the resort's own nightly reports (raw/<slug>/grooming/*.json from fetch_grooming.py).
 # A run is groomed if the resort groomed it on any saved night (or OSM tags it groomed above).
@@ -1068,7 +1070,7 @@ del gx, gy
 scored = sorted((r for r in runs if r["mogulScore"] > 0), key=lambda r: -r["mogulScore"])
 log(f"  mogul runs: {sum(1 for r in runs if r['mogulScore'] >= 0.3)} of {len(runs)} score 0.3 or more; top: "
     + ", ".join(f"{r['name'] or 'unnamed'} {r['mogulScore']:.2f}" for r in scored[:15]))
-write_features(out, {"lifts": lifts, "runs": runs, "buildings": drawn_buildings, "terminals": terminals, **({"boundary": ski_boundary} if ski_boundary else {}), "roads": roads, "water": water, "peaks": peaks, "labels": labels})
+write_features(out, {"lifts": lifts, "runs": runs, "buildings": drawn_buildings, "terminals": terminals, **({"boundary": ski_boundary} if ski_boundary else {}), **({"halfpipes": halfpipes} if halfpipes else {}), "roads": roads, "water": water, "peaks": peaks, "labels": labels})
 Z_MIN, Z_MAX = float(np.nanmin(dem)), float(np.nanmax(dem))
 del dem   # 540 MB; everything from here works on the 2 m grid
 

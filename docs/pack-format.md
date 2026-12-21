@@ -571,6 +571,8 @@ A hand start off every run in `features.json` (the test `pack_report.py` line 10
   "terminals": [{ "osmId", "end", "station", "class", "roof", "centre": [x,y], "length", "width", "yaw", "zBase", "zMax",
                  "footprint" }],  // FEAT-519, optional (below)
   "boundary":  [{ "name", "points": [[x,y],...] }],        // FEAT-313, optional (below)
+  "halfpipes": [{ "osmId", "name", "points": [[x,y,z],...], "area", "width", "height" }],   // DATA-018, optional (below)
+  "parks":     { "season", "parks": [...], "pipes": [...] },  // DATA-018, optional (below)
   "roads":     [{ "name", "kind", "points": [[x,y,z],...], "width" }],
   "water":     [{ "name", "points": [[x,y],...], "z" }],
   "peaks":     [{ "name", "x", "y", "z" }],                 // OSM peaks, plus USGS GNIS summits OSM lacks (FEAT-235; z: the highest ground near it)
@@ -672,6 +674,49 @@ the game draws no snow-ghost band and its procedural forest opens by slope and l
 Absent means an older pack, or a box with no forest belt to measure; the game uses Colorado's 3,480 m. A game from
 before FEAT-234 reads `null` as absent (`meta.treeline ?? 3480`), so `null` needed no format bump.
 
+### Terrain parks
+
+DATA-018, `pipeline/parks.py`. Both keys are optional (absent when a resort has none, and in older packs).
+
+`halfpipes` is what the build reads from OSM: each `man_made=piste:halfpipe` way of `osm/ski.json` (fetched since
+manifest version 6), its points on the 1 m DEM, `area` when the way is closed, and its `width` and `height` tags in
+metres when it has them.
+
+`parks` is written by `pack_content.py` (the content stage, so a layout edit needs no rebuild) from the resort's
+hand layout `resorts/<slug>/parks.json`, the pack's own `runs` and `halfpipes`:
+
+```
+{ "season": "2025-26",                       // the layout's season (absent without a layout)
+  "parks": [{ "name", "osmId", "size": "small|medium|large", "width",
+              "line": [[x,y,z],...],         // the park's run from its higher end (a way drawn uphill is flipped; an
+                                             // area's long axis), which `at` counts along
+              "outline": [[x,y],...],        // the park's ground, an open ring: an area run's own, else `line` `width` m wide
+              "lines": [{ "name", "features": [
+                { "type": "jump", "size": "small|medium|large", "at", "offset", "x", "y", "heading" },
+                { "type": "rail|box", "kind": "flat|down|flat-down|down-flat-down|rainbow|kinked", "length",
+                  "at", "offset", "x", "y", "heading" } ] }] }],
+  "pipes": [{ "name", "park", "line": [[x,y],...], "heading", "wall", "length", "width", "osmId"?, "at"?, "offset"? }] }
+```
+
+A park is a run: `osmId` is the run in `runs` it follows (OSM maps most parks as `downhill` ways named after the
+park, so the run keeps its `pisteType`, its traffic and its place in the boundary). `width` defaults to the corridor
+the build clears for the run (twice `canopy_spots.RUN_HALF_WIDTH` for its difficulty). Point in `outline` answers
+"am I in a park, which one". A feature's `at` is metres along `line`, `offset` metres to the rider's right facing
+down it, and `x`, `y`, `heading` (degrees clockwise from north, as the landmarks) are where that lands, so a game
+needs no line walk; it samples its own ground there. The jump sizes are the Unity game's three tabletops
+(`JumpSize`, its `docs/dev/park.md`), whose shape the game owns; a rail's or box's `length` is metres. A pipe placed
+in a park runs `length` m down its line from `at`; one from OSM is the way's line, and a layout entry with `osm`
+claims it and gives it sizes. `wall` is the wall height in metres. An OSM `snow_park` run no layout describes is a
+park with no `size` and no `lines`; a pipe's `park` is the park its middle is in when the layout does not say.
+
+The layout (`resorts/<slug>/parks.json`) is `{"season", "sources": [...], "note", "parks": [{"name", "osm", "size",
+"width"?, "lines": [{"name", "features": [{"type", "size" | "kind" and "length", "at", "offset"}]}]}], "pipes":
+[{"name", "park" and "at" | "osm", "length", "offset", "wall", "width"}]}`. `season` and `sources` are required: what
+is in a park changes every season, so the file says which season and which lists, maps or photos it follows. A
+layout that names a run the pack lacks, puts a feature off its run or outside the park's width, or names an unknown
+type, size or kind stops the content stage, and `publish_pack.py` refuses a pack whose `parks` are not what its
+layout makes.
+
 ## formatVersion
 
 FEAT-222. `meta.json` `formatVersion` is the pack format a build wrote: `FORMAT_VERSION` in `pipeline/packwriter.py`, which must be in the range of formats each game reads (FEAT-423, [Readable formats](#readable-formats); today the TS game reads exactly `PACK_FORMAT` in its `game/src/pack/format.ts`, see [Contract](#contract)). `publish_pack.py` copies it into this repo's `catalog.json`; `get_pack.mjs` installs only a pack of the game's own format, and the resort picker shows an older one as "needs rebuild" (still loadable when it is on disk). Packs built before FEAT-222 have no field and count as 0.
@@ -696,7 +741,8 @@ Not a bump: the `coarse` height set (FEAT-229) is optional and a game before it 
 (FEAT-331): optional, read as score 0 when absent, ignored by a game before FEAT-330. Nor the `traffic` map (FEAT-379):
 optional, the game falls back without it. Nor `terminals` (FEAT-519): optional, and both games ignore the key; the footprints it takes out of
 `buildings` were the second drawing of a terminal the game already draws as its own model. Nor `boundary` (FEAT-313):
-optional, and both games fall back to the outline of the runs and lifts without it.
+optional, and both games fall back to the outline of the runs and lifts without it. Nor `parks` and `halfpipes`
+(DATA-018): optional, and a game before them ignores both.
 
 ## Contract
 
