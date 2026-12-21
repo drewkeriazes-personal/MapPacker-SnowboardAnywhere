@@ -2,13 +2,13 @@
 
 Written by `tools/ci/build_failures.py record` on every Build pack attempt; the rows are in `build-failures.jsonl`.
 
-348 attempts logged, 178 failed, 49 passed on a last good copy. Recovered inline: 367 calls; job re-runs: 85; real failures: 54. Retried runs: 45, of them passed in the end: 3 (6%).
+349 attempts logged, 178 failed, 50 passed on a last good copy. Recovered inline: 368 calls; job re-runs: 85; real failures: 54. Retried runs: 45, of them passed in the end: 4 (8%).
 
 **Inline retries by host** (a host that needs more and more of them is getting worse)
 
 | host | calls | retried | recovered | failed |
 |---|---|---|---|---|
-| overpass-api.de | 666 | 324 | 236 | 88 |
+| overpass-api.de | 667 | 325 | 237 | 88 |
 | libdrive.ethz.ch | 441 | 167 | 1 | 166 |
 | elevation.nationalmap.gov | 2681 | 87 | 87 | 0 |
 | overpass.private.coffee | 38 | 38 | 2 | 36 |
@@ -23,7 +23,7 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 
 | host | items |
 |---|---|
-| overpass-api.de | 257 |
+| overpass-api.de | 261 |
 
 **By host**
 
