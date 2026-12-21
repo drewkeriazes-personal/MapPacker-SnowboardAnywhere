@@ -457,3 +457,28 @@ def test_main_reads_packs_from_the_env_and_hands_vail_alone_to_the_pc_job(tmp_pa
     assert started == [] and out.read_text() == 'pc=["vail"]\nafter=[]\n'
     doc = json.loads(plan_json.read_text())
     assert doc["scope"] == "vail only" and [r["slug"] for r in doc["left_out"]] == ["alpha"]
+
+
+def test_breckenridge_only_starts_breckenridge_on_the_cloud_and_leaves_the_rest_out(tmp_path, monkeypatch):
+    big(tmp_path, "vail")
+    config(tmp_path, "breckenridge")
+    config(tmp_path, "alpha")
+    cat = tmp_path / "catalog.json"
+    cat.write_text(json.dumps({"resorts": [entry("alpha"), entry("breckenridge"), entry("vail")]}))
+    real = rp.plan
+    monkeypatch.setattr(rp, "plan", lambda *a, **k: real(*a, resorts=str(tmp_path), git=fake_git({}), **k))
+    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+    monkeypatch.setenv("GITHUB_RUN_ID", "77")
+    monkeypatch.setenv("PACKS", "breckenridge only")
+    out = tmp_path / "out"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(out))
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    started = []
+    plan_json = tmp_path / "plan.json"
+    assert rp.main(["--catalog", str(cat), "--base", "HEAD", "--mode", "all", "--no-attract", "--json",
+                    str(plan_json)], start=lambda *a: started.append(a) or "u") == 0
+    assert [a for a in started if "breckenridge" in a] and len(started) == 1, started
+    assert out.read_text().startswith("pc=[]\n")
+    doc = json.loads(plan_json.read_text())
+    assert doc["scope"] == "breckenridge only"
+    assert sorted(r["slug"] for r in doc["left_out"]) == ["alpha", "vail"]
