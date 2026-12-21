@@ -277,15 +277,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 7,
+    "version": 8,
     "formatVersion": 1,
-    "build": "20261220T190151Z-bee736",
-    "built": "2026-12-20",
-    "pipeline": "547f42b",
-    "bytes": 132255713,
-    "sha256": "261e4b4690ebf12479f562a5e51ffd9311c092b4e7d5860df08ae974a34c89db",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/killington/v7/killington.zip",
-    "content": "3caf9ebaf50f964f"
+    "build": "20261221T172301Z-b85e09",
+    "built": "2026-12-21",
+    "pipeline": "82e6b55",
+    "bytes": 132255682,
+    "sha256": "d513c16da450d4f17ce507a57dced992aa1e2207005fe50992dbebbf29ae697e",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/killington/v8/killington.zip",
+    "content": "0b8951d280ce731c"
    },
    "report": "reports/killington.md"
   },
