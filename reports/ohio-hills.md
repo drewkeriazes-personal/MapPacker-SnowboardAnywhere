@@ -1,6 +1,6 @@
 # Pack report: Ohio Hills (custom mashup) (`ohio-hills`)
 
-Build `20261220T190452Z-6b9fac`, pipeline `204faa9`, format 1. Report 2026-12-20T19:05:06Z by `pipeline/pack_report.py`.
+Build `20261221T172849Z-44c88e`, pipeline `82e6b55`, format 1. Report 2026-12-21T17:29:02Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -26,7 +26,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 7 | Trees and shrubs with species | ⚠️ | 0.01 M crowns + 0.04 M stems = 10.2 k per km2 (26% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.54 M crowns in 238 cells |
-| 9 | features.json | ⚠️ | 6 runs without a difficulty; 27 lifts, 32 terminals, 1 boundary, 34 runs, 91 buildings, 591 roads, 43 water, 68 peaks, 445 labels |
+| 9 | features.json | ⚠️ | 6 runs without a difficulty; 27 lifts, 32 terminals, 1 boundary, 34 runs, 91 buildings, 592 roads, 43 water, 68 peaks, 445 labels |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on Outer Limits, top of Ram Quad |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 18 runs of 216 m and 43 m drop or more |
@@ -40,13 +40,6 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/ohio-hills/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | no treeline: forested to the top of the box (measured); canopy.grow_ndvi 0.25; canopy.leaf_ndvi 0.5288; canopy.veg_ndvi 0.45; rock.bare_ndvi 0.45; rock.dark 63.6667; rock.grey_sat 0.1124; rock.ndvi 0.25; Brandywine relocated (turned -25 deg, height shift +3.0 m); Mad River Mountain relocated (turned -90 deg, height shift -135.6 m) |
 | 21 | Published figures | ➖ | a mashup: Mad River Mountain is pasted in from another resort's data, so no one resort's figures fit |
-
-Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
-
-- `osm/ski.json` from 2026-12-13, the OpenStreetMap change check failed
-- `osm/built.json` from 2026-12-13, the OpenStreetMap change check failed
-- `osm/natural.json` from 2026-12-13, the OpenStreetMap change check failed
-- `osm/peaks_far.json` from 2026-12-13, the OpenStreetMap change check failed
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -97,16 +90,16 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 24 | 5.2 | 2026-12-20 |
-| mid heights | yes | 25 | 9.7 | 2026-12-20 |
-| far heights | yes | 16 | 1.3 | 2026-12-20 |
-| mask | yes | 6 | 0.4 | 2026-12-20 |
-| AO | yes | 6 | 0.4 | 2026-12-20 |
-| piste directions | yes | 6 | 0.0 | 2026-12-20 |
-| moguls | yes | 6 | 0.0 | 2026-12-20 |
-| cover | yes | 4 | 8.9 | 2026-12-20 |
-| trees (crowns) | yes | 6 | 0.3 | 2026-12-20 |
-| stands (stems) | yes | 6 | 0.7 | 2026-12-20 |
-| far tree ring | yes | 238 | 12.9 | 2026-12-20 |
-| shrubs | yes | 5 | 0.0 | 2026-12-20 |
-| rocks | yes | 5 | 0.0 | 2026-12-20 |
+| fine heights | yes | 24 | 5.2 | 2026-12-21 |
+| mid heights | yes | 25 | 9.7 | 2026-12-21 |
+| far heights | yes | 16 | 1.3 | 2026-12-21 |
+| mask | yes | 6 | 0.4 | 2026-12-21 |
+| AO | yes | 6 | 0.4 | 2026-12-21 |
+| piste directions | yes | 6 | 0.0 | 2026-12-21 |
+| moguls | yes | 6 | 0.0 | 2026-12-21 |
+| cover | yes | 4 | 8.9 | 2026-12-21 |
+| trees (crowns) | yes | 6 | 0.3 | 2026-12-21 |
+| stands (stems) | yes | 6 | 0.7 | 2026-12-21 |
+| far tree ring | yes | 238 | 12.9 | 2026-12-21 |
+| shrubs | yes | 5 | 0.0 | 2026-12-21 |
+| rocks | yes | 5 | 0.0 | 2026-12-21 |
