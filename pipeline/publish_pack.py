@@ -479,7 +479,7 @@ def main(argv=None) -> None:
         if cfg.get("source_only"):
             raise SystemExit(f"{slug} is a relocate source (source_only), not a pack: it is not published")  # FEAT-268
         import pack_content     # here, not at the top: it pulls in shapely, which render-budgets' content_key import lacks
-        hand = pack_content.missing(meta, slug)     # BUG-156: a hand rebuild that skipped the content stage
+        hand = pack_content.missing(meta, slug, pack_dir=pack_dir)     # BUG-156: a hand rebuild that skipped the content stage
         if hand:
             raise SystemExit(f"refusing to publish: {hand}: python pipeline/pack_content.py {pack_dir}, "
                              f"or python pipeline/build_resort.py {slug} --force content")

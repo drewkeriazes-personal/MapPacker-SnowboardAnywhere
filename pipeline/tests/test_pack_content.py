@@ -70,7 +70,8 @@ def test_placed_start_in_degrees(env):
 
 def test_run_start_kept_without_content(env):
     resorts, pack = env
-    assert P.apply(pack, resorts=resorts, log=lambda s: None) == {"slug": "demo", "landmarks": 0, "start": "build", "attract": 0}
+    assert P.apply(pack, resorts=resorts, log=lambda s: None) == {"slug": "demo", "landmarks": 0, "start": "build", "attract": 0,
+                                                                  "parks": 0, "pipes": 0}
     m = meta(pack)
     assert m["start"] == RUN_START and "baseStart" not in m and "landmarks" not in m and "attract" not in m
 

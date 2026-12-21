@@ -27,7 +27,8 @@ import paths  # noqa: E402
 # 3: NAIP from Planetary Computer's /item/bbox/ route (BUG-169: /item/crop/ answers 404 since 2026-11)
 # 4: the ETH canopy tiles from this repo's mirror release first, then libdrive's WebDAV file route
 # 5: the Overpass mirrors are OVERPASS (VK Maps in, lz4.overpass-api.de out)
-MANIFEST_VERSION = 5
+# 6: halfpipes (man_made=piste:halfpipe) in the ski query (DATA-018), so every resort's osm/ski.json is fetched again
+MANIFEST_VERSION = 6
 # FEAT-350: the public Overpass instances, one per operator, in the order fetch.ps1 tries them (a mirror that keeps
 # failing moves to the back at fetch time: build_failures.tuning). The first is each OSM item's `url`, and an item's
 # fetch-index key hashes its url (fetch_index.item_key), so changing it fetches every resort's OSM again.
@@ -197,7 +198,7 @@ def manifest_items(cfg, resorts_dir=None):
     bb = f"{lat0 - pad},{lon0 - pad},{lat1 + pad},{lon1 + pad}"
     def ov(q): return "[out:json][timeout:180][maxsize:536870912];" + q + "out geom;"
     queries = {
-        "ski": ov(f'(way["piste:type"]({bb});relation["piste:type"]({bb});way["aerialway"]({bb});node["aerialway"]({bb});way["landuse"="winter_sports"]({bb}););'),
+        "ski": ov(f'(way["piste:type"]({bb});relation["piste:type"]({bb});way["aerialway"]({bb});node["aerialway"]({bb});way["landuse"="winter_sports"]({bb});way["man_made"="piste:halfpipe"]({bb}););'),
         "built": ov(f'(way["building"]({bb});relation["building"]({bb});way["highway"]({bb});way["man_made"]({bb});node["man_made"]({bb});way["amenity"]({bb});node["amenity"]({bb});node["tourism"]({bb});way["tourism"]({bb});way["parking"]({bb});way["amenity"="parking"]({bb}););'),
         "natural": ov(f'(way["natural"]({bb});relation["natural"]({bb});way["landuse"]({bb});relation["landuse"]({bb});way["waterway"]({bb});relation["waterway"]({bb});node["natural"="peak"]({bb});node["natural"="saddle"]({bb}););'),
     }

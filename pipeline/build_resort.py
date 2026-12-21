@@ -617,7 +617,8 @@ def build_run(r, ctx):
 # FEAT-243: the hand content from resorts/<slug>/ over them (pack_content.py)
 def hand_content(r):
     """FEAT-243: the resort's hand content (pack_content.py copies it into the pack): names and bytes"""
-    files = [paths.landmarks_path(r.slug, r.resorts), paths.start_path(r.slug, r.resorts)]
+    files = [paths.landmarks_path(r.slug, r.resorts), paths.start_path(r.slug, r.resorts),
+             paths.parks_path(r.slug, r.resorts)]
     d = paths.attract_dir(r.slug, r.resorts)
     files += sorted(glob.glob(os.path.join(d, "*")))
     return [(os.path.relpath(f, paths.resort_dir(r.slug, r.resorts)).replace(os.sep, "/"), file_sha(f))
@@ -627,7 +628,8 @@ def hand_content(r):
 def content_inputs(r):
     m = meta(r) or {}
     return sha(m.get("build"), file_sha(os.path.join(HERE, "gen_content.py")), file_sha(r.cfg_path),
-               file_sha(os.path.join(HERE, "pack_content.py")), hand_content(r))
+               file_sha(os.path.join(HERE, "pack_content.py")), file_sha(os.path.join(HERE, "parks.py")),
+               hand_content(r))
 
 
 def content_present(r):

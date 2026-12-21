@@ -7,7 +7,8 @@
                                                       start.json, attract/ (FEAT-605: the menu's ghost takes and shots),
                                                       compare/ (FEAT-426: the compare spots, <spot>/spot.json);
                                                       runner.json (FEAT-342) when the free runner can't build it,
-                                                      tree-line-rules.json (FEAT-690) its own tree line spots
+                                                      tree-line-rules.json (FEAT-690) its own tree line spots,
+                                                      parks.json (DATA-018) its terrain parks' layout
     manifests/<slug>.json                             download lists (gen_manifest.py)
     packs/<slug>/                                     built packs (this checkout's; gitignored)
     raw/<slug>/                                       raw data: SBA_RAW_ROOT, else raw/ in the main checkout,
@@ -74,6 +75,11 @@ def runner_path(slug, resorts=None) -> str:
 def tree_line_rules_path(slug, resorts=None) -> str:
     """resorts/<slug>/tree-line-rules.json, the resort's own tree line spots (FEAT-690, tree_line_rules.py)"""
     return os.path.join(resort_dir(slug, resorts), "tree-line-rules.json")
+
+
+def parks_path(slug, resorts=None) -> str:
+    """resorts/<slug>/parks.json, the terrain parks' layout (DATA-018, parks.py; pack_content.py applies it)"""
+    return os.path.join(resort_dir(slug, resorts), "parks.json")
 
 
 def main_checkout(repo=REPO) -> str:
