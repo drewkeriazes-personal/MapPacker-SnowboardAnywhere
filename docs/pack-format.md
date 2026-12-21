@@ -248,7 +248,9 @@ run's box plus 160 m: a cost field from the fine heights (smoothed over 3 m for 
 line, times more on the flat (under 9 degrees) and near a run's edge, plus a cost per metre climbed; the runs are walls
 (a gladed run is trees) except the exits, the run's last 80 m and any run lower than its foot. One backward Dijkstra from
 the exits, then riders: seeds 28 m apart beside a tree run (45 m beside an advanced one), 12 to 130 m off it on both sides
-over its upper 85 %, plus three entrances across a tree run's top edge. Highest first, each rider (FEAT-378) rides the
+over its upper 85 %, where riders are (FEAT-606: each candidate kept with a chance from 0.15 to 1 by how busy the run is
+on its side, 0 to 18 m off its centreline, in a rough traffic map ridden with no tree lines, `traffic.Rough`, written
+nowhere; a run that map never passes keeps them all), plus three entrances across a tree run's top edge. Highest first, each rider (FEAT-378) rides the
 field's route out (where the cheapest way out goes 24 m ahead) in linked turns of 4 to 8 m radius (tighter where the
 detected trunks are dense) and controls its speed by how far across the hill each turn finishes: 16 degrees off at a
 10 degree pitch, 24 at 15, 50 at 25, 70 at 35 (no source gives these; they are the tuning, `FINISH_DEG`), held 9 m on

@@ -447,6 +447,8 @@ Marked where FEAT-390's plan (#875) already covers one.
 
 1. Rough traffic at 7b, feeding the tree line seeds (the prototype's `seed`), behind a check that the trees and
    cover stay byte-identical (this card's comparison as a test on the synth pack). Not in FEAT-390 (a behaviour card).
+   **Built**: FEAT-606 (#301), in stage 12's child process rather than at 7b (FEAT-608 moved stage 12 there, and
+   FEAT-687 took the moguls off the rough pass), `traffic.Rough`.
 2. The mogul traffic term from the rough traffic in place of the lift-top flag, with a look at the ungroomed spread
    (Steep and Deep at 0.86). Not in FEAT-390 (a behaviour card).
 3. The `build_pack.py` split, PR by PR as in Q5. **Covered**: FEAT-390's P11, built under FEAT-391.

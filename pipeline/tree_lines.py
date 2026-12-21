@@ -21,9 +21,10 @@ Per run that gets lines (gladed, or advanced / expert / freeride / extreme), on 
      runs' own corridors are walls (lines stay in the trees, a gladed run is trees) except the exits: the run's last
      FOOT_M m (so the lines funnel to it where the run flattens out) and any run lower than its foot. One backward Dijkstra from the exits gives each cell its cost to get out.
   4. Riders (FEAT-378). Seeds every SEED_GAP m (Poisson disk, SEED_GAP_TREES beside a tree run) in a band
-     OFF_MIN..OFF_MAX m off the run on both sides, over its upper SEED_SPAN, plus ENTRY_LINES entrances across a tree
-     run's top edge (ENTRY_OFF + ENTRY_DOFF i m out). Highest first, each rider rides the field's route out (its course:
-     where the cheapest way out goes COURSE_M m ahead) DS m a step, in linked turns of ARC_R m (tighter where the trees
+     OFF_MIN..OFF_MAX m off the run on both sides, over its upper SEED_SPAN, thinned to where riders are (FEAT-606:
+     kept with a chance from SEED_FLOOR to 1 by the rough traffic, traffic.Rough, on the seed's side), plus
+     ENTRY_LINES entrances across a tree run's top edge (ENTRY_OFF + ENTRY_DOFF i m out). Highest first, each rider
+     rides the field's route out (its course: where the cheapest way out goes COURSE_M m ahead) DS m a step, in linked turns of ARC_R m (tighter where the trees
      are TIGHT), and controls its speed by how far across the hill each turn finishes: FINISH_DEG by the pitch, nearly
      straight with gentle wiggles on the gentle and well across on the steep, held HOLD_M m. It plans each turn LOOK_M m
      ahead through the gaps between the detected trunks: the next turn as usual, shorter, harder or tighter, the same way
@@ -87,6 +88,8 @@ SEED_GAP, SEED_GAP_TREES = 45.0, 28.0
 OFF_MIN, OFF_MAX = 12.0, 130.0
 SEED_SPAN = 0.85     # share of the run's length (from its top) that gets seeds
 SEEDS_MAX = 60
+SEED_FLOOR = 0.15    # a seed's chance with no rough traffic its side of the run (1 at the run's busiest side)
+SEED_BUSY_M = (0.0, 6.0, 12.0, 18.0)   # m off the centreline, the seed's side: where how busy the run is there is read
 ENTRY_LINES, ENTRY_S0, ENTRY_DS, ENTRY_OFF, ENTRY_DOFF, ENTRY_OPEN = 3, 4.0, 10.0, 12.0, 8.0, 70.0
 EDGE_M, EDGE_K = 6.0, 0.6   # m: a cell this close to a run's corridor costs up to 1 + EDGE_K (lines keep off its edge)
 JOIN = 1             # cells: a rider this close to a ridden line joins it, on a steep pitch
@@ -182,10 +185,10 @@ def eligible(r):
 
 
 class Planner:
-    def __init__(self, pack_dir, meta, features, log=print):
+    def __init__(self, pack_dir, meta, features, log=print, rough=None):
         from scipy.spatial import cKDTree
         import cover
-        self.log = log
+        self.log, self.rough = log, rough   # rough: traffic.Rough, or None (seeds read no traffic)
         self.meta, self.runs = meta, features.get("runs", [])
         self.hts = Heights(pack_dir, meta)
         tr = list(cover.tree_records(pack_dir, meta))
@@ -314,7 +317,7 @@ class Planner:
         trees = bool(r.get("gladed")) or r.get("difficulty") in TREE_RUN
         gap = SEED_GAP_TREES if trees else SEED_GAP
         rng = np.random.default_rng(int(r.get("osmId") or ri) & 0x7FFFFFFF)
-        cand = []
+        cand, busy_at = [], []
         n = int(SEEDS_MAX * 20)
         for _ in range(n):
             q = rng.uniform(0, s[-1] * SEED_SPAN)
@@ -323,6 +326,8 @@ class Planner:
             side = 1 if rng.uniform() < 0.5 else -1
             x, y, tx, ty = along(p, s, q)
             cand.append((x - ty * off * side, y + tx * off * side, 0.0))
+            busy_at.append([(x - ty * e * side, y + tx * e * side) for e in SEED_BUSY_M])
+        cand = self.busy_seeds(ri, r, cand, busy_at)
         keep = []
         for c in cand:
             if all((c[0] - k[0]) ** 2 + (c[1] - k[1]) ** 2 >= gap * gap for k in keep):
@@ -336,6 +341,20 @@ class Planner:
                 off = ENTRY_OFF + ENTRY_DOFF * e + 2 * h01(ri, e, 2)
                 keep.append((x - ty * off * side, y + tx * off * side, ENTRY_OPEN))
         return keep
+
+    def busy_seeds(self, ri, r, cand, busy_at):
+        """FEAT-606: riders duck into the trees where riders are: each candidate kept with a chance from how busy the
+        rough traffic is on its side of the run, against the run's busiest (SEED_FLOOR at none). A run the rough
+        riders never pass keeps them all. Its own draws, so the candidates are the same as with no traffic."""
+        if self.rough is None:
+            return cand
+        e = np.asarray(busy_at)
+        busy = self.rough.at(e[..., 0], e[..., 1]).max(axis=1)
+        if busy.max() <= 0:
+            return cand
+        chance = SEED_FLOOR + (1 - SEED_FLOOR) * busy / busy.max()
+        u = np.random.default_rng((int(r.get("osmId") or ri) * 389) & 0x7FFFFFFF).uniform(size=len(cand))
+        return [c for c, k in zip(cand, u < chance) if k]
 
     def rider_fields(self, T, z, dist, walls, exits, x0, y1):
         """what the rider reads on its way down, flat lists by cell (row-major): the course (unit vector toward where the
@@ -890,7 +909,8 @@ def build_tree_lines(pack_dir, meta, features=None, only=None, log=print):
     """write treeLines.json and return the meta entry (None when no run gets lines)"""
     if features is None:
         features = json.load(open(os.path.join(pack_dir, "features.json"), encoding="utf-8"))
-    pl = Planner(pack_dir, meta, features, log=log)
+    from traffic import Rough
+    pl = Planner(pack_dir, meta, features, log=log, rough=Rough.ride(pack_dir, meta, features, log=log))
     pl.plan(only=only)
     lines, st = pl.export()
     if not lines:
