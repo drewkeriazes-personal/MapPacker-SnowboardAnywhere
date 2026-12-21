@@ -2,21 +2,21 @@
 
 Written by `tools/ci/build_failures.py record` on every Build pack attempt; the rows are in `build-failures.jsonl`.
 
-333 attempts logged, 175 failed, 42 passed on a last good copy. Recovered inline: 353 calls; job re-runs: 84; real failures: 52. Retried runs: 44, of them passed in the end: 3 (6%).
+334 attempts logged, 176 failed, 42 passed on a last good copy. Recovered inline: 353 calls; job re-runs: 84; real failures: 53. Retried runs: 44, of them passed in the end: 3 (6%).
 
 **Inline retries by host** (a host that needs more and more of them is getting worse)
 
 | host | calls | retried | recovered | failed |
 |---|---|---|---|---|
-| overpass-api.de | 642 | 308 | 226 | 82 |
-| libdrive.ethz.ch | 427 | 167 | 1 | 166 |
-| elevation.nationalmap.gov | 2667 | 87 | 87 | 0 |
+| overpass-api.de | 643 | 308 | 226 | 82 |
+| libdrive.ethz.ch | 428 | 167 | 1 | 166 |
+| elevation.nationalmap.gov | 2668 | 87 | 87 | 0 |
 | overpass.private.coffee | 37 | 37 | 2 | 35 |
-| tnmaccess.nationalmap.gov | 259 | 35 | 14 | 21 |
-| download.geofabrik.de | 259 | 31 | 0 | 31 |
+| tnmaccess.nationalmap.gov | 260 | 35 | 14 | 21 |
+| download.geofabrik.de | 260 | 31 | 0 | 31 |
 | lz4.overpass-api.de | 34 | 23 | 7 | 16 |
-| web.archive.org | 259 | 8 | 4 | 4 |
-| planetarycomputer.microsoft.com | 1600 | 6 | 6 | 126 |
+| web.archive.org | 260 | 8 | 4 | 4 |
+| planetarycomputer.microsoft.com | 1603 | 6 | 6 | 126 |
 | maps.vk.com | 18 | 6 | 5 | 1 |
 
 **Fallbacks by host** (items built on their last good copy: a host here keeps failing its fetches)
@@ -29,7 +29,7 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 
 | host | failures |
 |---|---|
-| (none) | 174 |
+| (none) | 175 |
 | download.geofabrik.de | 1 |
 
 **By reason**
@@ -38,7 +38,7 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 |---|---|
 | log-unreadable (transient) | 122 |
 | unknown (real) | 28 |
-| cancelled (real) | 24 |
+| cancelled (real) | 25 |
 | connect (transient) | 1 |
 
 **By step**
@@ -49,8 +49,8 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 | build / build | 49 |
 | build / fetch | 38 |
 | queue / wait for the builds started before this one | 18 |
+| build /  | 3 |
 | build / pc setup | 2 |
-| build /  | 2 |
 | probe / wait for my data-host lane | 2 |
 | build / paths | 1 |
 | build / publish | 1 |
