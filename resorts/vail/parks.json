@@ -4,9 +4,11 @@
     "Vail's terrain status list, 2026-04-01 (resorts/vail/vail-published.json, difficulty code 5): Golden Peak Terrain Park, Golden Peak Terrain Park - Upper and Golden Peak Terrain Park - Small Features are the season's only parks; Bwana and Avanti are plain runs",
     "OpenStreetMap way 191547027 'Golden Peak Terrain Park' (downhill, intermediate): the park's run, from the Riva Bahn mid station to the Golden Peak base",
     "skiresort.com, Vail snow park test (undated): Golden Peak is the largest park, reached from the Riva Bahn Express mid station",
-    "Vail Mag, Vail's terrain parks (Nov 2018): Golden Peak has the large jump line and full-size rails"
+    "Vail Mag, Vail's terrain parks (Nov 2018): Golden Peak has the large jump line and full-size rails",
+    "DiscoverVail, Vail Mountain's terrain parks (Nov 2021, bedrock.discovervail.com/blog/vail-mountain-terrain-parks): 'The GP Park jumps range from extra small all the way up to the medium triple line for spinning and trick progression'",
+    "Vail's terrain parks page (vail.com/mountain/explore-mountain/terrain-parks.aspx, read 2026-12-21): features from pro-style to 'beginner and kid-sized jumps'"
   ],
-  "note": "The lineup is a typical one for each section, not a given day's: Vail's park map sits behind the resort site's waiting room. Upper carries the large jumps, the main line the jibs and medium jumps on the 17 deg pitch, Small Features the small jumps and boxes above the base. No superpipe: neither the 2025-26 list nor OSM has one (the 22 ft Golden Peak pipe sources are from 2013).",
+  "note": "The lineup is a typical one for each section, not a given day's: Vail's park map sits behind the resort site's waiting room. Upper carries the large jumps, the main line the jibs and the medium triple line on the 17 deg pitch with a small progression line beside it (DiscoverVail 2021: extra small up to the medium triple line), Small Features four small jumps and the boxes above the base (the game's smallest jump stands in for extra small). No superpipe: neither the 2025-26 list nor OSM has one (the 22 ft Golden Peak pipe sources are from 2013).",
   "parks": [
     {
       "name": "Golden Peak Terrain Park",
@@ -24,13 +26,20 @@
           {"type": "rail", "kind": "down-flat-down", "length": 12, "at": 495, "offset": -8},
           {"type": "box", "kind": "flat", "length": 8, "at": 545, "offset": 8},
           {"type": "rail", "kind": "kinked", "length": 10, "at": 600, "offset": -6},
-          {"type": "jump", "size": "medium", "at": 940, "offset": 0},
-          {"type": "jump", "size": "medium", "at": 1030, "offset": 0},
-          {"type": "jump", "size": "medium", "at": 1120, "offset": 0}
+          {"type": "jump", "size": "medium", "at": 940, "offset": 4},
+          {"type": "jump", "size": "medium", "at": 1030, "offset": 4},
+          {"type": "jump", "size": "medium", "at": 1120, "offset": 4}
+        ]},
+        {"name": "Progression", "features": [
+          {"type": "jump", "size": "small", "at": 950, "offset": -12},
+          {"type": "jump", "size": "small", "at": 1040, "offset": -12},
+          {"type": "jump", "size": "small", "at": 1130, "offset": -12}
         ]},
         {"name": "Small Features", "features": [
+          {"type": "jump", "size": "small", "at": 1250, "offset": -6},
           {"type": "jump", "size": "small", "at": 1290, "offset": -6},
-          {"type": "jump", "size": "small", "at": 1350, "offset": -6},
+          {"type": "jump", "size": "small", "at": 1330, "offset": -6},
+          {"type": "jump", "size": "small", "at": 1370, "offset": -6},
           {"type": "box", "kind": "flat", "length": 6, "at": 1300, "offset": 8},
           {"type": "box", "kind": "flat-down", "length": 6, "at": 1410, "offset": 6},
           {"type": "rail", "kind": "flat", "length": 6, "at": 1450, "offset": -6},
