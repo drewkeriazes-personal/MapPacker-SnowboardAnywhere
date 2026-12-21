@@ -61,15 +61,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 13,
+    "version": 14,
     "formatVersion": 1,
-    "build": "20261220T184825Z-1d8ee7",
-    "built": "2026-12-20",
-    "pipeline": "645b14c",
-    "bytes": 257777289,
-    "sha256": "ef885cf2dbcf47678215a5b93a70fe40231ab8e8d50f946ad06e9243328cd00d",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/bigsky/v13/bigsky.zip",
-    "content": "11e8bc96e00244bf"
+    "build": "20261221T151304Z-db651c",
+    "built": "2026-12-21",
+    "pipeline": "e036c84",
+    "bytes": 257691925,
+    "sha256": "89ac89049ed8a323c89cc8dbd758e1cba19591fc5ac2dc385d2f901dfc4b1094",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/bigsky/v14/bigsky.zip",
+    "content": "2a5e06bf6467c5d8"
    },
    "report": "reports/bigsky.md"
   },
@@ -229,15 +229,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 7,
+    "version": 8,
     "formatVersion": 1,
-    "build": "20261220T185535Z-fb880c",
-    "built": "2026-12-20",
-    "pipeline": "253d1e6",
-    "bytes": 95780662,
-    "sha256": "8702843e9ec00e5639d31451a1b12cbac81892f31f2f32d9ebb2eee8fcc9b55e",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/jackson-hole-mountain/v7/jackson-hole-mountain.zip",
-    "content": "e0bff1a85f4388e1"
+    "build": "20261221T152536Z-15a516",
+    "built": "2026-12-21",
+    "pipeline": "ad12e55",
+    "bytes": 95700527,
+    "sha256": "6ae0d50940b7c37941cfcabd3722645fa63131d70ba1599fcf41b6e4e69a1dfd",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/jackson-hole-mountain/v8/jackson-hole-mountain.zip",
+    "content": "d52ba60102e3a88d"
    },
    "report": "reports/jackson-hole-mountain.md"
   },

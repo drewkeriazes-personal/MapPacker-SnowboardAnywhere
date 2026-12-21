@@ -1,6 +1,6 @@
 # Pack report: Jackson Hole Mountain (`jackson-hole-mountain`)
 
-Build `20261220T185535Z-fb880c`, pipeline `253d1e6`, format 1. Report 2026-12-20T18:55:48Z by `pipeline/pack_report.py`.
+Build `20261221T152536Z-15a516`, pipeline `ad12e55`, format 1. Report 2026-12-21T15:25:48Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -40,14 +40,6 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/jackson-hole-mountain/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 2525 m measured; canopy.grow_ndvi 0.1205; canopy.leaf_ndvi 0.3889; canopy.veg_ndvi 0.3; rock.bare_ndvi 0.3; rock.dark 65.3333; rock.grey_sat 0.1375; rock.ndvi 0.18; treeline 2525 |
 | 21 | Published figures | ➖ | no English Wikipedia article with an Infobox ski area for Jackson Hole Mountain Resort |
-
-Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
-
-- `osm/ski.json` from 2026-12-14, the OpenStreetMap change check failed
-- `osm/built.json` from 2026-12-14, the OpenStreetMap change check failed
-- `osm/natural.json` from 2026-12-14, the OpenStreetMap change check failed
-- `osm/peaks_far.json` from 2026-12-14, the OpenStreetMap change check failed
-- `osm/pistes_wide.json` from 2026-11-22, the OpenStreetMap change check failed
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -109,16 +101,16 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 156 | 40.5 | 2026-12-20 |
-| mid heights | yes | 25 | 11.1 | 2026-12-20 |
-| far heights | yes | 16 | 2.5 | 2026-12-20 |
-| mask | yes | 42 | 6.2 | 2026-12-20 |
-| AO | yes | 42 | 3.0 | 2026-12-20 |
-| piste directions | yes | 42 | 0.1 | 2026-12-20 |
-| moguls | yes | 42 | 0.5 | 2026-12-20 |
-| cover | yes | 4 | 9.9 | 2026-12-20 |
-| trees (crowns) | yes | 42 | 1.8 | 2026-12-20 |
-| stands (stems) | yes | 41 | 3.6 | 2026-12-20 |
-| far tree ring | yes | 121 | 5.2 | 2026-12-20 |
-| shrubs | yes | 42 | 0.5 | 2026-12-20 |
-| rocks | yes | 39 | 1.6 | 2026-12-20 |
+| fine heights | yes | 156 | 40.5 | 2026-12-21 |
+| mid heights | yes | 25 | 11.1 | 2026-12-21 |
+| far heights | yes | 16 | 2.5 | 2026-12-21 |
+| mask | yes | 42 | 6.2 | 2026-12-21 |
+| AO | yes | 42 | 3.0 | 2026-12-21 |
+| piste directions | yes | 42 | 0.1 | 2026-12-21 |
+| moguls | yes | 42 | 0.5 | 2026-12-21 |
+| cover | yes | 4 | 9.9 | 2026-12-21 |
+| trees (crowns) | yes | 42 | 1.8 | 2026-12-21 |
+| stands (stems) | yes | 41 | 3.6 | 2026-12-21 |
+| far tree ring | yes | 121 | 5.2 | 2026-12-21 |
+| shrubs | yes | 42 | 0.5 | 2026-12-21 |
+| rocks | yes | 39 | 1.6 | 2026-12-21 |
