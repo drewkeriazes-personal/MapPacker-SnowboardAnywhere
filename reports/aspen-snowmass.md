@@ -1,6 +1,6 @@
 # Pack report: Aspen Snowmass (`aspen-snowmass`)
 
-Build `20261220T183938Z-79391e`, pipeline `645b14c`, format 1. Report 2026-12-20T18:39:53Z by `pipeline/pack_report.py`.
+Build `20261221T150416Z-4ce453`, pipeline `e036c84`, format 1. Report 2026-12-21T15:04:30Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -109,16 +109,16 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 289 | 69.3 | 2026-12-20 |
-| mid heights | yes | 25 | 12.1 | 2026-12-20 |
-| far heights | yes | 16 | 2.8 | 2026-12-20 |
-| mask | yes | 81 | 5.1 | 2026-12-20 |
-| AO | yes | 81 | 4.2 | 2026-12-20 |
-| piste directions | yes | 81 | 0.1 | 2026-12-20 |
-| moguls | yes | 81 | 1.0 | 2026-12-20 |
-| cover | yes | 4 | 8.8 | 2026-12-20 |
-| trees (crowns) | yes | 24 | 1.1 | 2026-12-20 |
-| stands (stems) | yes | 24 | 2.2 | 2026-12-20 |
-| far tree ring | yes | 124 | 6.6 | 2026-12-20 |
-| shrubs | yes | 80 | 0.5 | 2026-12-20 |
-| rocks | yes | 79 | 1.5 | 2026-12-20 |
+| fine heights | yes | 289 | 69.3 | 2026-12-21 |
+| mid heights | yes | 25 | 12.1 | 2026-12-21 |
+| far heights | yes | 16 | 2.8 | 2026-12-21 |
+| mask | yes | 81 | 5.1 | 2026-12-21 |
+| AO | yes | 81 | 4.2 | 2026-12-21 |
+| piste directions | yes | 81 | 0.1 | 2026-12-21 |
+| moguls | yes | 81 | 1.0 | 2026-12-21 |
+| cover | yes | 4 | 8.8 | 2026-12-21 |
+| trees (crowns) | yes | 24 | 1.1 | 2026-12-21 |
+| stands (stems) | yes | 24 | 2.2 | 2026-12-21 |
+| far tree ring | yes | 124 | 6.6 | 2026-12-21 |
+| shrubs | yes | 80 | 0.5 | 2026-12-21 |
+| rocks | yes | 79 | 1.5 | 2026-12-21 |
