@@ -1,6 +1,6 @@
 # Pack report: Snowbird (`snowbird`)
 
-Build `20261220T191601Z-c18726`, pipeline `313e518`, format 1. Report 2026-12-20T19:16:24Z by `pipeline/pack_report.py`.
+Build `20261221T173356Z-c95a02`, pipeline `b129e12`, format 1. Report 2026-12-21T17:34:11Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -43,11 +43,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
 
-- `osm/ski.json` from 2026-12-12, the OpenStreetMap change check failed
-- `osm/built.json` from 2026-12-12, the OpenStreetMap change check failed
-- `osm/natural.json` from 2026-12-12, the OpenStreetMap change check failed
-- `osm/peaks_far.json` from 2026-12-15, the OpenStreetMap change check failed
-- `osm/pistes_wide.json` from 2026-12-12, the OpenStreetMap change check failed
+- `osm/peaks_far.json` from 2026-12-15, the fetch failed
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -119,16 +115,16 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 210 | 62.7 | 2026-12-20 |
-| mid heights | yes | 25 | 11.5 | 2026-12-20 |
-| far heights | yes | 16 | 2.2 | 2026-12-20 |
-| mask | yes | 56 | 9.0 | 2026-12-20 |
-| AO | yes | 56 | 4.5 | 2026-12-20 |
-| piste directions | yes | 56 | 0.0 | 2026-12-20 |
-| moguls | yes | 56 | 1.1 | 2026-12-20 |
-| cover | yes | 4 | 7.6 | 2026-12-20 |
-| trees (crowns) | yes | 51 | 0.4 | 2026-12-20 |
-| stands (stems) | yes | 37 | 1.7 | 2026-12-20 |
-| far tree ring | yes | 176 | 10.9 | 2026-12-20 |
-| shrubs | yes | 32 | 0.0 | 2026-12-20 |
-| rocks | yes | 64 | 3.3 | 2026-12-20 |
+| fine heights | yes | 210 | 62.7 | 2026-12-21 |
+| mid heights | yes | 25 | 11.5 | 2026-12-21 |
+| far heights | yes | 16 | 2.2 | 2026-12-21 |
+| mask | yes | 56 | 9.0 | 2026-12-21 |
+| AO | yes | 56 | 4.5 | 2026-12-21 |
+| piste directions | yes | 56 | 0.0 | 2026-12-21 |
+| moguls | yes | 56 | 1.1 | 2026-12-21 |
+| cover | yes | 4 | 7.6 | 2026-12-21 |
+| trees (crowns) | yes | 51 | 0.4 | 2026-12-21 |
+| stands (stems) | yes | 37 | 1.7 | 2026-12-21 |
+| far tree ring | yes | 176 | 10.9 | 2026-12-21 |
+| shrubs | yes | 32 | 0.0 | 2026-12-21 |
+| rocks | yes | 64 | 3.3 | 2026-12-21 |
