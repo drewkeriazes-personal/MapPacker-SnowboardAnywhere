@@ -409,15 +409,18 @@ def test_build_pack_queues_with_the_build_slots_variable():
 REFRESH = ".github/workflows/refresh-packs.yml"
 
 
-def test_refresh_packs_takes_a_mode_through_env_only():
+def test_refresh_packs_takes_a_mode_and_packs_through_env_only():
     wf = load(REFRESH)
     mode = triggers(wf)["workflow_dispatch"]["inputs"]["mode"]
+    packs = triggers(wf)["workflow_dispatch"]["inputs"]["packs"]
     assert set(triggers(wf)) == {"workflow_dispatch"}, "by hand only: on every merge it would pile up builds"
     assert mode["type"] == "choice" and mode["default"] == "needs updating"
     sys.path.insert(0, os.path.join(ROOT, "tools", "ci"))
     import refresh_packs
     assert tuple(mode["options"]) == refresh_packs.MODES
-    assert wf["env"] == {"MODE": "${{ inputs.mode }}"}
+    assert packs["type"] == "choice" and packs["default"] == "every pack"
+    assert packs["options"] == list(refresh_packs.PACKS), "FEAT-780"
+    assert wf["env"] == {"MODE": "${{ inputs.mode }}", "PACKS": "${{ inputs.packs }}"}
     for step in all_steps(wf):
         assert "${{" not in step.get("run", ""), step
 

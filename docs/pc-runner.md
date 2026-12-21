@@ -170,7 +170,9 @@ never starts both: a pack goes to one or the other by its `runner.json`; only tw
 Refresh packs (`refresh-packs.yml`, README > Refresh packs) picks a pack whose `resorts/<slug>/runner.json` says
 `{"cloud": false, "reason": "too_big"}` (Vail) by the same rules as the rest (behind `main` in a path its build
 reads, or every pack in `all` mode), and sends it to the PC instead of leaving it out. *list only* shows it as
-"would go to Drew's PC". A hand dispatch of such a pack with `build_on` left at `cloud` is refused at the
+"would go to Drew's PC". With `packs` set to *vail only* (FEAT-780) the run looks at Vail alone, so the `pc` job
+gets one slug and no cloud build starts: `gh workflow run refresh-packs.yml -f mode=all -f "packs=vail only"`
+rebuilds Vail, and with `mode` left at *needs updating* only when it is behind. A hand dispatch of such a pack with `build_on` left at `cloud` is refused at the
 `where` step, which reads the same file and names the command (`gh workflow run build-pack.yml -f slug=vail -f
 build_on=pc`, BUG-183). The PC's locks take only a maintainer's dispatch, and the refresh job's own starts are
 `github-actions[bot]`'s, so the refresh job does not start these: it hands their slugs to a second job, `pc`, which
