@@ -414,3 +414,46 @@ def test_dispatch_sends_build_on_only_for_the_pc(monkeypatch):
     assert rp.dispatch("o/r", "a", "77") == "https://r/9"
     assert "inputs[build_on]=pc" in cmds[0] and "inputs[slug]=vail" in cmds[0] and "inputs[refresh_run]=77" in cmds[0]
     assert not any("build_on" in c for c in cmds[1])
+
+
+# ------------------------------------------------------------------------------------- vail only (FEAT-780, --packs)
+
+@pytest.mark.parametrize("mode, behind, want", [
+    ("all", False, "pc"), ("needs updating", True, "pc"), ("needs updating", False, "up_to_date"),
+    ("list only", True, "pc"), ("list only", False, "up_to_date")])
+def test_vail_only_applies_the_mode_to_vail_and_leaves_the_rest_out(tmp_path, mode, behind, want):
+    big(tmp_path, "vail")
+    config(tmp_path, "alpha")
+    cat = {"resorts": [entry("alpha"), entry("vail")], "test": [entry("synth")]}
+    git = fake_git({"pipeline/build_pack.py": ["aaaa111"] if behind else []})
+    seen = []
+    rows = by_slug(rp.plan(cat, mode, BASE, resorts=str(tmp_path), git=git, attract=lambda u, s: seen.append(u),
+                           packs="vail only"))
+    assert rows["vail"]["action"] == want
+    assert rows["alpha"]["action"] == "left_out" and rows["alpha"]["reason"] == "not_picked"
+    assert rows["synth"]["reason"] == "test_pack"
+    assert not seen and not any("alpha" in " ".join(c) for c in git.calls), "no git or release read for alpha"
+    every = by_slug(rp.plan(cat, mode, BASE, resorts=str(tmp_path), git=git, attract=None))
+    assert every["alpha"]["action"] == ("up_to_date" if mode != "all" and not behind else "start")
+
+
+def test_main_reads_packs_from_the_env_and_hands_vail_alone_to_the_pc_job(tmp_path, monkeypatch):
+    big(tmp_path, "vail")
+    config(tmp_path, "alpha")
+    cat = tmp_path / "catalog.json"
+    cat.write_text(json.dumps({"resorts": [entry("alpha"), entry("vail")]}))
+    real = rp.plan
+    monkeypatch.setattr(rp, "plan", lambda *a, **k: real(*a, resorts=str(tmp_path), git=fake_git({}), **k))
+    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+    monkeypatch.setenv("GITHUB_RUN_ID", "77")
+    monkeypatch.setenv("PACKS", "vail only")
+    out = tmp_path / "out"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(out))
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    started = []
+    plan_json = tmp_path / "plan.json"
+    assert rp.main(["--catalog", str(cat), "--base", "HEAD", "--mode", "all", "--no-attract", "--json",
+                    str(plan_json)], start=lambda *a: started.append(a) or "u") == 0
+    assert started == [] and out.read_text() == 'pc=["vail"]\nafter=[]\n'
+    doc = json.loads(plan_json.read_text())
+    assert doc["scope"] == "vail only" and [r["slug"] for r in doc["left_out"]] == ["alpha"]
