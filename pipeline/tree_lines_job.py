@@ -1,8 +1,8 @@
 """Stage 12, the glade tree lines (tree_lines.py), in a child process, so build_pack.py runs it beside stages 9b to 11
 (FEAT-608): it reads none of their output, and its Python loops hold the GIL, so a thread would not overlap. Not
 multiprocessing: under spawn the child re-runs the parent's main file, and build_pack.py is module-level code. The
-child gets a snapshot of the meta and the runs (9b to 11 rewrite meta.json meanwhile) and never writes meta.json; its
-log is replayed at the join, and leaving the `with` before the join (a failed stage, Ctrl-C) kills it.
+child gets a snapshot of the meta, the runs and the lifts (9b to 11 rewrite meta.json meanwhile) and never writes
+meta.json; its log is replayed at the join, and leaving the `with` before the join (a failed stage, Ctrl-C) kills it.
 
 python pipeline/tree_lines_job.py <pack_dir> <work_dir>   (the child: work_dir holds meta.json and features.json)
 """
@@ -14,10 +14,11 @@ ENTRY, LOG = "entry.json", "log.txt"
 
 
 class TreeLinesJob:
-    def __init__(self, pack_dir, meta, runs, log=print):
+    def __init__(self, pack_dir, meta, runs, lifts, log=print):
         self.log = log
         self.dir = tempfile.mkdtemp(prefix="tree_lines_")
-        for name, obj in (("meta.json", meta), ("features.json", {"runs": runs})):
+        # the lifts: the rough traffic the seeds read (FEAT-606) releases riders at their tops
+        for name, obj in (("meta.json", meta), ("features.json", {"runs": runs, "lifts": lifts})):
             with open(os.path.join(self.dir, name), "w", encoding="utf-8") as f:
                 json.dump(obj, f)
         with open(os.path.join(self.dir, LOG), "w", encoding="utf-8") as out:

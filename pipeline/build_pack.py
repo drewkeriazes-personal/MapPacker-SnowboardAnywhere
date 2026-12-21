@@ -1541,7 +1541,7 @@ write_meta(out, meta)
 # FEAT-608: in a child process beside 9b to 11, which it reads nothing of (tree_lines_job.py); its log comes at the join
 log("tree lines, beside the far tree ring, the cover and the canopy grid")
 from tree_lines_job import TreeLinesJob
-with TreeLinesJob(out, meta, runs, log=log) as tree_lines_job:
+with TreeLinesJob(out, meta, runs, lifts, log=log) as tree_lines_job:
     # ------------------------------------------------------------------ 9b. the far tree ring (BUG-081)
     # the lidar crowns on the ridges round the resort (far_trees.py), before the cover, whose land cover levels take
     # their forest from them; needs lidar.far in the config and its nodes in raw/<slug>/ept_far/ (ept_select.py).

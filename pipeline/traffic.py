@@ -5,7 +5,8 @@ FEAT-380), simulated once at build time like the tree lines (FEAT-334).
 python pipeline/traffic.py packs/<slug> [--view x0,y0,x1,y1 out.png]
 
 Writes traffic/<tx>_<ty>.png and the `traffic` entry of meta.json. Runs standalone on a built pack (no raw data, no
-rebuild) and from build_pack.py after the tree lines, whose treeLines.json it reads. --view draws a built map over the
+rebuild) and from build_pack.py after the tree lines, whose treeLines.json it reads. `Rough` (FEAT-606) rides the same
+riders with no tree lines and writes nothing: stage 12's tree line seeds read it. --view draws a built map over the
 hillshade in a box of local metres (density as colour, the mean direction as ticks) and writes nothing to the pack.
 
 On a RES m grid over the pack bounds, anchored on the mask's south-west corner:
@@ -251,7 +252,7 @@ def run_samples(runs, g, zs_slope):
 
 class Field:
     """the grids the riders read"""
-    def __init__(self, pack_dir, meta, features, log=print):
+    def __init__(self, pack_dir, meta, features, log=print, tree_lines=True):
         from scipy import ndimage
         g = self.g = Grid(meta)
         H, W = g.H, g.W
@@ -319,7 +320,9 @@ class Field:
             self.kinds = {k: round(float((kind == i).sum() * RES) / 1000, 1) for i, k in enumerate(("groomer", "track", "off"))}
         else:
             self.S = None
-        self.tree_lines(pack_dir, meta)
+        self.tl = self.pull = None
+        if tree_lines:
+            self.tree_lines(pack_dir, meta)
         self.lifts(features.get("lifts", []))
 
     def tree_lines(self, pack_dir, meta):
@@ -327,8 +330,6 @@ class Field:
         from scipy import ndimage
         g = self.g
         f = os.path.join(pack_dir, (meta.get("treeLines") or {}).get("file") or "treeLines.json")
-        self.tl = None
-        self.pull = None
         if not os.path.exists(f):
             return
         fis, dxs, dys, ws = [], [], [], []
@@ -624,6 +625,36 @@ def write_tiles(pack_dir, g, rgb):
             Image.fromarray(padded[r0:r0 + TILE, tx * TILE:(tx + 1) * TILE], "RGB").save(p, optimize=True)
             size += os.path.getsize(p)
     return {"res": RES, "tileSize": TILE, "minX": g.x0, "minY": g.y0, "tilesX": tx_n, "tilesY": ty_n}, size
+
+
+class Rough:
+    """the rough traffic (FEAT-606): the riders with no tree lines, before stage 12 traces them, for the tree line seeds.
+    The density (0..1, the layer's B channel over 255) on the traffic grid, written nowhere. It never reads the pack's
+    treeLines.json, so a rebuild over a pack with lines rides the same as a fresh one."""
+
+    def __init__(self, density, g, riders, log=print):
+        self.density, self.g = density, g
+        log(f"  rough traffic for the tree line seeds: {riders} riders, {(density > 0).mean() * 100:.1f}% of cells ridden")
+
+    @classmethod
+    def ride(cls, pack_dir, meta, features, log=print):
+        """None where build_traffic writes no layer (no mask grid, no runs to ride)"""
+        if "mask" not in meta or "bounds" not in meta:
+            return None
+        F = Field(pack_dir, meta, features, log=log, tree_lines=False)
+        dep, info = simulate(F)
+        if dep is None:
+            return None
+        rgb, _ = encode(*accumulate(F, dep))
+        return cls(rgb[..., 2].astype(np.float32) / 255, F.g, info["riders"], log)
+
+    def at(self, x, y):
+        """the density at pack points; 0 off the grid"""
+        rr, cc = self.g.cell(np.asarray(x, np.float64), np.asarray(y, np.float64))
+        ok = self.g.inside(rr, cc)
+        out = np.zeros(np.shape(rr), np.float32)
+        out[ok] = self.density[rr[ok], cc[ok]]
+        return out
 
 
 def build_traffic(pack_dir, meta, features=None, log=print, riders=False):

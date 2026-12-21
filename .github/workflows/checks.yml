@@ -12,7 +12,8 @@
 #                     the Unity twins of the tree formulas (test_unity_twins.py,
 #                     FEAT-696) against a checkout of the Unity game's main
 #   synth-pack        the synthetic pack (pipeline/synth_pack.py), cached on          pipeline/ changed
-#                     tools/ci/synth_key.sh
+#                     tools/ci/synth_key.sh; on a build, stage 12's byte check on it
+#                     (test_rough_seeds.py, FEAT-606)
 #   render-budgets    the game's main, built once, draws the synthetic pack from      PRs, pipeline/ changed
 #                     this repo's main (before) and from the PR (after) with its
 #                     game/tools/cishot.mjs: shader compile, scene budget counts
@@ -234,6 +235,14 @@ jobs:
         run: |
           pip install -r pipeline/requirements.txt
           python pipeline/synth_pack.py packs/synth
+      # FEAT-606: stage 12 (the tree lines, and the rough traffic their seeds read) changes no byte of the synthetic pack
+      # but treeLines.json; it rewrites that file the same (pure), so the cache keeps the build's
+      - if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          SBA_SYNTH_PACK: packs/synth
+        run: |
+          pip install pytest
+          python -m pytest pipeline/tests/test_rough_seeds.py -v -k synth_pack
 
   # FEAT-424 (Unity port M-4): the Unity repo's C# PackReader reads the synthetic pack as the pipeline's readers do
   # (conformance/run.sh; .NET 8, no Unity license). The pack comes from synth-pack's cache, or is built the same way on
