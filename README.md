@@ -2,7 +2,7 @@
 
 Written by `tools/ci/build_failures.py record` on every Build pack attempt; the rows are in `build-failures.jsonl`.
 
-334 attempts logged, 176 failed, 42 passed on a last good copy. Recovered inline: 353 calls; job re-runs: 84; real failures: 53. Retried runs: 44, of them passed in the end: 3 (6%).
+335 attempts logged, 177 failed, 42 passed on a last good copy. Recovered inline: 353 calls; job re-runs: 84; real failures: 54. Retried runs: 44, of them passed in the end: 3 (6%).
 
 **Inline retries by host** (a host that needs more and more of them is getting worse)
 
@@ -29,7 +29,7 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 
 | host | failures |
 |---|---|
-| (none) | 175 |
+| (none) | 176 |
 | download.geofabrik.de | 1 |
 
 **By reason**
@@ -38,7 +38,7 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 |---|---|
 | log-unreadable (transient) | 122 |
 | unknown (real) | 28 |
-| cancelled (real) | 25 |
+| cancelled (real) | 26 |
 | connect (transient) | 1 |
 
 **By step**
@@ -55,6 +55,4 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 | build / paths | 1 |
 | build / publish | 1 |
 | build / restore | 1 |
-
-**Mirrors tried last** (`host-tuning.json`: every try failed in their last 3 runs among the last 10): overpass-api.de
 
