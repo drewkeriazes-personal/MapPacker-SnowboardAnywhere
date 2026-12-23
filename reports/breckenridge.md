@@ -1,6 +1,6 @@
 # Pack report: Breckenridge (`breckenridge`)
 
-Build `20261221T151856Z-dc39d8`, pipeline `e036c84`, format 1. Report 2026-12-21T15:19:22Z by `pipeline/pack_report.py`.
+Build `20261223T145226Z-1e8ffa`, pipeline `27a084e`, format 1. Report 2026-12-23T14:52:55Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -40,14 +40,11 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/breckenridge/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 3525 m measured; canopy.grow_ndvi 0.1187; canopy.leaf_ndvi 0.3796; canopy.veg_ndvi 0.2575; rock.bare_ndvi 0.2575; rock.dark 60.0; rock.grey_sat 0.2; rock.ndvi 0.1523; treeline 3525 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Breckenridge Ski Resort; breckenridge.com terrain status, 2026-04-01; table below) |
+| 22 | Terrain parks | ⚠️ | 3 placed, 0 estimated (a guess), 1 not placed |
 
 Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
 
-- `osm/ski.json` from 2026-12-13, the OpenStreetMap change check failed
-- `osm/built.json` from 2026-12-20, the OpenStreetMap change check failed
-- `osm/natural.json` from 2026-12-13, the OpenStreetMap change check failed
-- `osm/peaks_far.json` from 2026-11-22, the OpenStreetMap change check failed
-- `osm/pistes_wide.json` from 2026-12-20, the OpenStreetMap change check failed
+- `osm/built.json` from 2026-12-21, the fetch failed
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -91,6 +88,15 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 | Freeway Terrain Park | Peak 8 | terrain park | [edit](https://www.openstreetmap.org/edit#map=16/39.47517/-106.07396) |
 | Toyota Banked Slalom | Peak 8 | terrain park | [edit](https://www.openstreetmap.org/edit#map=16/39.47517/-106.07396) |
 
+## Terrain parks (park_find.py)
+
+| Park | Kind | Outcome | OpenStreetMap | Evidence |
+|---|---|---|---|---|
+| Freeway Terrain Park | park | placed | [127129007](https://www.openstreetmap.org/way/127129007) | the hand layout |
+| Eldorado Terrain Park | park | placed | [129586765](https://www.openstreetmap.org/way/129586765) | the hand layout |
+| Freeway Superpipe | pipe | placed |  | the hand layout; in Freeway Terrain Park |
+| Toyota Banked Slalom | race | not placed | [edit](https://www.openstreetmap.org/edit#map=16/39.47546/-106.07467) | a race course, not a park |
+
 ## Trees by elevation band
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
@@ -129,16 +135,16 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 420 | 108.4 | 2026-12-21 |
-| mid heights | yes | 25 | 11.6 | 2026-12-21 |
-| far heights | yes | 16 | 2.7 | 2026-12-21 |
-| mask | yes | 110 | 10.5 | 2026-12-21 |
-| AO | yes | 110 | 7.7 | 2026-12-21 |
-| piste directions | yes | 110 | 0.4 | 2026-12-21 |
-| moguls | yes | 110 | 0.7 | 2026-12-21 |
-| cover | yes | 4 | 17.9 | 2026-12-21 |
-| trees (crowns) | yes | 120 | 7.6 | 2026-12-21 |
-| stands (stems) | yes | 111 | 12.5 | 2026-12-21 |
-| far tree ring | yes | 332 | 24.3 | 2026-12-21 |
-| shrubs | yes | 120 | 0.6 | 2026-12-21 |
-| rocks | yes | 111 | 1.5 | 2026-12-21 |
+| fine heights | yes | 420 | 108.4 | 2026-12-23 |
+| mid heights | yes | 25 | 11.6 | 2026-12-23 |
+| far heights | yes | 16 | 2.7 | 2026-12-23 |
+| mask | yes | 110 | 10.5 | 2026-12-23 |
+| AO | yes | 110 | 7.7 | 2026-12-23 |
+| piste directions | yes | 110 | 0.4 | 2026-12-23 |
+| moguls | yes | 110 | 0.7 | 2026-12-23 |
+| cover | yes | 4 | 17.9 | 2026-12-23 |
+| trees (crowns) | yes | 120 | 7.6 | 2026-12-23 |
+| stands (stems) | yes | 111 | 12.5 | 2026-12-23 |
+| far tree ring | yes | 332 | 24.3 | 2026-12-23 |
+| shrubs | yes | 120 | 0.6 | 2026-12-23 |
+| rocks | yes | 111 | 1.5 | 2026-12-23 |
