@@ -54,6 +54,13 @@ def test_cat_track_and_glades_zero():
     assert run_mogul_score(run(), 8.0, 10.0, 0.0, False, True) == 0.0
 
 
+def test_a_terrain_park_scores_zero():
+    for name in ("Golden Peak Terrain Park", "Freeway Terrain Park & Pipe"):
+        assert run_mogul_score(run(name=name), 28.0, 10.0, 0.0, False, True) == 0.0
+        assert run_mogul_score(run(name=name), 28.0, 10.0, 0.0, True, True) == 1.0      # OSM's mogul tag still wins
+    assert run_mogul_score(run(name="Gorky Park"), 28.0, 10.0, 0.0, False, True) == 1.0   # a run, not a park
+
+
 def test_slope_window():
     v = slope_window(np.array([10.0, 17.5, 25.0, 37.5, 45.0]))
     assert np.allclose(v, [0.0, 0.5, 1.0, 0.5, 0.0])

@@ -1,6 +1,5 @@
 """DATA-018: terrain parks from a resort's layout, its pack's runs and the OSM halfpipes (parks.py, pack_content.py)."""
 import json
-import math
 import os
 import sys
 
@@ -187,14 +186,36 @@ def test_publish_refuses_a_pack_without_its_resorts_parks(env):
     assert P.missing(meta, resorts=resorts, pack_dir=pack) is None
 
 
-def test_the_real_layouts_build_on_their_packs():
-    """Vail's and Breckenridge's layouts against the local packs' runs, when this checkout has them"""
-    import paths
-    for slug in ("vail", "breckenridge"):
-        fp = os.path.join(paths.main_checkout(), "packs", slug, "features.json")
-        if not os.path.isfile(fp):
-            pytest.skip(f"no local {slug} pack")
-        with open(fp, encoding="utf-8") as f:
-            block = parks.build(json.load(f), P.read_parks(slug), slug)
-        assert block["season"] == "2025-26" and all(p["lines"] for p in block["parks"])
-        assert all(math.isfinite(f["x"]) for p in block["parks"] for ln in p["lines"] for f in ln["features"])
+with open(os.path.join(os.path.dirname(__file__), "park_runs.json"), encoding="utf-8") as _f:
+    PARK_RUNS = json.load(_f)                                   # the parks' runs as in Vail v18 and Breckenridge v12
+JUMP_LENGTH = {"small": 21, "medium": 40, "large": 60}          # the Unity game's longest, run-in to run-out end
+
+
+def _end(f):
+    return f["at"] + (JUMP_LENGTH[f["size"]] if f["type"] == "jump" else f["length"])
+
+
+@pytest.mark.parametrize("slug", sorted(PARK_RUNS))
+def test_the_real_layouts_build_on_their_packs_runs(slug):
+    block = parks.build(feats(*PARK_RUNS[slug]), P.read_parks(slug), slug)
+    assert [p["osmId"] for p in block["parks"]] == [r["osmId"] for r in PARK_RUNS[slug]]
+    for p in block["parks"]:
+        length = parks.Line(p["line"]).length
+        assert p["lines"] and all(_end(f) <= length for ln in p["lines"] for f in ln["features"])
+
+
+def test_breckenridges_features_stand_clear_of_each_other_and_of_the_superpipe():
+    block = parks.build(feats(*PARK_RUNS["breckenridge"]), P.read_parks("breckenridge"))
+    pipe, = block["pipes"]
+    for p in block["parks"]:
+        features = [f for ln in p["lines"] for f in ln["features"]]
+        assert all(_end(a) < b["at"] for a, b in zip(features, features[1:]))
+        if p["name"] == pipe["park"]:
+            # the banks past the pipe's ends reach about 18 m
+            assert features[0]["at"] > pipe["at"] + pipe["length"] + 18
+
+
+def test_a_run_whose_top_moved_stops_the_build():
+    assert parks.build(feats(RUN), layout(top=[0, 14]))
+    with pytest.raises(SystemExit, match=r"now starts at 0, 0, not \[0, 16\]"):
+        parks.build(feats(RUN), layout(top=[0, 16]))
