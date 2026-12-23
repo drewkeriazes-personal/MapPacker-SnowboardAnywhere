@@ -32,7 +32,7 @@
 
 ## Cards, git and docs
 
-- "Build FEAT-238" means: a worktree and branch `issue-<number>-<slug>` from `origin/main` (`git worktree add ../wt-mp<number> -b issue-<number>-<slug> origin/main`), the card id in the commit message, and a PR with `Fixes #<number>` that ends with a `Not checked:` line. Drew reviews and merges. Never push to `main` or commit in another session's checkout; a publish goes through its own PR too (Packs live in releases, below).
+- "Build FEAT-238" means: a worktree and branch `issue-<number>-<slug>` from `origin/main` (`git worktree add ../wt-mp<number> -b issue-<number>-<slug> origin/main`), the card id in the commit message, and a PR with `Fixes #<number>` that ends with a `Not checked:` line. Drew reviews and merges. Never push to `main` or commit in another session's checkout; a publish goes through its own PR too (Packs live in releases, above).
 - Card ids are one sequence across the three repos: `python C:/Users/Drew/Projects/SA_Unity/SnowboardAnywhere_Unity/tools/card_id.py` before and after making a card. An issue number alone means this repo; write `SnowboardAnywhere#<n>` or `SnowboardAnywhere_Unity#<n>` for the others. A problem found along the way is fixed in the open PR when Drew is in the session and it fits; otherwise it gets its own card, after searching the board (rule 3).
 - Remove a worktree with `node C:/Users/Drew/Projects/SA_Unity/SnowboardAnywhere_Unity/tools/rm_worktree.mjs ../wt-mp<number>`, never a bare `git worktree remove`: on Windows git follows a junction inside the worktree and empties the folder it points at.
 - PR review comments: the `pr-feedback` skill applies the ones Drew liked, in one commit and one push.

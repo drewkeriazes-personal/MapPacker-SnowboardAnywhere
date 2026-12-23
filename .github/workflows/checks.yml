@@ -34,7 +34,7 @@
 #   pack-conformance  FEAT-424 (Unity port M-4): conformance/run.sh, the Unity repo's  pipeline/ or conformance/
 #                     C# PackReader (pinned ref) against conformance/golden.py's      changed
 #                     samples of the synthetic pack: heights within 1/256 m, mask
-#                     bytes, equal counts. Advisory: a mismatch is a warning
+#                     bytes, equal counts. Blocking since M-9 (FEAT-470)
 #   publish-check     the changed catalog entry's draft zip: size, sha256,            PRs, catalog.json changed
 #                     pack_lint.py; scripts from main. FEAT-264: a big change from
 #                     the previous version fails it until a maintainer adds the
