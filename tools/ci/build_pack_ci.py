@@ -250,7 +250,7 @@ def runner_file(slug, resorts=None) -> dict:
 def where(env, trusted, slug=None, resorts=None):
     """FEAT-344: -> "cloud" or "pc", the runner the build job takes. Raises Refused for a PC run that is not a
     workflow_dispatch on main started by a maintainer, and (BUG-183) for a cloud run of a pack whose runner.json says
-    the free runner can't build it (Vail, too_big), naming the command that starts it on the PC. The repo is public: the
+    the free runner can't build it (too_big), naming the command that starts it on the PC. The repo is public: the
     PC runner must never take a pull request's code or a branch's edited workflow. The build job's `if:` checks the
     event and the ref again, and the runner's own job-started hook on the PC (tools/pc-runner/job_started.ps1, copied
     outside any checkout) checks all of it where no workflow edit can reach. A re-run by build-pack-retry.yml has

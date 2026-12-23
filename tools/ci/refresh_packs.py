@@ -22,7 +22,7 @@ packs in scope: all + vail only rebuilds Vail, needs updating + vail only rebuil
 left out as not_picked, without a git or release read.
 
 To Drew's PC (action `pc`, reason `too_big`): a pack whose resorts/<slug>/runner.json says the free runner can't
-build it ({"cloud": false, "reason": "too_big", "why": "..."}: Vail), picked by the same rules. The refresh job
+build it ({"cloud": false, "reason": "too_big", "why": "..."}; none today), picked by the same rules. The refresh job
 does not start these: it hands their slugs to the workflow's `pc` job (the `pc` step output), which starts each
 with build_on pc through --start-pc, as Drew (PC_DISPATCH_TOKEN), since the PC runner's locks take only a
 maintainer's dispatch (docs/pc-runner.md > Refresh packs and the PC).
