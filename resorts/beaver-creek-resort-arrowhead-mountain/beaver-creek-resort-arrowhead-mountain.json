@@ -175,5 +175,37 @@
       "source": "NAIP",
       "tier": "gold"
     }
+  },
+  "park_facts": {
+    "Park 101": [
+      {
+        "run": 328691358,
+        "top": [
+          1803,
+          -3710
+        ],
+        "source": "Beaver Creek trail map, winter 2010-11 (the resort's PDF): the green line down the rider's left of Cinch Express from its top, next to Zoom Room; matching it to Solitude is our reading"
+      },
+      {
+        "lift": "Cinch Express Lift",
+        "level": "easy",
+        "source": "skiresort.com, Beaver Creek snow park test (undated, read 2026-12-22): at the mountain station of the Cinch Express Lift, the beginner park"
+      }
+    ],
+    "Zoom Room": [
+      {
+        "run": 779439402,
+        "top": [
+          1824,
+          -3744
+        ],
+        "source": "Beaver Creek trail map, winter 2010-11 (the resort's PDF): the blue line furthest to the rider's left from the top of Cinch Express, ending above Golden Eagle; matching it to Golden Eagle Flyway is our reading"
+      },
+      {
+        "lift": "Cinch Express Lift",
+        "level": "intermediate",
+        "source": "skiresort.com, Beaver Creek snow park test (undated, read 2026-12-22): at the mountain station of the Cinch Express lift, the intermediate park"
+      }
+    ]
   }
 }

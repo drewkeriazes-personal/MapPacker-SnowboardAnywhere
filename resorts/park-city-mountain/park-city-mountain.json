@@ -977,5 +977,13 @@
     "Ladies Slalom": "Ladie's SL",
     "Town Run": "Town",
     "Transitions Terrain Park": "Transitions"
+  },
+  "park_facts": {
+    "Little Kings": [
+      {
+        "lift": "Bonanza Hi-Speed Six-Pack",
+        "source": "Ski Utah blog, family guide to Park City Mountain (2021-09-08): 'the Little Kings park off the Bonanza Express chairlift'"
+      }
+    ]
   }
 }

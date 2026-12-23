@@ -268,6 +268,26 @@ def test_landfire_line_logs_the_unknown_evt_share(tmp_path):
         assert ln["status"] == want and f"{unk:.1%} of the forest" in ln["detail"] and "east rules" in ln["detail"], ln
 
 
+def test_line_22_terrain_parks(tmp_path):
+    """FEAT-822: passes when every park is placed, warns (never gates) on one that is not, and lists each in a table"""
+    import published
+    pack = make_pack(tmp_path / "packs")
+    rep = pr.build_report(str(pack), repo=str(tmp_path))
+    assert line(rep, "22")["status"] == pr.PASS and line(rep, "22")["detail"].startswith("none")
+    assert "## Terrain parks" not in rep.to_markdown() and rep.to_json()["parks"] == []
+    entries = [{"name": n, "area": "Front", "difficulty": published.FEED_DIFFICULTY[5]} for n in ("Main", "Lost Park")]
+    published.write({"version": 2, "slug": "demo", "figures": {}, "trails": {"source": "demo", "list": entries}}, "demo",
+                    str(tmp_path / "resorts"))
+    f = json.load(open(pack / "features.json", encoding="utf-8"))
+    f["runs"][0]["osmId"] = 7
+    json.dump(f, open(pack / "features.json", "w", encoding="utf-8"))
+    rep = pr.build_report(str(pack), repo=str(tmp_path))
+    got = line(rep, "22")
+    assert got["status"] == pr.WARN and got["detail"].startswith("1 placed") and not got["mvp"]
+    assert "| Main | park | placed | [7]" in rep.to_markdown() and "| Lost Park | park | not placed |" in rep.to_markdown()
+    assert json.loads(json.dumps(rep.to_json()["parks"]))[0]["runs"] == [7]
+
+
 def test_line_21_published_figures(tmp_path):
     """FEAT-293: skips without resorts/<slug>/<slug>-published.json, passes on figures that fit, warns (never fails)
     on ones that don't, and lists the published trails with no OSM run"""

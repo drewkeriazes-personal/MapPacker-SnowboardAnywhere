@@ -463,6 +463,8 @@ def test_keep_hand_fields():
     old = {"relocate": [{"name": "Brandywine", "from": [0, 0, 1, 1], "to": [5, 5]}], "pack_bbox": [0, 0, 100, 100]}
     got = R.keep_hand_fields({"slug": "boston-mills"}, old)
     assert got["relocate"] == old["relocate"] and got["pack_bbox"] == [0, 0, 100, 100]
+    facts = {"Park 101": [{"run": 1, "source": "a trail map"}]}                          # FEAT-822
+    assert R.keep_hand_fields({"slug": "demo"}, {"park_facts": facts})["park_facts"] == facts
 
 
 # ------------------------------------------------------------------------------------------------ plan, fake hosts

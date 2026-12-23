@@ -85,5 +85,29 @@
       "source": "WorldCover 10 m",
       "tier": "bronze"
     }
+  },
+  "park_facts": {
+    "Choker": [
+      {
+        "lift": "Catskinner Express",
+        "source": "Whistler Blackcomb trail map, winter 2025-26 (the resort's PDF, September 2025): drawn from just under the top of Catskinner Express, beside the run Catskinner"
+      }
+    ],
+    "Grey Line": [
+      {
+        "lift": "Catskinner Express",
+        "source": "Whistler Blackcomb trail map, winter 2025-26 (the resort's PDF, September 2025): drawn from just under the top of Catskinner Express, beside the run Catskinner"
+      }
+    ],
+    "Highest Level": [
+      {
+        "lift": "Catskinner Express",
+        "source": "Whistler Blackcomb trail map, winter 2025-26 (the resort's PDF, September 2025): drawn from just under the top of Catskinner Express, beside the run Catskinner"
+      },
+      {
+        "level": "expert",
+        "source": "whistlerblackcomb.com, terrain parks page (read 2026-12-22): 'designed with the expert rider in mind'"
+      }
+    ]
   }
 }
