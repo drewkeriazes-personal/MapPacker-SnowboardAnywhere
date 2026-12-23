@@ -311,9 +311,9 @@ def test_a_runner_json_that_is_not_an_object_is_refused_not_a_traceback(tmp_path
             ci.where({}, set(), "bad", tmp_path)
 
 
-def test_the_committed_vail_runner_json_refuses_a_cloud_run():
-    with pytest.raises(ci.Refused, match="-f slug=vail -f build_on=pc"):
-        ci.where({"BUILD_ON": "cloud"}, set(), "vail")
+def test_vail_builds_on_the_free_runner():
+    """BUG-307: it is Whistler's size, and Drew's PC had a memory fault"""
+    assert ci.where({"BUILD_ON": "cloud"}, set(), "vail") == "cloud"
 
 
 def test_where_refuses_a_cloud_run_of_a_too_big_pack_in_the_summary_and_writes_no_runner(tmp_path, monkeypatch):

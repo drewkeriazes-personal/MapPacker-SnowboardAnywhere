@@ -1,6 +1,6 @@
 # Build pack on Drew's PC (FEAT-344)
 
-Some packs can't be built on the free GitHub runner (about 14 GB of disk, 16 GB of RAM, 6 hours a job): Vail
+Some packs can't be built on the free GitHub runner (about 14 GB of disk, 16 GB of RAM, 6 hours a job): none
 today, and any resort whose menu still and ghost takes need the GPU (the attract stage, FEAT-343). `build-pack.yml`
 can run its `build` job on a self-hosted runner on Drew's PC instead:
 
@@ -168,7 +168,7 @@ never starts both: a pack goes to one or the other by its `runner.json`; only tw
 ## Refresh packs and the PC
 
 Refresh packs (`refresh-packs.yml`, README > Refresh packs) picks a pack whose `resorts/<slug>/runner.json` says
-`{"cloud": false, "reason": "too_big"}` (Vail) by the same rules as the rest (behind `main` in a path its build
+`{"cloud": false, "reason": "too_big"}` (none today; Vail until BUG-307) by the same rules as the rest (behind `main` in a path its build
 reads, or every pack in `all` mode), and sends it to the PC instead of leaving it out. *list only* shows it as
 "would go to Drew's PC". With `packs` set to *vail only* (FEAT-780) the run looks at Vail alone, so the `pc` job
 gets one slug and no cloud build starts: `gh workflow run refresh-packs.yml -f mode=all -f "packs=vail only"`
@@ -232,5 +232,5 @@ jobs, each uploading its part as an artifact, and join them in a last job. What 
 Rough effort: the fetch filter and the part list a few days; `build_pack.py` split into per-part and whole-pack
 passes with halos, plus a test that a split build equals the one-job build on synth and one real resort, two to
 four weeks, most of it in the stages that read neighbours (AO, moguls, stands) and in the per-pack fits. The PC
-runner covers today's case (Vail) without any of that, so the split waits until a resort needs more than the PC or
+runner covers such a case without any of that, so the split waits until a resort needs more than the PC or
 the PC is not around to build.
