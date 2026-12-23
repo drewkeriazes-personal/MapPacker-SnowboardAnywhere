@@ -82,6 +82,8 @@ def run_mogul_score(run: dict, slope_hi: float, aspect_mean: float | None, groom
     within 150 m of a lift station (short laps, heavy traffic)."""
     if mogul_tag:
         return 1.0
+    if run.get("pisteType") == "snow_park":      # FEAT-822: a park whatever its name (Aspen's Cabin)
+        return 0.0
     if run.get("gladed") or run.get("difficulty") in ("novice", "easy", None):
         return 0.0
     name = run.get("name") or ""

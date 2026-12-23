@@ -40,6 +40,7 @@ When a card touches one of these areas, name the technique in `Decisions:`, cite
 | Multi-source shortest path on a cost field | One Dijkstra from all the exits gives every cell its cheapest way out | tree lines, once per run on a 2 m grid (`tree_lines.py:312`) | use for any "best way down" question; put the rule in the cost, not in special cases | [scipy dijkstra, `min_only`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csgraph.dijkstra.html) |
 | Moguls from skier turns | Bumps grow where riders turn, about 5.7 m apart, wider where they go faster | turns laid along simulated riders' paths, then counted (`mogul_turns.py`) | use: bumps follow traffic and pitch, never a hand-painted patch | [Physics Today: ski moguls](https://physicstoday.aip.org/quick-study/the-surprising-motion-of-ski-moguls) |
 | Park layout as data | Features placed by distance down the run and offset across it | `resorts/<slug>/parks.json`, checked and placed by `parks.py`; the game owns the jump shapes | use: `at` and `offset` survive small OSM edits | `docs/pack-format.md` > Terrain parks |
+| Record linkage | Pair two lists by weighted evidence into match, possible match and no match | the trail list's parks to OSM runs: placed, estimated or not placed (`park_find.py`) | use for any "which run is this" question where names alone fail; a possible match is never shown as a fact | [Record linkage](https://en.wikipedia.org/wiki/Record_linkage) |
 
 ## Output and repeatability
 

@@ -59,6 +59,9 @@ def test_a_terrain_park_scores_zero():
         assert run_mogul_score(run(name=name), 28.0, 10.0, 0.0, False, True) == 0.0
         assert run_mogul_score(run(name=name), 28.0, 10.0, 0.0, True, True) == 1.0      # OSM's mogul tag still wins
     assert run_mogul_score(run(name="Gorky Park"), 28.0, 10.0, 0.0, False, True) == 1.0   # a run, not a park
+    tagged = run(name="Cabin", pisteType="snow_park")                                    # FEAT-822: no park word
+    assert run_mogul_score(tagged, 28.0, 10.0, 0.0, False, True) == 0.0
+    assert run_mogul_score(tagged, 28.0, 10.0, 0.0, True, True) == 1.0
 
 
 def test_slope_window():

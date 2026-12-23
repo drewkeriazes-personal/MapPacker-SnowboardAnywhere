@@ -21,7 +21,8 @@ pack's own (FEAT-243: pack_content.py). No line needs the game. About a minute o
   the green and blue run length groomed (line 15 warns under 40%);
 - the start: on snow, on a run, clear of trees;
 - published figures (line 21, a warn at most): summit, base and vertical from the lift stations, the lift count,
-  the distinct run names and the run footprint against the resort's own, and its trail list against the OSM names.
+  the distinct run names and the run footprint against the resort's own, and its trail list against the OSM names;
+- terrain parks (line 22, a warn at most, FEAT-822): where each one is, placed, estimated or not (park_find.py).
 """
 import argparse
 import datetime
@@ -41,6 +42,7 @@ import fetch_index  # noqa: E402
 import lift_towers  # noqa: E402
 from packwriter import FORMAT_VERSION, decode_terrarium  # noqa: E402
 from species import COLORADO_TREELINE, UNKNOWN_WARN  # noqa: E402
+import park_find  # noqa: E402
 import paths  # noqa: E402
 import published  # noqa: E402
 import tiers  # noqa: E402
@@ -388,6 +390,7 @@ class Report:
         self.lines, self.numbers = [], {}
         self.bands, self.spots, self.layers, self.outliers = [], [], [], {}
         self.published_rows, self.published_trails, self.published_record = [], None, None
+        self.parks, self.park_problems = [], []
         self.fallbacks = fetch_index.fallbacks_of([raw, *fallback_raws])   # FEAT-714: built on a last good copy
 
     def line(self, id_, item, status, detail, mvp=True):
@@ -828,6 +831,7 @@ class Report:
         self.line("20", "Values derived for the resort, not copied from Vail", PASS if tuned else FAIL,
                   "; ".join(parts) + ("" if tuned else "; rock and canopy thresholds are Vail's"), mvp=False)  # FEAT-175
         self.line("21", "Published figures", *self.check_published(), mvp=False)
+        self.line("22", "Terrain parks", *self.check_parks(), mvp=False)
 
     def to_lonlat(self):
         """pack x, y to lon, lat (meta crs and origin), or None"""
@@ -853,6 +857,17 @@ class Report:
         warns = [r for r in self.published_rows if r["status"] == WARN]
         names = ", ".join(r["label"].lower() for r in warns)
         return (WARN if warns else PASS), (f"{names} off" if warns else f"{len(self.published_rows)} figures match") +             f" ({'; '.join(dict.fromkeys([r['source'] for r in self.published_rows if r['source']] + ([self.published_trails['source']] if self.published_trails else [])))}; table below)"
+
+    def check_parks(self):
+        """FEAT-822 line 22: where the resort's terrain parks are (park_find.py), from its trail list and hand layout"""
+        if not self.features:
+            return SKIP, "no features.json"
+        layout = paths.parks_path(self.slug, self.resorts)
+        self.parks, self.park_problems = park_find.find(
+            self.features, published.trail_entries((published.load(self.slug, self.resorts) or {}).get("trails")),
+            (self.cfg or {}).get("park_facts"), load_json(layout) if os.path.isfile(layout) else None)
+        ok, detail = park_find.summary(self.parks, self.park_problems)
+        return PASS if ok else WARN, detail
 
     def check_menu(self):
         """line 17: the resort's hand-made menu (resorts/<slug>/attract/, FEAT-605) as the pack carries it, else the
@@ -916,7 +931,8 @@ class Report:
                 "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "reference": self.ref, "playable": playable, "failing": failing, "lines": self.lines,
                 "numbers": self.numbers, "outliers": self.outliers, "bands": self.bands, "spots": self.spots,
-                "layers": self.layers, "published": self.published_json(), "fallbacks": self.fallbacks}
+                "layers": self.layers, "published": self.published_json(), "fallbacks": self.fallbacks,
+                "parks": [vars(p) for p in self.parks]}
 
     def published_json(self):
         if self.published_record is None:
@@ -998,6 +1014,7 @@ class Report:
                 more = len(self.outliers[key]) - 8
                 out += ["", f"**{label}:** " + ", ".join(self.outliers[key][:8]) + (f", and {more} more" if more > 0 else "")]
         out += self.published_markdown()
+        out += park_find.markdown(self.parks, self.park_problems, self.to_lonlat())
         if self.bands:
             out += ["", "## Trees by elevation band", "", "| Band, m | Area, km2 | Crowns | Stems | Per km2 |", "|---|---:|---:|---:|---:|"]
             out += [f"| {b['z']:.0f} | {b['areaKm2']} | {b['crowns']:,} | {b['stems']:,} | {b['perKm2']:,} |" for b in self.bands]
