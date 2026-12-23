@@ -5,7 +5,7 @@ Vail start 6 coarse tiles instead of 40 fine ones, the same look). Each sample i
 void stays void), so its centre falls where the height set's own rule puts it (minX + (i + 0.5) * 4). Same tiling
 and anchor as fine (lower-left corner at fine's minX, minY), 512 samples per tile: 2 km tiles, 1/16 of the fine set.
 
-build_pack.py writes it from the 1 m mosaic right after the fine set. CLI, to add it to a built pack from its fine
+build_pack.py writes it from the 1 m heights right after the fine set. CLI, to add it to a built pack from its fine
 tiles without a rebuild:
   python pipeline/coarse_set.py packs/vail [packs/synth ...]
 """
