@@ -6,11 +6,14 @@ doi:10.3390/rs11161926): each groomed 1 m cell gets a plane fitted to its groome
 distance and by how far it lies off the plane the cell is on already. The far side of a bank or a road cut lies far off
 that plane, so it has almost no say; a plain fit tilts a cat road into its banks, which the mask's corridor holds too.
 """
+import json
 import os
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from scipy import ndimage
+
+from pack_geom import smooth as smoothstep
 
 SIGMA = 4.0                # m, the fit's Gaussian width: 6 m takes out little more bump and lowers the rolls (the PR's table)
 REACH = 2.0                # and how far it reaches, in sigmas
@@ -23,11 +26,6 @@ STEEP = 0.7, 1.0           # rise over run (35 and 45 degrees): a bank or a wall
 MASK_EDGE = 0.1, 0.55      # groomed share where the change starts and where it is whole
 TILE = 1024
 BIG = 0.5                  # m: a move over this is listed
-
-
-def _step(edges, v):
-    t = np.clip((v - edges[0]) / (edges[1] - edges[0]), 0, 1)
-    return (t * t * (3 - 2 * t)).astype(np.float32)
 
 
 def _offsets(sigma):
@@ -69,7 +67,8 @@ def _weights(groomed2, r0, c0, h, w):
     """the 1 m weights (0..1) of an h x w window from the 2 m groomed share, bilinear between the 2 m cell centres"""
     rows = np.clip((np.arange(r0, r0 + h) + 0.5) / 2 - 0.5, 0, groomed2.shape[0] - 1)
     cols = np.clip((np.arange(c0, c0 + w) + 0.5) / 2 - 0.5, 0, groomed2.shape[1] - 1)
-    return _step(MASK_EDGE, ndimage.map_coordinates(groomed2, np.meshgrid(rows, cols, indexing="ij"), order=1))
+    share = ndimage.map_coordinates(groomed2, np.meshgrid(rows, cols, indexing="ij"), order=1)
+    return smoothstep(*MASK_EDGE, share).astype(np.float32)
 
 
 def smooth(dem, groomed2, tile=TILE):
@@ -93,7 +92,7 @@ def smooth(dem, groomed2, tile=TILE):
         z = np.nan_to_num(z - np.float32(np.floor(np.nanmin(z)))).ravel()
         share, width = w.ravel(), w.shape[1]
         plane = _fit(z, share, cells, width, np.zeros((3, len(cells)), np.float32), GUIDE)
-        keep = share[cells] * (1 - _step(STEEP, np.hypot(plane[1], plane[2])))
+        keep = share[cells] * (1 - smoothstep(*STEEP, np.hypot(plane[1], plane[2])))
         for _ in range(PASSES):
             plane = _fit(z, share, cells, width, plane, SIGMA, OFF_PLANE)
         rows, cols = np.divmod(cells, width)
@@ -144,15 +143,23 @@ def places(dz, runs, min_x, max_y):
     return sorted(out, key=lambda p: -abs(p["m"]))
 
 
-def summary(dz, groomed_places):
+def write_log(out, dz, moved):
+    """`moved` (places) to debug/groomed.json; -> its summary"""
+    os.makedirs(os.path.join(out, "debug"), exist_ok=True)
+    with open(os.path.join(out, "debug", "groomed.json"), "w", encoding="utf-8") as f:
+        json.dump(moved, f, indent=0)
+    return summary(dz, moved)
+
+
+def summary(dz, moved):
     """meta.json `derived.groomed`: what moved, and the largest move of each of the ten most moved runs"""
     d = np.abs(dz[dz != 0])
     first = {}
-    for p in groomed_places:
+    for p in moved:
         first.setdefault(p["run"], p)
     med, p99 = np.percentile(d, (50, 99)) if len(d) else (0, 0)
     return {"hectares": round(len(d) / 1e4, 1), "median": round(float(med), 3), "p99": round(float(p99), 3),
-            "over50cm": len(groomed_places), "over50cmM2": sum(p["m2"] for p in groomed_places),
+            "over50cm": len(moved), "over50cmM2": sum(p["m2"] for p in moved),
             "largest": list(first.values())[:10]}
 
 

@@ -90,6 +90,9 @@ def test_a_strip_too_thin_for_a_plane():
     g[:, 40] = 1
     g[10, 10] = 1
     g[0, 0] = 1                                                # and the grid's corner
+    alone = z[20, 20]
+    z[14:28, 14:28] = np.nan                                   # one cell left of that groomed spot
+    z[20, 20] = alone
     d = gg.smooth(z, g)
     assert np.isfinite(d).all() and d.any() and np.abs(d).max() < 0.5
 

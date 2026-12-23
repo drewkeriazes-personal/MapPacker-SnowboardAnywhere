@@ -1197,14 +1197,10 @@ log(f"  fine written {fine_meta['tilesX']} x {fine_meta['tilesY']}, coarse {coar
 Z_MIN, Z_MAX = float(np.nanmin(dem)), float(np.nanmax(dem))
 del dem   # 540 MB; everything from here works on the 2 m grid
 groom_ground.settle(dz, X0 - OX, Y1 - OY, runs + roads, lifts, drawn_buildings, terminals)
-moved = groom_ground.places(dz, runs, X0 - OX, Y1 - OY)
-groomed_log = groom_ground.summary(dz, moved)
+groomed_log = groom_ground.write_log(out, dz, groom_ground.places(dz, runs, X0 - OX, Y1 - OY))
 log("  groomed ground: " + groom_ground.report(groomed_log))
-os.makedirs(os.path.join(out, "debug"), exist_ok=True)
-with open(os.path.join(out, "debug", "groomed.json"), "w", encoding="utf-8") as f:
-    json.dump(moved, f, indent=0)
 snow2 = dem2 + dz[:H2 * 2, :W2 * 2].reshape(H2, 2, W2, 2).mean(axis=(1, 3))
-del dz, moved
+del dz
 write_features(out, {"lifts": lifts, "runs": runs, "buildings": drawn_buildings, "terminals": terminals, **({"boundary": ski_boundary} if ski_boundary else {}), **({"halfpipes": halfpipes} if halfpipes else {}), "roads": roads, "water": water, "peaks": peaks, "labels": labels})
 # piste direction (DATA-002): the groomed runs' axis per cell, for corduroy that follows the run
 dir_meta = write_mask_set(out, piste_direction(runs, groomed, R2, X0 - OX, Y1 - OY, log=log), R2, X0 - OX, Y0 - OY, kind="dir", pad=0)
