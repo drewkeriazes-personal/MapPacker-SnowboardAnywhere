@@ -693,7 +693,8 @@ hand layout `resorts/<slug>/parks.json`, the pack's own `runs` and `halfpipes`:
               "outline": [[x,y],...],        // the park's ground, an open ring: an area run's own, else `line` `width` m wide
               "lines": [{ "name", "features": [
                 { "type": "jump", "size": "small|medium|large", "at", "offset", "x", "y", "heading" },
-                { "type": "rail|box", "kind": "flat|down|flat-down|down-flat-down|rainbow|kinked", "length",
+                { "type": "rail|box", "kind": "flat|down|flat-down|down-flat-down|rainbow|kinked|up-down|up-flat-down",
+                  "length", "width"?, "shape"?: "flat-bar|double|tube",
                   "at", "offset", "x", "y", "heading" } ] }] }],
   "pipes": [{ "name", "park", "line": [[x,y],...], "heading", "wall", "length", "width", "osmId"?, "at"?, "offset"? }] }
 ```
@@ -704,13 +705,16 @@ the build clears for the run (twice `canopy_spots.RUN_HALF_WIDTH` for its diffic
 "am I in a park, which one". A feature's `at` is metres along `line`, `offset` metres to the rider's right facing
 down it, and `x`, `y`, `heading` (degrees clockwise from north, as the landmarks) are where that lands, so a game
 needs no line walk; it samples its own ground there. The jump sizes are the Unity game's three tabletops
-(`JumpSize`, its `docs/dev/park.md`), whose shape the game owns; a rail's or box's `length` is metres. A pipe placed
+(`JumpSize`, its `docs/dev/park.md`), whose shape the game owns; a rail's or box's `length` is metres. A rail or box
+may say how wide its top is (`width`, metres, 0.05 to 3) and a rail its make (`shape`); without them a game draws its
+usual rail and box, and one that does not know them, or the `up-` kinds, builds the usual size or leaves the feature
+out, so neither needs a format bump. A pipe placed
 in a park runs `length` m down its line from `at`; one from OSM is the way's line, and a layout entry with `osm`
 claims it and gives it sizes. `wall` is the wall height in metres. An OSM `snow_park` run no layout describes is a
 park with no `size` and no `lines`; a pipe's `park` is the park its middle is in when the layout does not say.
 
 The layout (`resorts/<slug>/parks.json`) is `{"season", "sources": [...], "note", "parks": [{"name", "osm", "size",
-"top"?, "width"?, "lines": [{"name", "features": [{"type", "size" | "kind" and "length", "at", "offset"}]}]}], "pipes":
+"top"?, "width"?, "lines": [{"name", "features": [{"type", "size" | "kind", "length", "width"?, "shape"?, "at", "offset"}]}]}], "pipes":
 [{"name", "park" and "at" | "osm", "length", "offset", "wall", "width"}]}`. `season` and `sources` are required: what
 is in a park changes every season, so the file says which season and which lists, maps or photos it follows. A
 layout that names a run the pack lacks, whose run no longer starts within 15 m of `top` (its x, y: `at` counts from
