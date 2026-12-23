@@ -1,6 +1,6 @@
 # Pack report: Vail (`vail`)
 
-Build `20261222T015003Z-bdd005`, pipeline `9204fac`, format 1. Report 2026-12-22T01:50:48Z by `pipeline/pack_report.py`.
+Build `20261223T144726Z-546785`, pipeline `27a084e`, format 1. Report 2026-12-23T14:48:08Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -40,6 +40,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ✅ | 15 spots with a Street View or photo in resorts/vail/compare, 3 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 3550 m measured; canopy.grow_ndvi 0.15; canopy.leaf_ndvi 0.45; canopy.veg_ndvi 0.3; rock.bare_ndvi 0.3; rock.dark 60.0; rock.grey_sat 0.2; rock.ndvi 0.18; treeline 3550 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Vail Ski Resort; vail.com terrain status, 2026-04-01; table below) |
+| 22 | Terrain parks | ✅ | 1 placed, 0 estimated (a guess), 0 not placed |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -110,6 +111,12 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | Tin Pants Connector | North East Bowl | easy | [edit](https://www.openstreetmap.org/edit#map=16/39.61159/-106.34606) |
 | Two Elk Ridge | Tea Cup Bowl | intermediate | [edit](https://www.openstreetmap.org/edit#map=16/39.59190/-106.34133) |
 
+## Terrain parks (park_find.py)
+
+| Park | Kind | Outcome | OpenStreetMap | Evidence |
+|---|---|---|---|---|
+| Golden Peak Terrain Park | park | placed | [191547027](https://www.openstreetmap.org/way/191547027) | the hand layout |
+
 ## Trees by elevation band
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
@@ -154,16 +161,16 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 529 | 143.3 | 2026-12-22 |
-| mid heights | yes | 25 | 12.0 | 2026-12-22 |
-| far heights | yes | 16 | 2.8 | 2026-12-22 |
-| mask | yes | 144 | 11.8 | 2026-12-22 |
-| AO | yes | 144 | 9.3 | 2026-12-22 |
-| piste directions | yes | 144 | 0.5 | 2026-12-22 |
-| moguls | yes | 144 | 1.1 | 2026-12-22 |
-| cover | yes | 4 | 22.9 | 2026-12-22 |
-| trees (crowns) | yes | 144 | 12.5 | 2026-12-22 |
-| stands (stems) | yes | 144 | 22.0 | 2026-12-22 |
-| far tree ring | yes | 363 | 31.4 | 2026-12-22 |
-| shrubs | yes | 144 | 1.1 | 2026-12-22 |
-| rocks | yes | 140 | 0.7 | 2026-12-22 |
+| fine heights | yes | 529 | 143.3 | 2026-12-23 |
+| mid heights | yes | 25 | 12.0 | 2026-12-23 |
+| far heights | yes | 16 | 2.8 | 2026-12-23 |
+| mask | yes | 144 | 11.8 | 2026-12-23 |
+| AO | yes | 144 | 9.3 | 2026-12-23 |
+| piste directions | yes | 144 | 0.5 | 2026-12-23 |
+| moguls | yes | 144 | 1.1 | 2026-12-23 |
+| cover | yes | 4 | 22.9 | 2026-12-23 |
+| trees (crowns) | yes | 144 | 12.5 | 2026-12-23 |
+| stands (stems) | yes | 144 | 22.0 | 2026-12-23 |
+| far tree ring | yes | 363 | 31.4 | 2026-12-23 |
+| shrubs | yes | 144 | 1.1 | 2026-12-23 |
+| rocks | yes | 140 | 0.7 | 2026-12-23 |
