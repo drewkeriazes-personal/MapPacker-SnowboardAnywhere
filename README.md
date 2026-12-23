@@ -2,22 +2,22 @@
 
 Written by `tools/ci/build_failures.py record` on every Build pack attempt; the rows are in `build-failures.jsonl`.
 
-356 attempts logged, 180 failed, 51 passed on a last good copy. Recovered inline: 381 calls; job re-runs: 85; real failures: 56. Retried runs: 45, of them passed in the end: 4 (8%).
+357 attempts logged, 181 failed, 51 passed on a last good copy. Recovered inline: 381 calls; job re-runs: 86 (the PC's free retry: 1); real failures: 57. Retried runs: 46, of them passed in the end: 4 (8%).
 
 **Inline retries by host** (a host that needs more and more of them is getting worse)
 
 | host | calls | retried | recovered | failed |
 |---|---|---|---|---|
-| overpass-api.de | 686 | 338 | 248 | 90 |
-| libdrive.ethz.ch | 448 | 167 | 1 | 166 |
-| elevation.nationalmap.gov | 2688 | 87 | 87 | 0 |
-| tnmaccess.nationalmap.gov | 280 | 39 | 17 | 22 |
+| overpass-api.de | 687 | 338 | 248 | 90 |
+| libdrive.ethz.ch | 449 | 167 | 1 | 166 |
+| elevation.nationalmap.gov | 2689 | 87 | 87 | 0 |
+| tnmaccess.nationalmap.gov | 281 | 39 | 17 | 22 |
 | overpass.private.coffee | 38 | 38 | 2 | 36 |
-| download.geofabrik.de | 280 | 34 | 0 | 34 |
+| download.geofabrik.de | 281 | 34 | 0 | 34 |
 | lz4.overpass-api.de | 34 | 23 | 7 | 16 |
 | maps.vk.com | 23 | 9 | 8 | 1 |
-| web.archive.org | 280 | 8 | 4 | 4 |
-| planetarycomputer.microsoft.com | 1661 | 6 | 6 | 126 |
+| web.archive.org | 281 | 8 | 4 | 4 |
+| planetarycomputer.microsoft.com | 1664 | 6 | 6 | 126 |
 
 **Fallbacks by host** (items built on their last good copy: a host here keeps failing its fetches)
 
@@ -29,7 +29,7 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 
 | host | failures |
 |---|---|
-| (none) | 179 |
+| (none) | 180 |
 | download.geofabrik.de | 1 |
 
 **By reason**
@@ -41,13 +41,14 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 | cancelled (real) | 27 |
 | connect (transient) | 1 |
 | fetch-incomplete (transient) | 1 |
+| build-error (real) | 1 |
 
 **By step**
 
 | job / step | failures |
 |---|---|
 | probe / data hosts | 61 |
-| build / build | 50 |
+| build / build | 51 |
 | build / fetch | 40 |
 | queue / wait for the builds started before this one | 18 |
 | build /  | 3 |
