@@ -35,7 +35,7 @@ A reply on a thread, and a "yes" PR comment for items only in the `## Review` su
 6. Apply every approved item. If the comment has a ```` ```suggestion ```` block, use it as the starting point but check it fits the code. If a suggestion turns out wrong, do not apply it; say why in the reply.
 7. Check: the `pipeline/tests/test_<area>.py` files for what changed, `python pipeline/contract.py` if `contract/` or the format changed, plus whatever the comment asked to verify. CI runs the full suite on the push.
 8. ONE commit for the whole batch, one push. Every push starts a new review round: round 3 is blocking items only and round 4 pauses reviews (`review-loop` label), so never push per comment.
-   Message: `FEAT-xxx: address review (<short list>)` using the PR's card id, no trailers. For a docs or comment-only change push with `SA_SKIP_GPU_BUDGETS=1 git push`, so the pre-push hook does not run the GPU budgets first; for a pipeline change let it run.
+   Message: `FEAT-xxx: address review (<short list>)` using the PR's card id, no trailers. Push with `SA_SKIP_GPU_BUDGETS=1 git push`: CI runs the render budgets, not the PC (FEAT-832).
 9. Confirm the push landed: `git ls-remote origin <branch>` must show your commit sha. Only then reply.
 10. Reply on every comment you handled:
    ```

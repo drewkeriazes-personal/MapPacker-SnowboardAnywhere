@@ -30,7 +30,7 @@ No tool here measures it. The whole resort sits in memory as rasters, and the do
 The ceilings are about twice the largest pack when they were set. Getting near one is a finding, and raising one is Drew's call.
 
 ## What it costs the game
-`node tools/ci/local_render_budgets.mjs` in the PR's worktree (clean tree, HEAD already the PR's head, or `--push`) draws the synthetic pack from `main` and from the PR in the TS game, and fails when a scene count is more than 10% over `main`. On a pass it posts its report on the PR. The pre-push hook does the same, and CI does it when neither ran.
+`node tools/ci/local_render_budgets.mjs` in the PR's worktree (clean tree, HEAD already the PR's head, or `--push`) draws the synthetic pack from `main` and from the PR in the TS game, and fails when a scene count is more than 10% over `main`. On a pass it posts its report on the PR. CI does the same on every PR that changes the pipeline, so run it on the PC only when CI can't (FEAT-832).
 
 It does not draw a real resort or the Unity game. Frame time on a real pack is the Unity repo's own `/perf-check`, on Drew's PC: ask for it under `Needs Drew:` when a change adds trees, shrubs, rocks or tiles a rider will see.
 

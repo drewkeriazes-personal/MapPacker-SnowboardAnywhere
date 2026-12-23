@@ -30,12 +30,11 @@ The PR is the gate (Drew, Dec 10): Drew merges every PR by hand, and the PR bot 
    ```
    gh pr comment <pr> --body "Office run: <minutes> min, <tool uses> tool calls. Cases: <n>, <n> proved to bite. Critic: <n> challenges, <n> taken. Lessons: <each PR bot finding taken, and the rule that should have caught it, or none>."
    ```
-4. **End pass**, once, when the batch's builders are DONE. In a detached worktree off `origin/main`, merge the PRs' heads and run there:
-   - `python -m pytest pipeline/tests`: about 5 minutes on Drew's PC (5 min 5 s on Dec 22: 1,175 passed, 11 skipped), so run it in the background. You may split the test files into groups and run them at the same time; every file must be in one group.
-   - `python pipeline/contract.py`: the format against both games' `main`.
+4. **End pass**, once, when the batch's builders are DONE. CI is the full check (FEAT-832), and nobody waits for it: run `gh pr checks <pr> --watch --fail-fast` in the background on each PR, claim the next card, and come back only for a red one. It covers the whole test suite, the format against both games and `render-budgets`, so none of them runs on the PC. What is left for the lead:
+   - PRs in the batch that change the same files: merge their heads in a detached worktree off `origin/main` and run the test files for what they share. CI only sees each PR merged with `main`.
    - For a change to what a pack holds: what CLAUDE.md > Checks asks for (a real pack on the GPU), or a `Needs Drew:` line. `perf-check` has the size and budget checks.
 
-   Fix a test or fixture failure yourself; a logic fix goes to a fresh builder on that PR with the failing output. Post `End pass: <commit> PASS` on each PR, watch its CI once (`gh pr checks <pr> --watch`) and send a red check back to it.
+   Fix a test or fixture failure yourself; a logic fix goes to a fresh builder on that PR with the failing output. Post `End pass: <commit> PASS` on each PR once its checks are green, and send a red check back to it.
 5. **Decision queue:** issue #315 holds only what waits on Drew: `node tools/office/queue.mjs --write` rebuilds its body from the PRs, so a taste call or a `Needs Drew:` line belongs in the PR body, and so does what to do after a merge (as a `Needs Drew:` line). It replaces the whole body: anything written there by hand goes. Tell Drew it changed.
 
 ## What does not apply here
