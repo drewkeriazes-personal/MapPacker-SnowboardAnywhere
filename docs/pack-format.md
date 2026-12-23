@@ -51,6 +51,11 @@ tile (0,0) in local metres), `tilesX`, `tilesY`. Tile `<tx>_<ty>` covers
 `x in [minX + tx*size, minX + (tx+1)*size)`, `y in [minY + ty*size, ...)` with `size = res*tileSize`.
 Void samples are encoded as height -32768 (R=G=B=0) and must be treated as "no data".
 
+`fine` is the snow surface, and on a groomed run the one of late season (FEAT-841, `pipeline/groom_ground.py`): where the mask
+is groomed, ruts and small humps are smoothed out over about 4 m, filling up to 1.5 m and cutting up to 0.75 m, fading out with the
+mask. Pitch, rolls, banks, bridges and halfpipes stay, and so does every cell off the groomed runs. The heights in
+`features.json`, `trees/`, `stands/`, `shrubs/` and `rocks/` stand on the same surface.
+
 `coarse` (FEAT-229, optional, `pipeline/coarse_set.py`) is a 4 m set over the fine set's area, with the fine
 set's `minX`, `minY` (2 km tiles): each sample is the mean of the 4 x 4 fine samples it covers, void ones left out,
 so its centre is at `minX + (i + 0.5) * 4` like any set's. The game's 4 and 8 m terrain chunks read it instead of
@@ -655,6 +660,9 @@ A members-only neighbour whose lifts the build dropped, or a Nordic centre, is l
                                                            // null = measured none (FEAT-234), see below
   "derived": { "rock.grey_sat": 0.093, "treeline": 2700, ... }, // optional (FEAT-175): values the build derived for this resort instead of
                                                            // copying Vail's (naip_calib.py thresholds, treeline); a log, the client ignores it.
+                                                           // "groomed": { "hectares", "median", "p99", "over50cm", "over50cmM2",
+                                                           // "largest": [{ "run", "x", "y", "m", "m2" }] }: how far the groomed
+                                                           // runs' ground moved, m (FEAT-841; debug/groomed.json has every place);
                                                            // "relocated": [{ "name", "from", "to", "turnDeg", "featherM", "dzM" }] lists
                                                            // the areas moved next to the rest (FEAT-249, relocate.py), UTM metres;
                                                            // "source": "<slug>" on one cut from another place's raw data (FEAT-268)
@@ -794,7 +802,7 @@ then here.
 | `catalog.json` | `pipeline/publish_pack.py:141` `catalog_entry`, `:156` `update_catalog` | `game/tools/get_pack.mjs:19` `CATALOG_URL`, `:75` `getPack`; `game/src/ui/ResortPicker.ts:42` | `unity/Assets/Game/Packs/Catalog.cs:49` `Parse`, `:108` `Read`; `unity/Assets/Game/Packs/ResortRows.cs:43` `Rows` (the resort picker) | `tests/test_publish_pack.py` round trip; `pipeline/check_catalog.py` (FEAT-265, `catalog.yml`) every entry's keys, types and published release |
 | `meta.canopy` and `canopy.png` (FEAT-331): the key's fields, 8-bit greyscale value / 255 = score, row 0 = north, absent = 0 | `pipeline/canopy.py` `build_canopy` (`RES`, `FILE`), `grid` | the game's FEAT-330 canopy reader (SnowboardAnywhere#757) | `unity/Packages/com.snowboardanywhere.pack/Runtime/CanopyGrid.cs:27` `CanopyGrid`, `PackMeta.cs:144`, `PackReader.cs:71` `CanopyAt` | `tests/test_canopy.py` (the writer's side only) |
 | `meta.traffic` and `traffic/` (FEAT-379): the key's fields, RGB with R, G the direction `(v * 0.5 + 0.5) * 255` and B the density, 0 = none | `pipeline/traffic.py` `build_traffic` (`RES`, `TILE`), `encode` | the game's FEAT-380 traffic reader (SnowboardAnywhere#860, `MaskSet`) | `unity/Packages/com.snowboardanywhere.pack/Runtime/PackMeta.cs:142`, `PackReader.cs:36`, `MaskSet.cs` (RGB); `unity/Assets/Game/Terrain/TerrainTracks.cs:78` | `tests/test_traffic.py` (the writer's side); `pack-conformance` reads the synthetic pack's traffic bytes with the C# reader (`conformance/golden.py` `MASK_SETS`) |
-| `terrain.coarse` (FEAT-229) | `pipeline/coarse_set.py`, `pipeline/build_pack.py` stage 1 | `game/src/pack/Pack.ts` `coarse`, `skipFine`; `game/src/terrain/Terrain.ts` `update` | `unity/Packages/com.snowboardanywhere.pack/Runtime/PackMeta.cs:139`, `PackReader.cs:31`, `:92` `SkipFine`; `unity/Assets/Game/Terrain/ChunkMesh.cs:137` | `pack-conformance` reads its heights with the C# reader (`conformance/golden.py` `HEIGHT_SETS`) |
+| `terrain.coarse` (FEAT-229) | `pipeline/coarse_set.py`, `pipeline/build_pack.py` stage 7 | `game/src/pack/Pack.ts` `coarse`, `skipFine`; `game/src/terrain/Terrain.ts` `update` | `unity/Packages/com.snowboardanywhere.pack/Runtime/PackMeta.cs:139`, `PackReader.cs:31`, `:92` `SkipFine`; `unity/Assets/Game/Terrain/ChunkMesh.cs:137` | `pack-conformance` reads its heights with the C# reader (`conformance/golden.py` `HEIGHT_SETS`) |
 | Terrarium heights | `pipeline/packwriter.py:17` `encode_terrarium` | `game/src/pack/HeightSet.ts:88` | `unity/Packages/com.snowboardanywhere.pack/Runtime/HeightSet.cs:36` `Decode` | `pack-conformance`: the C# reader's heights within 1/256 m of the pipeline's in every height set |
 
 `python pipeline/contract.py` prints the checked lines against each game's `main` (`--game-repo <dir>` for a TS

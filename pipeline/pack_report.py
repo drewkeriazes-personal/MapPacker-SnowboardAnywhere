@@ -39,6 +39,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from canopy_spots import run_half_width  # noqa: E402
 from contract import SHARED  # noqa: E402
 import fetch_index  # noqa: E402
+import groom_ground  # noqa: E402
 import lift_towers  # noqa: E402
 from packwriter import FORMAT_VERSION, decode_terrarium  # noqa: E402
 from species import COLORADO_TREELINE, UNKNOWN_WARN  # noqa: E402
@@ -824,7 +825,7 @@ class Report:
         parts = [f"treeline {tl:.0f} m measured" if tl else
                  "no treeline: forested to the top of the box (measured)" if tl_none else
                  f"no measured treeline (client uses Colorado's {COLORADO_TREELINE:,.0f} m)"]
-        parts += [f"{k} {v}" for k, v in sorted(derived.items()) if k != "relocated" and v is not None]
+        parts += [f"{k} {v}" for k, v in sorted(derived.items()) if k not in ("relocated", "groomed") and v is not None]
         parts += [f"{r['name']} relocated (turned {r.get('turnDeg', 0):+.0f} deg, height shift {r.get('dzM') or 0:+.1f} m)"
                   for r in derived.get("relocated", [])]     # FEAT-249
         tuned = (bool(tl) or tl_none) and {"rock", "canopy"} <= {k.split(".")[0] for k in derived}
@@ -832,6 +833,8 @@ class Report:
                   "; ".join(parts) + ("" if tuned else "; rock and canopy thresholds are Vail's"), mvp=False)  # FEAT-175
         self.line("21", "Published figures", *self.check_published(), mvp=False)
         self.line("22", "Terrain parks", *self.check_parks(), mvp=False)
+        self.line("23", "Groomed ground", PASS if derived.get("groomed") else SKIP,
+                  groom_ground.report(derived.get("groomed")), mvp=False)     # FEAT-841
 
     def to_lonlat(self):
         """pack x, y to lon, lat (meta crs and origin), or None"""
