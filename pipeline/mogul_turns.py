@@ -14,13 +14,19 @@ each run line, and fills the open snow riders use between and beside the lines:
      ridden cells that could bump. Times the caller's ground (the slope window and the open snow), and inside each
      run's ridden width that run's term (moguls.run_turn_term), fading to all of it over FIELD_FADE past the width.
      None on cat tracks and in a lift's queue (LIFT_MAZE m round its bottom station).
-  4. Area runs (BUG-240). The riders follow run lines (traffic.run_samples skips OSM area polygons), so a bowl drawn
-     as an area gets almost none of their turns. Each area run with a term over 0 is seeded with the AREA_PCT
-     percentile of the riders' count, blurred like it, and the larger of that field and the riders' is kept. Its own
-     term holds over the polygon in place of the open snow's, and the lines' terms still hold inside their widths.
-Pure: the riders are seeded (traffic.SEED) and so are the turns (SEED).
+  4. Let it run (FEAT-842). A rider makes no turns down a chute or a pitch too steep for bumps (straight_ground), and
+     runs on below it until the speed is gone (RUNOUT). The strength is times the share of a cell's turns still made,
+     so a chute and its runout stay smooth and a cell where nobody runs straight is as it was.
+  5. Area runs (BUG-240, FEAT-842). The riders follow run lines (traffic.run_samples skips OSM area polygons), so a bowl
+     drawn as an area gets almost none of their turns. It gets riders of its own (bowl_riders.py), their turns scaled so
+     the busiest lines read the AREA_PCT percentile of the riders' count, less QUIET of that (barely ridden snow is a
+     smooth lane), small over the first DROP_IN m and on a wind-smoothed top. The larger of that field and the riders'
+     is kept. The area's own term holds over the polygon in place of the open snow's, and the lines' terms still hold
+     inside their widths.
+Pure: the riders are seeded (traffic.SEED, bowl_riders.SEED) and so are the turns (SEED).
 """
 import math
+import re
 import time
 
 import numpy as np
@@ -28,6 +34,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.signal import lfilter
 
+import bowl_riders
 import traffic as T
 from moguls import FIELD_FADE, FIELD_SPILL
 from pack_geom import smooth as smoothstep
@@ -48,13 +55,58 @@ COULD_BUMP = 0.5              # ground (slope window times open snow) over which
 LIFT_MAZE = 30.0              # m round a lift's bottom station kept smooth (the queue), fading over LIFT_MAZE_FADE
 LIFT_MAZE_FADE = 15.0
 FIELD = 0.05                  # strength over which a cell is in a mogul field (the log line)
-# an area run's seeded turn count: this percentile of the riders' count over the cells that could bump and keep some.
-# An ungroomed bowl is worked like the resort's busiest bump lines (Breckenridge 2.8 c_ref, Big Sky 2.0: 0.81 and 0.76)
+# a bowl's busiest lines: this percentile of the riders' count over the cells that could bump and keep some. An
+# ungroomed bowl is worked like the resort's busiest bump lines (Breckenridge 2.8 c_ref, Big Sky 2.0: 0.81 and 0.76)
 AREA_PCT = 99.0
+BOWL_PCT = 90.0               # ... which this percentile of the bowl's own count reads
+BOWL_KERNEL = 5.0             # m: sigma of a bowl's count: its riders are many, and 8 m fills the lanes between them
+QUIET = 0.06                  # taste call: this share of a bowl's busiest count makes no bumps (a smooth lane)
+DROP_IN = 120.0               # m, taste call: a bowl rider's turns come in over this from the top
+# let it run: chutes and steep pitches, and the runout below them
+CHUTE_NAME = re.compile(r"\bchutes?\b|couloir", re.I)
+CHUTE_W = 24.0                # m: a strip between rock or cliff narrower than this is a chute ...
+CHUTE_DEG = (29.0, 34.0)      # ... where the ground is this steep (none .. all)
+STEEP_DEG = (36.0, 42.0)      # ground too steep for bumps (moguls.slope_window), ridden straight wherever it is
+SLOPE_BLUR = 6.0              # m: sigma of the heights the slope is taken from
+RUN_IN = 12.0                 # m of it before a rider is running (a short roll is not a pitch)
+# m, taste call: the speed carried out fades over this. Longer than V_RELAX: a rider running straight is not braking
+RUNOUT = 50.0
+RUN_MIN = 0.02                # a runout under this is over, and the turns are whole again
 
 
-def lay_turns(F, paths, seed=SEED):
-    """turn apexes (x, y) along every recorded rider path (traffic.simulate's `paths`, sorted by rider)"""
+def to_traffic_grid(a, g, res):
+    """a mask grid field (`res` m cells, the same south-west corner) averaged to the traffic grid; 0 past its edges"""
+    k = int(round(T.RES / res))
+    full = np.zeros((g.H * k, g.W * k), np.float32)
+    full[g.H * k - a.shape[0]:, :a.shape[1]] = a
+    return full.reshape(g.H, k, g.W, k).mean((1, 3))
+
+
+def straight_ground(F, rock=None):
+    """per traffic cell, 0..1: where a rider lets it run. Ground too steep for bumps, and a chute: a steep strip
+    narrower than CHUTE_W between rock or cliff (`rock`, 0..1 on the traffic grid), or the steep ground along a run
+    named one. Trees don't make a chute: the gaps of a steep glade would all read as one."""
+    g = F.g
+    gr, gc = np.gradient(ndimage.gaussian_filter(F.z.reshape(g.H, g.W), SLOPE_BLUR / T.RES, mode="nearest"), T.RES)
+    slope = np.degrees(np.arctan(np.hypot(gr, gc)))
+    chute = np.zeros((g.H, g.W), bool)
+    if F.S is not None:
+        named = np.array([bool(CHUTE_NAME.search(r.get("name") or "")) for r in F.runs])
+        chute |= (named[F.S["run"][F.near]] & (F.near_d <= CHUTE_W / 2)).reshape(g.H, g.W)
+    wall = slope > STEEP_DEG[1]
+    if rock is not None:
+        wall |= rock >= 0.5
+    if wall.any():
+        # a morphological opening by a disc: what is open but no disc CHUTE_W wide fits over
+        wide = ndimage.distance_transform_edt(~wall) * T.RES > CHUTE_W / 2
+        chute |= ~wall & (ndimage.distance_transform_edt(~wide) * T.RES > CHUTE_W / 2 if wide.any() else True)
+    return np.maximum(chute * smoothstep(*CHUTE_DEG, slope), smoothstep(*STEEP_DEG, slope)).astype(np.float32)
+
+
+def lay_turns(F, paths, straight=None, drop_in=0.0, seed=SEED):
+    """turn apexes (x, y) along every recorded rider path (traffic.simulate's `paths`, sorted by rider), and each one's
+    weight 0..1: none where the rider lets it run (`straight`, straight_ground) and in the runout below, and coming in
+    over the first `drop_in` m"""
     g = F.g
     rng = np.random.default_rng(seed)
     rid = paths[:, 0].astype(np.int64)
@@ -63,14 +115,16 @@ def lay_turns(F, paths, seed=SEED):
     skill = np.exp(rng.normal(0, SKILL_SIG, rid.max() + 1))
     phase0 = rng.uniform(0, 1, rid.max() + 1)
     a_v = T.STEP / V_RELAX
-    out_x, out_y = [], []
+    a_run, fade = T.STEP / RUN_IN, T.STEP / RUNOUT
+    out_x, out_y, out_w = [], [], []
     for a, b in zip(starts, ends):
         if b - a < 2:
             continue
         p = paths[a:b]
         x, y, hx, hy = p[:, 1], p[:, 2], p[:, 3], p[:, 4]
         rr, cc = g.cell(x, y)
-        z = F.z[np.clip(rr, 0, g.H - 1) * g.W + np.clip(cc, 0, g.W - 1)]
+        fi = np.clip(rr, 0, g.H - 1) * g.W + np.clip(cc, 0, g.W - 1)
+        z = F.z[fi]
         s = np.r_[0.0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))]
         drop = np.r_[np.maximum(z[:-1] - z[1:], 0) / T.STEP, 0.0]   # the rider's own drop, not the fall line's
         v2, _ = lfilter([a_v], [1, a_v - 1], drop, zi=[(1 - a_v) * drop[0]])
@@ -84,17 +138,26 @@ def lay_turns(F, paths, seed=SEED):
         off = np.where(kk % 2 == 0, APEX_OFF, -APEX_OFF) * lam[ix]
         out_x.append(np.interp(si, s, x) - hy[ix] * off)
         out_y.append(np.interp(si, s, y) + hx[ix] * off)
+        w = np.ones(len(s))
+        if straight is not None and straight.flat[fi].any():
+            run = lfilter([a_run], [1, a_run - 1], straight.flat[fi])
+            i = np.arange(len(run)) * fade   # run[j] = the largest run[i] * exp(-(j - i) * fade) of the steps before it
+            run = np.exp(np.maximum.accumulate(np.log(np.maximum(run, 1e-9)) + i) - i)
+            w -= np.where(run < RUN_MIN, 0, run)
+        if drop_in:
+            w *= smoothstep(0, drop_in, s)
+        out_w.append(w[ix])
     if not out_x:
-        return np.zeros(0), np.zeros(0)
-    return np.concatenate(out_x), np.concatenate(out_y)
+        return np.zeros(0), np.zeros(0), np.zeros(0)
+    return np.concatenate(out_x), np.concatenate(out_y), np.concatenate(out_w)
 
 
-def turn_count(g, ax, ay):
-    """turns per traffic cell, blurred over TURN_KERNEL"""
+def turn_count(g, ax, ay, weight=None, kernel=TURN_KERNEL):
+    """turns (or their weights) per traffic cell, blurred over `kernel` m"""
     rr, cc = g.cell(ax, ay)
     ok = g.inside(rr, cc)
-    c = np.bincount(rr[ok] * g.W + cc[ok], None, g.H * g.W).reshape(g.H, g.W).astype(np.float32)
-    return ndimage.gaussian_filter(c, TURN_KERNEL / T.RES)
+    c = np.bincount(rr[ok] * g.W + cc[ok], None if weight is None else weight[ok], g.H * g.W)
+    return ndimage.gaussian_filter(c.reshape(g.H, g.W).astype(np.float32), kernel / T.RES)
 
 
 def run_term_grid(F, terms, open_term=1.0):
@@ -150,33 +213,70 @@ def to_mask_grid(a, g, shape, res):
     return up[up.shape[0] - shape[0]:, :shape[1]]
 
 
-def build_moguls(F, paths, ground, terms, lifts, res, log=print):
+def bowl_counts(F, paths, area, ground, straight, peak):
+    """the bowl riders' turns per traffic cell, all of them and those still made (bowl_riders.py), over every face of
+    `area` (the areas' terms): each face's busiest lines read `peak`, less QUIET of it. `ground`: on the traffic grid"""
+    g = F.g
+    every, made = np.zeros((g.H, g.W), np.float32), np.zeros((g.H, g.W), np.float32)
+    rr, cc = g.cell(paths[:, 1], paths[:, 2])
+    tracks = np.bincount(rr * g.W + cc, None, g.H * g.W).reshape(g.H, g.W)
+    entry = bowl_riders.entries(F)
+    faces, n = ndimage.label(area > 0, np.ones((3, 3)))
+    for i in range(1, n + 1):
+        face = faces == i
+        ridden = bowl_riders.ride_face(F, face, tracks, entry)
+        if ridden is None or not (face & (ground > COULD_BUMP)).any():
+            continue
+        x, y, weight = lay_turns(F, ridden, straight, DROP_IN)
+        w, at = bowl_riders.window(g, face)
+        c, m = turn_count(w, x, y, None, BOWL_KERNEL), turn_count(w, x, y, weight, BOWL_KERNEL)
+        top = float(np.percentile(c[(face & (ground > COULD_BUMP))[at]], BOWL_PCT))
+        if top <= 0:
+            continue
+        kept = np.maximum(c / top - QUIET, 0) / (1 - QUIET) * peak
+        every[at] += kept   # faces are apart; only their blurs can meet
+        made[at] += kept * m / np.maximum(c, 1e-9)
+    return every, made
+
+
+def build_moguls(F, paths, ground, terms, lifts, res, log=print, canopy=None, rock=None):
     """the mogul strength 0..1 on the mask grid. F, paths: build_traffic's field and recorded paths (None: no riders,
-    no bumps); ground: the slope window times the open snow on the mask grid; terms: moguls.run_turn_term per run"""
+    no bumps); ground: the slope window times the open snow on the mask grid; terms: moguls.run_turn_term per run;
+    canopy, rock: tree and rock cover on the mask grid (None: no wind-smoothed tops, no chutes but the named)"""
     t0 = time.time()
     if F is None or paths is None or not len(paths):
         log("  moguls: no riders, none")
         return np.zeros(ground.shape, np.float32)
-    ax, ay = lay_turns(F, paths)
+    g = F.g
+    up = lambda a: to_mask_grid(a, g, ground.shape, res)
+    down = lambda a: None if a is None else to_traffic_grid(a, g, res)
+    straight = straight_ground(F, down(rock))
+    ax, ay, weight = lay_turns(F, paths, straight)
     t1 = time.time()
-    maze = lift_maze_grid(F.g, lifts)
-    keep = to_mask_grid(run_term_grid(F, terms) * maze, F.g, ground.shape, res)
-    count = to_mask_grid(turn_count(F.g, ax, ay), F.g, ground.shape, res)
+    maze = lift_maze_grid(g, lifts)
+    keep = up(run_term_grid(F, terms) * maze)
+    count, made = up(turn_count(g, ax, ay)), up(turn_count(g, ax, ay, weight))
     could = (ground > COULD_BUMP) & (count > T.RIDDEN_C)
     ref = max(float(np.percentile(count[could], REF_PCT)) if could.any() else 1.0, 1e-6)
-    saturate = lambda c: 1 - np.exp(-np.sqrt(np.maximum(c, 0) / ref))
-    mog = saturate(count) * ground * keep
+
+    def strength(c, m):
+        """the saturated count c, times the share of its turns still made (m of c)"""
+        return (1 - np.exp(-np.sqrt(np.maximum(c, 0) / ref))) * np.divide(m, c, out=np.ones_like(c), where=c > 0)
+
+    mog = strength(count, made) * ground * keep
     area = area_term_grid(F, terms)
     seeded = could & (keep > 0)
     if area.any() and seeded.any():
-        seed = float(np.percentile(count[seeded], AREA_PCT))
-        inside = to_mask_grid(ndimage.gaussian_filter((area > 0).astype(np.float32), TURN_KERNEL / T.RES), F.g, ground.shape, res)
-        area_keep = to_mask_grid(run_term_grid(F, terms, np.where(area > 0, area, 1.0)) * maze, F.g, ground.shape, res)
-        mog = np.maximum(mog, saturate(seed * inside) * ground * area_keep)
-        log(f"  moguls: {int((area > 0).sum() * T.RES * T.RES / 1e4)} ha of area runs seeded at {seed / ref:.2f} turn ref")
+        peak = float(np.percentile(count[seeded], AREA_PCT))
+        every, bowl_made = map(up, bowl_counts(F, paths, area, down(ground), straight, peak))
+        area_keep = up(run_term_grid(F, terms, np.where(area > 0, area, 1.0)) * maze)
+        bowl = strength(count + every, made + bowl_made) * up(bowl_riders.wind_tops(F, down(canopy))) * ground * area_keep
+        mog = np.maximum(mog, bowl)
+        log(f"  moguls: {int((area > 0).sum() * T.RES * T.RES / 1e4)} ha of area runs ridden, busiest lines {peak / ref:.2f} turn ref")
     mog = np.clip(mog, 0, 1).astype(np.float32)
     f = mog > FIELD
-    log(f"  moguls: {len(ax)} turns from {len(np.unique(paths[:, 0]))} riders, turn ref {ref:.2f}; fields "
+    log(f"  moguls: {len(ax)} turns from {len(np.unique(paths[:, 0]))} riders, {(weight < 0.5).mean() * 100:.2f}% let run, "
+        f"turn ref {ref:.2f}; fields "
         f"{f.sum() * res * res / 1e4:.1f} ha, mean {mog[f].mean() if f.any() else 0:.2f}; "
         f"{t1 - t0:.1f} s turns, {time.time() - t1:.1f} s grid")
     return mog

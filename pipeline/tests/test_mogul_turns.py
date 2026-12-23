@@ -1,12 +1,15 @@
 """FEAT-687: the mogul strength from the traffic riders' turns (mogul_turns.py), on test_traffic's small pack (a slope
 falling south, a groomer, a cat track across the top, an ungroomed chute, a lift up the west side). Recording the
 riders leaves the traffic map as it was; the chute bumps, the cat track and the lift's queue stay smooth, a groomer's
-own term holds inside its width and gives way past it; the same pack gives the same field."""
+own term holds inside its width and gives way past it; the same pack gives the same field. FEAT-842: a bowl drawn as an
+area has lines and lanes, and a chute and its runout stay smooth."""
 import json, os, sys
+from types import SimpleNamespace
 import numpy as np
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import bowl_riders  # noqa: E402
 import mogul_turns as M  # noqa: E402
 import traffic  # noqa: E402
 from moguls import FIELD_FADE, FIELD_SPILL, run_turn_term  # noqa: E402
@@ -58,12 +61,13 @@ def test_paths_are_the_traffic_riders(pack):
 
 def test_turns_follow_the_paths_at_the_bump_spacing(pack):
     _, _, _, (_, F, paths) = pack
-    ax, ay = M.lay_turns(F, paths)
+    ax, ay, w = M.lay_turns(F, paths)
+    assert w.min() == 1.0   # nobody told to let it run
     same = np.diff(paths[:, 0]) == 0   # consecutive steps of one rider
     length = np.hypot(np.diff(paths[:, 1]), np.diff(paths[:, 2]))[same].sum()
     per_m = len(ax) / length
     assert 1 / M.LAM_MAX - 0.01 < per_m < 1 / M.LAM_MIN + 0.01
-    ax2, ay2 = M.lay_turns(F, paths)
+    ax2, ay2, _ = M.lay_turns(F, paths)
     assert np.array_equal(ax, ax2) and np.array_equal(ay, ay2)
 
 
@@ -172,13 +176,17 @@ def test_area_runs_leave_the_traffic_map_and_its_riders(pack, bowl):
 
 
 def test_an_ungroomed_area_bowl_with_no_line_bumps(pack, bowl):
-    """the riders hardly cross the bowl, so it was nearly flat; seeded, its middle reads about the 99th percentile's
-    strength, and away from the areas nothing changes"""
+    """the riders hardly cross the bowl, so it was nearly flat (BUG-240); ridden by its own riders it has strong lines
+    and smooth lanes, not one even fill (FEAT-842), small at the drop-in; away from the areas nothing changes"""
     _, _, features, (_, F, paths) = bowl
     plain = strength(pack[3][1], pack[3][2], [1.0, 1.0, 1.0])
     m = strength(F, paths, [1.0, 1.0, 1.0, 1.0, 1.0])
     core = box_cells(F, BOWL, inset=40.0)
-    assert plain[core].mean() < 0.15 and m[core].mean() > 0.6
+    lo, hi = np.percentile(m[core], [10, 90])
+    assert plain[core].mean() < 0.15 and m[core].mean() > 0.25
+    assert hi > 0.6 and hi > 1.5 * lo and m[core].min() < 0.15   # (an even 150 m plane: real bowls spread more)
+    rows, cols = core
+    assert m[rows.start - 15:rows.start, cols].mean() < 0.6 * m[rows.start + 60:rows.stop, cols].mean()   # 10 to 40 m in
     assert np.all(m >= plain)   # cells the riders already bump never fall
     far = np.ones(m.shape, bool)
     for b in (BOWL, QUEUE):
@@ -204,7 +212,7 @@ def test_an_area_keeps_its_cat_track_queue_and_ground_smooth(bowl):
     ground[:, : at(F, 75.0, 0)[1]] = 0.0   # the bowl's west half under trees or on corduroy
     half = strength(F, paths, terms, ground)
     rows = box_cells(F, BOWL, inset=40.0)[0]
-    assert half[rows, at(F, 40.0, 0)[1]].max() == 0.0 and half[rows, at(F, 110.0, 0)[1]].mean() > 0.6
+    assert half[rows, at(F, 40.0, 0)[1]].max() == 0.0 and half[rows, at(F, 110.0, 0)[1]].mean() > 0.3
 
 
 def test_area_term_grid_takes_the_larger_term_and_skips_non_areas(bowl):
@@ -221,3 +229,121 @@ def test_area_term_grid_takes_the_larger_term_and_skips_non_areas(bowl):
     assert inside(250.0, -50.0) == pytest.approx(0.5)
     assert inside(100.0, 100.0) == pytest.approx(0.9)   # the nordic area and the three-point ring are left out
     assert inside(-300.0, 0.0) == 0.0
+
+
+def test_a_bowl_is_its_own(bowl):
+    """another bowl elsewhere changes nothing in this one, and a bowl drawn as two areas that touch is one face"""
+    _, _, _, (_, F, paths) = bowl
+    core = box_cells(F, BOWL)
+    alone = strength(F, paths, [1.0, 1.0, 1.0, 1.0, 0.0])
+    assert np.array_equal(alone[core], strength(F, paths, [1.0] * 5)[core])
+    x0, x1, yt, yb = BOWL
+    rs = F.runs
+    try:
+        F.runs = rs[:3] + [area((x0, x1, yt, 100.0)), area((x0, x1, 100.0, yb))]
+        assert np.array_equal(alone[core], strength(F, paths, [1.0] * 5)[core])
+    finally:
+        F.runs = rs
+
+
+def test_a_bowl_under_trees_has_no_bumps(bowl):
+    _, _, _, (_, F, paths) = bowl
+    m = strength(F, paths, [1.0] * 5)
+    ground = np.ones_like(m)
+    ground[box_cells(F, BOWL, inset=-8.0)] = 0.0
+    t = strength(F, paths, [1.0] * 5, ground)
+    assert np.isfinite(t).all() and t[box_cells(F, BOWL)].max() == 0.0
+
+
+N = 100   # cells of traffic.RES
+
+
+def field(z, **kw):
+    """a stand-in for traffic.Field over an N x N cell height grid, its fall line due south"""
+    size = N * traffic.RES
+    g = traffic.Grid({"mask": {"minX": 0, "minY": 0}, "bounds": {"maxX": size, "maxY": size}})
+    fall = np.stack([np.zeros(N * N), -np.ones(N * N)])
+    return SimpleNamespace(**{**dict(g=g, z=np.asarray(z, np.float64).ravel(), S=None, runs=[], tops=[], fall=fall), **kw})
+
+
+def plane(deg):
+    return np.repeat(-np.arange(N)[:, None] * traffic.RES * np.tan(np.radians(deg)), N, 1)
+
+
+def test_where_a_rider_lets_it_run():
+    rock = np.zeros((N, N), np.float32)
+    rock[:, 40:48] = rock[:, 52:60] = 1.0   # a 16 m strip between two rock bands, open snow outside
+    s = M.straight_ground(field(plane(34)), rock)
+    assert s[50, 48:52].min() > 0.99 and s[50, 10:36].max() == 0.0
+    assert M.straight_ground(field(plane(34))).max() == 0.0          # no rock given
+    assert M.straight_ground(field(plane(25)), rock).max() == 0.0    # too gentle for a chute
+    assert M.straight_ground(field(plane(45)))[5:-5].min() > 0.99    # too steep for bumps, however wide
+    d = np.abs(np.arange(N) - 50.0) * traffic.RES   # a run named a chute, no rock beside it
+    named = field(plane(34), S={"run": np.array([0])}, near=np.zeros(N * N, int), near_d=np.tile(d, N), runs=[run(name="Zoot Chute")])
+    s = M.straight_ground(named)
+    assert s[50, 50] > 0.99 and s[50, 60] == 0.0
+    named.runs = [run(name="Chuter's Way")]
+    assert M.straight_ground(named).max() == 0.0
+
+
+def test_a_chute_runs_out_and_the_turns_come_back():
+    F = field(plane(25))
+    n = N - 2
+    y = F.g.yT - 2.0 - np.arange(n) * traffic.STEP
+    path = np.stack([np.zeros(n), np.full(n, 200.0), y, np.zeros(n), -np.ones(n)], 1)
+    chute = np.zeros((N, N), np.float32)
+    chute[20:40] = 1.0
+    _, ay, w = M.lay_turns(F, path, chute)
+    down = F.g.yT - ay
+    near = lambda a, b: w[(down > a) & (down < b)]
+    assert near(0, 78).min() == 1.0            # above it
+    assert near(120, 160).max() < 0.05         # in it
+    assert near(162, 180).max() < 0.4          # its runout
+    assert np.all(np.diff(near(162, 350)) >= 0) and 0.5 < near(210, 240).mean() < 0.9
+    assert near(370, 400).min() == 1.0         # the speed is gone
+
+
+def test_only_where_riders_run_straight_changes(pack, monkeypatch):
+    _, _, features, (_, F, paths) = pack
+    terms = [1.0] * len(features["runs"])
+    before = strength(F, paths, terms)
+    straight = np.zeros((F.g.H, F.g.W), np.float32)
+    r0, r1 = (int((F.g.yT - y) / traffic.RES) for y in (100.0, 0.0))
+    straight[r0:r1, int((OFF_X - 60 - F.g.x0) / traffic.RES):] = 1.0
+    monkeypatch.setattr(M, "straight_ground", lambda *a: straight)
+    after = strength(F, paths, terms)
+    c = slice(at(F, OFF_X - 20, 0)[1], at(F, OFF_X + 20, 0)[1])
+    row = lambda y: at(F, OFF_X, y)[0]
+    assert before[row(60):row(5), c].mean() > 0.3 and after[row(60):row(5), c].max() < 0.05
+    assert after[row(-10):row(-30), c].mean() < 0.5 * before[row(-10):row(-30), c].mean()   # the runout
+    assert np.array_equal(after[:row(140)], before[:row(140)])   # above it
+    west = slice(0, at(F, 50.0, 0)[1])
+    assert np.array_equal(after[:, west], before[:, west])       # and beside it, the reference count too
+
+
+def test_wind_takes_a_bare_top_but_not_one_in_the_trees():
+    r = np.hypot(*np.meshgrid(np.arange(N) - 50, np.arange(N) - 50)) * traffic.RES
+    F = field(40 * np.exp(-(r / 60) ** 2))
+    bare = bowl_riders.wind_tops(F, np.zeros((N, N), np.float32))
+    assert bare[50, 50] < 0.3 and bare[50, 5] == 1.0
+    trees = np.zeros((N, N), np.float32)
+    trees[60:] = 1.0
+    assert bowl_riders.wind_tops(F, trees)[50, 50] == 1.0
+    assert bowl_riders.wind_tops(F, None).min() == 1.0
+
+
+def test_a_face_nobody_can_ride_and_a_pit():
+    face = np.zeros((N, N), bool)
+    face[20:60, 20:60] = True
+    none = np.zeros((N, N))
+    F = field(plane(25))
+    ridden = bowl_riders.ride_face(F, face, none, bowl_riders.entries(F))
+    r, c = F.g.cell(ridden[:, 1], ridden[:, 2])
+    assert face[r, c].all()   # every rider stays in the face
+    assert bowl_riders.ride_face(field(none, fall=np.zeros((2, N * N))), face, none, bowl_riders.entries(F)) is None   # flat
+    everywhere = np.ones((N, N), bool)   # past the bounds on every side: no top edge
+    assert bowl_riders.ride_face(F, everywhere, none, bowl_riders.entries(F)) is None
+    y, x = np.mgrid[:N, :N]
+    pit = np.stack([(40.5 - x).ravel(), (y - 40.5).ravel()]) / 5.0   # everything falls to one point, nowhere flat
+    steps = np.bincount(bowl_riders.ride_face(field(none, fall=pit), face, none, bowl_riders.entries(F))[:, 0].astype(int))
+    assert steps.max() == bowl_riders.MAX_STEPS   # circling there, and stopped

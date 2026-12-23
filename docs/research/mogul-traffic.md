@@ -305,3 +305,43 @@ Ore Bucket, Needles Eye, Xanadu and Art's Bowl stay low, as they were in v6: the
 corduroy or too steep or flat (ground 0.01 to 0.16). Breckenridge fields go from 194 ha to 320 ha, Big Sky from 254 ha
 to 316 ha (Liberty Bowl 0.03 to 0.43) and Snowbird from 276 ha to 427 ha (its area runs from about 0.00 to 0.18 to 0.42).
 Vail goes from 410 ha to 414 ha (Kangaroo Cornice 0.00 to 0.34).
+
+## FEAT-842: riders in the bowls, and chutes that run out
+
+BUG-240's seed was one even count over the whole polygon, so a bowl was as bumpy everywhere as the resort's busiest
+line (Drew, from the top of Imperial: "literally moguls the whole way down"). Each bowl now gets riders of its own
+(`pipeline/bowl_riders.py`), in waves that lean to the tracks before them (the active walker model, Helbing, Keltsch and
+Molnar, [Nature 388, 1997](https://arxiv.org/abs/cond-mat/9805158)); their busiest lines keep BUG-240's level. And on
+every run a rider makes no turns down a chute or a pitch too steep for bumps, nor in the runout below it.
+
+Measured by remaking `moguls/` from the published Breckenridge v12 and Vail v18 packs, both sides the same way, with
+the tree and rock grids read from the mask tiles:
+
+| Breckenridge area run | mean, before | mean, after | bumps cover, before | after | p10 / p50 / p90 on open 20 to 35 degree snow, before | after | smooth lanes (under 0.15) after |
+|---|---|---|---|---|---|---|---|
+| Imperial Bowl | 0.63 | 0.30 | 86% | 72% | 0.77 / 0.81 / 0.81 | 0.01 / 0.36 / 0.69 | 28% |
+| George's Thumb | 0.76 | 0.34 | 97% | 81% | 0.80 / 0.81 / 0.81 | 0.02 / 0.40 / 0.68 | 29% |
+| Horseshoe Bowl | 0.62 | 0.40 | 84% | 81% | 0.73 / 0.81 / 0.81 | 0.19 / 0.56 / 0.79 | 8% |
+| Whale's Tail | 0.69 | 0.45 | 91% | 84% | 0.81 / 0.81 / 0.81 | 0.08 / 0.55 / 0.82 | 15% |
+| The Dunes | 0.55 | 0.16 | 72% | 49% | 0.80 / 0.81 / 0.81 | 0.00 / 0.18 / 0.58 | 45% |
+| Beyond Bowl | 0.51 | 0.30 | 83% | 75% | 0.66 / 0.81 / 0.81 | 0.03 / 0.45 / 0.75 | 22% |
+| Pat's Wonderland | 0.39 | 0.14 | 58% | 38% | 0.73 / 0.81 / 0.81 | 0.00 / 0.19 / 0.66 | 45% |
+| Peak 7 Bowl | 0.47 | 0.15 | 68% | 47% | 0.77 / 0.81 / 0.81 | 0.01 / 0.19 / 0.65 | 44% |
+| Contest Bowl | 0.58 | 0.26 | 83% | 75% | 0.71 / 0.81 / 0.81 | 0.11 / 0.32 / 0.68 | 16% |
+| Cucumber Bowl | 0.57 | 0.30 | 82% | 72% | 0.73 / 0.81 / 0.81 | 0.08 / 0.47 / 0.74 | 16% |
+| Ore Bucket | 0.08 | 0.04 | 18% | 13% | 0.59 / 0.72 / 0.73 | 0.00 / 0.22 / 0.64 | 37% |
+| Needles Eye | 0.01 | 0.00 | 1% | 1% | 0.67 / 0.81 / 0.81 | 0.02 / 0.17 / 0.37 | 43% |
+
+Imperial by height, top to bottom, mean on its open snow: 0.77, 0.77, 0.79, 0.78, 0.78 before; 0.20, 0.38, 0.39, 0.38,
+0.34 after. More than 56 m from every area, 0.12% of Breckenridge's cells and 0.18% of Vail's changed, all downward
+(0.4 ha and 0.6 ha by more than 0.1): the chutes and runouts. Every other cell there is byte for byte as before.
+Breckenridge's fields go from 319 ha to 265 ha (205 ha to 116 ha over 0.3), Vail's from 419 ha to 417 ha.
+
+![Imperial Bowl, before left](../images/feat-842-imperial-bowl.jpg)
+![Whale's Tail, before left](../images/feat-842-whales-tail.jpg)
+![Prima, before left](../images/feat-842-prima.jpg)
+![Milt's Face, before left](../images/feat-842-milts-face.jpg)
+![Peak 7 Bowl's Y chutes, before left](../images/feat-842-y-chute.jpg)
+
+Not found in any source, so taste calls: how long a runout is (`RUNOUT`, 50 m), how far riders spread (`DRIFT`), how
+hard tracks pull (`TRAIL`), and how much the wind takes off a bare top (`WIND`).
