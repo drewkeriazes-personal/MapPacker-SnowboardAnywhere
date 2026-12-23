@@ -19,7 +19,9 @@ from canopy_spots import run_half_width
 from pack_geom import along
 
 SIZES = ("small", "medium", "large")      # a park's and a jump's: the Unity game's JumpSize (Small, Medium, Large)
-JIB_KINDS = ("flat", "down", "flat-down", "down-flat-down", "rainbow", "kinked")
+JIB_KINDS = ("flat", "down", "flat-down", "down-flat-down", "rainbow", "kinked", "up-down", "up-flat-down")
+RAIL_SHAPES = ("flat-bar", "double", "tube")    # a rail's make; without one it is the plain round rail
+JIB_WIDTH = (0.05, 3)                     # metres across the top a game takes; without a width it is the type's usual
 FEATURE_TYPES = ("jump", "rail", "box")
 TOP_MOVED = 15                            # metres a run's top may move before the layout's distances are off
 HALFPIPE = "piste:halfpipe"               # OSM man_made=piste:halfpipe: a way down the pipe, or its area
@@ -122,6 +124,14 @@ def _feature(f, line, half, where):
         if not _number(f.get("length")) or f["length"] <= 0:
             _fail(where, f"{kind} length {f.get('length')!r} is not metres")
         out.update(kind=f["kind"], length=f["length"])
+        if "width" in f:
+            if not _number(f["width"]) or not JIB_WIDTH[0] <= f["width"] <= JIB_WIDTH[1]:
+                _fail(where, f"{kind} width {f['width']!r} is not {JIB_WIDTH[0]:g} to {JIB_WIDTH[1]:g} m")
+            out["width"] = f["width"]
+        if "shape" in f:
+            if kind != "rail" or f["shape"] not in RAIL_SHAPES:
+                _fail(where, f"{kind} shape {f['shape']!r} is not one of a rail's {', '.join(RAIL_SHAPES)}")
+            out["shape"] = f["shape"]
     offset = f.get("offset", 0)
     x, y, h = _place(line, f.get("at"), offset, half, where)
     out.update(at=f["at"], offset=offset, x=round(x, 2), y=round(y, 2), heading=round(math.degrees(h) % 360, 1))
