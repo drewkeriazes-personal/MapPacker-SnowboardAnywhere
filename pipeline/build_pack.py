@@ -1342,7 +1342,6 @@ log("  species by LANDFIRE group (built classes filled from the forest around):"
 for line in spc.group_report(species, group):
     log("   ", line)
 tree_species = {spc.SPECIES_NAMES[i]: round(float(cnt[i] / max(n_t, 1)), 4) for i in range(spc.N_SPECIES) if cnt[i]}
-os.makedirs(os.path.join(out, "debug"), exist_ok=True)
 spc.debug_png(os.path.join(out, "debug", "species.png"), tx, ty, species,
               group_lut[np.clip(evt_lf.on2(data=evt_nat), 0, lut_n - 1)] if evt is not None else None, X0 - OX, Y1 - OY, W, H)
 log("  debug/species.png: species per 10 m (left), LANDFIRE group with the built classes filled (right)")
