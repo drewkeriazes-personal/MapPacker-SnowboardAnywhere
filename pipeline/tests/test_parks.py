@@ -53,6 +53,15 @@ def test_a_layout_places_each_feature_down_its_run_and_to_the_right():
     assert ring.contains(Point(17, 150)) and not ring.contains(Point(19, 150))   # "am I in the park": 18 m each side
 
 
+def test_a_box_can_be_wide_and_a_rail_of_a_make():
+    def one(**f):
+        return parks.build(feats(RUN), feature(at=10, **f))["parks"][0]["lines"][0]["features"][0]
+    box = one(type="box", kind="flat", length=7.3, width=1.2)
+    assert box["width"] == 1.2 and "shape" not in box
+    rail = one(type="rail", kind="up-down", length=9, shape="tube")
+    assert (rail["kind"], rail["shape"]) == ("up-down", "tube") and "width" not in rail
+
+
 def test_a_run_drawn_uphill_counts_from_its_top():
     up = dict(RUN, points=RUN["points"][::-1])
     jump = parks.build(feats(up), LAYOUT)["parks"][0]["lines"][0]["features"][0]
@@ -93,6 +102,10 @@ def test_an_osm_snow_park_no_layout_describes_is_a_park_with_no_lineup():
     (feature(type="jump", size="xl", at=10), "jump size 'xl'"),
     (feature(type="rail", kind="wavy", length=8, at=10), "rail kind 'wavy'"),
     (feature(type="box", kind="flat", at=10), "box length None"),
+    (feature(type="box", kind="flat", length=6, width=0, at=10), "box width 0 is not 0.05 to 3 m"),
+    (feature(type="box", kind="flat", length=6, width="wide", at=10), "box width 'wide'"),
+    (feature(type="rail", kind="flat", length=6, shape="square", at=10), "rail shape 'square'"),
+    (feature(type="box", kind="flat", length=6, shape="tube", at=10), "box shape 'tube'"),
     ({"sources": ["x"], "parks": []}, "no `season`"),
     ({"season": "s", "parks": []}, "no `sources`"),
 ])
@@ -204,15 +217,28 @@ def test_the_real_layouts_build_on_their_packs_runs(slug):
         assert p["lines"] and all(_end(f) <= length for ln in p["lines"] for f in ln["features"])
 
 
+@pytest.mark.parametrize("slug", sorted(PARK_RUNS))
+def test_a_rail_or_box_leaves_room_to_ride_away_and_set_up_for_the_next(slug):
+    """its end, 12 m of run-out and landing, then 1 s at 8 m/s to what is next in its way (within a groomed lane's
+    6.4 m of its line); and no two side by side closer than that"""
+    for p in parks.build(feats(*PARK_RUNS[slug]), P.read_parks(slug))["parks"]:
+        features = [f for ln in p["lines"] for f in ln["features"]]
+        for a in features:
+            for b in features:
+                if a is b or a["type"] == "jump" or b["at"] < a["at"] or abs(a["offset"] - b["offset"]) >= 6.4:
+                    continue
+                assert b["at"] - _end(a) >= 20, (a, b)
+
+
 def test_breckenridges_features_stand_clear_of_each_other_and_of_the_superpipe():
     block = parks.build(feats(*PARK_RUNS["breckenridge"]), P.read_parks("breckenridge"))
     pipe, = block["pipes"]
     for p in block["parks"]:
         features = [f for ln in p["lines"] for f in ln["features"]]
-        assert all(_end(a) < b["at"] for a, b in zip(features, features[1:]))
+        assert all(_end(a) < b["at"] for ln in p["lines"] for a, b in zip(ln["features"], ln["features"][1:]))
         if p["name"] == pipe["park"]:
             # the banks past the pipe's ends reach about 18 m
-            assert features[0]["at"] > pipe["at"] + pipe["length"] + 18
+            assert min(f["at"] for f in features) > pipe["at"] + pipe["length"] + 18
 
 
 def test_a_run_whose_top_moved_stops_the_build():

@@ -6,9 +6,10 @@
     "Breckenridge's Freeway announcement, Vail Resorts news, 2010-09-13: a 22 ft (6.7 m) superpipe in Freeway, kept all season",
     "skiresort.com, Breckenridge snow park test (undated): Freeway is the large park, served by 5-Chair, its superpipe one of the best in North America",
     "USGS 3DEP 1 m lidar (the pack's own terrain, v12) and USDA NAIP photos of 2011 to 2023: a trench between two 4 to 6 m dirt berms about 130 to 260 m down Freeway, freshly dug in September 2011, with leftover snow in it in September 2017 and 2019; a second, lower raised bed about 455 to 600 m down",
-    "Summit Daily, spring terrain parks at Woodward Copper, Keystone A51 and Breckenridge Freeway (undated): 'the lower Freeway jumps (the Dew Tour ones)'"
+    "Summit Daily, spring terrain parks at Woodward Copper, Keystone A51 and Breckenridge Freeway (undated): 'the lower Freeway jumps (the Dew Tour ones)'",
+    "Rail and box sizes, from parks that publish theirs: Rabbit Hill, Alberta (rabbithill.com/explore-rabbit-hill/terrain-park: 12 ft medium boxes; large 28 ft skinny box, 30 and 32 ft rails, a 24 ft long wide box called the dance floor, 15 + 15 ft up-down tubes), and the bergfex.com snow park pages of Steibis (8 m butter box 70 cm wide, 12 m kinked rail), Gerlos (3 and 4.5 m kids boxes 90 cm wide, 9 to 10 m boxes) and Saas-Fee (12 m down-flat-down)"
   ],
-  "note": "The lineups are typical of each park, not a given day's: the park maps sit behind the resort site's waiting room. Distances are on the run lines OpenStreetMap has since November 2026 (Freeway 713 m, ending at Twister; Eldorado 247 m). Freeway: the superpipe over the dug trench, 7 m right of the run's line, 90 to 240 m down, where the hill is an even 16 deg (the trench's walls start about 128 m down; lower, it runs out onto a flat); then the large jump line on lower Freeway, on 11, 13 and 16 deg, the third past the bend and the flat at 440 m; then the jibs, the last ending 20 m above Twister. Eldorado: small jumps, boxes and rails on its 7 deg, 9 m right of the line and from 75 m down, clear of a 49 m trunk the v12 pack has on the line at 54 m (a stray lidar return, BUG-292). The banked slalom is a race course, left out. Pipe length and width are the card's superpipe figures.",
+  "note": "The lineups are typical of each park, not a given day's: the park maps sit behind the resort site's waiting room. Distances are on the run lines OpenStreetMap has since November 2026 (Freeway 713 m, ending at Twister; Eldorado 247 m). Freeway: the superpipe over the dug trench, 7 m right of the run's line, 90 to 240 m down, where the hill is an even 16 deg (the trench's walls start about 128 m down; lower, it runs out onto a flat); then the large jump line on lower Freeway, on 11, 13 and 16 deg, the third past the bend and the flat at 440 m; then the jibs in two lines 16 m apart, rails left and boxes right, the last ending 38 m above Twister, on the stretches where the ground is even enough for a long one. Eldorado: small jumps, boxes and rails on its 7 deg, the jumps 9 m right of the line and from 75 m down, clear of a 49 m trunk the v12 pack has on the line at 54 m (a stray lidar return, BUG-292). The banked slalom is a race course, left out. Pipe length and width are the card's superpipe figures.",
   "parks": [
     {
       "name": "Freeway Terrain Park",
@@ -22,11 +23,15 @@
           {"type": "jump", "size": "large", "at": 472, "offset": -3}
         ]},
         {"name": "Jib line", "features": [
-          {"type": "rail", "kind": "down", "length": 10, "at": 545, "offset": -8},
-          {"type": "box", "kind": "flat-down", "length": 8, "at": 580, "offset": 2},
-          {"type": "rail", "kind": "down-flat-down", "length": 14, "at": 614, "offset": -8},
-          {"type": "rail", "kind": "rainbow", "length": 8, "at": 650, "offset": 8},
-          {"type": "box", "kind": "down", "length": 10, "at": 684, "offset": -8}
+          {"type": "rail", "kind": "down", "length": 12, "shape": "flat-bar", "at": 545, "offset": -8},
+          {"type": "rail", "kind": "down-flat-down", "length": 15, "at": 584, "offset": -8},
+          {"type": "box", "kind": "flat", "length": 8, "width": 0.7, "at": 636, "offset": -8},
+          {"type": "rail", "kind": "flat-down", "length": 9, "shape": "double", "at": 666, "offset": -8}
+        ]},
+        {"name": "Box line", "features": [
+          {"type": "box", "kind": "down-flat-down", "length": 12, "at": 550, "offset": 8},
+          {"type": "rail", "kind": "rainbow", "length": 9, "shape": "tube", "at": 593, "offset": 8},
+          {"type": "box", "kind": "flat-down", "length": 10, "width": 0.3, "at": 638, "offset": 8}
         ]}
       ]
     },
@@ -38,11 +43,19 @@
       "lines": [
         {"name": "Eldorado", "features": [
           {"type": "jump", "size": "small", "at": 75, "offset": 9},
-          {"type": "box", "kind": "flat", "length": 6, "at": 116, "offset": 4},
-          {"type": "rail", "kind": "flat-down", "length": 6, "at": 140, "offset": 14},
+          {"type": "box", "kind": "flat", "length": 7.3, "width": 1.2, "at": 106, "offset": 2},
           {"type": "jump", "size": "small", "at": 168, "offset": 9},
-          {"type": "box", "kind": "down", "length": 6, "at": 204, "offset": 4},
-          {"type": "rail", "kind": "flat", "length": 6, "at": 226, "offset": 14}
+          {"type": "box", "kind": "down", "length": 7.3, "width": 0.7, "at": 204, "offset": 2}
+        ]},
+        {"name": "Eldorado rails", "features": [
+          {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 108, "offset": 15},
+          {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 140, "offset": 15},
+          {"type": "rail", "kind": "flat", "length": 6, "at": 206, "offset": 15}
+        ]},
+        {"name": "Eldorado first boxes", "features": [
+          {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 90, "offset": -8},
+          {"type": "box", "kind": "flat-down", "length": 6, "at": 124, "offset": -8},
+          {"type": "box", "kind": "flat", "length": 6, "width": 0.7, "at": 160, "offset": -8}
         ]}
       ]
     }
