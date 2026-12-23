@@ -4,7 +4,7 @@
 python3 pipeline/build_pack.py vail <raw_dir> <out_dir>
 
 Steps
-  1. DEM: mosaic the 1 m 3DEP chunks (F32 GeoTIFF, UTM) -> fine height set
+  1. DEM: mosaic the 1 m 3DEP chunks (F32 GeoTIFF, UTM) -> the fine heights (written in step 7)
   2. Mid ring: 10 m 3DEP export -> resampled to 16 m -> mid set
   3. Far ring: Mapterhorn z11 WebP tiles (Terrarium, Web Mercator) -> reprojected to a 128 m UTM grid -> far set
   4. Lidar: EPT LAZ nodes -> DSM (max per 2 m cell) -> canopy height model = DSM - DEM
@@ -15,7 +15,8 @@ Steps
   ring generated on it (FEAT-257); no `naip` makes step 5's masks from the WorldCover classes. `meta.json` records `tier` and `sources`.
   6. OSM: pistes, lifts (+pylons, stations), buildings, roads, water, peaks -> features.json
      (a run's name is its piste:name, else its name; a different name is kept as altName, FEAT-296)
-  7. Masks (2 m): rock, scree, groomed piste corridors, canopy cover; piste direction for the groomers
+  7. Masks (2 m): rock, scree, groomed piste corridors, canopy cover; piste direction for the groomers. The groomed
+     runs' ground smoothed (groom_ground.py, FEAT-841), then the fine and coarse height sets and features.json
   8. Trees: crown detection on the CHM/NDVI, species 0..7 (species.py: LANDFIRE class, elevation, aspect,
      water, ridges, grey dead crowns); shrubs from LANDFIRE, streams, NAIP and forest edges; rocks on the rock mask
   9. Write the pack
@@ -40,6 +41,8 @@ import tier_sources as ts
 from lift_towers import AERIAL, SPACING, spaced_towers
 import terminals as term
 import boundary
+import groom_ground
+from coarse_set import write_coarse
 from contract import SHARED
 from species import evt_luts
 
@@ -170,12 +173,7 @@ if COMPOSED:
     dem = relocate.compose_heights(dem_f, FRAME, 1.0, [X0, Y0, X1, Y1], REL, REL_DZ, SRC_DEM)
     log(f"  pack box {X1 - X0:.0f} x {Y1 - Y0:.0f} m of the fetched {FX1 - FX0:.0f} x {FY1 - FY0:.0f} m, "
         f"range {dem.min():.0f}..{dem.max():.0f}")
-fine_meta = write_height_set(out, "fine", dem, 1.0, X0 - OX, Y0 - OY)
-log("  fine written", fine_meta["tilesX"], "x", fine_meta["tilesY"])
-# FEAT-229: the 4 m set the 4 and 8 m chunks read instead of the 1 m tiles (coarse_set.py)
-from coarse_set import write_coarse
-coarse_meta = write_coarse(out, dem, X0 - OX, Y0 - OY)
-log("  coarse written", coarse_meta["tilesX"], "x", coarse_meta["tilesY"])
+# written as `fine` and `coarse` in stage 7, once the groomed runs are smoothed (FEAT-841)
 
 # ------------------------------------------------------------------ 2. mid (16 m from the 10 m export)
 log("mid ring")
@@ -1070,9 +1068,6 @@ del gx, gy
 scored = sorted((r for r in runs if r["mogulScore"] > 0), key=lambda r: -r["mogulScore"])
 log(f"  mogul runs: {sum(1 for r in runs if r['mogulScore'] >= 0.3)} of {len(runs)} score 0.3 or more; top: "
     + ", ".join(f"{r['name'] or 'unnamed'} {r['mogulScore']:.2f}" for r in scored[:15]))
-write_features(out, {"lifts": lifts, "runs": runs, "buildings": drawn_buildings, "terminals": terminals, **({"boundary": ski_boundary} if ski_boundary else {}), **({"halfpipes": halfpipes} if halfpipes else {}), "roads": roads, "water": water, "peaks": peaks, "labels": labels})
-Z_MIN, Z_MAX = float(np.nanmin(dem)), float(np.nanmax(dem))
-del dem   # 540 MB; everything from here works on the 2 m grid
 
 # ------------------------------------------------------------------ 7. masks at 2 m
 log("masks")
@@ -1183,12 +1178,40 @@ canopy_cover = ndimage.uniform_filter(canopy.astype(np.float32), 5)
 rgba = np.stack([rock_w * 255, scree_w * 255, np.clip(groomed, 0, 1) * 255, canopy_cover * 255], axis=-1).astype(np.uint8)
 mask_meta = write_mask_set(out, rgba, R2, X0 - OX, Y0 - OY)
 del rgba
+# FEAT-841: a groomed run rides on a full, groomed base, so its ruts and humps leave the 1 m heights (groom_ground.py).
+# The masks above read the raw ground; the features, trees and rocks stand on the new one (`snow2`). A bridge's ground stays
+# (the games hang a deck between its ends), and a halfpipe's walls.
+leave = np.zeros((H2, W2), np.float32)
+for way in runs + roads:
+    if way.get("bridge"):
+        rasterize_corridor(leave, [(p[0], p[1]) for p in way["points"]], 10)
+for hp in halfpipes:
+    rasterize_corridor(leave, [(p[0], p[1]) for p in hp["points"]], hp.get("width", 20) / 2 + 8)
+dz = groom_ground.smooth(dem, groomed * (1 - ndimage.gaussian_filter(leave, 1.0)))
+del leave
+dem += dz
+fine_meta = write_height_set(out, "fine", dem, 1.0, X0 - OX, Y0 - OY)
+# FEAT-229: the 4 m set the 4 and 8 m chunks read instead of the 1 m tiles (coarse_set.py)
+coarse_meta = write_coarse(out, dem, X0 - OX, Y0 - OY)
+log(f"  fine written {fine_meta['tilesX']} x {fine_meta['tilesY']}, coarse {coarse_meta['tilesX']} x {coarse_meta['tilesY']}")
+Z_MIN, Z_MAX = float(np.nanmin(dem)), float(np.nanmax(dem))
+del dem   # 540 MB; everything from here works on the 2 m grid
+groom_ground.settle(dz, X0 - OX, Y1 - OY, runs + roads, lifts, drawn_buildings, terminals)
+moved = groom_ground.places(dz, runs, X0 - OX, Y1 - OY)
+groomed_log = groom_ground.summary(dz, moved)
+log("  groomed ground: " + groom_ground.report(groomed_log))
+os.makedirs(os.path.join(out, "debug"), exist_ok=True)
+with open(os.path.join(out, "debug", "groomed.json"), "w", encoding="utf-8") as f:
+    json.dump(moved, f, indent=0)
+snow2 = dem2 + dz[:H2 * 2, :W2 * 2].reshape(H2, 2, W2, 2).mean(axis=(1, 3))
+del dz, moved
+write_features(out, {"lifts": lifts, "runs": runs, "buildings": drawn_buildings, "terminals": terminals, **({"boundary": ski_boundary} if ski_boundary else {}), **({"halfpipes": halfpipes} if halfpipes else {}), "roads": roads, "water": water, "peaks": peaks, "labels": labels})
 # piste direction (DATA-002): the groomed runs' axis per cell, for corduroy that follows the run
 dir_meta = write_mask_set(out, piste_direction(runs, groomed, R2, X0 - OX, Y1 - OY, log=log), R2, X0 - OX, Y0 - OY, kind="dir", pad=0)
 # baked sky visibility (FEAT-047): gullies, couloirs, cirques and cliff feet darken; same grid as the mask.
 # A light blur first so 1 m DEM noise does not speckle the tangent plane.
 log("  terrain AO")
-ao = sky_visibility(ndimage.gaussian_filter(dem2, 1.0), R2, log=log)
+ao = sky_visibility(ndimage.gaussian_filter(snow2, 1.0), R2, log=log)
 log(f"  ao mean {ao.mean():.3f}, p5 {np.percentile(ao, 5):.3f}")
 ao_meta = write_mask_set(out, (np.clip(ao, 0, 1) * 255 + 0.5).astype(np.uint8), R2, X0 - OX, Y0 - OY, kind="ao")
 del ao
@@ -1258,8 +1281,8 @@ rows = np.concatenate([rows, sr]); cols = np.concatenate([cols, sc]); hgt = np.c
 jx = rng.uniform(-0.9, 0.9, len(rows)); jy = rng.uniform(-0.9, 0.9, len(rows))
 tx = X0 + (cols + 0.5) * R2 + jx - OX
 ty = Y1 - (rows + 0.5) * R2 + jy - OY
-tz = dem2[rows, cols].astype(np.float32)
-elev = tz
+tz = snow2[rows, cols].astype(np.float32)
+elev = dem2[rows, cols].astype(np.float32)
 chm_at = chm_top[rows, cols]      # measured canopy height (0 in lidar gaps), before the fill-tree floor
 del chm_top
 # terrain for the species rules: aspect, crests and valleys, distance to OSM streams
@@ -1344,7 +1367,7 @@ if lf_height is not None:
     h4[gap] = np.maximum(h4[gap], evh4[gap])
     del evh4, gap
 h4 = np.clip(h4, 3.0, 45.0).astype(np.float32)
-z4 = blk(dem2).mean(axis=(1, 3)).astype(np.float32)
+z4 = blk(snow2).mean(axis=(1, 3)).astype(np.float32)
 sp4 = np.zeros((H4, W4), np.int16)
 si, sj = np.nonzero(canopy4 > 0)
 r2_, c2_ = si * 2, sj * 2
@@ -1451,7 +1474,7 @@ else:
 p_sh = spc.shrub_probabilities(R2, open_, ndvi2, near_stream, valley, riparian, spruce_fir, gap_edge, south_ridge, sage, oak,
                                edge_band & conifer, low=low)
 del base_ok, open_, low, near_stream, valley, south_ridge, gap_edge, edge_band, riparian, sage, oak, spruce_fir, conifer
-shrubs = spc.sample_shrubs(p_sh, R2, X0 - OX, Y1 - OY, dem2, np.random.default_rng(20))
+shrubs = spc.sample_shrubs(p_sh, R2, X0 - OX, Y1 - OY, snow2, np.random.default_rng(20))
 del p_sh
 inst["shrubCount"] = write_instances(out, "shrubs", shrubs, CELL, X0 - OX, Y0 - OY, cells_x, cells_y)
 kc = np.bincount(shrubs[:, 5].astype(np.int64), minlength=len(spc.SHRUB_NAMES))
@@ -1466,7 +1489,7 @@ rr, rc = np.nonzero(rock_steep | (rock & (slope2 > 20)))
 pick = rng.uniform(0, 1, len(rr)) < 0.06
 rr, rc = rr[pick], rc[pick]
 rx = X0 + (rc + rng.uniform(0, 1, len(rc))) * R2 - OX; ry = Y1 - (rr + rng.uniform(0, 1, len(rr))) * R2 - OY
-rz = dem2[rr, rc]
+rz = snow2[rr, rc]
 size = (rng.gamma(2.5, 0.9, len(rr)) + 0.6).astype(np.float32)
 rtype = np.where(slope2[rr, rc] > 35, 0, rng.integers(1, 3, len(rr))).astype(np.float32)
 rocks = np.stack([rx, ry, rz, size, rng.uniform(0, 6.283, len(rr)), rtype], axis=1).astype(np.float32)
@@ -1518,7 +1541,7 @@ if treeline_m:
 elif treeline_none:
     meta["treeline"] = None   # FEAT-234: measured, none; absent still means an older pack (or no forest to measure)
 # FEAT-175: the values this build derived for the resort instead of copying Vail's (pack_report.py line 20)
-meta["derived"] = {**({k: round(v, 4) for k, v in NT.items()} if NAIP else {}),     # FEAT-225: no NAIP, none read
+meta["derived"] = {"groomed": groomed_log, **({k: round(v, 4) for k, v in NT.items()} if NAIP else {}),     # FEAT-225: no NAIP, none read
                    **({"treeline": round(float(treeline_m))} if treeline_m and not cfg.get("treeline_m") else {}),
                    **({"treeline": None} if treeline_none else {})}
 if REL:
