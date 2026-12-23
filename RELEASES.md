@@ -239,7 +239,8 @@ Not in the resort picker: the game's CI downloads them.
 
 ### Synthetic test mountain
 
-- [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/synth/v5) (latest for pack format 1) 49 MB, 2026-11-22
+- [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/synth/v6) (latest for pack format 1) 49 MB, 2026-12-23
+- [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/synth/v5) 49 MB, 2026-11-22
 - [v4](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/synth/v4) 48 MB, 2026-11-13
 - [v3](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/synth/v3) 46 MB, 2026-11-12
 - [v2](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/synth/v2) 46 MB, 2026-11-12
