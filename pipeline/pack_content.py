@@ -22,7 +22,8 @@ The game knows nothing about a resort that its pack does not carry. What a perso
   A file listed but missing stops the step. No folder: the pack's generated `attract/`, if any, stays.
 - **the terrain parks** (DATA-018, `resorts/<slug>/parks.json`, parks.py): `features.json` `parks`, from the layout,
   the pack's own runs and the OSM halfpipes the build wrote. No layout and no OSM park: no `parks`. A bad layout
-  (a run the pack lacks, a feature off its run) stops the step. The afternoon bumps are taken off them (FEAT-843).
+  (a run the pack lacks, a feature off its run) stops the step. The afternoon bumps are taken off them (FEAT-843), and
+  the trees that block a generated park's lines come out (FEAT-838, park_trees.py).
 
 `write_meta(..., stamp=False)`: `meta.build` does not change, so a menu still rendered from this build stays valid.
 The format does not change either: every key here is optional and a game that does not read it ignores it.
@@ -40,6 +41,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import afternoon_bumps  # noqa: E402
+import park_trees  # noqa: E402
 import parks  # noqa: E402
 import paths  # noqa: E402
 import release_zip  # noqa: E402
@@ -112,9 +114,14 @@ def parks_for(pack_dir, slug, resorts=None):
     return feats, parks.build(feats, read_parks(slug, resorts), f"resorts/{slug}/parks.json")
 
 
-def apply_parks(pack_dir, slug, resorts, meta):
-    """write the pack's `parks` (or take an old one out) and take the afternoon bumps (in its `meta`) off them;
-    -> (parks, pipes, lineup features) counted"""
+def park_ground(slug, resorts, feats):
+    """the ground the resort's generated lines need clear of trees (park_trees.lanes)"""
+    return park_trees.lanes(feats, read_parks(slug, resorts), f"resorts/{slug}/parks.json")
+
+
+def apply_parks(pack_dir, slug, resorts, meta, log=print):
+    """write the pack's `parks` (or take an old one out), and take the afternoon bumps and a generated park's blocking trees
+    off them (both in its `meta`); -> (parks, pipes, lineup features) counted"""
     feats, block = parks_for(pack_dir, slug, resorts)
     if feats is None:
         return 0, 0, 0
@@ -124,6 +131,9 @@ def apply_parks(pack_dir, slug, resorts, meta):
         else:
             feats.pop("parks", None)
         write_features(pack_dir, feats)
+    crowns, cells = park_trees.cut(pack_dir, meta, park_ground(slug, resorts, feats))
+    if crowns or cells:
+        log(f"  out of the generated park's lines: {crowns} trees, {cells} stand cells")
     if not block:
         return 0, 0, 0
     afternoon_bumps.clear_parks(pack_dir, meta, block)
@@ -198,8 +208,8 @@ def apply(pack_dir, slug=None, resorts=None, log=print):
         meta.pop("attract", None)
         log("  the hand-made menu copied earlier is gone from the resort folder: removed from the pack too "
             "(gen_content.py makes a generated one: build_resort.py --force content)")
+    n_parks, n_pipes, n_features = apply_parks(pack_dir, slug, resorts, meta, log)
     write_meta(pack_dir, meta, stamp=False)      # same build: a still rendered from it stays valid
-    n_parks, n_pipes, n_features = apply_parks(pack_dir, slug, resorts, meta)
     out = {"slug": slug, "landmarks": len(landmarks), "start": kind, "attract": copied or 0, "parks": n_parks,
            "pipes": n_pipes}
     off = start_off_run(pack_dir, start) if kind != "build" else None
@@ -222,7 +232,7 @@ def missing(meta, slug=None, resorts=None, pack_dir=None):
     """BUG-156: why the pack (its meta.json) lacks the hand content its resort folder has, or None: the landmarks
     differ from resorts/<slug>/landmarks.json, the folder gives a hand start the pack does not use, or it has a
     hand-made menu (attract/index.json) the pack does not carry (FEAT-605); with `pack_dir`, its features.json
-    `parks` are not what resorts/<slug>/parks.json makes (DATA-018)"""
+    `parks` are not what resorts/<slug>/parks.json makes (DATA-018), or a tree blocks a generated line (FEAT-838)"""
     slug = slug or meta.get("slug")
     want, have = read_landmarks(slug, resorts), meta.get("landmarks") or []
     if want != have:
@@ -239,6 +249,8 @@ def missing(meta, slug=None, resorts=None, pack_dir=None):
         feats, block = parks_for(pack_dir, slug, resorts)
         if feats is not None and feats.get("parks") != block:
             return f"{slug}'s features.json parks are not what resorts/{slug}/parks.json makes"
+        if feats is not None and park_trees.blocking(pack_dir, meta, park_ground(slug, resorts, feats)):
+            return f"{slug}'s pack has trees in the lines of its generated park"
     return None
 
 

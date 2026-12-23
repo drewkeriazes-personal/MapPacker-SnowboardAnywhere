@@ -25,8 +25,8 @@ def height(x, y):
     return 1000 - math.tan(math.radians(10)) * min(y, STEEP_TO) - math.tan(math.radians(4)) * max(0, y - STEEP_TO)
 
 
-def ground(trees=(), mogul=lambda x, y: 0 * x, height=height, line=((0, 0, 1000), (0, FOOT, 940))):
-    return G.Ground(parks.Line(line), height, np.array(trees, float).reshape(-1, 2), mogul)
+def ground(mogul=lambda x, y: 0 * x, height=height, line=((0, 0, 1000), (0, FOOT, 940))):
+    return G.Ground(parks.Line(line), height, mogul)
 
 
 def answer(size, at, slow=False, mark=True, ok=True):
@@ -54,7 +54,7 @@ def jumps(features):
 
 
 def test_a_wide_park_gets_a_big_line_and_a_small_one_jumps_above_rails_below():
-    lines, dropped = G.lineup(ground(), asker(), 36, lambda s: None)
+    lines, dropped = G.lineup(ground(), asker(), 36, log=lambda s: None)
     main, side = (ln["features"] for ln in lines)
     assert not dropped and {f["offset"] for f in main} == {8} and {f["offset"] for f in side} == {-8}
     assert {s for s, _ in jumps(main)} == {"large"} and {s for s, _ in jumps(side)} == {"small"}
@@ -73,7 +73,7 @@ def test_nothing_stands_on_the_way_out():
 
 
 def test_a_narrow_park_gets_one_line_and_a_mellow_one_no_jumps():
-    lines, _ = G.lineup(ground(), asker(), 28, lambda s: None)
+    lines, _ = G.lineup(ground(), asker(), 28, log=lambda s: None)
     assert [ln["name"] for ln in lines] == ["Main"] and lines[0]["features"][0]["offset"] == 0
     assert not jumps(line_of(ground(height=lambda x, y: -0.07 * y), asker()))
 
@@ -103,22 +103,19 @@ def test_a_size_that_does_not_land_or_is_slower_than_its_sign_moves_then_steps_d
     assert not jumps(line_of(ground(), asker(lambda s, at, o: say)))
 
 
-def test_the_lines_move_over_to_miss_a_tree():
-    trees = [(-9, 180), (-9.5, 300)]                      # 3 Kings has a row of them 8 to 9 m left of its middle
-    assert next(G.offsets(ground(trees), 36)) == (12, -4)
-    lines, _ = G.lineup(ground(trees), asker(), 36, lambda s: None)
-    assert [ln["features"][0]["offset"] for ln in lines] == [12, -4]
+@pytest.mark.parametrize("easy, sizes, longest", [(True, {"small"}, 7.3), (False, {"large"}, 12)])
+def test_an_easy_park_gets_small_jumps_and_small_rails_on_both_lines(easy, sizes, longest):
+    lines, _ = G.lineup(ground(), asker(), 36, easy, log=lambda s: None)
+    assert [ln["name"] for ln in lines] == ["Main", "Small"]
+    main = lines[0]["features"]
+    assert {s for s, _ in jumps(main)} == sizes and max(f["length"] for f in main if f["type"] != "jump") == longest
 
 
-def test_no_clear_pair_leaves_one_line_and_no_clear_line_no_park():
-    assert next(G.offsets(ground([(10, 100), (-10, 100), (6, 200), (-6, 200)]), 36)) == (0,)
-    wall = [(x, 100) for x in range(-20, 21, 2)]
-    assert G.lineup(ground(wall), asker(), 36, lambda s: None) == ([], [])
-
-
-def test_a_tree_beside_a_big_jump_leaves_a_smaller_one():
-    trees = [(6, y) for y in range(0, FOOT, 10)]           # 6 m off the line: clear of a rider, not of a big landing
-    assert {s for s, _ in jumps(line_of(ground(trees), asker()))} == {"small"}
+def test_a_line_that_fits_nowhere_beside_the_middle_falls_back_to_it():
+    bumps = ground(mogul=lambda x, y: np.where(np.abs(x) > 4, 0.5, 0))
+    lines, _ = G.lineup(bumps, asker(), 36, log=lambda s: None)
+    assert [ln["name"] for ln in lines] == ["Main"] and {f["offset"] for f in lines[0]["features"]} == {0}
+    assert G.lineup(ground(mogul=lambda x, y: 0 * x + 0.5), asker(), 36, log=lambda s: None) == ([], [])
 
 
 def test_nothing_on_moguls_or_across_a_bend():
@@ -133,15 +130,15 @@ def test_nothing_on_moguls_or_across_a_bend():
 def test_a_rail_moves_to_even_ground_or_is_left_out():
     hump = ground(height=lambda x, y: -0.07 * y + (0.6 if 12 <= y <= 14 else 0))
     walk = G.Walk(hump, asker(), G.MAIN, 0, lambda s: None)
-    assert walk.jib(6, "rail", "flat", 6)["at"] == 15
+    assert walk.jib(6, G.jib("rail", "flat", 6))["at"] == 15
     rough = ground(height=lambda x, y: -0.07 * y + 0.5 * (round(y) % 4 == 1))
-    assert G.Walk(rough, asker(), G.MAIN, 0, lambda s: None).jib(8, "rail", "flat", 6) is None
+    assert G.Walk(rough, asker(), G.MAIN, 0, lambda s: None).jib(8, G.jib("rail", "flat", 6)) is None
 
 
 def test_what_the_whole_list_fails_is_taken_out_with_why_and_asked_again():
     said = []
     ask = asker(whole=lambda f: {"ok": False} if f["at"] == 60 else {"ok": False, "reason": "hill"} if f.get("kind") == "down" else {})
-    lines, dropped = G.lineup(ground(), ask, 28, said.append)
+    lines, dropped = G.lineup(ground(), ask, 28, log=said.append)
     assert dropped[0] == "Main, large jump at 60 m: doesNotLand" and "down rail" in dropped[1] and dropped[1].endswith("hill")
     assert "left out " + dropped[0] in said
     assert all(f["at"] != 60 and f.get("kind") != "down" for f in lines[0]["features"])
@@ -199,7 +196,18 @@ def test_the_stage_writes_a_park_the_pack_takes_and_then_leaves_it(resort):
     assert all("x" in f for ln in placed for f in ln["features"]) and len(placed) == 2
     assert all("x" in f for ln in resort.asked[0]["parks"][0]["lines"] for f in ln["features"])     # asked as the pack has it
     assert stage(resort) == ["[parks] skip: inputs unchanged"]
+    assert all(f["length"] == LENGTH[f["size"]] for ln in park["lines"] for f in ln["features"] if f["type"] == "jump")
     assert "[parks] run: forced" in stage(resort, "parks") and resort.file.read_bytes() == first    # the same again
+
+
+@pytest.mark.parametrize("level", ["novice", "easy"])
+def test_an_easy_run_makes_a_small_park(resort, level):
+    path = os.path.join(resort.out, "features.json")
+    feats = json.load(open(path))
+    feats["runs"][0]["difficulty"] = level
+    json.dump(feats, open(path, "w"))
+    stage(resort)
+    assert json.loads(resort.file.read_text())["parks"][0]["size"] == "small"
 
 
 def test_a_hand_written_file_is_never_touched(resort):
@@ -253,7 +261,7 @@ def test_a_resort_with_no_park_to_make_is_done(resort, monkeypatch):
 
 def test_the_generator_is_not_build_code():
     """a change to it must not build every pack again"""
-    assert {"pipeline/park_gen.py", "pipeline/park_check.py"} <= set(B.NOT_BUILD)
+    assert {"pipeline/park_gen.py", "pipeline/park_check.py", "pipeline/park_trees.py"} <= set(B.NOT_BUILD)
 
 
 # ------------------------------------------------------------------------------------------------ the check's command

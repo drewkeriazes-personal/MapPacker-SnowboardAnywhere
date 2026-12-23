@@ -694,6 +694,8 @@ A members-only neighbour whose lifts the build dropped, or a Nordic centre, is l
                                                            // "landmark" or "placed" (FEAT-243, pack_content.py)
   "baseStart": {...},                                     // optional (FEAT-243): the build's start under a hand-made one; a log
   "landmarks": [{ "id", "kind", "name", "x", "y", "heading", ... }], // optional (FEAT-243): Landmarks and the start below
+  "parkTrees": { "trees": {...}, "stands": {...} },       // optional (FEAT-838): what a generated park's lines took out
+                                                           // (Terrain parks); a log, the client ignores it
   "attract": { "generated": true },                       // optional (FEAT-175): the pack has attract/ (Main menu above);
                                                            // false when it is a hand-made one (FEAT-243)
   "generated": { "start": true, "shots": 5, "buildStart": {...} },  // optional (FEAT-175): gen_content.py ran on this build,
@@ -774,9 +776,18 @@ layout makes.
 
 A layout `pipeline/park_gen.py` made (FEAT-824, the `parks` stage) has the same shape plus `"generated": true`, `check` (the
 Unity commit whose park check passed it), and per park `found` (`placed` or `estimated`, `park_find.py`) and, when the
-check took something out, `dropped`. None of these reach the pack. The build leaves the file as it is, unless its run
+check took something out, `dropped`. Each of its jumps has the `length` the check gave it, run-in to run-out. None of these
+reach the pack. The build leaves the file as it is, unless its run
 moved or went; `--force parks` makes it again. To take a park over, edit the file and remove `generated`: no tool writes
 it after that. `publish_pack.py` puts a generated file in the publish PR, and never a hand-written one.
+
+A tree in a generated park stays, unless it blocks a line (FEAT-838, `pipeline/park_trees.py`): within 4 m of the line from
+the top of the run to the end of its last feature, or within 8 m of a medium or large jump, run-in to run-out. The content
+stage takes those out of `trees/` and sets the stem chance to 0 in each 4 m cell of `stands/` that touches that ground, with
+their counts. A hand-written layout takes out nothing. What came out is kept in `meta.json` `parkTrees`: `trees`, per cell
+`[place in the file, the record's 6 numbers]`, and `stands`, per cell `[row, column, chance byte]`. The next content stage
+puts it back before it cuts again, so a changed layout leaves no hole. The game ignores the key. `cover/` and `canopy.png`
+keep the shade of what came out.
 
 ## formatVersion
 
