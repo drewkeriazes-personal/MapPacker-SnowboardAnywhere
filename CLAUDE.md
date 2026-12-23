@@ -6,7 +6,7 @@
 
 - **Every agent reads the mountain mindset first** (Drew, Dec 20): any agent started for work on this repo (builder, critic, reviewer, pr-shepherd, an Explore or general-purpose subagent) reads `.claude/skills/mountain-mindset/SKILL.md` before anything else. It is the Unity repo's mindset written for the pack pipeline. A prompt that starts an agent says so, by absolute path when the agent works outside this repo.
 - **The board and how a card is built** are shared by the three repos and live once, in the Unity repo's `docs/BOARD.md` (`C:\Users\Drew\Projects\SA_Unity\SnowboardAnywhere_Unity\docs\BOARD.md` on Drew's PC, [on GitHub](https://github.com/drewkeriazes-personal/SnowboardAnywhere_Unity/blob/main/docs/BOARD.md) elsewhere). Rule 2 is Build X: research, a plan on the card (`Decisions:` with sources, `Cases:`) before the first edit, a draft PR from the first push, checks, then ready. Its Unity steps (`dotnet`, `check.mjs`, compare spots, the forest check, `Port:`) do not apply here; Checks below takes their place.
-- **Office:** "run the board" or "office FEAT-n" hands each card to one builder subagent that takes it to a ready PR (`.claude/skills/office/`). The PR is the gate: decide from cited sources instead of asking, and stop only for that skill's stop list.
+- **Office:** "run the board" or "office FEAT-n" hands each card to one `builder` subagent that takes it to a ready PR (`.claude/skills/office/`; its agents are in `.claude/agents/`, its tools in `tools/office/`: FEAT-829). The PR is the gate: decide from cited sources instead of asking, and stop only for that skill's stop list.
 
 ## Stack, layout and flow
 
