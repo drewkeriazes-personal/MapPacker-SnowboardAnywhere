@@ -9,6 +9,7 @@
                                                       runner.json (FEAT-342) when the free runner can't build it,
                                                       tree-line-rules.json (FEAT-690) its own tree line spots,
                                                       parks.json (DATA-018) its terrain parks' layout
+                                                      (park_gen.py's when it says generated, FEAT-824)
     manifests/<slug>.json                             download lists (gen_manifest.py)
     packs/<slug>/                                     built packs (this checkout's; gitignored)
     raw/<slug>/                                       raw data: SBA_RAW_ROOT, else raw/ in the main checkout,

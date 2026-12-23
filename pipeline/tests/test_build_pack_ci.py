@@ -7,6 +7,9 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "tools", "ci"))
 import build_pack_ci as ci  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import build_resort  # noqa: E402
+import resort  # noqa: E402
 
 
 def config(resorts, slug, **cfg):
@@ -213,11 +216,16 @@ def test_the_env_carries_the_pick(monkeypatch):
     assert ci.from_env()["slug"] == "vail"                     # the repo's own resorts/vail/vail.json
 
 
-def test_the_report_step_runs_the_published_stage_first():
-    """BUG-124: published (FEAT-293) sits between index and report; build stops at index"""
+def test_the_steps_run_every_stage_once():
+    """BUG-124, FEAT-824: the fetch, build and report steps (and resort.py add's) cover build_resort.py's stages with no
+    gap and no stage run twice"""
     cfg = {"slug": "vail", "mode": "rebuild", "deps": [], "tier": "gold"}
     assert ci.stage_commands("build", cfg)[0][-4:] == ["--from", "build", "--stop-after", "index"]
-    assert ci.stage_commands("report", cfg)[0][-4:] == ["--from", "published", "--stop-after", "report"]
+    assert ci.stage_commands("report", cfg)[0][-4:] == ["--from", "report", "--stop-after", "report"]
+    stages = build_resort.STAGES
+    ranges = [("nodes", "grooming"), ("build", "index"), ("report", "report")]
+    assert list(resort.BUILD_RANGES.values()) == ranges
+    assert [s for lo, hi in ranges for s in stages[stages.index(lo):stages.index(hi) + 1]] == stages
 
 
 # ------------------------------------------------------------------------------------------------ FEAT-344: Drew's PC

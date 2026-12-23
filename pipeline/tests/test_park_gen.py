@@ -1,0 +1,301 @@
+"""FEAT-824: a generated park lineup (park_gen.py), its check (park_check.py) and the `parks` stage. The check here is a
+stand-in with made-up jumps, so these run without .NET; the real one is run by hand and by the build."""
+import json
+import math
+import os
+import subprocess
+import sys
+import types
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import build_resort as B  # noqa: E402
+import park_check  # noqa: E402
+import park_gen as G  # noqa: E402
+import parks  # noqa: E402
+
+LENGTH = {"small": 20.4, "medium": 30, "large": 40}
+MARK = {"small": 15, "medium": 30, "large": 52}
+TOP, STEEP_TO, FOOT = 0, 300, 500         # the run: north, 10 deg to 300 m, then 4 deg
+
+
+def height(x, y):
+    return 1000 - math.tan(math.radians(10)) * min(y, STEEP_TO) - math.tan(math.radians(4)) * max(0, y - STEEP_TO)
+
+
+def ground(trees=(), mogul=lambda x, y: 0 * x, height=height, line=((0, 0, 1000), (0, FOOT, 940))):
+    return G.Ground(parks.Line(line), height, np.array(trees, float).reshape(-1, 2), mogul)
+
+
+def answer(size, at, slow=False, mark=True, ok=True):
+    return {"ok": ok, "built": True, **({} if ok else {"reason": "doesNotLand"}),
+            "jump": {"length": LENGTH[size], **({"speedMark": MARK[size]} if mark else {}),
+                     "sign": {"speed": 10}, "pointed": {"speed": 9.5 if slow else 11}}}
+
+
+def asker(say=lambda size, at, offset: {}, whole=lambda f: {}):
+    """a check whose answer for a size at a spot takes `say`'s changes, and for a feature of the list `whole`'s"""
+    def ask(lines):
+        return [{"name": ln["name"], "features": [
+            {**answer(f["size"], f["at"], **whole(f)), "sizes": {
+                s: answer(s, f["at"], **say(s, f["at"], f["offset"])) for s in parks.SIZES}} if f["type"] == "jump"
+            else {"ok": True, **whole(f)} for f in ln["features"]]} for ln in lines]
+    return ask
+
+
+def line_of(ground, ask, level=G.MAIN, offset=0):
+    return G.Walk(ground, ask, level, offset, lambda s: None).down()
+
+
+def jumps(features):
+    return [(f["size"], f["at"]) for f in features if f["type"] == "jump"]
+
+
+def test_a_wide_park_gets_a_big_line_and_a_small_one_jumps_above_rails_below():
+    lines, dropped = G.lineup(ground(), asker(), 36, lambda s: None)
+    main, side = (ln["features"] for ln in lines)
+    assert not dropped and {f["offset"] for f in main} == {8} and {f["offset"] for f in side} == {-8}
+    assert {s for s, _ in jumps(main)} == {"large"} and {s for s, _ in jumps(side)} == {"small"}
+    for features, gap in ((main, 20), (side, 30)):
+        kinds = [f["type"] == "jump" for f in features]
+        assert kinds == sorted(kinds, reverse=True) and 0 < sum(kinds) <= G.MAX_JUMPS and not all(kinds)
+        ends = [f["at"] + (LENGTH[f["size"]] if f["type"] == "jump" else f["length"]) for f in features]
+        assert all(b["at"] - end >= gap for end, b in zip(ends, features[1:])) and ends[-1] <= FOOT - G.WAY_OUT_M
+
+
+def test_nothing_stands_on_the_way_out():
+    short = ground(line=((0, 0, 1000), (0, 200, 965)))      # it runs out of hill before it runs out of rails
+    for level in (G.MAIN, G.SIDE):
+        last = line_of(short, asker(), level)[-1]
+        assert last["at"] + (LENGTH[last["size"]] if "size" in last else last["length"]) <= 200 - G.WAY_OUT_M
+
+
+def test_a_narrow_park_gets_one_line_and_a_mellow_one_no_jumps():
+    lines, _ = G.lineup(ground(), asker(), 28, lambda s: None)
+    assert [ln["name"] for ln in lines] == ["Main"] and lines[0]["features"][0]["offset"] == 0
+    assert not jumps(line_of(ground(height=lambda x, y: -0.07 * y), asker()))
+
+
+def test_the_first_jump_has_its_speed_mark_on_the_run():
+    assert jumps(line_of(ground(), asker()))[0] == ("large", 60)                         # 52 m, to the next 10
+    assert not jumps(line_of(ground(), asker(lambda s, at, o: {"mark": False})))[:1]       # no mark: no first jump
+
+
+def test_a_jump_below_a_rail_starts_from_a_stand_again():
+    """the check works a jump's speed out without the rail above it"""
+    def dip(x, y):                                       # steep, a mellow bench, steep again
+        return 1000 - 0.18 * y + 0.14 * min(max(y - 60, 0), 90)
+    features = line_of(ground(height=dip), asker(), G.SIDE)
+    first = next(i for i, f in enumerate(features) if f["type"] != "jump")
+    after = next(i for i, f in enumerate(features) if i > first and f["type"] == "jump")
+    above = features[after - 1]
+    assert features[after]["at"] - (above["at"] + above["length"]) >= MARK["small"]
+
+
+@pytest.mark.parametrize("say", [{"ok": False}, {"slow": True}])
+def test_a_size_that_does_not_land_or_is_slower_than_its_sign_moves_then_steps_down(say):
+    moved = asker(lambda s, at, o: say if s == "large" and 100 < at < 135 else {})
+    assert jumps(line_of(ground(), moved))[:2] == [("large", 60), ("large", 140)]
+    never = asker(lambda s, at, o: say if s == "large" else {})
+    assert {s for s, _ in jumps(line_of(ground(), never))} == {"medium"}
+    assert not jumps(line_of(ground(), asker(lambda s, at, o: say)))
+
+
+def test_the_lines_move_over_to_miss_a_tree():
+    trees = [(-9, 180), (-9.5, 300)]                      # 3 Kings has a row of them 8 to 9 m left of its middle
+    assert next(G.offsets(ground(trees), 36)) == (12, -4)
+    lines, _ = G.lineup(ground(trees), asker(), 36, lambda s: None)
+    assert [ln["features"][0]["offset"] for ln in lines] == [12, -4]
+
+
+def test_no_clear_pair_leaves_one_line_and_no_clear_line_no_park():
+    assert next(G.offsets(ground([(10, 100), (-10, 100), (6, 200), (-6, 200)]), 36)) == (0,)
+    wall = [(x, 100) for x in range(-20, 21, 2)]
+    assert G.lineup(ground(wall), asker(), 36, lambda s: None) == ([], [])
+
+
+def test_a_tree_beside_a_big_jump_leaves_a_smaller_one():
+    trees = [(6, y) for y in range(0, FOOT, 10)]           # 6 m off the line: clear of a rider, not of a big landing
+    assert {s for s, _ in jumps(line_of(ground(trees), asker()))} == {"small"}
+
+
+def test_nothing_on_moguls_or_across_a_bend():
+    bumps = ground(mogul=lambda x, y: np.where(y < 200, 0.5, 0))
+    assert min(f["at"] for f in line_of(bumps, asker())) >= 200
+    bent = ground(line=((0, 0, 1000), (0, 150, 975), (150, 300, 940)))
+    for f in line_of(bent, asker()):
+        end = f["at"] + (LENGTH[f["size"]] if f["type"] == "jump" else f["length"])
+        assert not f["at"] < 145 < 155 < end
+
+
+def test_a_rail_moves_to_even_ground_or_is_left_out():
+    hump = ground(height=lambda x, y: -0.07 * y + (0.6 if 12 <= y <= 14 else 0))
+    walk = G.Walk(hump, asker(), G.MAIN, 0, lambda s: None)
+    assert walk.jib(6, "rail", "flat", 6)["at"] == 15
+    rough = ground(height=lambda x, y: -0.07 * y + 0.5 * (round(y) % 4 == 1))
+    assert G.Walk(rough, asker(), G.MAIN, 0, lambda s: None).jib(8, "rail", "flat", 6) is None
+
+
+def test_what_the_whole_list_fails_is_taken_out_with_why_and_asked_again():
+    said = []
+    ask = asker(whole=lambda f: {"ok": False} if f["at"] == 60 else {"ok": False, "reason": "hill"} if f.get("kind") == "down" else {})
+    lines, dropped = G.lineup(ground(), ask, 28, said.append)
+    assert dropped[0] == "Main, large jump at 60 m: doesNotLand" and "down rail" in dropped[1] and dropped[1].endswith("hill")
+    assert "left out " + dropped[0] in said
+    assert all(f["at"] != 60 and f.get("kind") != "down" for f in lines[0]["features"])
+
+
+def test_the_season_is_the_trail_lists():
+    assert [G.season({"source": f"x.com terrain status, {d}"}) for d in ("2026-04-01", "2026-12-10", "1999-12-01")] == \
+        ["2025-26", "2026-27", "1999-00"]
+
+
+# ------------------------------------------------------------------------------------------------ the stage
+
+@pytest.fixture
+def resort(tmp_path, monkeypatch):
+    res, pack, raw = tmp_path / "resorts", tmp_path / "packs" / "demo", tmp_path / "raw" / "demo"
+    (res / "demo").mkdir(parents=True), pack.mkdir(parents=True)
+    write = lambda p, v: p.write_text(json.dumps(v), encoding="utf-8")  # noqa: E731
+    write(res / "demo" / "demo.json", {"slug": "demo", "name": "Demo"})
+    write(res / "demo" / "demo-published.json", {"slug": "demo", "trails": {
+        "source": "demo.com terrain status, 2026-04-01",
+        "list": [{"name": "Demo Kings", "area": None, "difficulty": "terrain park"}]}})
+    write(pack / "meta.json", {"slug": "demo"})
+    write(pack / "features.json", {"lifts": [], "runs": [
+        {"name": "Demo Kings", "difficulty": "intermediate", "osmId": 1, "area": False, "points": [[0, 0, 1000], [0, FOOT, 940]]}]})
+    monkeypatch.setattr(G, "PARKS", {"demo": ("Demo Kings",)})
+    monkeypatch.setattr(G.Ground, "of", classmethod(lambda cls, pack_dir, meta, line: ground()))
+    r = B.Resort("demo", str(raw), str(pack), str(res), str(tmp_path / "manifests"))
+    r.file = res / "demo" / "parks.json"
+    r.asked = []
+
+    def check(pack_dir, block):
+        r.asked.append(block)
+        return {"parks": [{"lines": asker()(p["lines"])} for p in block["parks"]]}
+    r.check = check
+    monkeypatch.setattr(park_check, "ask", lambda *a: r.check(*a))
+    return r
+
+
+def stage(r, *force):
+    lines = []
+    B.build(r, B.Context(force=force), "parks", "parks", out=lines.append)
+    return lines
+
+
+def test_the_stage_writes_a_park_the_pack_takes_and_then_leaves_it(resort):
+    assert stage(resort)[0] == "[parks] run: not done yet"
+    first = resort.file.read_bytes()
+    got = json.loads(first)
+    park = got["parks"][0]
+    assert got["generated"] is True and got["season"] == "2025-26" and got["check"] == park_check.UNITY_REF
+    assert "demo.com terrain status, 2026-04-01" in got["sources"] and "OpenStreetMap way 1" in got["sources"]
+    assert (park["osm"], park["top"], park["size"], park["found"]) == (1, [0, 0], "large", "placed")
+    feats = json.load(open(os.path.join(resort.out, "features.json")))
+    placed = parks.build(feats, got)["parks"][0]["lines"]
+    assert all("x" in f for ln in placed for f in ln["features"]) and len(placed) == 2
+    assert all("x" in f for ln in resort.asked[0]["parks"][0]["lines"] for f in ln["features"])     # asked as the pack has it
+    assert stage(resort) == ["[parks] skip: inputs unchanged"]
+    assert "[parks] run: forced" in stage(resort, "parks") and resort.file.read_bytes() == first    # the same again
+
+
+def test_a_hand_written_file_is_never_touched(resort):
+    resort.file.write_text('{"season": "2025-26", "sources": ["me"], "parks": []}', encoding="utf-8")
+    before = resort.file.read_bytes()
+    assert stage(resort) == ["[parks] skip: already on disk (adopted)"]
+    stage(resort, "parks")
+    assert resort.file.read_bytes() == before and not resort.asked
+
+
+def test_a_generated_park_whose_run_moved_is_made_again_and_one_whose_run_went_is_taken_out(resort, capsys):
+    stage(resort)
+    path = os.path.join(resort.out, "features.json")
+    feats = json.load(open(path))
+    feats["runs"][0]["points"][0] = [0, -40, 1007]
+    json.dump(feats, open(path, "w"))
+    assert stage(resort)[0] == "[parks] run: output missing"
+    assert json.loads(resort.file.read_text())["parks"][0]["top"] == [0, -40]
+    feats["runs"][0].update(name="Other Run", osmId=2)
+    json.dump(feats, open(path, "w"))
+    assert "[parks] not done, the build goes on" in stage(resort)
+    assert not resort.file.exists() and "is not in the pack's runs" in capsys.readouterr().out
+
+
+def test_without_the_check_nothing_is_written_and_the_build_goes_on(resort, capsys):
+    def none(*a):
+        raise park_check.Unavailable("dotnet: not found")
+    good, resort.check = resort.check, none
+    assert "[parks] not done, the build goes on" in stage(resort)
+    assert not resort.file.exists() and "no lineup written: dotnet: not found" in capsys.readouterr().out
+    assert "parks" not in resort.state                                       # so the next run tries again
+    resort.check = good
+    stage(resort)
+    before, resort.check = resort.file.read_bytes(), none
+    stage(resort, "parks")
+    assert resort.file.read_bytes() == before                                # a failed remake keeps the old one
+
+
+def test_no_trail_list_or_no_park_of_that_name_writes_nothing(resort, capsys):
+    os.remove(os.path.join(resort.resorts, "demo", "demo-published.json"))
+    assert "[parks] not done, the build goes on" in stage(resort)
+    assert not resort.file.exists() and "no lineup for Demo Kings" in capsys.readouterr().out
+
+
+def test_a_resort_with_no_park_to_make_is_done(resort, monkeypatch):
+    monkeypatch.setattr(G, "PARKS", {"other": ("X",)})
+    assert stage(resort) == ["[parks] skip: already on disk (adopted)"]
+    stage(resort, "parks")
+    assert not resort.file.exists() and not resort.asked
+
+
+def test_the_generator_is_not_build_code():
+    """a change to it must not build every pack again"""
+    assert {"pipeline/park_gen.py", "pipeline/park_check.py"} <= set(B.NOT_BUILD)
+
+
+# ------------------------------------------------------------------------------------------------ the check's command
+
+@pytest.fixture
+def ran(monkeypatch, tmp_path):
+    out = types.SimpleNamespace(cmds=[], results={}, dll=None)
+
+    def run(cmd, **kw):
+        out.cmds.append(cmd)
+        got = out.results.get("dll" if cmd[1].endswith(".dll") else cmd[0], (0, "", ""))
+        if isinstance(got, Exception):
+            raise got
+        return subprocess.CompletedProcess(cmd, *got)
+    monkeypatch.setattr(park_check.subprocess, "run", run)
+    monkeypatch.setenv("SBA_RAW_ROOT", str(tmp_path))
+    return out
+
+
+def test_the_check_is_fetched_at_the_pinned_commit_and_built_once(ran, tmp_path):
+    dll = park_check.tool()
+    assert park_check.UNITY_REF in ran.cmds[2] and ran.cmds[-1][:2] == ["dotnet", "build"]
+    os.makedirs(os.path.dirname(dll))
+    open(dll, "w").close()
+    n = len(ran.cmds)
+    assert park_check.tool() == dll and len(ran.cmds) == n
+
+
+@pytest.mark.parametrize("results, said", [
+    ({"git": (128, "", "could not resolve host")}, "could not resolve host"),
+    ({"dotnet": FileNotFoundError("dotnet")}, "dotnet"),
+    ({"dotnet": (1, "error CS1002", "")}, "CS1002"),
+    ({"dll": (2, "", "could not check: format 9")}, "format 9"),
+    ({"dll": (134, "", "Unhandled exception")}, "Unhandled"),
+    ({"dll": (0, "not json", "")}, "not JSON"),
+    ({"dll": subprocess.TimeoutExpired("dotnet", 300)}, "timed out")])
+def test_a_check_that_cannot_answer_says_why(ran, results, said):
+    ran.results = results
+    with pytest.raises(park_check.Unavailable, match=said):
+        park_check.ask("pack", {"parks": []})
+
+
+def test_a_list_that_is_not_ok_is_an_answer(ran):
+    ran.results = {"dll": (1, '{"ok": false, "parks": []}', "")}
+    assert park_check.ask("pack", {"parks": []}) == {"ok": False, "parks": []}

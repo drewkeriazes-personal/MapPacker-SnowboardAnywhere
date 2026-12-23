@@ -14,6 +14,12 @@ packs/<slug>). The config is resorts/<slug>/<slug>.json, the manifest manifests/
   landfire  fetch_landfire.mjs EVT, EVC, EVH (US only; the LFPS service wants an email: --email or LANDFIRE_EMAIL)
   grooming  fetch_grooming.py, when the config has a terrain_status_url
   build     build_pack.py (DEM, lidar, NAIP, masks, moguls, piste directions, AO, trees, far trees, cover)
+  published published.py (FEAT-293): the resort's published figures and trail list, resorts/<slug>/<slug>-published.json,
+            for the report's line 21, and (FEAT-296) the resort's own runs and lifts OpenSkiData has outside the box (Wikidata and Wikipedia; when they can't be reached the line skips, the build
+            goes on, and the next run tries again)
+  parks     park_gen.py (FEAT-824): a lineup for the terrain parks it is told to make one for, checked by the game's own
+            code (park_check.py), to resorts/<slug>/parks.json. Never over a hand-written file; an existing generated one
+            stays until --force parks. Without the check it writes nothing and the build goes on
   content   gen_content.py (FEAT-175 step 4): the default start and the main menu shots, from the pack; then
             pack_content.py (FEAT-243): the hand content in resorts/<slug>/ (landmarks, a placed start, a menu) over them
   attract   the game's tools/auto_attract.mjs: the menu still and ghost takes down the start run (on the GPU; skipped
@@ -23,9 +29,6 @@ packs/<slug>). The config is resorts/<slug>/<slug>.json, the manifest manifests/
   spots     propose_spots.py (FEAT-426): 10 proposed compare spots in resorts/<slug>/compare/, for Drew to add Street
             View links (once, while the resort has none there; no game needed: each game shoots its own stills)
   index     packs/index.json lists the pack
-  published published.py (FEAT-293): the resort's published figures and trail list, resorts/<slug>/<slug>-published.json,
-            for the report's line 21, and (FEAT-296) the resort's own runs and lifts OpenSkiData has outside the box (Wikidata and Wikipedia; when they can't be reached the line skips, the build
-            goes on, and the next run tries again)
   report    pack_report.py: the DATA-022 scorecard (report.json, report.md in the pack)
 
 A stage is skipped when its inputs have not changed since it last ran: each stage's input fingerprint is kept in
@@ -62,7 +65,8 @@ import osm_check  # noqa: E402
 import paths  # noqa: E402
 import unity_attract  # noqa: E402
 
-STAGES = ["nodes", "manifest", "fetch", "landfire", "grooming", "build", "content", "attract", "spots", "index", "published", "report"]
+STAGES = ["nodes", "manifest", "fetch", "landfire", "grooming", "build", "published", "parks", "content", "attract",
+          "spots", "index", "report"]
 STATE = "build_resort.json"
 LANDFIRE = (("EVT", "landfire"), ("EVC", os.path.join("landfire", "evc")), ("EVH", os.path.join("landfire", "evh")))
 # raw layers build_pack.py needs (pack_report.py line 2): folder, and a file that must be in it
@@ -113,7 +117,8 @@ def file_sha(path) -> str | None:
 NOT_BUILD = ("pipeline/tests", "pipeline/resorts", "pipeline/manifests", "pipeline/build_resort.py",
              "pipeline/resort.py", "pipeline/publish_pack.py", "pipeline/pack_report.py", "pipeline/contract.py",
              "pipeline/prep_textures.py", "pipeline/gen_content.py", "pipeline/published.py",
-             "pipeline/pack_content.py", "pipeline/park_find.py", "contract/consumers.json")
+             "pipeline/pack_content.py", "pipeline/park_find.py", "pipeline/park_gen.py", "pipeline/park_check.py",
+             "contract/consumers.json")
 # FEAT-175 step 4: gen_content.py is its own stage (content) after the build, with its own fingerprint; FEAT-243:
 # pack_content.py (the hand content) runs in it too
 NOT_BUILD_SPEC = [f":!{p}" for p in NOT_BUILD]
@@ -623,6 +628,20 @@ def hand_content(r):
     files += sorted(glob.glob(os.path.join(d, "*")))
     return [(os.path.relpath(f, paths.resort_dir(r.slug, r.resorts)).replace(os.sep, "/"), file_sha(f))
             for f in files if os.path.isfile(f)]
+
+
+def parks_inputs(r):
+    return sha(r.slug)      # once: a park stays put between builds, and only --force parks makes it again
+
+
+def parks_present(r):
+    import park_gen
+    return park_gen.done(r.out, r.slug, r.resorts)
+
+
+def parks_run(r, ctx):
+    import park_gen           # FEAT-824
+    return park_gen.make(r.out, r.slug, r.cfg, r.resorts, log=lambda s: print("  " + s))
 
 
 def content_inputs(r):

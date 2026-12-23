@@ -722,6 +722,12 @@ there, so an OSM redraw would slide every feature), puts a feature off its run o
 type, size or kind stops the content stage, and `publish_pack.py` refuses a pack whose `parks` are not what its
 layout makes.
 
+A layout `pipeline/park_gen.py` made (FEAT-824, the `parks` stage) has the same shape plus `"generated": true`, `check` (the
+Unity commit whose park check passed it), and per park `found` (`placed` or `estimated`, `park_find.py`) and, when the
+check took something out, `dropped`. None of these reach the pack. The build leaves the file as it is, unless its run
+moved or went; `--force parks` makes it again. To take a park over, edit the file and remove `generated`: no tool writes
+it after that. `publish_pack.py` puts a generated file in the publish PR, and never a hand-written one.
+
 ## formatVersion
 
 FEAT-222. `meta.json` `formatVersion` is the pack format a build wrote: `FORMAT_VERSION` in `pipeline/packwriter.py`, which must be in the range of formats each game reads (FEAT-423, [Readable formats](#readable-formats); today the TS game reads exactly `PACK_FORMAT` in its `game/src/pack/format.ts`, see [Contract](#contract)). `publish_pack.py` copies it into this repo's `catalog.json`; `get_pack.mjs` installs only a pack of the game's own format, and the resort picker shows an older one as "needs rebuild" (still loadable when it is on disk). Packs built before FEAT-222 have no field and count as 0.
