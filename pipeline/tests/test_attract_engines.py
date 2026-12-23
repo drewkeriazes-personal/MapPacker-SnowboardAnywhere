@@ -155,7 +155,7 @@ def test_the_stage_renders_ts_and_says_why_unity_is_skipped(resort, monkeypatch,
     with_game(monkeypatch, tmp_path)
     f = Fake(resort)
     go(resort, f)
-    assert f.calls[-7:-3] == ["build_pack.py", "gen_content.py", "vite", "auto_attract.mjs"]
+    assert f.calls[-7:-2] == ["build_pack.py", "published.py", "gen_content.py", "vite", "auto_attract.mjs"]
     out = capsys.readouterr().out
     assert "  ts: " in out
     assert "  unity: skipped: no unity/Assets/Game/Editor/StillCapture.cs in a Unity checkout at " in out
