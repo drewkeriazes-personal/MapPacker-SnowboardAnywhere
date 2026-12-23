@@ -101,7 +101,7 @@ def smooth(dem, groomed2, tile=TILE):
 
     with ThreadPoolExecutor(os.cpu_count()) as ex:
         list(ex.map(one, [(r, c) for r in range(0, H, tile) for c in range(0, W, tile)
-                          if (groomed2[r // 2:(r + tile) // 2 + 1, c // 2:(c + tile) // 2 + 1] > MASK_EDGE[0]).any()]))
+                          if (groomed2[max(0, r // 2 - 1):(r + tile) // 2 + 1, max(0, c // 2 - 1):(c + tile) // 2 + 1] > MASK_EDGE[0]).any()]))
     return dz
 
 
