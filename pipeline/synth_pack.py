@@ -268,9 +268,12 @@ if tl_meta:
     meta["treeLines"] = tl_meta
 # FEAT-379: the traffic map, so the game's old tracks (FEAT-380) read a baked one in CI too
 import traffic
-tr_meta = traffic.build_traffic(out, meta, features)
+tr_meta, tr_field, _ = traffic.build_traffic(out, meta, features, riders=True)
 if tr_meta:
     meta["traffic"] = tr_meta
+# FEAT-843: where the groomed Blue Streak bumps up by the afternoon
+import afternoon_bumps
+afternoon_bumps.build(out, meta, lifts, tr_field)
 
 meta["start"] = {"x": 650.0, "y": -1300.0, "heading": 0.0}
 meta["sun"] = {"azimuth": 150, "elevation": 35}

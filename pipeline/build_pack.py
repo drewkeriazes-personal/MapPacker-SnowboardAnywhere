@@ -1583,6 +1583,11 @@ tr_meta, tr_field, tr_paths = build_traffic(out, meta, {"runs": runs, "lifts": l
 if tr_meta:
     meta["traffic"] = tr_meta
 
+# ------------------------------------------------------------------ 13b. afternoon bumps on the groomed runs (FEAT-843)
+log("afternoon bumps")
+import afternoon_bumps
+afternoon_bumps.build(out, meta, lifts, tr_field, log=log)
+
 # ------------------------------------------------------------------ 14. moguls from the riders' turns (FEAT-687)
 # 0..1 strength in the greyscale set (the game reads it as metres of bump): turns laid along stage 13's riders,
 # saturated, times the mogul ground and each run's term; bowls drawn as areas get riders of their own (mogul_turns.py)

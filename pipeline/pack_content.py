@@ -22,7 +22,7 @@ The game knows nothing about a resort that its pack does not carry. What a perso
   A file listed but missing stops the step. No folder: the pack's generated `attract/`, if any, stays.
 - **the terrain parks** (DATA-018, `resorts/<slug>/parks.json`, parks.py): `features.json` `parks`, from the layout,
   the pack's own runs and the OSM halfpipes the build wrote. No layout and no OSM park: no `parks`. A bad layout
-  (a run the pack lacks, a feature off its run) stops the step.
+  (a run the pack lacks, a feature off its run) stops the step. The afternoon bumps are taken off them (FEAT-843).
 
 `write_meta(..., stamp=False)`: `meta.build` does not change, so a menu still rendered from this build stays valid.
 The format does not change either: every key here is optional and a game that does not read it ignores it.
@@ -39,6 +39,7 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import afternoon_bumps  # noqa: E402
 import parks  # noqa: E402
 import paths  # noqa: E402
 import release_zip  # noqa: E402
@@ -111,8 +112,9 @@ def parks_for(pack_dir, slug, resorts=None):
     return feats, parks.build(feats, read_parks(slug, resorts), f"resorts/{slug}/parks.json")
 
 
-def apply_parks(pack_dir, slug, resorts=None):
-    """write the pack's `parks` (or take an old one out); -> (parks, pipes, lineup features) counted"""
+def apply_parks(pack_dir, slug, resorts, meta):
+    """write the pack's `parks` (or take an old one out) and take the afternoon bumps (in its `meta`) off them;
+    -> (parks, pipes, lineup features) counted"""
     feats, block = parks_for(pack_dir, slug, resorts)
     if feats is None:
         return 0, 0, 0
@@ -124,6 +126,7 @@ def apply_parks(pack_dir, slug, resorts=None):
         write_features(pack_dir, feats)
     if not block:
         return 0, 0, 0
+    afternoon_bumps.clear_parks(pack_dir, meta, block)
     return (len(block["parks"]), len(block["pipes"]),
             sum(len(ln["features"]) for p in block["parks"] for ln in p["lines"]))
 
@@ -196,7 +199,7 @@ def apply(pack_dir, slug=None, resorts=None, log=print):
         log("  the hand-made menu copied earlier is gone from the resort folder: removed from the pack too "
             "(gen_content.py makes a generated one: build_resort.py --force content)")
     write_meta(pack_dir, meta, stamp=False)      # same build: a still rendered from it stays valid
-    n_parks, n_pipes, n_features = apply_parks(pack_dir, slug, resorts)
+    n_parks, n_pipes, n_features = apply_parks(pack_dir, slug, resorts, meta)
     out = {"slug": slug, "landmarks": len(landmarks), "start": kind, "attract": copied or 0, "parks": n_parks,
            "pipes": n_pipes}
     off = start_off_run(pack_dir, start) if kind != "build" else None
