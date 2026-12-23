@@ -1,10 +1,9 @@
 """FEAT-822: which runs are a resort's terrain parks (park_find.py), on made-up resorts and on four real ones.
 
-park_find_runs.json.gz is Vail, Breckenridge, Park City and Whistler: their trail lists and the runs of their packs as
+park_find_runs.json is Vail, Breckenridge, Park City and Whistler: their trail lists and the runs of their packs as
 published on 2026-12-22, trimmed to the fields the finder reads, each line thinned to 12 m off."""
 import copy
 import functools
-import gzip
 import json
 import os
 import sys
@@ -15,7 +14,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import park_find as F  # noqa: E402
 import paths  # noqa: E402
 
-with gzip.open(os.path.join(os.path.dirname(__file__), "park_find_runs.json.gz"), "rt", encoding="utf-8") as _f:
+with open(os.path.join(os.path.dirname(__file__), "park_find_runs.json"), encoding="utf-8") as _f:
     REAL = json.load(_f)
 LIFT = {"name": "Demo Express", "stations": [[0, 1000, 400], [0, 0, 500]]}
 
