@@ -1,6 +1,6 @@
 {
  "generated": true,
- "check": "292e1c44e4776794cecd8ed2b20f8deb04391640",
+ "check": "6f2f43291516d906dba7b4aaa594488b8e6dd970",
  "season": "2025-26",
  "sources": [
   "parkcitymountain.com terrain status, 2026-04-01",
@@ -19,28 +19,26 @@
     {
      "name": "Main",
      "features": [
-      {"type": "jump", "size": "large", "at": 60, "offset": 12},
-      {"type": "jump", "size": "large", "at": 133, "offset": 12},
-      {"type": "jump", "size": "large", "at": 214, "offset": 12},
-      {"type": "jump", "size": "large", "at": 281, "offset": 12},
-      {"type": "box", "kind": "flat-down", "length": 10, "at": 348, "offset": 12},
-      {"type": "rail", "kind": "down", "length": 11, "at": 378, "offset": 12},
-      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 409, "offset": 12},
-      {"type": "rail", "kind": "kinked", "length": 12, "at": 446, "offset": 12}
+      {"type": "jump", "size": "large", "at": 60, "offset": 8, "length": 52.9},
+      {"type": "jump", "size": "large", "at": 133, "offset": 8, "length": 49.0},
+      {"type": "jump", "size": "large", "at": 213, "offset": 8, "length": 47.2},
+      {"type": "jump", "size": "large", "at": 311, "offset": 8, "length": 45.1},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 377, "offset": 8},
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 413, "offset": 8},
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 448, "offset": 8}
      ]
     },
     {
      "name": "Small",
      "features": [
-      {"type": "jump", "size": "small", "at": 30, "offset": -4},
-      {"type": "jump", "size": "small", "at": 94, "offset": -4},
-      {"type": "jump", "size": "small", "at": 155, "offset": -4},
-      {"type": "jump", "size": "small", "at": 210, "offset": -4},
-      {"type": "box", "kind": "flat", "length": 4.5, "at": 270, "offset": -4},
-      {"type": "box", "kind": "flat-down", "length": 6, "at": 310, "offset": -4},
-      {"type": "rail", "kind": "flat", "length": 6, "at": 352, "offset": -4},
-      {"type": "box", "kind": "down", "length": 7.3, "at": 393, "offset": -4},
-      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 433, "offset": -4}
+      {"type": "jump", "size": "small", "at": 30, "offset": -8, "length": 37.2},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 101, "offset": -8},
+      {"type": "jump", "size": "small", "at": 196, "offset": -8, "length": 15.1},
+      {"type": "jump", "size": "small", "at": 242, "offset": -8, "length": 18.1},
+      {"type": "jump", "size": "small", "at": 291, "offset": -8, "length": 21.2},
+      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 352, "offset": -8},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 397, "offset": -8},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 433, "offset": -8}
      ]
     }
    ]

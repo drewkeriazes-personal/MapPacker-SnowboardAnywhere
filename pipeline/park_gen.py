@@ -3,8 +3,9 @@
 Generate and test (pipeline-toolbox): this proposes a spot and a size, and the game's own check (park_check.py) says what it
 builds there and whether a rider lands it, so no jump's length or speed is written here. The rules here are about the line:
 a main line of the biggest jumps that fit, a smaller one beside it where the run is wide enough, jumps where it is steep,
-rails and boxes where it is mellow, room to set up between them, and clear ground all the way down. Nothing is random: the
-same pack and the same check give the same file.
+rails and boxes where it is mellow, room to set up between them, and nothing bigger than the run's level. Trees are not
+looked at: one in the park stays, and one in a line's way is taken out of the pack (park_trees.py, FEAT-838). Nothing is
+random: the same pack and the same check give the same file.
 
 build_resort.py's `parks` stage runs it. A file without `"generated": true` is a person's and is never written.
 """
@@ -12,7 +13,7 @@ import json
 import math
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -22,7 +23,7 @@ import park_find
 import parks
 import paths
 import published
-from canopy_spots import read_trees, run_half_width
+from canopy_spots import run_half_width
 from pack_geom import Heights
 from pack_report import sample
 from piste_dir import read_mask_channel
@@ -32,9 +33,6 @@ PARKS = {"park-city-mountain": ("3 Kings",)}
 
 WIDE_M = 36                               # a park this wide takes two lines, LINES_APART_M apart (MapPacker#490)
 LINES_APART_M = 16
-SHIFTS_M = (0, 2, -2, 4, -4)              # how far the lines may move over to miss the trees, the least first
-LANE_CLEAR_M = 4                          # no tree this near a line, all the way down it
-JUMP_CLEAR_M = LINES_APART_M // 2         # nor this near a jump bigger than a small
 MAX_MOGUL = 0.05                          # mogul strength (0..1) under a feature
 JUMP_PITCH_DEG = 7                        # jumps where the ground falls this much over PITCH_OVER_M, else rails and boxes
 PITCH_OVER_M = 40
@@ -52,29 +50,35 @@ class Level:
     name: str
     sizes: tuple                          # the jumps to try, the biggest first
     gap: float                            # metres from a feature's end to the next one
-    jibs: tuple                           # (type, kind, length) in order; lengths by level from MapPacker#490
+    jibs: tuple                           # the rails and boxes in order
+
+
+def jib(kind, profile, length, **make):
+    """a rail or box: its length by level, and a `width` or `shape` where it is not the usual one, from MapPacker#490"""
+    return {"type": kind, "kind": profile, "length": length, **make}
 
 
 MAIN = Level("Main", ("large", "medium", "small"), 20, (
-    ("box", "flat-down", 10), ("rail", "down", 11), ("box", "down-flat-down", 12), ("rail", "kinked", 12),
-    ("rail", "rainbow", 9)))
+    jib("box", "flat-down", 10), jib("rail", "down", 11, shape="flat-bar"), jib("box", "down-flat-down", 12),
+    jib("rail", "kinked", 12), jib("rail", "rainbow", 9, shape="tube")))
 SIDE = Level("Small", ("small",), 30, (
-    ("box", "flat", 4.5), ("box", "flat-down", 6), ("rail", "flat", 6), ("box", "down", 7.3), ("rail", "flat-down", 7.3)))
+    jib("box", "flat", 4.5, width=0.9), jib("box", "flat-down", 6, width=0.7), jib("rail", "flat", 6, shape="double"),
+    jib("box", "down", 7.3), jib("rail", "flat-down", 7.3)))
+EASY = ("novice", "easy")                 # a run of these difficulties gets the small line's jumps, rails and boxes on both
 
 
 class Ground:
     """what is under and beside a park's run, by metres down it and metres to its right"""
 
-    def __init__(self, line, height, trees, mogul):
-        self.line, self.height, self.trees, self.mogul = line, height, trees, mogul
+    def __init__(self, line, height, mogul):
+        self.line, self.height, self.mogul = line, height, mogul
 
     @classmethod
     def of(cls, pack_dir, meta, line):
-        heights, trees, moguls = Heights(pack_dir, meta), read_trees(pack_dir), None
+        heights, moguls = Heights(pack_dir, meta), None
         if meta.get("moguls"):
             moguls = read_mask_channel(pack_dir, meta, 0, "moguls")
         return cls(line, lambda x, y: float(heights.window(x - 0.5, y + 0.5, 1, 1, 1)[0, 0]),
-                   np.zeros((0, 2)) if trees is None else trees[:, :2],
                    lambda x, y: 0 if moguls is None else sample(moguls, meta["moguls"], x, y))
 
     def ahead(self, at, offset, length):
@@ -92,20 +96,11 @@ class Ground:
         z = np.array([self.height(*p) for p in self.ahead(at, offset, length)])
         return round(float(np.abs(z - np.linspace(z[0], z[-1], len(z))).max()), 2)
 
-    def clear(self, at, offset, length, half):
-        """a feature here lies along the run, with no tree within `half` m and no moguls under it"""
+    def fits(self, at, offset, length):
+        """a feature here lies along the run, with no moguls under it"""
         p = self.ahead(at, offset, length)
         end = self.line.point(at + length, offset)[:2]
-        return (math.dist(p[-1], end) <= MAX_BEND_M and self._no_tree(p, half)
-                and np.max(self.mogul(p[:, 0], p[:, 1])) <= MAX_MOGUL)
-
-    def lane_clear(self, offset):
-        lane = np.array([self.line.point(d, offset)[:2] for d in np.arange(0, self.line.length)])
-        return self._no_tree(lane, LANE_CLEAR_M)
-
-    def _no_tree(self, p, half):
-        near = ((self.trees >= p.min(0) - half) & (self.trees <= p.max(0) + half)).all(1)
-        return all(np.hypot(*(p - t).T).min() >= half for t in self.trees[near])
+        return math.dist(p[-1], end) <= MAX_BEND_M and np.max(self.mogul(p[:, 0], p[:, 1])) <= MAX_MOGUL
 
 
 def flows(answer):
@@ -131,7 +126,7 @@ class Walk:
             if f:
                 jumps, stand = jumps + 1, None
             else:
-                f = self.jib(at, *jibs[0]) if jibs else None
+                f = self.jib(at, jibs[0]) if jibs else None
                 if not f:
                     at += STEP_M
                     continue
@@ -152,7 +147,7 @@ class Walk:
             answers = self.ask([{"name": self.level.name, "features": self.features + [f]}])[0]["features"][-1]["sizes"]
             wait = []                     # how much further down each size that fits has its speed mark on the run
             for size in sizes[:sizes.index(best[0]["size"])] if best[0] else sizes:
-                length = self._fits(answers[size], at, size)
+                length = self._fits(answers[size], at)
                 if not length:
                     continue
                 if stand is not None:
@@ -172,44 +167,36 @@ class Walk:
             at += move
         return best
 
-    def _fits(self, answer, at, size):
+    def _fits(self, answer, at):
         """the jump's length, or None"""
         if not flows(answer):
             return None
         length = answer["jump"]["length"]
-        half = LANE_CLEAR_M if size == "small" else JUMP_CLEAR_M
-        return length if at + length <= self.end and self.ground.clear(at, self.offset, length, half) else None
+        return length if at + length <= self.end and self.ground.fits(at, self.offset, length) else None
 
-    def jib(self, at, kind, profile, length):
+    def jib(self, at, what):
         """the rail or box on the evenest ground within JIB_WINDOW_M of `at`, or None"""
+        length = what["length"]
         spots = [(self.ground.uneven(a, self.offset, length), a) for a in range(at, at + JIB_WINDOW_M + 1)
-                 if a + length <= self.end and self.ground.clear(a, self.offset, length, LANE_CLEAR_M)]
+                 if a + length <= self.end and self.ground.fits(a, self.offset, length)]
         uneven, a = min(spots, default=(math.inf, at))
-        return {"type": kind, "kind": profile, "length": length, "at": a, "offset": self.offset} if uneven <= MAX_UNEVEN_M else None
+        return {**what, "at": a, "offset": self.offset} if uneven <= MAX_UNEVEN_M else None
 
 
-def offsets(ground, width):
-    """the lines' offsets to try, main line first: a pair where the park is wide enough, then one line"""
-    half = LINES_APART_M // 2
-    if width >= WIDE_M:
-        for s in SHIFTS_M:
-            if ground.lane_clear(s + half) and ground.lane_clear(s - half):
-                yield s + half, s - half
-                yield s - half, s + half
-    for s in SHIFTS_M:
-        if ground.lane_clear(s):
-            yield (s,)
-
-
-def lineup(ground, ask, width, log=print):
+def lineup(ground, ask, width, easy=False, log=print):
     """-> (lines, what the whole list's check took out, with why); no lines when nothing fits"""
-    for pair in offsets(ground, width):
+    main, half = replace(SIDE, name=MAIN.name) if easy else MAIN, LINES_APART_M // 2
+    for pair in ((half, -half), (0,)) if width >= WIDE_M else ((0,),):
         lines = [{"name": level.name, "features": Walk(ground, ask, level, o, log).down()}
-                 for level, o in zip((MAIN, SIDE), pair)]
+                 for level, o in zip((main, SIDE), pair)]
         dropped = []
         while lines := [ln for ln in lines if ln["features"]]:
-            bad = [(ln, i, a) for ln, got in zip(lines, ask(lines)) for i, a in enumerate(got["features"]) if not flows(a)]
+            got = [(ln, i, a) for ln, row in zip(lines, ask(lines)) for i, a in enumerate(row["features"])]
+            bad = [g for g in got if not flows(g[2])]
             if not bad:
+                for ln, i, a in got:      # a jump's length, for the trees in its way (park_trees.py); no pack or game reads it
+                    if "jump" in a:
+                        ln["features"][i]["length"] = round(a["jump"]["length"], 1)
                 return lines, dropped
             ln, i, a = bad[0]             # one at a time: taking it out changes the speed of what is below
             f = ln["features"].pop(i)
@@ -281,9 +268,10 @@ def make(pack_dir, slug, cfg, resorts=None, log=print):
                 return park_check.ask(pack_dir, {"parks": block["parks"][:1], "pipes": block["pipes"]})["parks"][0]["lines"]
 
             log(f"{p.name}, {p.outcome}:")
-            lines, dropped = lineup(Ground.of(pack_dir, meta, line), ask, 2 * run_half_width(run), lambda s: log("  " + s))
+            lines, dropped = lineup(Ground.of(pack_dir, meta, line), ask, 2 * run_half_width(run),
+                                    run.get("difficulty") in EASY, lambda s: log("  " + s))
             if not lines:
-                log(f"  {p.name}: no jump, rail or box fits on clear ground")
+                log(f"  {p.name}: no jump, rail or box fits")
                 missing.append(p.name)
                 continue
             sizes = [f["size"] for ln in lines for f in ln["features"] if f["type"] == "jump"]
