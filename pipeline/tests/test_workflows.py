@@ -126,7 +126,8 @@ def test_review_steps_after_the_pure_check_are_skipped_when_true():
         assert f"steps.{pure_id}.outputs.pure != 'true'" in str(s.get("if", "")), s
     co = steps[i - 1] if "checkout" in steps[i - 1].get("uses", "") else None
     assert co and co["with"]["ref"] == "main"
-    assert "review loop" in str(wf["jobs"]["review"]["if"])
+    label = next(m[1] for s in steps if (m := re.search(r"labels\[\]=([\w-]+)", s.get("run", ""))))
+    assert f"'{label}'" in str(wf["jobs"]["review"]["if"])      # FEAT-823: the skip names the label this file adds
 
 
 def fake_pr(monkeypatch, *, labels=("publish",), branch="publish/a-v1", files=("catalog.json",), changed=None, fail=False,

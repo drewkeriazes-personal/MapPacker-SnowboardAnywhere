@@ -21,7 +21,7 @@ Take the first rung that holds and flag the code if a higher rung was available:
 5. Can it be a few lines instead of a module?
 
 ## 3. Structure checks
-- **File size:** a file that crosses 1,000 lines in this diff is a finding. A file already over it (`pipeline/build_pack.py`, `pipeline/resort.py`, `pipeline/pack_report.py` today) may grow only by wiring, about 20 lines, with the logic in a new module; past that, split first. Either way, search the board for a split card and file one if none exists (the game's `docs/BOARD.md` rule 3), so a reason in the PR is never the end of it.
+- **File size:** a file that crosses 1,000 lines in this diff is a finding. A file already over it (`pipeline/build_pack.py`, `pipeline/resort.py`, `pipeline/pack_report.py` today) may grow only by wiring, about 20 lines, with the logic in a new module; past that, split first. Either way, search the board for a split card and file one if none exists (`docs/BOARD.md` rule 3 in the Unity repo), so a reason in the PR is never the end of it.
 - **Code judo:** a restructure that keeps behavior and removes code (merge two near-copies, replace a flag-driven branch with data, delete a wrapper that only forwards).
 - **Spaghetti:** one-off `if` checks for a special case dropped into shared code; a stage's logic leaking into `packwriter.py` or another stage that does not own it.
 - **Magic:** clever indirection, string-keyed dispatch, or hidden module state where a direct call would read plainly.
@@ -34,7 +34,7 @@ Pack format and `FORMAT_VERSION` handling, `pack_lint.py` and contract checks, p
 
 ## 5. Apply
 - Sort findings: structural regressions, missed code judo, spaghetti, slow loops, size, names. Keep at most 8; drop nits a reader would not miss.
-- Apply the ones that keep behavior and are local to the diff. Then `python -m pytest pipeline/tests`. If the change alters pack output, say which pack report value or rebuilt file would prove nothing moved; do not rebuild unless Drew asks.
+- Apply the ones that keep behavior and are local to the diff. Then run the `pipeline/tests/test_<area>.py` files for what changed (the full suite runs once, at the end: `CLAUDE.md` > Checks). If the change alters pack output, say which pack report value or rebuilt file would prove nothing moved; do not rebuild unless Drew asks.
 - Leave the rest as a list for Drew with the file and line and one line on why.
 
 ## 6. Report (short)

@@ -154,7 +154,7 @@ More in the `pack-build` skill (`.claude/skills/pack-build/SKILL.md`) and the no
 
 ## Checks
 
-Before pushing: `python -m pytest pipeline/tests` (about 5 s; the tests marked `game` compare with files in the game clones, the TS game's and the Unity game's, and skip without them).
+Before pushing: `python -m pytest pipeline/tests` (about 5 minutes for all of it, so run the files for what changed while building; the tests marked `game` compare with files in the game clones, the TS game's and the Unity game's, and skip without them).
 
 Every PR gets the jobs in `.github/workflows/checks.yml` (FEAT-240), each its own check, and a review from the Claude PR reviewer (`pr-review.yml`, rules in `.claude/agents/pr-reviewer.md`):
 
