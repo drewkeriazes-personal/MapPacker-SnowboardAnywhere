@@ -533,6 +533,7 @@ class Report:
         for name, sub, key in [("fine heights", "fine", "terrain.fine"), ("mid heights", "mid", "terrain.mid"),
                                ("far heights", "far", "terrain.far"), ("mask", "mask", "mask"), ("AO", "ao", "ao"),
                                ("piste directions", "dir", "dir"), ("moguls", "moguls", "moguls"),
+                               ("afternoon bumps", "afternoonBumps", "afternoonBumps"),
                                ("cover", "cover", "cover"), ("trees (crowns)", "trees", "instances.treeCells"),
                                ("stands (stems)", "stands", "stands"), ("far tree ring", "farTrees", "instances.farTreeCells"),
                                ("shrubs", "shrubs", "instances.shrubCells"), ("rocks", "rocks", "instances.rockCells")]:

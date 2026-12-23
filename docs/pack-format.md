@@ -27,6 +27,7 @@ pack/<slug>/
   canopy.png                10 m greyscale canopy score over the pack bounds (optional, FEAT-331)
   treeLines.json            the glade tree lines traced from the terrain (optional, FEAT-334)
   traffic/<tx>_<ty>.png     4 m RGB traffic map: where riders go, which way and how much, 256 x 256 per tile (optional, FEAT-379)
+  afternoonBumps/<tx>_<ty>.png  4 m greyscale: where groomed runs bump up by the afternoon (optional, FEAT-843)
   trees/<tx>_<ty>.bin       tree instances per 1 km cell (the detected crowns)
   stands/<tx>_<ty>.png      stand density per 4 m cell, one RGB image per 1 km tree cell (optional, FEAT-074)
   farTrees/<tx>_<ty>.bin    the crowns on the ridges round the resort, outside the bounds (optional, BUG-081, FEAT-257)
@@ -366,6 +367,41 @@ A busy groomer, Ramshorn (x -1750 to -1250, y 800 to 1650): a broad peak across 
 
 Steep and Deep (x 1500 to 1950, y -4100 to -3100): the run between its tree lines, Cloud 9 on the right, the cat track along the bottom.
 
+## Afternoon bumps (optional, FEAT-843)
+
+`afternoonBumps/<tx>_<ty>.png` (`pipeline/afternoon_bumps.py`): where a groomed run would bump up through the day and how
+strongly. Drew's pick: smooth corduroy in the morning, soft bumps on the busiest steep parts by the afternoon, reset
+overnight. The pack says where; the game decides how big and when (SnowboardAnywhere_Unity#840). `moguls` holds the bumps
+that are always there, and stays 0 on corduroy.
+
+Greyscale PNG, 0..255 = strength 0..1, 512 x 512 px at 4 m from the mask's south-west corner, 0 in the padding:
+
+```
+"afternoonBumps": { "res": 4.0, "tileSize": 512, "minX": -5800.0, "minY": -5850.0, "tilesX": 6, "tilesY": 6 }
+```
+
+Strength is how busy the ground is (the traffic map's density, none at 0.45, full at 0.85) times the moguls' slope window
+(none below 15 degrees, full 20 to 35) times the mask's groomed channel. It is 0:
+
+- on greens and runs with no difficulty, other piste types, and roads, catwalks and terrain parks by name;
+- on a cat track, by its line (Traffic map, above, says how), and off the runs' ridden width;
+- within 7 m of a green's own line where a harder run crosses it or runs beside it, fading in over 9 m; a tagged park or
+  a Nordic trail keeps its whole corridor;
+- in a lift's queue (30 m round its bottom station, fading over 15 m);
+- in every park and halfpipe of `features.json` `parks`, fading in over 9 m. A park laid out on an ordinary run (3 Kings)
+  is known only after the build, so the content stage does this one. A park taken out of a layout gets its bumps back at the
+  next build.
+
+The key and the tiles are optional and additive (no `formatVersion` bump): a pack without them rides as today, and a game
+that does not know them ignores both. A resort with nothing to bump has neither. Pure: the same pack gives the same layer.
+Add it to a built pack without a rebuild: `python pipeline/afternoon_bumps.py packs/<slug>`.
+
+Vail v18: 42 ha over 0.05 and 14 ha over 0.5, most on The Slot, Genghis Kahn and Showboat; Breckenridge v12: 23 and 6 ha,
+most on Bliss, Imperial Ridge and Crystal. 62 and 38 KB. Below, Vail's back bowls (pale = groomed, run lines by
+difficulty):
+
+![Afternoon bumps on Vail's back bowls](images/feat-843-vail-back-bowls.jpg)
+
 ## Instances
 
 `trees/<tx>_<ty>.bin`: little-endian Float32 records of 6:
@@ -641,6 +677,7 @@ A members-only neighbour whose lifts the build dropped, or a Nordic centre, is l
                                                           // absent = the game plans them from the runs
   "traffic": { "res": 4.0, "tileSize": 256, "minX", "minY", "tilesX", "tilesY" },   // optional, FEAT-379 (Traffic map);
                                                           // absent = the game's fallback from `dir` and the fall line
+  "afternoonBumps": { "res": 4.0, "tileSize": 512, "minX", "minY", "tilesX", "tilesY" },   // optional, FEAT-843; absent = no afternoon bumps
   "instances": { "cellSize": 1000, "minX", "minY", "cellsX", "cellsY", "treeCount", "rockCount", "treeCells", "rockCells",
                  "shrubCount", "shrubCells",                // shrub fields optional, DATA-020
                  "crownWidths": { "open": 0.16, "cover": [0.1, 0.5], "jitter": 0.35, "widen": [0, 3, 5, 9],
@@ -763,7 +800,7 @@ draws the new ids as spruce, the conifer forest those packs showed before; weste
 
 Not a bump: the `coarse` height set (FEAT-229) is optional and a game before it ignores it. Nor the `canopy` grid
 (FEAT-331): optional, read as score 0 when absent, ignored by a game before FEAT-330. Nor the `traffic` map (FEAT-379):
-optional, the game falls back without it. Nor `terminals` (FEAT-519): optional, and both games ignore the key; the footprints it takes out of
+optional, the game falls back without it. Nor `afternoonBumps` (FEAT-843): optional, ignored by a game before it. Nor `terminals` (FEAT-519): optional, and both games ignore the key; the footprints it takes out of
 `buildings` were the second drawing of a terminal the game already draws as its own model. Nor `boundary` (FEAT-313):
 optional, and both games fall back to the outline of the runs and lifts without it. Nor `parks` and `halfpipes`
 (DATA-018): optional, and a game before them ignores both.
@@ -806,6 +843,7 @@ then here.
 | `meta.landmarks` (the `Landmark` shape) and `meta.start` `source` / `label` (FEAT-243) | `pipeline/pack_content.py` `read_landmarks`, `resolve_start` (from `resorts/<slug>/landmarks.json`, `start.json`) | `game/src/world/Landmarks.ts` `Landmark`, `game/src/pack/types.ts` `PackMeta.landmarks`, `start.label` (from SnowboardAnywhere's FEAT-243 PR) | `unity/Assets/Game/Props/Landmarks.cs:65` `Landmarks.Parse`, `unity/Assets/Game/People/PeoplePlan.cs:58`; `start` `x`, `y`, `heading` at `unity/Packages/com.snowboardanywhere.pack/Runtime/PackMeta.cs:131`, `label` and `source` not read yet (FEAT-678, SnowboardAnywhere_Unity#431) | `tests/test_pack_content.py` (the writer's side only) |
 | `catalog.json` | `pipeline/publish_pack.py:141` `catalog_entry`, `:156` `update_catalog` | `game/tools/get_pack.mjs:19` `CATALOG_URL`, `:75` `getPack`; `game/src/ui/ResortPicker.ts:42` | `unity/Assets/Game/Packs/Catalog.cs:49` `Parse`, `:108` `Read`; `unity/Assets/Game/Packs/ResortRows.cs:43` `Rows` (the resort picker) | `tests/test_publish_pack.py` round trip; `pipeline/check_catalog.py` (FEAT-265, `catalog.yml`) every entry's keys, types and published release |
 | `meta.canopy` and `canopy.png` (FEAT-331): the key's fields, 8-bit greyscale value / 255 = score, row 0 = north, absent = 0 | `pipeline/canopy.py` `build_canopy` (`RES`, `FILE`), `grid` | the game's FEAT-330 canopy reader (SnowboardAnywhere#757) | `unity/Packages/com.snowboardanywhere.pack/Runtime/CanopyGrid.cs:27` `CanopyGrid`, `PackMeta.cs:144`, `PackReader.cs:71` `CanopyAt` | `tests/test_canopy.py` (the writer's side only) |
+| `meta.afternoonBumps` and `afternoonBumps/` (FEAT-843, optional): the key's fields, greyscale value / 255 = strength, absent = 0 | `pipeline/afternoon_bumps.py` `build`, `clear_parks` | not read (ignored) | not read yet (SnowboardAnywhere_Unity#840) | `tests/test_afternoon_bumps.py` (the writer's side only) |
 | `meta.traffic` and `traffic/` (FEAT-379): the key's fields, RGB with R, G the direction `(v * 0.5 + 0.5) * 255` and B the density, 0 = none | `pipeline/traffic.py` `build_traffic` (`RES`, `TILE`), `encode` | the game's FEAT-380 traffic reader (SnowboardAnywhere#860, `MaskSet`) | `unity/Packages/com.snowboardanywhere.pack/Runtime/PackMeta.cs:142`, `PackReader.cs:36`, `MaskSet.cs` (RGB); `unity/Assets/Game/Terrain/TerrainTracks.cs:78` | `tests/test_traffic.py` (the writer's side); `pack-conformance` reads the synthetic pack's traffic bytes with the C# reader (`conformance/golden.py` `MASK_SETS`) |
 | `terrain.coarse` (FEAT-229) | `pipeline/coarse_set.py`, `pipeline/build_pack.py` stage 7 | `game/src/pack/Pack.ts` `coarse`, `skipFine`; `game/src/terrain/Terrain.ts` `update` | `unity/Packages/com.snowboardanywhere.pack/Runtime/PackMeta.cs:139`, `PackReader.cs:31`, `:92` `SkipFine`; `unity/Assets/Game/Terrain/ChunkMesh.cs:137` | `pack-conformance` reads its heights with the C# reader (`conformance/golden.py` `HEIGHT_SETS`) |
 | Terrarium heights | `pipeline/packwriter.py:17` `encode_terrarium` | `game/src/pack/HeightSet.ts:88` | `unity/Packages/com.snowboardanywhere.pack/Runtime/HeightSet.cs:36` `Decode` | `pack-conformance`: the C# reader's heights within 1/256 m of the pipeline's in every height set |
