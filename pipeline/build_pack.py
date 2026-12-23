@@ -1603,10 +1603,10 @@ if tr_meta:
 
 # ------------------------------------------------------------------ 14. moguls from the riders' turns (FEAT-687)
 # 0..1 strength in the greyscale set (the game reads it as metres of bump): turns laid along stage 13's riders,
-# saturated, times the mogul ground and each run's term (mogul_turns.py)
+# saturated, times the mogul ground and each run's term; bowls drawn as areas get riders of their own (mogul_turns.py)
 log("moguls")
 from mogul_turns import build_moguls
-mog = build_moguls(tr_field, tr_paths, mog_ground, run_turn_terms, lifts, R2, log=log)
+mog = build_moguls(tr_field, tr_paths, mog_ground, run_turn_terms, lifts, R2, log=log, canopy=canopy, rock=rock_w)
 meta["moguls"] = write_mask_set(out, (mog * 255 + 0.5).astype(np.uint8), R2, X0 - OX, Y0 - OY, kind="moguls", pad=0)
 del mog, mog_ground, tr_field, tr_paths
 write_meta(out, meta)

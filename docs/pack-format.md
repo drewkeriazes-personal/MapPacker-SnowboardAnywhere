@@ -112,9 +112,14 @@ width times that run's term (`moguls.run_turn_term`: grooming reports times diff
 half a black's; none on greens, cat tracks and roads, terrain parks, and blues at a resort with no grooming
 reports), which gives way to the open snow's over 9 m from 2 m past the width (BUG-065's fade). None in a lift's
 queue (30 m round its bottom station, fading over 15 m). BUG-240: the riders follow run lines, so a run drawn as an
-OSM area polygon (a bowl) with a term over 0 is seeded too. Its cells get the 99th percentile of the riders' turn
-count (over the cells that could bump and keep some), blurred like the riders' count, under the area's own term in
-place of the open snow's. The larger of that and the riders' field is kept. Padding outside the data is 0. The format is unchanged;
+OSM area polygon (a bowl) with a term over 0 gets riders of its own (FEAT-842, `pipeline/bowl_riders.py`; the traffic
+tiles don't show them). They come down from its top edge in waves that lean to each other's tracks, so a bowl has
+strong lines, soft shoulders and smooth lanes. Its busiest lines read the 99th percentile of the riders' turn count (over
+the cells that could bump and keep some), under the area's own term in place of the open snow's; its bumps come in
+over the first 120 m and fade on a bare, wind-smoothed top. The larger of that and the riders' field is kept. On every
+run, a rider makes no turns down a chute (steep ground in a strip under 24 m between rock or cliff, or along a run
+named one) or a pitch too steep for bumps, nor in the runout below (fading over about 50 m), and the strength falls
+with the share of turns not made. Padding outside the data is 0. The format is unchanged;
 the synthetic pack keeps its hand-painted fields, which the game's golden traces ride.
 The client turns the strength into bumps cut by rider lines down the fall line (`game/src/terrain/Moguls.ts`,
 FEAT-147: 4 to 7 m apart along a line, about 0.55 m per unit strength at 16 degrees up to 1.38 m at 32 degrees
