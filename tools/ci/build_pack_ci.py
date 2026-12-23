@@ -207,8 +207,7 @@ def stage_commands(stage, cfg):
     if stage == "build":
         return [py("build_resort.py", slug, "--from", "build", "--stop-after", "index")]
     if stage == "report":
-        # BUG-124: from `published` (FEAT-293), the stage before the report: the resort's figures for line 21
-        return [py("build_resort.py", slug, "--from", "published", "--stop-after", "report")]
+        return [py("build_resort.py", slug, "--from", "report", "--stop-after", "report")]
     if stage == "publish":
         cmd = py("publish_pack.py", os.path.join(paths.PACKS, slug), "--tier", cfg["tier"])
         if cfg.get("run_url"):

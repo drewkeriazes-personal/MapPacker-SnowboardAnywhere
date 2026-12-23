@@ -114,7 +114,7 @@ def test_first_run_runs_every_stage_then_nothing_but_index_and_report(resort):
     go(resort, f)
     assert f.calls == ["ept_select.py", "gen_manifest.py", "fetch.ps1", "fetch_landfire.mjs EVT",
                        "fetch_landfire.mjs EVC", "fetch_landfire.mjs EVH", "fetch_grooming.py", "build_pack.py",
-                       "gen_content.py", "propose_spots.py", "published.py", "pack_report.py"]
+                       "published.py", "gen_content.py", "propose_spots.py", "pack_report.py"]
     assert json.load(open(os.path.join(resort.out, "..", "index.json")))["packs"] == ["demo"]
     assert os.path.isfile(os.path.join(resort.resorts, "demo", "compare", "top", "spot.json"))   # FEAT-426
     f2 = Fake(resort)
@@ -382,8 +382,8 @@ def test_content_attract_and_spots_with_the_game(resort, monkeypatch, tmp_path):
     monkeypatch.setattr(B.paths, "game_repo", lambda *a, **k: str(game))
     f = Fake(resort)
     lines = go(resort, f)
-    assert f.calls[-7:] == ["build_pack.py", "gen_content.py", "vite", "auto_attract.mjs", "propose_spots.py",
-                            "published.py", "pack_report.py"]
+    assert f.calls[-7:] == ["build_pack.py", "published.py", "gen_content.py", "vite", "auto_attract.mjs",
+                            "propose_spots.py", "pack_report.py"]
     assert f.packs == os.path.dirname(resort.out)          # the game's tool serves the pack from where it was built
     assert "SHOT_PACKS" not in os.environ
     # done: the still, ghosts and spots are there (spots run again only while the resort has none)
@@ -402,7 +402,7 @@ def test_content_that_finds_nothing_is_still_done(resort, monkeypatch, tmp_path)
     open(os.path.join(spot, "spot.json"), "w").write("{}")
     f = Fake(resort, finds=False)
     go(resort, f)
-    assert f.calls[-3:] == ["gen_content.py", "published.py", "pack_report.py"]   # no shots: no still, no vite build
+    assert f.calls[-3:] == ["published.py", "gen_content.py", "pack_report.py"]   # no shots: no still, no vite build
     f = Fake(resort, finds=False)
     lines = go(B.Resort("demo", resort.raw, resort.out, resort.resorts, resort.manifests), f)
     assert f.calls == ["pack_report.py"]                                 # not the ray-march again
@@ -441,7 +441,7 @@ def test_raw_from_builds_on_the_other_resorts_data_with_its_own_state(resort):
     assert mash.node_files() == resort.node_files()          # the lists are demo's
     f = Fake(mash)
     lines = go(mash, f)
-    assert f.calls == ["build_pack.py", "gen_content.py", "propose_spots.py", "published.py",
+    assert f.calls == ["build_pack.py", "published.py", "gen_content.py", "propose_spots.py",
                        "pack_report.py"]
     assert any("the raw data is from demo" in s for s in lines if s.startswith("[fetch]"))
     assert os.path.isfile(mash.state_path) and open(resort.state_path).read() == before
@@ -468,7 +468,7 @@ def test_a_pack_with_a_sourced_move_checks_and_fingerprints_the_source(resort):
     go(src, Fake(src))
     f = Fake(mash)
     go(mash, f)
-    assert f.calls == ["build_pack.py", "gen_content.py", "propose_spots.py", "published.py",
+    assert f.calls == ["build_pack.py", "published.py", "gen_content.py", "propose_spots.py",
                        "pack_report.py"]
     f = Fake(mash)
     go(mash, f)

@@ -286,6 +286,11 @@ def test_line_22_terrain_parks(tmp_path):
     assert got["status"] == pr.WARN and got["detail"].startswith("1 placed") and not got["mvp"]
     assert "| Main | park | placed | [7]" in rep.to_markdown() and "| Lost Park | park | not placed |" in rep.to_markdown()
     assert json.loads(json.dumps(rep.to_json()["parks"]))[0]["runs"] == [7]
+    assert "lineup" not in got["detail"]
+    layout = {"generated": True, "season": "2025-26", "sources": ["x"], "parks": [{"name": "Main", "osm": 7}]}
+    (tmp_path / "resorts" / "demo" / "parks.json").write_text(json.dumps(layout))        # FEAT-824
+    got = line(pr.build_report(str(pack), repo=str(tmp_path)), "22")
+    assert got["detail"].endswith("; generated lineup: Main") and got["detail"].startswith("1 placed")
 
 
 def test_line_21_published_figures(tmp_path):

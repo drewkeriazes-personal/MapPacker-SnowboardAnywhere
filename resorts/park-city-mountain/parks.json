@@ -1,0 +1,49 @@
+{
+ "generated": true,
+ "check": "292e1c44e4776794cecd8ed2b20f8deb04391640",
+ "season": "2025-26",
+ "sources": [
+  "parkcitymountain.com terrain status, 2026-04-01",
+  "the resort's trail list",
+  "OpenStreetMap way 770890707"
+ ],
+ "note": "Made by pipeline/park_gen.py (FEAT-824), not the resort's own lineup: the biggest jumps the game's park check (Unity commit `check`) builds and lands, then rails and boxes. To take it over, edit it and remove `generated`.",
+ "parks": [
+  {
+   "name": "3 Kings",
+   "osm": 770890707,
+   "top": [3152.4, -614.5],
+   "size": "large",
+   "found": "placed",
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "large", "at": 60, "offset": 12},
+      {"type": "jump", "size": "large", "at": 133, "offset": 12},
+      {"type": "jump", "size": "large", "at": 214, "offset": 12},
+      {"type": "jump", "size": "large", "at": 281, "offset": 12},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 348, "offset": 12},
+      {"type": "rail", "kind": "down", "length": 11, "at": 378, "offset": 12},
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 409, "offset": 12},
+      {"type": "rail", "kind": "kinked", "length": 12, "at": 446, "offset": 12}
+     ]
+    },
+    {
+     "name": "Small",
+     "features": [
+      {"type": "jump", "size": "small", "at": 30, "offset": -4},
+      {"type": "jump", "size": "small", "at": 94, "offset": -4},
+      {"type": "jump", "size": "small", "at": 155, "offset": -4},
+      {"type": "jump", "size": "small", "at": 210, "offset": -4},
+      {"type": "box", "kind": "flat", "length": 4.5, "at": 270, "offset": -4},
+      {"type": "box", "kind": "flat-down", "length": 6, "at": 310, "offset": -4},
+      {"type": "rail", "kind": "flat", "length": 6, "at": 352, "offset": -4},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 393, "offset": -4},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 433, "offset": -4}
+     ]
+    }
+   ]
+  }
+ ]
+}

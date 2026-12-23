@@ -863,10 +863,13 @@ class Report:
         if not self.features:
             return SKIP, "no features.json"
         layout = paths.parks_path(self.slug, self.resorts)
+        layout = load_json(layout) if os.path.isfile(layout) else None
         self.parks, self.park_problems = park_find.find(
             self.features, published.trail_entries((published.load(self.slug, self.resorts) or {}).get("trails")),
-            (self.cfg or {}).get("park_facts"), load_json(layout) if os.path.isfile(layout) else None)
+            (self.cfg or {}).get("park_facts"), layout)
         ok, detail = park_find.summary(self.parks, self.park_problems)
+        if (layout or {}).get("generated"):
+            detail += f"; generated lineup: {', '.join(p['name'] for p in layout['parks'])}"
         return PASS if ok else WARN, detail
 
     def check_menu(self):

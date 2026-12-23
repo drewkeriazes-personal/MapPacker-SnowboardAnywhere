@@ -56,6 +56,16 @@ def test_publish_commits_the_resorts_own_files(tmp_path):
                                                    "resorts/demo/compare/top/spot.json"]   # not a stray flat resorts/demo.json
 
 
+def test_publish_commits_a_generated_park_layout_and_never_a_hand_written_one(tmp_path):
+    """FEAT-824: a hand layout may be newer on main than in the checkout that publishes"""
+    (tmp_path / "resorts" / "demo").mkdir(parents=True)
+    layout = tmp_path / "resorts" / "demo" / "parks.json"
+    layout.write_text('{"parks": []}')
+    assert resort_files("demo", str(tmp_path)) == []
+    layout.write_text('{"generated": true, "parks": []}')
+    assert resort_files("demo", str(tmp_path)) == ["resorts/demo/parks.json"]
+
+
 def test_every_resort_has_its_own_folder_with_the_node_lists_it_names():
     """FEAT-244: resorts/<slug>/ holds the config and every nodes_file it names; nothing is left flat in resorts/"""
     flat = [f for f in os.listdir(paths.RESORTS) if os.path.isfile(os.path.join(paths.RESORTS, f))]
