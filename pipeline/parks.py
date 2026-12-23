@@ -21,6 +21,7 @@ from pack_geom import along
 SIZES = ("small", "medium", "large")      # a park's and a jump's: the Unity game's JumpSize (Small, Medium, Large)
 JIB_KINDS = ("flat", "down", "flat-down", "down-flat-down", "rainbow", "kinked")
 FEATURE_TYPES = ("jump", "rail", "box")
+TOP_MOVED = 15                            # metres a run's top may move before the layout's distances are off
 HALFPIPE = "piste:halfpipe"               # OSM man_made=piste:halfpipe: a way down the pipe, or its area
 
 
@@ -138,6 +139,9 @@ def _park(p, runs, where):
     if p.get("size") not in SIZES:
         _fail(where, f"size {p.get('size')!r} is not one of {', '.join(SIZES)}")
     pts = centre_line(run["points"], run.get("area"))
+    if "top" in p and math.dist(p["top"], pts[0][:2]) > TOP_MOVED:
+        _fail(where, f"its run now starts at {pts[0][0]:.0f}, {pts[0][1]:.0f}, not {p['top']} (an OSM edit? measure "
+                     "every `at` again and fix `top`)")
     width = p.get("width") or 2 * run_half_width(run)    # default: the corridor build_pack.py clears of trees
     if not _number(width) or width <= 0:
         _fail(where, f"width {width!r} is not metres")

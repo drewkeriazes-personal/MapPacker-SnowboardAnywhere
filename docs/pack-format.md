@@ -710,10 +710,11 @@ claims it and gives it sizes. `wall` is the wall height in metres. An OSM `snow_
 park with no `size` and no `lines`; a pipe's `park` is the park its middle is in when the layout does not say.
 
 The layout (`resorts/<slug>/parks.json`) is `{"season", "sources": [...], "note", "parks": [{"name", "osm", "size",
-"width"?, "lines": [{"name", "features": [{"type", "size" | "kind" and "length", "at", "offset"}]}]}], "pipes":
+"top"?, "width"?, "lines": [{"name", "features": [{"type", "size" | "kind" and "length", "at", "offset"}]}]}], "pipes":
 [{"name", "park" and "at" | "osm", "length", "offset", "wall", "width"}]}`. `season` and `sources` are required: what
 is in a park changes every season, so the file says which season and which lists, maps or photos it follows. A
-layout that names a run the pack lacks, puts a feature off its run or outside the park's width, or names an unknown
+layout that names a run the pack lacks, whose run no longer starts within 15 m of `top` (its x, y: `at` counts from
+there, so an OSM redraw would slide every feature), puts a feature off its run or outside the park's width, or names an unknown
 type, size or kind stops the content stage, and `publish_pack.py` refuses a pack whose `parks` are not what its
 layout makes.
 

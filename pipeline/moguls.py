@@ -2,7 +2,7 @@
 
 Moguls come from skier and rider traffic on ungroomed snow, so a run gets a score from how often the
 resort grooms it (the nightly reports), its difficulty, the slope along it, its aspect and how close it
-is to a lift top. Cat tracks, roads, glades and anything flatter than about 12 degrees never score.
+is to a lift top. Cat tracks, roads, terrain parks, glades and anything flatter than about 12 degrees never score.
 The score goes in features.json (`mogulScore`); the pack's field comes from the traffic riders' turns
 (mogul_turns.py, FEAT-687), times the per-cell slope window and each run's run_turn_term, and the client
 turns that amplitude into bumps.
@@ -84,7 +84,8 @@ def run_mogul_score(run: dict, slope_hi: float, aspect_mean: float | None, groom
         return 1.0
     if run.get("gladed") or run.get("difficulty") in ("novice", "easy", None):
         return 0.0
-    if NO_MOGUL_NAME.search(run.get("name") or ""):
+    name = run.get("name") or ""
+    if NO_MOGUL_NAME.search(name) or TERRAIN_PARK.search(name):
         return 0.0
     if slope_hi < 12.0:
         return 0.0

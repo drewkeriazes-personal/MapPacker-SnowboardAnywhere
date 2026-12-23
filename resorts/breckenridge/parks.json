@@ -4,47 +4,51 @@
     "Breckenridge's terrain status list, 2026-04-01 (resorts/breckenridge/breckenridge-published.json, difficulty code 5): Freeway Terrain Park and Eldorado Terrain Park, plus the Toyota Banked Slalom course; Park Lane and Trygve's are listed as greens and Country Boy as a blue",
     "OpenStreetMap way 127129007 'Freeway Terrain Park & Pipe' (Peak 8) and way 129586765 'Eldorado Terrain Park' (Peak 9)",
     "Breckenridge's Freeway announcement, Vail Resorts news, 2010-09-13: a 22 ft (6.7 m) superpipe in Freeway, kept all season",
-    "skiresort.com, Breckenridge snow park test (undated): Freeway is the large park, served by 5-Chair, its superpipe one of the best in North America"
+    "skiresort.com, Breckenridge snow park test (undated): Freeway is the large park, served by 5-Chair, its superpipe one of the best in North America",
+    "USGS 3DEP 1 m lidar (the pack's own terrain, v12) and USDA NAIP photos of 2011 to 2023: a trench between two 4 to 6 m dirt berms about 130 to 260 m down Freeway, freshly dug in September 2011, with leftover snow in it in September 2017 and 2019; a second, lower raised bed about 455 to 600 m down",
+    "Summit Daily, spring terrain parks at Woodward Copper, Keystone A51 and Breckenridge Freeway (undated): 'the lower Freeway jumps (the Dew Tour ones)'"
   ],
-  "note": "The lineups are typical of each park, not a given day's: the park maps sit behind the resort site's waiting room. Freeway: the superpipe on its steepest pitch (17 deg, 25 to 175 m), the large jump line, then the jibs. Eldorado: small jumps, boxes and rails on its 7 deg. The banked slalom is a race course, left out. Pipe length and width are the card's superpipe figures.",
+  "note": "The lineups are typical of each park, not a given day's: the park maps sit behind the resort site's waiting room. Distances are on the run lines OpenStreetMap has since November 2026 (Freeway 713 m, ending at Twister; Eldorado 247 m). Freeway: the superpipe over the dug trench, 7 m right of the run's line, 90 to 240 m down, where the hill is an even 16 deg (the trench's walls start about 128 m down; lower, it runs out onto a flat); then the large jump line on lower Freeway, on 11, 13 and 16 deg, the third past the bend and the flat at 440 m; then the jibs, the last ending 20 m above Twister. Eldorado: small jumps, boxes and rails on its 7 deg, 9 m right of the line and from 75 m down, clear of a 49 m trunk the v12 pack has on the line at 54 m (a stray lidar return, BUG-292). The banked slalom is a race course, left out. Pipe length and width are the card's superpipe figures.",
   "parks": [
     {
       "name": "Freeway Terrain Park",
       "osm": 127129007,
+      "top": [870, -155],
       "size": "large",
       "lines": [
         {"name": "Jump line", "features": [
-          {"type": "jump", "size": "large", "at": 200, "offset": 0},
-          {"type": "jump", "size": "large", "at": 310, "offset": 0},
-          {"type": "jump", "size": "large", "at": 420, "offset": 0}
+          {"type": "jump", "size": "large", "at": 290, "offset": 0},
+          {"type": "jump", "size": "large", "at": 368, "offset": 0},
+          {"type": "jump", "size": "large", "at": 472, "offset": -3}
         ]},
         {"name": "Jib line", "features": [
-          {"type": "rail", "kind": "down", "length": 10, "at": 540, "offset": -8},
-          {"type": "box", "kind": "flat-down", "length": 8, "at": 590, "offset": 8},
-          {"type": "rail", "kind": "down-flat-down", "length": 14, "at": 640, "offset": -8},
-          {"type": "rail", "kind": "rainbow", "length": 8, "at": 700, "offset": 8},
-          {"type": "box", "kind": "down", "length": 10, "at": 750, "offset": -8}
+          {"type": "rail", "kind": "down", "length": 10, "at": 545, "offset": -8},
+          {"type": "box", "kind": "flat-down", "length": 8, "at": 580, "offset": 2},
+          {"type": "rail", "kind": "down-flat-down", "length": 14, "at": 614, "offset": -8},
+          {"type": "rail", "kind": "rainbow", "length": 8, "at": 650, "offset": 8},
+          {"type": "box", "kind": "down", "length": 10, "at": 684, "offset": -8}
         ]}
       ]
     },
     {
       "name": "Eldorado Terrain Park",
       "osm": 129586765,
+      "top": [2062, -829],
       "size": "small",
       "lines": [
         {"name": "Eldorado", "features": [
-          {"type": "jump", "size": "small", "at": 40, "offset": 0},
-          {"type": "box", "kind": "flat", "length": 6, "at": 110, "offset": -5},
-          {"type": "rail", "kind": "flat-down", "length": 6, "at": 140, "offset": 5},
-          {"type": "jump", "size": "small", "at": 190, "offset": 0},
-          {"type": "box", "kind": "down", "length": 6, "at": 250, "offset": -5},
-          {"type": "rail", "kind": "flat", "length": 6, "at": 280, "offset": 5}
+          {"type": "jump", "size": "small", "at": 75, "offset": 9},
+          {"type": "box", "kind": "flat", "length": 6, "at": 116, "offset": 4},
+          {"type": "rail", "kind": "flat-down", "length": 6, "at": 140, "offset": 14},
+          {"type": "jump", "size": "small", "at": 168, "offset": 9},
+          {"type": "box", "kind": "down", "length": 6, "at": 204, "offset": 4},
+          {"type": "rail", "kind": "flat", "length": 6, "at": 226, "offset": 14}
         ]}
       ]
     }
   ],
   "pipes": [
-    {"name": "Freeway Superpipe", "park": "Freeway Terrain Park", "at": 25, "length": 150, "offset": 0,
+    {"name": "Freeway Superpipe", "park": "Freeway Terrain Park", "at": 90, "length": 150, "offset": 7,
      "wall": 6.7, "width": 19}
   ]
 }
