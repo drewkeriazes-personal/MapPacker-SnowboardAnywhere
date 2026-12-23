@@ -1,6 +1,6 @@
 # Pack report: Breckenridge (`breckenridge`)
 
-Build `20261223T145226Z-1e8ffa`, pipeline `27a084e`, format 1. Report 2026-12-23T14:52:55Z by `pipeline/pack_report.py`.
+Build `20261223T203500Z-b0e343`, pipeline `56d6e49`, format 1. Report 2026-12-23T20:35:24Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -26,7 +26,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 7 | Trees and shrubs with species | ✅ | 0.32 M crowns + 2.50 M stems = 26.6 k per km2 (68% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 1.01 M crowns in 332 cells |
-| 9 | features.json | ✅ | 37 lifts, 47 terminals, 2 boundary, 407 runs, 5450 buildings, 2531 roads, 163 water, 1341 peaks, 168 labels |
+| 9 | features.json | ✅ | 37 lifts, 47 terminals, 2 boundary, 407 runs, 5450 buildings, 2534 roads, 163 water, 1341 peaks, 168 labels |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | Starts at the top of Imperial Bowl (placed, resorts/breckenridge/start.json), on Imperial Bowl |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 153 runs of 300 m and 60 m drop or more |
@@ -41,10 +41,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 3525 m measured; canopy.grow_ndvi 0.1187; canopy.leaf_ndvi 0.3796; canopy.veg_ndvi 0.2575; rock.bare_ndvi 0.2575; rock.dark 60.0; rock.grey_sat 0.2; rock.ndvi 0.1523; treeline 3525 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Breckenridge Ski Resort; breckenridge.com terrain status, 2026-04-01; table below) |
 | 22 | Terrain parks | ⚠️ | 3 placed, 0 estimated (a guess), 1 not placed |
-
-Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
-
-- `osm/built.json` from 2026-12-21, the fetch failed
+| 23 | Groomed ground | ✅ | 404 ha smoothed, median 4 cm, 99% under 33 cm; 617 places (3286 m2) moved over 50 cm, the largest by run: Gondola Ski Back +1.43 m at 2818, 952; Lower Sawmill +1.42 m at 2594, -240; unnamed +1.16 m at 2276, -496; Get Away +1.09 m at 2654, 1688; Upper Lehman +1.00 m at 1286, -1730; Columbine +0.99 m at -240, -78; Lower Sundown +0.99 m at 1786, -662; Pioneer +0.97 m at -1002, 734; Sawmill +0.96 m at 990, -200; Snowflake +0.94 m at 2216, -74 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -65,7 +62,7 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 | Far ring crowns | 1,011,130 |  |
 | Mean mogulScore by difficulty | advanced 0.43, easy 0.0, expert 0.75, extreme 0.36, intermediate 0.03, none 0.0 | |
 
-**Advanced or harder runs never over 15 deg:** Elk Dance (advanced, 7 deg), North Bowl Traverse (advanced, 8 deg), Elk Dance (advanced, 9 deg), Tunnel (advanced, 10 deg), unnamed (advanced, 10 deg), Shock Hill (advanced, 11 deg), unnamed (advanced, 12 deg), Hoo Doo Voo Doo (advanced, 12 deg), and 5 more
+**Advanced or harder runs never over 15 deg:** Elk Dance (advanced, 7 deg), North Bowl Traverse (advanced, 8 deg), Elk Dance (advanced, 9 deg), unnamed (advanced, 10 deg), Tunnel (advanced, 10 deg), Shock Hill (advanced, 11 deg), unnamed (advanced, 12 deg), Hoo Doo Voo Doo (advanced, 12 deg), and 5 more
 
 **Lifts with the most crowns on the line:** BreckConnect Gondola (50), Snowflake (38), Peak 8 SuperConnect Lower (16), Freedom Superchair (14), Horseshoe Bowl T-Bar (11)
 
@@ -101,13 +98,13 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
-| 2800 | 3.69 | 7,633 | 37,923 | 12,344 |
-| 2900 | 14.56 | 42,879 | 322,131 | 25,061 |
-| 3000 | 17.84 | 67,779 | 598,978 | 37,365 |
-| 3100 | 12.27 | 57,017 | 498,823 | 45,311 |
-| 3200 | 9.58 | 48,132 | 404,148 | 47,214 |
-| 3300 | 8.61 | 42,525 | 319,984 | 42,118 |
-| 3400 | 7.96 | 33,391 | 235,756 | 33,808 |
+| 2800 | 3.69 | 7,633 | 37,923 | 12,345 |
+| 2900 | 14.57 | 42,879 | 322,108 | 25,059 |
+| 3000 | 17.84 | 67,779 | 598,978 | 37,366 |
+| 3100 | 12.27 | 57,017 | 498,824 | 45,309 |
+| 3200 | 9.58 | 48,132 | 404,148 | 47,215 |
+| 3300 | 8.61 | 42,525 | 319,984 | 42,117 |
+| 3400 | 7.96 | 33,391 | 235,756 | 33,809 |
 | 3500 | 7.47 | 16,100 | 79,631 | 12,811 |
 | 3600 | 7.87 | 2,285 | 5,235 | 955 |
 | 3700 | 7.13 | 34 | 5 | 6 |
@@ -135,13 +132,14 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 420 | 108.4 | 2026-12-23 |
+| fine heights | yes | 420 | 109.0 | 2026-12-23 |
 | mid heights | yes | 25 | 11.6 | 2026-12-23 |
 | far heights | yes | 16 | 2.7 | 2026-12-23 |
 | mask | yes | 110 | 10.5 | 2026-12-23 |
 | AO | yes | 110 | 7.7 | 2026-12-23 |
 | piste directions | yes | 110 | 0.4 | 2026-12-23 |
 | moguls | yes | 110 | 0.7 | 2026-12-23 |
+| afternoon bumps | yes | 30 | 0.0 | 2026-12-23 |
 | cover | yes | 4 | 17.9 | 2026-12-23 |
 | trees (crowns) | yes | 120 | 7.6 | 2026-12-23 |
 | stands (stems) | yes | 111 | 12.5 | 2026-12-23 |
