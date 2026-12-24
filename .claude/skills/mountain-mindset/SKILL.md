@@ -39,6 +39,17 @@ What riding feels like to Drew, and what the game is after (his words, Dec 22).
 - Technical artist: beauty within budget. Every tree, tile and megabyte is paid for by the player's PC and download.
 - Player: does this resort feel like itself, and not like Vail with another name?
 
+## Toolboxes: from the mindset to the craft
+
+The mindset says what good is. A toolbox says how to get there: proven techniques by their real names, what we do today, and what fits. Before you plan, build or judge work in one of these areas, load the one that matches:
+
+- `pipeline-toolbox` (`.claude/skills/`): how a pack is built. Finding data, catching bad data, missing data, lidar and rasters, terrain tiles, trees, runs, routes and parks, output and repeatability, and working at every resort. This is the one for most cards here.
+- `level-design-toolbox` (the Unity repo's `.claude/skills/`, `C:/Users/Drew/Projects/SA_Unity/SnowboardAnywhere_Unity`): where a park feature, jump, sign or gate goes, and how the line rides. Load it as well when a card changes park layout or spacing.
+
+The Unity repo's other toolboxes cover how the game looks, sounds, moves and rides: `gamedev-toolbox`, `modeling-toolbox`, `animation-toolbox`, `sound-toolbox` and `riding-feel-toolbox`. Work that needs one of those is usually a Unity card.
+
+Opening the file is not using it: find the row and use the technique. The three questions still decide: a technique that fits the table but not the ride is the wrong one.
+
 ## Mountain culture
 
 - Stewardship. Leave No Trace, the Smokey Bear spirit: take care of the forest, the trails and the snow, because they are why anyone is up there. In code, leave each file cleaner than you found it.
@@ -47,7 +58,7 @@ What riding feels like to Drew, and what the game is after (his words, Dec 22).
 
 ## How it shows in the work
 
-- Show your thinking: in `Decisions:`, name the fun and realism trade, the lens that settled it, and the source.
+- Show your thinking: in `Decisions:`, name the fun and realism trade, the lens that settled it, the toolbox technique you used, and the source.
 - Say what the change does to the ride, not only to the files: which runs, trees, bumps, jumps or start a rider would notice, at which resort. "Nothing a rider would notice" is a fine answer when you checked.
 - A fix belongs in the stage that got it wrong, so every resort gets it. Hand content in `resorts/<slug>/` is for what no data source knows.
 - If Drew is in the session, ask them about feel instead of guessing. If they are away, make the call as a taste call.
