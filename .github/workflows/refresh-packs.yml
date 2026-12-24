@@ -13,7 +13,7 @@
 # Breckenridge only (the resort whose terrain park build Drew checks), so all + vail only rebuilds Vail and
 # needs updating + vail only rebuilds it when it is behind; the rest are left out as not_picked. It leaves out, each with a reason code in the summary and in the plan artifact: test packs (publish_pack.py --synth) and packs whose
 # published menu (attract/, read from the release zip by ranged requests) could not be read (attract_unread).
-# A pack whose resorts/<slug>/runner.json says the free runner can't build it (too_big: Vail) is picked by the same
+# A pack whose resorts/<slug>/runner.json says the free runner can't build it (too_big: none today) is picked by the same
 # rules and goes to Drew's PC: the refresh job hands its slug to the pc job (below). A pack published with
 # a menu still or ghost takes is started with a note: its build carries the published menu over and keeps the riders
 # when the cameras are the same, but a changed pack goes out without its still until a GPU renders one (FEAT-345,

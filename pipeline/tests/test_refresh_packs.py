@@ -228,7 +228,7 @@ def test_the_real_catalog_plans_without_error():
     rows = rp.plan(cat, "all", "HEAD", attract=None)
     assert len(rows) == len(cat["resorts"]) + len(cat.get("test") or [])
     assert all(r["action"] in ("start", "left_out", "pc") for r in rows)
-    assert by_slug(rows)["vail"]["action"] == "pc"     # resorts/vail/runner.json
+    assert by_slug(rows)["vail"]["action"] == "start"     # BUG-307: no runner.json, so on the free runner
 
 
 def test_list_only_shows_the_needs_updating_plan(tmp_path):
