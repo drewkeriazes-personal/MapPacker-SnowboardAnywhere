@@ -7,6 +7,7 @@ list of {url, path, method?, body?} items that fetch.ps1 downloads on the PC.
 Sources:
   - USGS 3DEP ImageServer exportImage  -> 1 m DEM chunks (F32 GeoTIFF, UTM) + 10 m mid ring (the US)
   - Microsoft Planetary Computer       -> NAIP 4-band crops per quarter-quad (GeoTIFF, UTM, at most 2048 px a side), when the config has `naip`
+  - the same, Sentinel-2 L2A           -> winter crops over the mid ring, when the config has `winter_rock` (FEAT-874)
   - Mapterhorn                         -> z11 Terrarium WebP tiles for the far ring; outside the US (FEAT-225,
                                           `dem.source` / `mid_ring.source` "Mapterhorn") also the resort box at
                                           `dem.zoom` and the mid ring at `mid_ring.zoom`, in place of 3DEP
@@ -63,6 +64,13 @@ def naip_url(bbox, w, h, item, crs, max_size=4000):
                    "coord_crs": crs, "dst_crs": crs, "resampling": "average", "max_size": str(max_size)})
     return (f"{NAIP_BBOX_URL}{bx0},{by0},{bx1},{by1}/"
             f"{min(w, NAIP_MAX_SIDE_PX)}x{min(h, NAIP_MAX_SIDE_PX)}.tif?{q}")
+
+
+def sentinel_url(bbox, px, item, crs):
+    """the URL of one Sentinel-2 L2A crop: green (10 m) and short-wave infrared (20 m) as uint16, plus the mask band"""
+    q = urlencode([("collection", "sentinel-2-l2a"), ("item", item), ("assets", "B03"), ("assets", "B11"),
+                   ("coord_crs", crs), ("dst_crs", crs), ("resampling", "bilinear"), ("max_size", str(px))])
+    return f"{NAIP_BBOX_URL}{','.join(map(str, bbox))}/{px}x{px}.tif?{q}"
 
 
 def lonlat_to_tile(lon, lat, z):
@@ -166,6 +174,16 @@ def manifest_items(cfg, resorts_dir=None):
                 # `meta` keeps the box's full 1 m size: build_pack.py resamples each crop onto the box at 2 m
                 add(naip_url((bx0, by0, bx1, by1), w, h, item, crs, maxpx), f"naip1m/{item}_{i}_{j}.tif",
                     meta={"bbox": [bx0, by0, bx1, by1], "size": [w, h], "res": nres, "item": item})
+
+    # ---------------------------------------------------------------- winter photos (FEAT-874, optional)
+    # Sentinel-2 green and short-wave infrared over the quadrants of the mid ring each item covers; winter_rock.py
+    for sc in (cfg.get("winter_rock") or {}).get("scenes", []):
+        for item, quads in sc["items"].items():
+            for q in quads:
+                half = S // 2
+                bx0, by0 = ox - half + int(q[0]) * half, oy - half + int(q[1]) * half
+                add(sentinel_url((bx0, by0, bx0 + half, by0 + half), half // 10, item, crs),
+                    f"winter/{sc['date']}/{item.split('_')[4]}_{q}.tif")
 
     # ---------------------------------------------------------------- Mapterhorn far ring
     z = cfg["far_ring"]["mapterhorn_zoom"]; F = cfg["far_ring"]["size_m"]

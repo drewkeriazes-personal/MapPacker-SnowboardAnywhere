@@ -1582,6 +1582,11 @@ with TreeLinesJob(out, meta, runs, lifts, log=log) as tree_lines_job:
         from cover import ATTRIBUTION as COVER_ATTRIBUTION
         meta["attribution"] = meta["attribution"] + [a for a in COVER_ATTRIBUTION if a not in meta["attribution"]]
 
+    if cfg.get("winter_rock"):   # FEAT-874: optional, the rock that shows in winter on the mountains round the resort
+        log("winter rock")
+        import winter_rock
+        winter_rock.add_to(out, raw, cfg, meta, log=log)
+
     # ------------------------------------------------------------------ 11. canopy density grid (FEAT-331)
     # how thick and tall the drawn canopy is per 10 m, for the game's glade darkness (FEAT-330); from the trees and stands
     log("canopy")

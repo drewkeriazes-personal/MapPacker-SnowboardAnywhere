@@ -25,6 +25,7 @@ pack/<slug>/
   dir/<tx>_<ty>.png         2 m greyscale piste direction (groomed run axis), same grid as mask (optional)
   cover/<level>.png         RGBA forest cover for the terrain at a distance, one image per level (optional)
   canopy.png                10 m greyscale canopy score over the pack bounds (optional, FEAT-331)
+  winter-rock.png           10 m RGB: the rock that shows in winter round the resort, over the mid heights' 40 km (optional, FEAT-874)
   treeLines.json            the glade tree lines traced from the terrain (optional, FEAT-334)
   traffic/<tx>_<ty>.png     4 m RGB traffic map: where riders go, which way and how much, 256 x 256 per tile (optional, FEAT-379)
   afternoonBumps/<tx>_<ty>.png  4 m greyscale: where groomed runs bump up by the afternoon (optional, FEAT-843)
@@ -215,6 +216,25 @@ Riva Glade 0.49 / 1.00; Inner and Outer Mongolia Bowl 0.00 / 0.00, Sun Up Bowl 0
 to Two Elk 0.10 / 0.46; the groomers Born Free 0.00 / 0.04, Simba and Lodgepole 0.00 / 0.00, all groomed runs 0.00 / 0.50
 (narrow trails through timber, Riva Ridge Lower, read their edges). 1160 x 1170 px, 0.45 MB. Add it to a built pack without a
 rebuild: `python pipeline/canopy.py packs/<slug>` (`--at x,y ...` prints the score at local points).
+
+## Winter rock (optional, FEAT-874)
+
+`winter-rock.png` at the pack root (`pipeline/winter_rock.py`): which ground stays dark in winter on the mountains round
+the resort, seen by the Sentinel-2 satellites on several clear late winter days. An RGB PNG described by `meta.winterRock`:
+
+```
+"winterRock": { "res": 10.0, "minX": -20000.0, "minY": -20000.0, "w": 4000, "h": 4000, "file": "winter-rock.png",
+                "dates": ["2022-03-27", "2023-04-01", "2025-03-01", "2025-03-26"] }
+```
+
+The grid runs as `canopy.png`'s: row 0 is the north edge, `minX`, `minY` the lower-left corner in local metres.
+R = the share of the cell that is rock or bare ground, 0..255 = 0..1 in 1/32 steps, already multiplied by G. G = known,
+255 or 0: 0 where the terrain shaded the cell on all but one of the dates. A reader takes `R + (1 - G) * its own steepness rule`;
+because R is premultiplied, that also holds between cells and at every mip. B is 0. Forest, and gentle ground below the
+treeline that is green in summer, is a known 0. Ribs thinner than about 10 m do not show. The key and the file are
+additive (no `formatVersion` bump): only a config with `winter_rock` gets them, and a game that does not know the key
+ignores both. No game reads it yet. Vail: 1.6 MB. Add it to a built pack without a rebuild:
+`python pipeline/winter_rock.py <slug> <raw_dir> packs/<slug>`.
 
 ## Tree lines (optional, FEAT-334)
 

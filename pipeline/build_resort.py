@@ -458,6 +458,8 @@ def check_raw(r):
         osm_need.append("pistes_wide")
     if (r.cfg.get("lidar") or {}).get("far"):
         need["far ring lidar (ept_far)"] = ("ept_far", None)
+    if r.cfg.get("winter_rock"):   # FEAT-874
+        need["winter photos (Sentinel-2)"] = ("winter", None)
     import placenames
     if placenames.states_of(r.cfg) and not r.cfg.get("source_only"):   # FEAT-235: GNIS and Census towns (US only;
         # FEAT-268: a relocate source's names are never read)
