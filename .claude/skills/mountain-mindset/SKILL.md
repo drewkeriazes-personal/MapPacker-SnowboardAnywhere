@@ -43,7 +43,7 @@ What riding feels like to Drew, and what the game is after (his words, Dec 22).
 
 The mindset says what good is. A toolbox says how to get there: proven techniques by their real names, what we do today, and what fits. Before you plan, build or judge work in one of these areas, load the one that matches:
 
-- `pipeline-toolbox` (`.claude/skills/`): how a pack is built. Lidar and rasters, terrain tiles, trees, runs, routes and parks, output and repeatability. This is the one for most cards here.
+- `pipeline-toolbox` (`.claude/skills/`): how a pack is built. Finding data, catching bad data, missing data, lidar and rasters, terrain tiles, trees, runs, routes and parks, output and repeatability, and working at every resort. This is the one for most cards here.
 - `level-design-toolbox` (the Unity repo's `.claude/skills/`, `C:/Users/Drew/Projects/SA_Unity/SnowboardAnywhere_Unity`): where a park feature, jump, sign or gate goes, and how the line rides. Load it as well when a card changes park layout or spacing.
 
 The Unity repo's other toolboxes cover how the game looks, sounds, moves and rides: `gamedev-toolbox`, `modeling-toolbox`, `animation-toolbox`, `sound-toolbox` and `riding-feel-toolbox`. Work that needs one of those is usually a Unity card.

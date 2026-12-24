@@ -1,13 +1,19 @@
 ---
 name: pipeline-toolbox
-description: The proper names of proven techniques for building resort packs (lidar and rasters, terrain tiles, tree placement, OSM and routing, moguls and terrain parks, compression, determinism), each with what this pipeline does today, whether it fits, and a source. Read when a MapPacker card adds or changes a pipeline stage in one of these areas, so the plan names a known pattern instead of inventing one.
+description: The proper names of proven techniques for building resort packs (finding and fetching data, catching bad data, missing data, testing across resorts, lidar and rasters, terrain tiles, tree placement, OSM and routing, moguls and terrain parks, compression, determinism), each with what this pipeline does today, whether it fits, and a source. Read when a MapPacker card adds or changes a pipeline stage in one of these areas, so the plan names a known pattern instead of inventing one.
 ---
 
 # Pipeline toolbox
 
+**Purpose:** turn messy real-world data into a mountain that is true and fun to ride.
+
+**Notices first:** the layer that looks fine in the totals and wrong on one mountain.
+
+**Always asks:** where did this number come from, when was it measured, and what would a local say is wrong?
+
 When a card touches one of these areas, name the technique in `Decisions:`, cite the row, and say which mountain-mindset question it serves.
 
-**Fit:** *use* (build on it, or keep it) or *measure* (try it against a number first). Every row's code and source were opened on Dec 22; line numbers drift, so grep the name. A technique that is not here has not been judged, which is not a no: add its row, with a source you opened, in the PR that uses it. Paths are under `pipeline/`. Rendering techniques are in the Unity repo's `gamedev-toolbox`.
+**Fit:** *use* (build on it, or keep it), *measure* (try it against a number first) or *skip* (judged, not needed now). Every row's code and source were opened on Dec 22, except sources marked (summary only): those were read as search results on Dec 24, so open the page before you lean on it, then drop the mark; line numbers drift, so grep the name. A technique that is not here has not been judged, which is not a no: add its row, with a source you opened, in the PR that uses it. Paths are under `pipeline/` unless they start with `tools/` or `.github/`. Rendering techniques are in the Unity repo's `gamedev-toolbox`.
 
 ## Lidar and rasters
 
@@ -53,3 +59,75 @@ When a card touches one of these areas, name the technique in `Decisions:`, cite
 | Lossless PNG at top compression | Pillow's `optimize` makes the file as small as it can, at level 9 | every tile (`packwriter.py:49,68`) | use: the RGB bytes are data, so a lossy format would corrupt heights and masks | [Pillow: PNG](https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html) |
 | Reproducible archive | Fixed timestamps and sorted names, so the same files give the same hash | `zip_pack` (`publish_pack.py:82`); `content_key` (`:98`) also leaves out the build stamps, so an unchanged pack is not republished | use: a new stamp or a time in a pack file must stay out of `content_key` | [reproducible-builds.org](https://reproducible-builds.org/docs/archives/) |
 | Seeded generator per stage | A fixed seed gives the same stream on the same numpy build | `default_rng` with a fixed seed or the run's OSM id (`traffic.py:451`, `tree_lines.py:319`) | use, never unseeded. numpy may change a stream in a feature release, so a numpy upgrade can change packs | [numpy compatibility policy](https://numpy.org/doc/stable/reference/random/compatibility.html) |
+
+## Finding and fetching data
+
+| Term | What | Today | Fit | Source |
+| --- | --- | --- | --- | --- |
+| Data provenance | Keep where each input came from, when, and under what terms | Credits with licences (`resort.py:662`), checked by the report (`pack_report.py:767`). Request key and fetch time per file (`fetch_index.py:52`). Source and tier per layer (`build_pack.py:1529`). The credits give the photo year, not the flight date | use; add the flight date, because a year hides the season | [W3C PROV primer](https://www.w3.org/TR/prov-primer/) (summary only) |
+| Fitness for use | Pick a source by whether it suits the job, not only by age | Lidar: cover, then year, then density (`resort.py:525`), with leaf-on or leaf-off noted (`:577`). Photos: the newest per tile (`:600`), no season check | use; prefer summer photos. Snowbird's are all from Nov 21 and 28, 2021 | [ISO 19157](https://www.iso.org/standard/32575.html) (summary only) |
+| Capped backoff with jitter | Wait longer after each failure, up to a limit, with some randomness | One rule file for probe, fetch and gh (`retry.json`, `retry.py:34`, `fetch.ps1:218`). A 4xx is not retried, bar listed exceptions | use, covered: never write a second retry loop | [Amazon Builders' Library](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter) (summary only) |
+| Synthetic probe | Make the real request, small, before the big job | One row per route (`tools/ci/probe_hosts.py:167`) plus the resort's own photo items (`:229`). Bodies are checked, not just the status | use; a new source gets a probe of the exact route the build calls | [CloudWatch canaries](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries.html) (summary only) |
+| Input-keyed cache with stale-if-error | Reuse a file while its request is the same; if a refresh fails, use the last good copy and say so | Key per request (`fetch_index.py:52`), cached parts checked by hash (`tools/ci/raw_cache.py:26`), old copy put back (`build_resort.py:311`) and named in the report (`pack_report.py:995`) | use, covered: a changed request must never reuse an old copy | [RFC 5861](https://www.rfc-editor.org/rfc/rfc5861.html) (summary only) |
+| Circuit breaker | Stop calling a failing service for a while | None inside a run. The nearest: a mirror that fails 3 runs in a row moves to the back (`tools/ci/build_failures.py:46`) | skip: tries are already capped and the job ends. Look again if one dead host wastes long builds | [Azure pattern](https://learn.microsoft.com/azure/architecture/patterns/circuit-breaker) (summary only) |
+
+## Catching bad data
+
+| Term | What | Today | Fit | Source |
+| --- | --- | --- | --- | --- |
+| Isolated point filter | Drop a lidar return with too few neighbours | Only points the supplier marked as noise go (`build_pack.py:318`). The highest return wins each cell (`:322`), then heights are capped at 60 m (`:359`) | use, for BUG-292; count trees before and after so real lone trees stay | [lidR noise filter](https://search.r-project.org/CRAN/refmans/lidR/html/noise_ivf.html) (summary only) |
+| Median absolute deviation (MAD) | Score a value by its distance from the median, so one wild value can't hide itself | Not used | measure: a tall tree against the trees round it. Resorts really do differ, so never fail one just for being unusual | [NIST handbook](https://itl.nist.gov/div898/handbook/eda/section3/eda35h.htm) (summary only) |
+| Plausibility limits, warn and fail | A soft limit asks for a look, a hard limit stops the pack | Groomed snow has both (`pack_report.py:76`). Tree count only warns (`:71`, `:682`), and a warning still counts as playable (`:364`) | use; give trees and canopy a hard floor: a map with almost no trees is a fail (Drew, Dec 24). Under 2,000 trees per km2 is a starting guess; a truly treeless resort is let through by hand. Snowbird passes today with 401 (BUG-312), the next lowest pack has 4,844 | [dbt severity](https://docs.getdbt.com/reference/resource-configs/severity) (summary only) |
+| Cross-check of independent sources | Two sources that share no input should roughly agree | Drawn crowns against lidar, log only (`build_pack.py:1407`). Lidar ground against drawn ground, log only and far ring only (`far_trees.py:223`). The main build gathers lidar ground, then deletes it unused (`build_pack.py:326`, `:353`) | use; check pack canopy against WorldCover and ETH, already fetched. A gap is a question, since forests get logged | [WorldCover validation](https://pure.iiasa.ac.at/18981/1/WorldCover_PVR_V2.0.pdf) (summary only) |
+| Drift check against the last version | Compare the new numbers with the last release | Moves over 15% stop a publish until accepted (`big_change.py:19`, `:24`) | use, covered. It can't see a pack that was always wrong, or one bad bowl | [TensorFlow Data Validation](https://www.tensorflow.org/tfx/guide/tfdv) (summary only) |
+| Published benchmark | Compare with what the resort says about itself | Summit, base, vertical, lifts, runs and area (`published.py:544`), report line 21, warns only (`pack_report.py:849`) | use, covered: keep it a warning, these are marketing numbers. It can't see trees or snow | `published.py` module notes |
+
+## Missing data
+
+| Term | What | Today | Fit | Source |
+| --- | --- | --- | --- | --- |
+| Graceful degradation | Lose a source, keep a rideable mountain, say what got worse | Gold, Silver and Bronze per layer (`tiers.py:58`). No lidar: heights from the ETH canopy model (`build_pack.py:365`), no single crowns (`:1228`) | use; every later stage must also know the layer is missing. Tree lines don't (BUG-250) | [AWS REL05-BP01](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_mitigate_interaction_failure_graceful_degradation.html) (summary only) |
+| Imputation flag | Mark each filled-in value as filled | Done for lift towers (`build_pack.py:902`) and parks (`park_find.py:325`). Not for terrain: holes are filled (`build_pack.py:150`) before the report counts them (`pack_report.py:421`), so all 20 reports say 0.00% | use; save the hole share from before the fill | [Survey imputation flag](https://www.understandingsociety.ac.uk/?p=193137) (summary only) |
+| Three-valued result | Keep yes, no and unknown apart | Treeline does: measured none is written, not found is left out (`build_pack.py:1541`). With no trunks, tree lines read "infinitely far from a tree" (`tree_lines.py:224`) and skip the forest test (`:849`) | use: "not measured" is never a pass | [PostgreSQL logic](https://www.postgresql.org/docs/18/functions-logical.html) (summary only) |
+| Source map per cell | Record which source filled each cell | One source and tier for a whole layer (`tiers.py:69`). An unreadable lidar file is logged and skipped (`build_pack.py:310`); a missing photo is skipped with no log line (`:392`) | measure: start with one covered share per source in the report. A full map waits for #61 | [USGS seamless 1 m DEM](https://data.usgs.gov/datacatalog/data/USGS:4f34caac-f28f-4ea0-8d82-eafb2b8f9a5d) (summary only) |
+
+## Working at every resort
+
+| Term | What | Today | Fit | Source |
+| --- | --- | --- | --- | --- |
+| Stratified test set | Pick test cases from each kind that behaves differently | No named set. The refresh can pick every pack, Vail only or Breckenridge only (`tools/ci/refresh_packs.py:18`) | use the five below, and keep one out of the tuning | [scikit-learn split](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedShuffleSplit.html) (summary only) |
+| Site-relative thresholds with stable anchors | Set a cut-off from this resort's own data, on ground known to be the same thing | Photo thresholds (`naip_calib.py:64`), treeline (`treeline.py:34`), species height bands (`build_pack.py:1318`), mogul strength (`mogul_turns.py:260`) | use, not fixed numbers. Report when values hit their limits: all 7 do at Snowbird. That alone is not proof, as 6 do at Heavenly, which has 54% canopy | [Invariant feature matching](https://developers.google.com/earth-engine/tutorials/community/pseudo-invariant-feature-matching) (summary only) |
+| Sliced metrics | Measure each part, not only the average | Moguls by difficulty (`pack_report.py:519`), trees by height band and compare spot. No number per named bowl | use; moguls, trees and slope per named area, before and after | [TensorFlow Model Analysis](https://blog.tensorflow.org/2018/03/introducing-tensorflow-model-analysis.html) (summary only) |
+| Metamorphic test | When the right answer is unknown, test how it should change | A few by hand: an area with no term changes nothing (`tests/test_mogul_turns.py:197`) | use: the same bowl drawn as a line or an area should bump alike. Skip the Hypothesis library until hand cases miss bugs | [Segura survey](https://eprints.whiterose.ac.uk/id/eprint/110335) (summary only) |
+| Snapshot test | Compare output with a saved good copy | The synthetic mountain has a byte check for one stage (`.github/workflows/checks.yml:238`) | use on the synthetic mountain; skip for real packs, whose data changes. The drift check covers those | [pytest-regressions](https://pytest-regressions.readthedocs.io/en/latest/api.html) (summary only) |
+
+**Test set:** run the changed stage on these, not five full builds. Always give Imperial Bowl (Breckenridge) its own number; Drew adds more named places as he goes.
+
+- **Vail:** the baseline, bowls mostly drawn as lines.
+- **Breckenridge:** bowls drawn as areas, lots of alpine ground.
+- **Snowbird:** late November photos, very few trees. Keep this one out of the tuning.
+- **Mount Bohemia:** low, eastern forest, no treeline.
+- **Whistler Blackcomb:** no lidar and no NAIP.
+
+## Learned the hard way
+
+Status is from GitHub on Dec 24.
+
+| Card | What happened | Lesson |
+| --- | --- | --- |
+| #188, closed | The photo route died, and the probe passed because another route on that host worked | Probe the exact route and the exact items |
+| #89, closed | A USGS query service broke while its host stayed up | Prefer a plain file download to a query service |
+| #198, closed | Rebuilds failed on hosts they never call | Require only what this run needs |
+| #478, open | Stray returns became 49 to 60 m trees, one in a terrain park | A cap hides a bad value, it doesn't remove it |
+| #83 and #161, closed | Main groomers rode as ungroomed snow | Check a layer against the runs it serves |
+| #57, closed | Lifts had no towers because OSM had none | Fill the gap in the stage, and mark it |
+| #55, open | Big Sky has 3 times Vail's rock share; a later comment says most is real alpine rock | Compare like ground with like |
+| #391, closed | Tree lines crashed on three resorts when a measure was missing | "Not measured" is a normal answer |
+| #398, open | With no lidar, tree lines skip the forest and trunk checks | A missing input must not switch a safety check off |
+| #399, open | Aspen keeps 1.6 of 276 km of tree lines; cause not known | Report how much a filter throws away |
+| #374, closed | A mogul change tuned on Vail took Imperial Bowl from 0.80 to 0.03 | Test other kinds of resort, and measure the bowl by name |
+| #114, closed | Vail drew 30 to 40% less canopy than the lidar | Tie a look change to a measured target |
+| #31, open | Breckenridge lacked trees; a later check found them back, and a look in game is left | Recheck on the newest pack first |
+| #508, closed | "Too big for the free runner" was never measured. Vail v20 now builds there | Measure a limit before writing it down |
+
+Left out on purpose: **data contracts**, already covered by `contract/pack-contract.json` and `contract.py`, and **a data quality platform**, since the report and `big_change.py` do that job.
