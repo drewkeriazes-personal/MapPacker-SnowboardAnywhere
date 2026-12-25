@@ -23,6 +23,7 @@ When a card touches one of these areas, name the technique in `Decisions:`, cite
 | Windowed reads of a tiled GeoTIFF (COG) | Read only the tiles a box touches | `read_window` for land cover (`cover.py:475`); the DEM and NAIP chunks are read whole (`build_pack.py:97`) | use for any source much larger than the resort; the chunks are already cut to it | [cogeo.org](https://www.cogeo.org/) |
 | Memory-mapped arrays | An array on disk, read in small pieces | not used; the 1 m mosaic is one array in memory (`build_pack.py:120`) | measure: only if a resort runs out of memory, since most steps read the whole grid | [numpy.memmap](https://numpy.org/doc/stable/reference/generated/numpy.memmap.html) |
 | Nearest-cell fill (distance transform with indices) | Each void takes its nearest valid cell | DEM voids (`build_pack.py:146`) | use for small voids; a large one becomes flat steps, so read the logged void share | [scipy distance_transform_edt](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.distance_transform_edt.html) |
+| Snow index (NDSI) with a multi-date median | Snow is bright in green and dark in short-wave infrared, rock is not; the median over dates drops one storm or thaw | the rock that shows in winter round the resort (`winter_rock.py`), Vail only | use for far ground; blind in terrain shade, so keep an "unknown" and a fallback | [Gascoin et al. 2020](https://doi.org/10.3390/rs12182904) (summary only) |
 
 ## Terrain tiles
 

@@ -218,6 +218,7 @@ The packs are built from these sources. OpenStreetMap-derived parts of a pack (`
 - Geographic names: USGS GNIS (public domain); town names and sizes: US Census Bureau Gazetteer and population estimates (public domain)
 - Map data © OpenStreetMap contributors, ODbL; ski area data: OpenSkiMap.org
 - Land cover: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)
+- Winter rock (Vail): Contains modified Copernicus Sentinel data 2022, 2023, 2025, via Microsoft Planetary Computer
 - Canopy height: Lang, Jetz, Schindler, Wegner, "A high-resolution canopy height model of the Earth", Nature Ecology & Evolution 7, 1778-1789 (2023), ETH Global Sentinel-2 10 m Canopy Height 2020 (CC BY 4.0)
 
 Each pack's own list is in its `meta.json` (`attribution`). Resort names are used as facts; no resort trademarks or trail map artwork are included.

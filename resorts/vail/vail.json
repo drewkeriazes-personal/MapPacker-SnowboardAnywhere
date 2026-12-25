@@ -120,6 +120,22 @@
     "nodes_file": "vail_ept_nodes.txt",
     "far": { "pad_m": 5000, "max_depth": 9, "nodes_file": "vail_ept_far_nodes.txt" }
   },
+  "winter_rock": {
+    "scenes": [
+      {"date": "2022-03-27", "sun": [152.46, 50.34], "items": {
+        "S2A_MSIL2A_20220327T174951_R141_T13SCD_20220328T074721": ["00", "10", "01", "11"],
+        "S2A_MSIL2A_20220327T174951_R141_T13TCE_20220328T073701": ["01", "11"]}},
+      {"date": "2023-04-01", "sun": [151.90, 52.19], "items": {
+        "S2A_MSIL2A_20230401T174911_R141_T13SCD_20230402T045236": ["00", "10", "01", "11"],
+        "S2A_MSIL2A_20230401T174911_R141_T13TCE_20230402T043413": ["01", "11"]}},
+      {"date": "2025-03-01", "sun": [155.19, 40.31], "items": {
+        "S2C_MSIL2A_20250301T175311_R141_T13SCD_20250301T212113": ["00", "10", "01", "11"],
+        "S2C_MSIL2A_20250301T175311_R141_T13TCE_20250301T212113": ["01", "11"]}},
+      {"date": "2025-03-26", "sun": [152.55, 50.06], "items": {
+        "S2B_MSIL2A_20250326T174909_R141_T13SCD_20250326T215257": ["00", "10", "01", "11"],
+        "S2B_MSIL2A_20250326T174909_R141_T13TCE_20250326T215257": ["01", "11"]}}
+    ]
+  },
   "attribution": [
     "Elevation: USGS 3DEP (CO_Central_Western_2016 1 m lidar DEM), public domain",
     "Canopy: USGS 3DEP lidar point cloud USGS_LPC_CO_Central_Western_2016_LAS_2018 via AWS usgs-lidar-public, public domain",
