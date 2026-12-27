@@ -70,7 +70,8 @@ def ohio(tmp_path):
     lifts = [member("bm", [[-81.5687, 41.2615], [-81.5628, 41.2656]], 1),
              member("bw", [[-81.5572, 41.2819], [-81.5501, 41.2856]], 2),
              member("club", [[-81.5605, 41.2690], [-81.5598, 41.2702]], 3),
-             member("copper", [[-81.522, 41.260], [-81.518, 41.262]], 4)]
+             member("copper", [[-81.522, 41.260], [-81.518, 41.262]], 4),
+             member("far", [[-80.9, 41.9], [-80.898, 41.902]], 5)]
     runs = [member("bm", [[-81.5690, 41.2610], [-81.5640, 41.2660]], 11),
             member("bw", [[-81.5571, 41.2816], [-81.5497, 41.2856]], 12),
             member("club", [[-81.5610, 41.2695], [-81.5600, 41.2700]], 13),
@@ -287,7 +288,7 @@ def test_add_rerun_keeps_the_answer_without_asking(ohio, tmp_path, monkeypatch):
 def test_a_lifted_area_wins_over_an_abandoned_one_of_the_same_name(tmp_path):
     feats = [area("a", "Whistler Blackcomb", point(-122.9, 50.1), lifts=36),
              area("b", "Whistler's", point(-118.1, 52.9), lifts=0)]
-    lifts = write_lines(tmp_path / "l.geojson", [])
+    lifts = write_lines(tmp_path / "l.geojson", [member("a", [[-122.9, 50.1], [-122.91, 50.11]], 1)])
     st, r = R.resolve("Whistler", feats, lifts, lifts)
     assert st == "ok" and r["openskidata"]["ids"] == ["a"]
 
@@ -297,6 +298,22 @@ def test_stream_members_reads_only_matching_lines(ohio):
     m = R.stream_members(runs, ["bw", "nobody"])
     assert m["bw"]["n"] == 1 and m["bw"]["osm"] == [12] and m["bw"]["bounds"] == [-81.5571, 41.2816, -81.5497, 41.2856]
     assert m["nobody"] == {"bounds": None, "osm": [], "n": 0}
+
+
+def test_stream_members_reads_either_key_order(tmp_path):
+    """BUG-318: OpenSkiData moved "type" from the first key of a feature to the last (Dec 2026)"""
+    f = member("bw", [[-81.5571, 41.2816], [-81.5497, 41.2856]], 12)
+    last = {k: f[k] for k in ("geometry", "properties", "type")}
+    m = R.stream_members(write_lines(tmp_path / "runs.geojson", [f, last]), ["bw"])
+    assert m["bw"]["n"] == 2 and m["bw"]["osm"] == [12, 12]
+
+
+def test_resolve_stops_when_a_listed_area_has_no_members(tmp_path):
+    """BUG-318: listed with runs and lifts, none in the member files: no config from the outline alone"""
+    feats = [area("bm", "Boston Mills Ski Resort", poly(-81.5696, 41.2609, -81.5617, 41.2675), way=1)]
+    empty = write_lines(tmp_path / "empty.geojson", [])
+    with pytest.raises(SystemExit, match="Boston Mills"):
+        R.resolve("Boston Mills", feats, empty, empty)
 
 
 # ------------------------------------------------------------------------------------------------ plan rules

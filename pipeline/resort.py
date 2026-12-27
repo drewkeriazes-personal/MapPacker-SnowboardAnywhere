@@ -182,12 +182,9 @@ def stream_members(path, ids):
     pat = re.compile("|".join(map(re.escape, ids)))
     with open(path, encoding="utf-8") as f:
         for line in f:
-            if not pat.search(line):
+            if '"Feature"' not in line or not pat.search(line):   # the collection's own first line
                 continue
-            line = line.strip().rstrip(",")
-            if not line.startswith('{"type":"Feature"') and not line.startswith('{"type": "Feature"'):
-                continue
-            ft = json.loads(line)
+            ft = json.loads(line.strip().rstrip(","))      # BUG-318: "type" may be the first key or the last
             areas = {(a.get("properties") or a).get("id") for a in ft["properties"].get("skiAreas") or []}
             for i in areas & set(ids):
                 m = out[i]
@@ -355,6 +352,10 @@ def resolve(query, features, lifts_path, runs_path, pick_id=None, with_=(), alon
     exclude = [e for e in exclude if e["osm_ways"]]
     for i in chosen:
         if lifts[i]["n"] + runs[i]["n"] == 0:
+            if sum(counts(by_id[i]["properties"])):    # BUG-318: never a box from the outline alone
+                raise SystemExit(f"{by_id[i]['properties']['name']}: OpenSkiData lists runs or lifts for it, but none are in "
+                                 "lifts.geojson and runs.geojson: the cached files are from different days (try "
+                                 "resort.py --refresh) or their layout changed (stream_members)")
             log(f"warning: {by_id[i]['properties']['name']} has no runs or lifts in OpenSkiData")
     bb = union_bounds([extents[i] for i in chosen])
     stub = {
