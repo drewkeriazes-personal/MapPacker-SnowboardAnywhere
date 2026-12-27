@@ -1,0 +1,38 @@
+{
+  "name": "Rocher de la Tournette",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot rocher-de-la-tournette/<view> --add",
+  "latlon": [
+    45.8328834,
+    6.8599134
+  ],
+  "maps": "https://www.google.com/maps/@45.8328834,6.8599134,17z",
+  "game": {
+    "x": -3409,
+    "y": -8743
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 11.6,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -3409.0,
+      "y": -8742.9,
+      "h": 13.2,
+      "game": "http://localhost:5173/?pack=chamonix-mont-blanc&x=-3409.0&y=-8742.9&h=13.2&pitch=-6.0&fov=75.0&cam=eye&spot=rocher-de-la-tournette/resort"
+    },
+    {
+      "id": "away",
+      "heading": 191.6,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -3409.0,
+      "y": -8742.9,
+      "h": 193.2,
+      "game": "http://localhost:5173/?pack=chamonix-mont-blanc&x=-3409.0&y=-8742.9&h=193.2&pitch=-3.0&fov=75.0&cam=eye&spot=rocher-de-la-tournette/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

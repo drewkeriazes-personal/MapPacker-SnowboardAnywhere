@@ -1,0 +1,38 @@
+{
+  "name": "Top of Bochard",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-bochard/<view> --add",
+  "latlon": [
+    45.9482134,
+    6.9447772
+  ],
+  "maps": "https://www.google.com/maps/@45.9482134,6.9447772,17z",
+  "game": {
+    "x": 3512,
+    "y": 3897
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 355.8,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 3512.0,
+      "y": 3897.4,
+      "h": 357.2,
+      "game": "http://localhost:5173/?pack=chamonix-mont-blanc&x=3512.0&y=3897.4&h=357.2&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-bochard/down"
+    },
+    {
+      "id": "across",
+      "heading": 265.8,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 3512.0,
+      "y": 3897.4,
+      "h": 267.2,
+      "game": "http://localhost:5173/?pack=chamonix-mont-blanc&x=3512.0&y=3897.4&h=267.2&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-bochard/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

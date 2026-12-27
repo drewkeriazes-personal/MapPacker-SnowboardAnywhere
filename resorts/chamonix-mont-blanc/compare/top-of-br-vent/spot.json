@@ -1,0 +1,38 @@
+{
+  "name": "Top of Br\u00e9vent",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-br-vent/<view> --add",
+  "latlon": [
+    45.9335543,
+    6.8381244
+  ],
+  "maps": "https://www.google.com/maps/@45.9335543,6.8381244,17z",
+  "game": {
+    "x": -4798,
+    "y": 2487
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 78.9,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -4798.0,
+      "y": 2487.4,
+      "h": 80.5,
+      "game": "http://localhost:5173/?pack=chamonix-mont-blanc&x=-4798.0&y=2487.4&h=80.5&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-br-vent/down"
+    },
+    {
+      "id": "across",
+      "heading": 348.9,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -4798.0,
+      "y": 2487.4,
+      "h": 350.5,
+      "game": "http://localhost:5173/?pack=chamonix-mont-blanc&x=-4798.0&y=2487.4&h=350.5&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-br-vent/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

@@ -1,0 +1,38 @@
+{
+  "name": "Top of Panoramic Mont Blanc",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-panoramic-mont-blanc/<view> --add",
+  "latlon": [
+    45.8787607,
+    6.8883082
+  ],
+  "maps": "https://www.google.com/maps/@45.8787607,6.8883082,17z",
+  "game": {
+    "x": -1069,
+    "y": -3705
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 137.0,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1068.9,
+      "y": -3704.6,
+      "h": 138.5,
+      "game": "http://localhost:5173/?pack=chamonix-mont-blanc&x=-1068.9&y=-3704.6&h=138.5&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-panoramic-mont-blanc/down"
+    },
+    {
+      "id": "across",
+      "heading": 47.0,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1068.9,
+      "y": -3704.6,
+      "h": 48.5,
+      "game": "http://localhost:5173/?pack=chamonix-mont-blanc&x=-1068.9&y=-3704.6&h=48.5&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-panoramic-mont-blanc/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

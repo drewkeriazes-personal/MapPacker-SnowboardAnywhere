@@ -67,6 +67,10 @@ Every published pack, grouped by resort, newest version first. The game download
 - [v2](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v2) 223 MB, 2026-11-12
 - [v1](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v1) 179 MB, 2026-11-11
 
+## Chamonix Mont-Blanc
+
+- [v1](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/chamonix-mont-blanc/v1) (latest) 478 MB, 2026-12-27
+
 ## Copper Mountain
 
 - [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v9) (latest) 130 MB, 2026-12-21
