@@ -1,6 +1,6 @@
 # Pack report: Vail (`vail`)
 
-Build `20261224T152814Z-a5ec2b`, pipeline `e2634fd`, format 1. Report 2026-12-24T15:28:41Z by `pipeline/pack_report.py`.
+Build `20261227T141502Z-1f27ae`, pipeline `3c504f1`, format 1. Report 2026-12-27T14:15:28Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -30,7 +30,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 10 | Default start on a run, on snow, clear of trees | ✅ | Starts at The Legendary Back Bowls (landmark, resorts/vail/landmarks.json), on Timberline Catwalk |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 180 runs of 300 m and 60 m drop or more |
-| 13 | Attribution for every data set | ✅ | 9 lines |
+| 13 | Attribution for every data set | ✅ | 10 lines |
 | 14 | Validated | ⚠️ | 5 advanced+ runs never over 15 deg; 18 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
 | 15 | Grooming history | ✅ | 52% of runs with a grooming record, 46 reports in raw; 90% of the green and blue run length groomed |
@@ -162,17 +162,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 529 | 144.1 | 2026-12-24 |
-| mid heights | yes | 25 | 12.0 | 2026-12-24 |
-| far heights | yes | 16 | 2.8 | 2026-12-24 |
-| mask | yes | 144 | 12.2 | 2026-12-24 |
-| AO | yes | 144 | 9.3 | 2026-12-24 |
-| piste directions | yes | 144 | 0.5 | 2026-12-24 |
-| moguls | yes | 144 | 1.1 | 2026-12-24 |
-| afternoon bumps | yes | 36 | 0.1 | 2026-12-24 |
-| cover | yes | 4 | 23.2 | 2026-12-24 |
-| trees (crowns) | yes | 144 | 12.5 | 2026-12-24 |
-| stands (stems) | yes | 144 | 22.0 | 2026-12-24 |
-| far tree ring | yes | 363 | 31.4 | 2026-12-24 |
-| shrubs | yes | 144 | 1.1 | 2026-12-24 |
-| rocks | yes | 140 | 0.7 | 2026-12-24 |
+| fine heights | yes | 529 | 144.1 | 2026-12-27 |
+| mid heights | yes | 25 | 12.0 | 2026-12-27 |
+| far heights | yes | 16 | 2.8 | 2026-12-27 |
+| mask | yes | 144 | 12.2 | 2026-12-27 |
+| AO | yes | 144 | 9.3 | 2026-12-27 |
+| piste directions | yes | 144 | 0.5 | 2026-12-27 |
+| moguls | yes | 144 | 1.1 | 2026-12-27 |
+| afternoon bumps | yes | 36 | 0.1 | 2026-12-27 |
+| cover | yes | 4 | 23.2 | 2026-12-27 |
+| trees (crowns) | yes | 144 | 12.5 | 2026-12-27 |
+| stands (stems) | yes | 144 | 22.0 | 2026-12-27 |
+| far tree ring | yes | 363 | 31.4 | 2026-12-27 |
+| shrubs | yes | 144 | 1.1 | 2026-12-27 |
+| rocks | yes | 140 | 0.7 | 2026-12-27 |
