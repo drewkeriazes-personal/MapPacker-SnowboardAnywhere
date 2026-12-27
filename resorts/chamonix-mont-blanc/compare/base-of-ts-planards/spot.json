@@ -1,0 +1,38 @@
+{
+  "name": "Base of TS Planards",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-ts-planards/<view> --add",
+  "latlon": [
+    45.924235,
+    6.8795633
+  ],
+  "maps": "https://www.google.com/maps/@45.9242350,6.8795633,17z",
+  "game": {
+    "x": -1613,
+    "y": 1366
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 69.7,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1613.1,
+      "y": 1365.7,
+      "h": 71.3,
+      "game": "http://localhost:5173/?pack=chamonix-mont-blanc&x=-1613.1&y=1365.7&h=71.3&pitch=6.0&fov=75.0&cam=eye&spot=base-of-ts-planards/up"
+    },
+    {
+      "id": "across",
+      "heading": 159.7,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1613.1,
+      "y": 1365.7,
+      "h": 161.3,
+      "game": "http://localhost:5173/?pack=chamonix-mont-blanc&x=-1613.1&y=1365.7&h=161.3&pitch=0.0&fov=75.0&cam=eye&spot=base-of-ts-planards/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

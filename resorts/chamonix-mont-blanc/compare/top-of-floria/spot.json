@@ -1,0 +1,38 @@
+{
+  "name": "Top of Floria",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a lift spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot top-of-floria/<view> --add",
+  "latlon": [
+    45.9737529,
+    6.8748746
+  ],
+  "maps": "https://www.google.com/maps/@45.9737529,6.8748746,17z",
+  "game": {
+    "x": -1830,
+    "y": 6877
+  },
+  "views": [
+    {
+      "id": "down",
+      "heading": 165.6,
+      "pitch": -8.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1829.9,
+      "y": 6877.0,
+      "h": 167.1,
+      "game": "http://localhost:5173/?pack=chamonix-mont-blanc&x=-1829.9&y=6877.0&h=167.1&pitch=-8.0&fov=75.0&cam=eye&spot=top-of-floria/down"
+    },
+    {
+      "id": "across",
+      "heading": 255.6,
+      "pitch": -4.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -1829.9,
+      "y": 6877.0,
+      "h": 257.1,
+      "game": "http://localhost:5173/?pack=chamonix-mont-blanc&x=-1829.9&y=6877.0&h=257.1&pitch=-4.0&fov=75.0&cam=eye&spot=top-of-floria/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

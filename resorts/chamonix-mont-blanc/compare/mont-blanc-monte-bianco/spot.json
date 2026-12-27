@@ -1,0 +1,38 @@
+{
+  "name": "Mont Blanc / Monte Bianco",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a peak spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot mont-blanc-monte-bianco/<view> --add",
+  "latlon": [
+    45.8327056,
+    6.8651706
+  ],
+  "maps": "https://www.google.com/maps/@45.8327056,6.8651706,17z",
+  "game": {
+    "x": -3001,
+    "y": -8774
+  },
+  "views": [
+    {
+      "id": "resort",
+      "heading": 9.8,
+      "pitch": -6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -3001.2,
+      "y": -8773.6,
+      "h": 11.4,
+      "game": "http://localhost:5173/?pack=chamonix-mont-blanc&x=-3001.2&y=-8773.6&h=11.4&pitch=-6.0&fov=75.0&cam=eye&spot=mont-blanc-monte-bianco/resort"
+    },
+    {
+      "id": "away",
+      "heading": 189.8,
+      "pitch": -3.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": -3001.2,
+      "y": -8773.6,
+      "h": 191.4,
+      "game": "http://localhost:5173/?pack=chamonix-mont-blanc&x=-3001.2&y=-8773.6&h=191.4&pitch=-3.0&fov=75.0&cam=eye&spot=mont-blanc-monte-bianco/away"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}

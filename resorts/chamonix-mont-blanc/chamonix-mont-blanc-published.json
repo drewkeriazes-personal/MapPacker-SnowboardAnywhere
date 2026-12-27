@@ -1,0 +1,57 @@
+{
+ "version": 2,
+ "slug": "chamonix-mont-blanc",
+ "fetched": "2026-12-26",
+ "areas": [
+  {
+   "openskidata_id": "635a938eade143990d46128718c1663061503755",
+   "name": "Aiguille du Midi (Chamonix)",
+   "wikidata": null,
+   "found_by": null,
+   "wikipedia": null,
+   "infobox": false
+  },
+  {
+   "openskidata_id": "c2fba992cc1711880d5f8d8ffa661f71eab950cf",
+   "name": "Brévent/Flégère (Chamonix)",
+   "wikidata": null,
+   "found_by": null,
+   "wikipedia": null,
+   "infobox": false
+  },
+  {
+   "openskidata_id": "412da978bd725beea63f221bf17bcdabbbff7939",
+   "name": "Les Grands Montets",
+   "wikidata": "Q60747943",
+   "found_by": "OpenSkiData wikidataID",
+   "wikipedia": null,
+   "infobox": false
+  },
+  {
+   "openskidata_id": "d762c4dccef598aa44826f873182a1dd4db55af3",
+   "name": "Les Planards (Chamonix)",
+   "wikidata": null,
+   "found_by": null,
+   "wikipedia": null,
+   "infobox": false
+  },
+  {
+   "openskidata_id": "1774e70952fbf18de7d0d52bc8ab989e67137bb2",
+   "name": "Les Chosalets (Chamonix)",
+   "wikidata": null,
+   "found_by": null,
+   "wikipedia": null,
+   "infobox": false
+  }
+ ],
+ "figures": {},
+ "trails": null,
+ "why": "no English Wikipedia article with an Infobox ski area for Aiguille du Midi (Chamonix), Brévent/Flégère (Chamonix), Les Grands Montets, Les Planards (Chamonix), Les Chosalets (Chamonix)",
+ "outside": [],
+ "box": [
+  330800,
+  5077400,
+  343600,
+  5095500
+ ]
+}

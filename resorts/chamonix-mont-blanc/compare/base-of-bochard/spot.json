@@ -1,0 +1,38 @@
+{
+  "name": "Base of Bochard",
+  "proposed": "FEAT-426 MapPacker pipeline/propose_spots.py: a base spot from OSM; find a Street View photo near latlon (the maps link) and add it to a view with the game's tools/gmaps2game.py --spot base-of-bochard/<view> --add",
+  "latlon": [
+    45.9677737,
+    6.9430178
+  ],
+  "maps": "https://www.google.com/maps/@45.9677737,6.9430178,17z",
+  "game": {
+    "x": 3432,
+    "y": 6074
+  },
+  "views": [
+    {
+      "id": "up",
+      "heading": 175.9,
+      "pitch": 6.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 3431.8,
+      "y": 6074.1,
+      "h": 177.4,
+      "game": "http://localhost:5173/?pack=chamonix-mont-blanc&x=3431.8&y=6074.1&h=177.4&pitch=6.0&fov=75.0&cam=eye&spot=base-of-bochard/up"
+    },
+    {
+      "id": "across",
+      "heading": 265.9,
+      "pitch": 0.0,
+      "fov": 75.0,
+      "streetview": "",
+      "x": 3431.8,
+      "y": 6074.1,
+      "h": 267.4,
+      "game": "http://localhost:5173/?pack=chamonix-mont-blanc&x=3431.8&y=6074.1&h=267.4&pitch=0.0&fov=75.0&cam=eye&spot=base-of-bochard/across"
+    }
+  ],
+  "streetview_capture": "TODO: month year, contributor (shown at the bottom of the Street View)"
+}
