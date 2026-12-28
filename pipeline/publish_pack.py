@@ -48,6 +48,7 @@ import argparse, glob, hashlib, json, os, shutil, subprocess, sys, tempfile, tim
 from typing import Callable
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import attract_engines  # noqa: E402
 import big_change  # noqa: E402
 import fetch_index  # noqa: E402
 from packwriter import FORMAT_VERSION, pipeline_commit  # noqa: E402
@@ -98,16 +99,24 @@ def zip_pack(pack_dir: str, zip_path: str) -> tuple:
 def content_key(pack_dir: str) -> str:
     """sha256 (16 hex) of what the pack holds, leaving out meta.json's build stamps and the report (derived from
     the pack, and stamped with the build and the time it ran): two builds of the same pack from the same code give
-    the same key, so a rebuild that changed nothing is not published again (FEAT-241, FEAT-245)."""
+    the same key, so a rebuild that changed nothing is not published again (FEAT-241, FEAT-245). A menu picture taken
+    again of the same shot is no change either (attract_engines.key_index)."""
     h = hashlib.sha256()
+    index_path = os.path.join(pack_dir, "attract", "index.json")
+    index, retaken = {}, set()
+    if os.path.isfile(index_path):
+        with open(index_path, encoding="utf-8") as f:
+            index, retaken = attract_engines.key_index(json.load(f))
     for rel in pack_files(pack_dir):
-        if rel in REPORT_FILES:
+        if rel in REPORT_FILES or rel in retaken:
             continue
         h.update(rel.encode() + b"\0")
         path = os.path.join(pack_dir, rel)
         if rel == "meta.json":
             meta = json.load(open(path, encoding="utf-8"))
             h.update(json.dumps({k: v for k, v in meta.items() if k not in STAMPS}, sort_keys=True).encode())
+        elif rel == "attract/index.json" and retaken:
+            h.update(json.dumps(index, sort_keys=True).encode())
         else:
             with open(path, "rb") as f:
                 for chunk in iter(lambda: f.read(1 << 20), b""):
@@ -501,6 +510,10 @@ def main(argv=None) -> None:
     # published before content keys existed has none, so the first rebuild after that publishes. A resort whose tier
     # or status changed (a re-plan, a report that now passes) is published again even with the same content.
     content = content_key(pack_dir)
+    menu = os.path.join(pack_dir, "attract", "index.json")
+    if os.path.isfile(menu):
+        with open(menu, encoding="utf-8") as f:
+            print(f"menu: {attract_engines.picture(json.load(f))}")
     old = find_test_pack(catalog, slug, fmt) if test else find_resort(catalog, slug)
     where = f"{slug} at pack format {fmt}" if test else slug
     same_listing = test or (old and (old.get("tier"), old.get("status")) == (a.tier, a.status))

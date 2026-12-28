@@ -89,9 +89,9 @@ def attract_files(index: dict) -> list[str]:
 def carry_attract(url: str, size: int, pack_dir: str, log=print) -> dict:
     """copy the published pack's generated menu into `pack_dir`/attract/ -> {"carried": bool, "why": text, ...}.
 
-    Carried only when the published attract/index.json is generated (a hand-made menu comes from resorts/<slug>/
-    with every build) and lists a still or a ghost take (else there is nothing a cloud build can't make itself), and
-    `pack_dir` has no attract/ yet. Every listed file must be in the zip, or nothing is carried. Raises OSError when
+    Of a hand-made menu, which comes from resorts/<slug>/ with every build, only the other engines' stills and the shots
+    they show are carried (pack_content.py copy_attract keeps the ones that fit). A generated one is carried when it lists
+    a still or a ghost take (else there is nothing a cloud build can't make itself). `pack_dir` has no attract/ yet. Every listed file must be in the zip, or nothing is carried. Raises OSError when
     the release can't be read; the caller logs it and builds on without (the menu then goes as a cloud build makes
     it: the shots, no still, no takes)."""
     dest = os.path.join(pack_dir, "attract")
@@ -102,9 +102,13 @@ def carry_attract(url: str, size: int, pack_dir: str, log=print) -> dict:
             names = set(z.namelist())
             if ATTRACT not in names:
                 return {"carried": False, "why": "the published pack has no attract/"}
-            index = json.loads(z.read(ATTRACT))
+            raw = z.read(ATTRACT)
+            index = json.loads(raw)
             if not index.get("generated"):
-                return {"carried": False, "why": "the published menu is hand-made (resorts/<slug>/attract/ makes it)"}
+                index = {"shots": True, "hand": True, "engines": index.get("engines") or {}}
+                if not attract_engines.stills(index):
+                    return {"carried": False, "why": "the published menu is hand-made (resorts/<slug>/attract/ makes it)"}
+                raw = json.dumps(index, indent=2).encode()
             if not (index.get("ghosts") or attract_engines.stills(index)):
                 return {"carried": False, "why": "the published menu has no still or ghost takes"}
             files = attract_files(index)
@@ -120,7 +124,7 @@ def carry_attract(url: str, size: int, pack_dir: str, log=print) -> dict:
                 for f in files:
                     os.makedirs(os.path.dirname(os.path.join(tmp, f)), exist_ok=True)
                     with open(os.path.join(tmp, f), "wb") as out:
-                        out.write(z.read(f"attract/{f}"))
+                        out.write(raw if f == "index.json" else z.read(f"attract/{f}"))
                 for f in files:                      # all read: only now into the pack
                     os.makedirs(os.path.dirname(os.path.join(dest, f)), exist_ok=True)
                     os.replace(os.path.join(tmp, f), os.path.join(dest, f))

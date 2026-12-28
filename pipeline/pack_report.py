@@ -38,7 +38,9 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from canopy_spots import run_half_width  # noqa: E402
 from contract import SHARED  # noqa: E402
+import attract_engines  # noqa: E402
 import fetch_index  # noqa: E402
+import flat_runs  # noqa: E402
 import groom_ground  # noqa: E402
 import lift_towers  # noqa: E402
 import naip_dates  # noqa: E402
@@ -86,9 +88,7 @@ MAIN_GROOMED_WARN = 0.4
 DIFFICULTY_MAIN = {"novice", "easy", "intermediate"}
 AERIAL = {"chair_lift", "gondola", "cable_car", "mixed_lift", "drag_lift", "t-bar", "j-bar", "platter", "rope_tow"}
 DIFFICULTY_EASY = {"novice", "easy"}
-DIFFICULTY_HARD = {"advanced", "expert", "extreme", "freeride"}
 EASY_PITCH_MAX = 30.0     # an easy run with a 30 m pitch steeper than this is mislabelled or mapped wrong
-HARD_PITCH_MIN = 15.0     # an advanced or harder run never steeper than this likewise
 
 
 # ------------------------------------------------------------------ reading the pack
@@ -406,6 +406,15 @@ class Report:
         return bool(glob.glob(os.path.join(p, pattern))) if os.path.isdir(p) else os.path.isfile(p)
 
     # -------------------------------------------------------------- measuring
+    def slope_at(self, x, y):
+        """the ground's slope (rise over run) from the 8 m heights; NaN where they are void, 0 off the grid"""
+        m = self.meta.get("terrain", {}).get("fine")
+        if self.heights is None or min(self.heights.shape) < 2:
+            return np.full(np.shape(x), np.nan)
+        res = m["res"] * HEIGHT_STEP
+        grid = {**m, "res": res, "tileSize": m["tileSize"] // HEIGHT_STEP}
+        return sample(np.hypot(*np.gradient(self.heights, res)), grid, x, y)
+
     def measure(self):
         meta, b = self.meta, self.meta["bounds"]
         self.area_km2 = (b["maxX"] - b["minX"]) * (b["maxY"] - b["minY"]) / 1e6
@@ -497,7 +506,7 @@ class Report:
                 self.numbers["liftLineStemsPerKm"] = round(w / total_km, 1) if total_km else 0
 
         # runs: pitch against difficulty, grooming, moguls
-        easy_steep, hard_flat = [], []
+        easy_steep = []
         for r in self.runs:
             if r.get("area") or len(r["points"]) < 2 or len(r["points"][0]) < 3:
                 continue
@@ -505,10 +514,12 @@ class Report:
             d = r.get("difficulty")
             if d in DIFFICULTY_EASY and pitch > EASY_PITCH_MAX:
                 easy_steep.append((pitch, r.get("name") or "unnamed", d))
-            elif d in DIFFICULTY_HARD and pitch < HARD_PITCH_MIN and polyline_length(r["points"]) > 150:
-                hard_flat.append((pitch, r.get("name") or "unnamed", d))
         self.outliers["easyButSteep"] = [f"{nm} ({d}, {p:.0f} deg)" for p, nm, d in sorted(easy_steep, reverse=True)]
-        self.outliers["hardButFlat"] = [f"{nm} ({d}, {p:.0f} deg)" for p, nm, d in sorted(hard_flat)]
+        self.flat, self.rating_problems = flat_runs.judge(      # FEAT-275
+            self.runs, published.trail_entries((published.load(self.slug, self.resorts) or {}).get("trails")),
+            (self.cfg or {}).get("run_ratings"), self.slope_at)
+        self.outliers["hardButFlat"] = [str(f) for f in self.flat if not f.explained]
+        self.outliers["hardButFlatExplained"] = [str(f) for f in self.flat if f.explained]
         if self.runs:
             self.numbers["runs"] = len(self.runs)
             self.numbers["runsGroomReported"] = round(sum(1 for r in self.runs if r.get("groomNights")) / len(self.runs), 3)
@@ -786,8 +797,7 @@ class Report:
             notes.append(f"canopy {rc:.0%} on run centre lines (trail cuts missing?)")
         if self.outliers.get("easyButSteep"):
             notes.append(f"{len(self.outliers['easyButSteep'])} easy runs with a {EASY_PITCH_MAX:.0f}+ deg pitch")
-        if self.outliers.get("hardButFlat"):
-            notes.append(f"{len(self.outliers['hardButFlat'])} advanced+ runs never over {HARD_PITCH_MIN:.0f} deg")
+        notes += flat_runs.notes(self.flat, self.rating_problems)
         gm = n.get("groomedRunsOnMask")
         if gm is not None and gm < GROOMED_ON_MASK_WARN:
             (probs if gm < GROOMED_ON_MASK_FAIL else notes).append(
@@ -893,9 +903,10 @@ class Report:
         game's hand-made one, else the pack's generated one (FEAT-175 step 4)"""
         ip = os.path.join(self.pack, "attract", "index.json")
         idx = load_json(ip) if os.path.isfile(ip) else None
+        unity = f", {attract_engines.picture(idx)}"
         if os.path.isfile(os.path.join(paths.attract_dir(self.slug, self.resorts), "index.json")):
             if (idx or {}).get("hand"):
-                return PASS, f"hand-made, resorts/{self.slug}/attract/: {len(idx.get('ghosts') or [])} ghost takes in the pack"
+                return PASS, f"hand-made, resorts/{self.slug}/attract/: {len(idx.get('ghosts') or [])} ghost takes in the pack" + unity
             return FAIL, f"resorts/{self.slug}/attract/ is not in the pack (pipeline/pack_content.py)"
         if self.has_game and os.path.isfile(os.path.join(self.game, "game", "public", "attract", self.slug, "shots.json")):
             return PASS, f"hand-made, game/public/attract/{self.slug}/"
@@ -904,7 +915,7 @@ class Report:
             n = len(load_json(sp)) if os.path.isfile(sp) else 0
             still = bool(idx.get("stills")) and (idx.get("looks") or {}).get(idx["stills"][0], {}).get("pack") == self.meta.get("build")
             ghosts = len(idx.get("ghosts") or [])
-            detail = f"generated (gen_content.py): {n} shots, " + ("a still of this build" if still else "no still of this build") +                 f", {ghosts} ghost takes" + ("" if still and ghosts else " (the game's tools/auto_attract.mjs makes them)")
+            detail = f"generated (gen_content.py): {n} shots, " + ("a still of this build" if still else "no still of this build") +                 f", {ghosts} ghost takes" + ("" if still and ghosts else " (the game's tools/auto_attract.mjs makes them)") + unity
             return (PASS if still and ghosts else WARN), detail
         if idx:
             return PASS, f"hand-made, in the pack's attract/ (resorts/{self.slug}/attract/)" if idx.get("hand") else                 "the pack's own attract/"
@@ -916,10 +927,12 @@ class Report:
             return FAIL, "no start in meta.json"
         x, y = float(s["x"]), float(s["y"])
         b = self.meta["bounds"]
-        where = f"on {s['run']}" if s.get("run") else "start"
+        said = s.get("run")                                  # the run `where` names, which the end need not repeat
+        where = f"on {said}" if said else "start"
         if s.get("source") == "generated":
             where = f"generated (gen_content.py) {where}" + (f", top of {s['lift']}" if s.get("lift") else "")
         elif s.get("source") in ("landmark", "placed"):      # FEAT-243: resolved by pack_content.py
+            said = None                                      # a label is free text, "Main Lodge" is not the run Main
             where = f"{s.get('label') or 'start'} ({s['source']}, resorts/{self.slug}/" +                 ("landmarks.json)" if s["source"] == "landmark" else "start.json)")
         if not (b["minX"] <= x < b["maxX"] and b["minY"] <= y < b["maxY"]):
             return FAIL, f"{where} is outside the bounds"
@@ -939,7 +952,7 @@ class Report:
             near = np.hypot(self.stand_pts[:, 0] - x, self.stand_pts[:, 1] - y) < 6
             if near.any() and self.stand_pts[near, 3].max() > START_STAND_MAX:
                 probs.append(f"in a stand (stem chance {self.stand_pts[near, 3].max():.2f})")
-        return (FAIL if probs else PASS), "; ".join([where + (f", on {name}" if name and name != s.get("run") and best <= 0 else "")] + probs)
+        return (FAIL if probs else PASS), "; ".join([where + (f", on {name}" if name and name != said and best <= 0 else "")] + probs)
 
     # -------------------------------------------------------------- output
     def to_json(self):
@@ -1027,7 +1040,8 @@ class Report:
         if n.get("mogulScoreByDifficulty"):
             out.append("| Mean mogulScore by difficulty | " + ", ".join(f"{k} {v}" for k, v in n["mogulScoreByDifficulty"].items()) + " | |")
         for key, label in (("easyButSteep", f"Easy runs with a {EASY_PITCH_MAX:.0f}+ deg pitch over {PITCH_M:.0f} m"),
-                           ("hardButFlat", f"Advanced or harder runs never over {HARD_PITCH_MIN:.0f} deg"),
+                           ("hardButFlat", f"Advanced or harder runs never over {flat_runs.STEEP_DEG:.0f} deg, to check on the trail map and fix in OpenStreetMap"),
+                           ("hardButFlatExplained", f"Advanced or harder runs never over {flat_runs.STEEP_DEG:.0f} deg, for a reason"),
                            ("liftsWithTrees", "Lifts with the most crowns on the line")):
             if self.outliers.get(key):
                 more = len(self.outliers[key]) - 8

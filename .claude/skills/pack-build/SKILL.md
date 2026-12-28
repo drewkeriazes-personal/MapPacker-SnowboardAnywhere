@@ -24,7 +24,7 @@ python pipeline/build_pack.py vail %SBA_RAW_ROOT%\vail packs\vail
 ## Stage checks (do these before loading the pack in the game)
 1. DEM: log line `dem (H, W), void x%` with void under 1%, range roughly 2400..3600 m for Vail. The heights are written in the masks stage, after `groomed ground: ...` (FEAT-841): a median of a few cm and 99% under about 40 cm is normal. `packs/<slug>/fine/` should have ~24 x 23 PNG tiles of 200 to 500 KB each. Decode one with `python -c` using `pipeline/packwriter.decode_terrarium` and confirm heights are plausible at a known spot (Vail Village base about 2,475 m; Vail summit about 3,433 m).
 2. Mid and far: `mid/` 5 x 5 tiles at 16 m covering 40 km, `far/` 4 x 4 tiles at 128 m covering 262 km, far coverage above 95%.
-3. Lidar: `N M points`, `cells with data` above 70%, `CHM: x% of cells > 2 m` between 20% and 60% for Vail. If 0%, the EPT to UTM transform is wrong (EPT is EPSG:3857, see `docs/research/vegetation-and-landcover.md` in the game repo).
+3. Lidar: `stray returns dropped: N of M` (BUG-292; under 100 for Vail), `N M points`, `cells with data` above 70%, `CHM: x% of cells > 2 m` between 20% and 60% for Vail. If 0%, the EPT to UTM transform is wrong (EPT is EPSG:3857, see `docs/research/vegetation-and-landcover.md` in the game repo).
 4. NAIP: coverage above 95%; canopy 20% to 50%; rock 2% to 10%. The crops are 2048 px (about 2 m), handled by the script.
 5. OSM: runs ~350, lifts ~33, buildings ~2,000 to 4,000, peaks a few hundred. Zero runs means `<raw root>/<slug>/osm/ski.json` is missing or is an Overpass error page.
 6. Masks: `mask/` tiles 12 x 12 at 2 m. Open one as an image: blue = groomed corridors should follow pistes, alpha = canopy should show the trail cuts.

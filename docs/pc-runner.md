@@ -16,10 +16,11 @@ usual. On the PC the build job:
 - checks out this repo's `main` (as in the cloud) and the game's `main` into `sba-game/` in the job's folder, then
   `npm ci` and the Playwright Chromium there. The attract stage (`build_resort.py`, the game's
   `tools/auto_attract.mjs`) runs against that checkout, on the GPU, instead of skipping. It renders per engine
-  (FEAT-425): the TS game's still and takes here, and the Unity still (FEAT-470, `pipeline/unity_attract.py`) only
-  when the runner has a Unity checkout (`SBA_UNITY_REPO`); the job checks none out, so it prints `unity: skipped:
-  ...`. Drew's own game checkout,
-  which may be on any branch, is never used. The spots stage needs no game (FEAT-426): a new resort's proposed
+  (FEAT-425): the TS game's still and takes here, and the Unity still (FEAT-470, `pipeline/unity_attract.py`),
+  shot in the Unity game's `main`. The `unity game` step keeps that checkout in `sba-unity/` beside the job's folder
+  and points `SBA_UNITY_REPO` at it, so Unity's `Library` there is made once (the first run takes most of an hour
+  more). If that step or the picture fails, the pack is still built, and the report's menu line says there is no
+  Unity picture. Drew's own game checkouts, which may be on any branch, are never used. The spots stage needs no game (FEAT-426): a new resort's proposed
   compare spots go in its publish PR, in `resorts/<slug>/compare/`, on either runner.
 - uses the PC's own `python` (the packages `pipeline/requirements.txt` lists are already installed; the step
   installs only what is missing) and node, and Git for Windows' bash for the shell steps. That bash must be on the runner's PATH

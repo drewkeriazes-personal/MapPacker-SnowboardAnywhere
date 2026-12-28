@@ -246,4 +246,63 @@ def test_line_17_reads_the_resorts_menu_first(env, tmp_path):
     r = SimpleNamespace(pack=pack, slug="demo", resorts=resorts, meta=meta(pack), has_game=True, game=str(tmp_path))
     assert Report.check_menu(r) == (FAIL, "resorts/demo/attract/ is not in the pack (pipeline/pack_content.py)")
     P.apply(pack, resorts=resorts, log=lambda s: None)
-    assert Report.check_menu(r) == (PASS, "hand-made, resorts/demo/attract/: 1 ghost takes in the pack")
+    assert Report.check_menu(r) == (PASS, "hand-made, resorts/demo/attract/: 1 ghost takes in the pack, "
+                                            "no Unity picture (a build on Drew's PC takes it)")
+
+
+# BUG-319: a hand start names the run the menu's ghosts ride (`meta.start.run`)
+def _run(name, pts, **kw):
+    return {"name": name, "difficulty": "expert", "points": [[x, y, 200 - x / 10] for x, y in pts], **kw}
+
+
+EAST = {"x": 50, "y": 2, "heading": 90}
+AREA = [[-20, -60], [400, -60], [400, 60], [-20, 60]]
+
+
+def _placed_run(env, runs, start=EAST):
+    resorts, pack = env
+    _features(pack, runs)
+    _dump(os.path.join(resorts, "demo", "start.json"), start)
+    P.apply(pack, resorts=resorts, log=lambda s: None)
+    return meta(pack)["start"].get("run")
+
+
+def test_a_placed_start_names_its_run_and_a_rerun_follows_it(env):
+    runs = [_run("Ridge", [(0, 0), (300, 0)])]
+    assert _placed_run(env, runs) == "Ridge"
+    assert _placed_run(env, runs, {**EAST, "y": 80}) is None         # moved off every run: the old name goes
+    os.remove(os.path.join(env[0], "demo", "start.json"))
+    P.apply(env[1], resorts=env[0], log=lambda s: None)
+    assert meta(env[1])["start"] == RUN_START
+
+
+def test_a_landmark_start_names_its_run(env):
+    resorts, pack = env
+    _features(pack, [_run("Ridge", [(0, 0), (300, 0)])])
+    _dump(os.path.join(resorts, "demo", "landmarks.json"), [{**GATEWAY, "x": 60, "y": 0, "heading": 90}])
+    P.apply(pack, resorts=resorts, log=lambda s: None)
+    assert meta(pack)["start"]["run"] == "Ridge"
+
+
+@pytest.mark.parametrize("runs, want", [
+    # an area run: the nearest line through it, not a nearer one outside it (both games' ghosts skip areas)
+    ([_run("Bowl", AREA, area=True), _run("Far", [(0, -50), (300, -50)]), _run("In", [(0, 40), (300, 40)])], "In"),
+    ([_run("Bowl", [[-20, -60], [400, -60], [400, 20], [-20, 20]], area=True), _run("Far", [(0, -50), (300, -50)]),
+      _run("Outside", [(0, 30), (300, 30)])], "Far"),
+    # in the area, but over RUN_NEAR_TOP_M away
+    ([_run("Bowl", [[-20, -300], [400, -300], [400, 60], [-20, 60]], area=True), _run("Far", [(0, -200), (300, -200)])], None),
+    # nearer, but nordic, or with no name
+    ([_run("Loop", [(0, 2), (300, 2)], pisteType="nordic"), _run(None, [(0, 2), (300, 2)]), _run("Ridge", [(0, 0), (300, 0)])],
+     "Ridge"),
+    # one that ends at the start
+    ([_run("Upper", [(-200, 2), (55, 2)]), _run("Ridge", [(0, 0), (300, 0)])], "Ridge"),
+    # the games ride the way of that name nearest the start, so a longer way of it does not save it
+    ([_run("Split", [(-200, 2), (55, 2)]), _run("Split", [(0, 0), (300, 0)])], None),
+    # across the way the start faces
+    ([_run("Catwalk", [(50, 0), (51, 300)]), _run("Ridge", [(0, -2), (300, -2)])], "Ridge"),
+    ([_run("Catwalk", [(50, 0), (51, 300)])], None),
+    # two fit: the one the start is deepest inside
+    ([_run("Edge", [(0, -4), (300, -4)]), _run("Ridge", [(0, 1), (300, 1)])], "Ridge"),
+])
+def test_the_run_a_hand_start_names(env, runs, want):
+    assert _placed_run(env, runs) == want

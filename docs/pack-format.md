@@ -74,7 +74,9 @@ snow-depth reduction under trees.
 B is each groomed run's corridor (its half width either side of the OSM line), off canopy, blurred over about
 2 m. Beside a never-groomed run a corridor keeps only the cells nearer its own line (BUG-030), but always
 the 7 m either side of its line (BUG-067, `moguls.GROOMED_CORE`), so a groomer crossing or running beside a
-bump run stays smooth down its middle.
+bump run stays smooth down its middle. A run with a lineup in `resorts/<slug>/parks.json` is a groomed run whatever the
+reports say (they list parks without their grooming), and so is the ground 14 m either side of each feature, from 60 m above it
+to 80 m below (BUG-304, `parks.lanes`).
 
 R is rock the imagery saw (full weight on steep bare ground, half on grey rock on gentler slopes),
 softened over about 2 m; it carries no slope-only term. The renderer adds rock on faces steeper than
@@ -241,7 +243,8 @@ ignores both. No game reads it yet. Vail: 1.6 MB. Add it to a built pack without
 `treeLines.json` at the pack root (`pipeline/tree_lines.py`): the worn lines riders cut down through the trees beside the
 black and gladed runs, for the game's trenches, mogul lines, tracked snow, stems on the banks and glade trim
 (SnowboardAnywhere FEAT-333, `game/src/pack/treeLines.ts`). The game loads them in place of its own plan from the runs
-and fetches no tree cells for them (they are already clear of the detected trunks). Described by `meta.treeLines`:
+and fetches no tree cells for them (they are already clear of the detected trunks). On a pack with no
+detected trunks (no lidar) the lines go round the lead stems of its stands instead (BUG-250, below). Described by `meta.treeLines`:
 
 ```
 "treeLines": { "file": "treeLines.json", "lines": 2383, "km": 319.3,
@@ -321,8 +324,15 @@ median (43 m before), 41 m p90 (84 m).
 `sTurnsPerKm` and `weaveOffFall` (the share of the weaves' length over 60 degrees off the fall line); the report is
 `pipeline/straightness.py`. A measure with nothing to measure is `null`: `sinuosity90` or `drift60` when no line is that
 long (Aspen Snowmass, whose lines are cut short by its sparse trunks), a band nobody rode, and `straightInTrees` as a
-whole on a pack with no detected trunks (no lidar: Whistler Blackcomb, Mont Tremblant). On such a pack the two trunk
-rules are logged "not measured": the stands carry every tree there, and the rules see only detected trunks.
+whole when no line is in the trees.
+
+**With no lidar** (BUG-250: Whistler Blackcomb, Mont Tremblant, Chamonix) a pack has no detected trunk, and every tree is a
+stem the game grows from `stands/`. `pipeline/stand_stems.py` grows the same stems with the game's own hash, and the lines
+take the lead ones as their trunks: the tallest in a 14 m window, about as many to the hectare as the detected trunks beside
+Vail's lines. The game moves the other stems out of a line's trench (`placeStem`), as it does on a lidar pack; the corridor
+keeps 0.2 m more room from a lead stem, so the game leaves those where they are. The gate and the trunk rules read the lead
+stems ("no lead stem in a corridor"). An entrance keeps its `open` start there only where it leads into the trees. A pack
+with no tree of either kind gets no lines.
 Add them to a built pack without a rebuild: `python pipeline/tree_lines.py packs/<slug>` (`--only <run name>` for one run).
 
 ## Traffic map (optional, FEAT-379)
@@ -439,7 +449,7 @@ pack and draws its hardwoods and hemlocks as spruce (see [formatVersion](#format
 | 4 | lodgepole pine | lodgepole (and ponderosa) classes, 85 %; without LANDFIRE, the lower slopes below 3,250 m | 0.09 h |
 | 5 | Douglas-fir | Douglas-fir and montane mixed conifer classes below about 3,200 m | 0.17 h |
 | 6 | limber pine | the trees under 12 m in limber-bristlecone and pinyon-juniper classes (BUG-129: a taller one is spruce or fir); half the short (< 10 m) trees on exposed crests above 3,200 m | 0.35 h |
-| 7 | snag | standing dead: CHM peak over 6 m with NAIP NDVI under 0.15 inside forest, at most 3 % of trees | 0.05 h |
+| 7 | snag | standing dead: CHM peak over 6 m with NAIP NDVI under 0.15 inside forest, never on a groomed run (BUG-292), at most 3 % of trees | 0.05 h |
 | 8 | bare hardwood | FEAT-233: eastern broadleaf classes (oak, beech-maple, ruderal, floodplain and swamp forest), the class's `hardwood` share (88 % in beech-maple to 96 % in dry oak), less on cool north and east aspects and near water; the broadleaf share of eastern spruce-fir-hardwood and oak-pine classes; in the east the no-LANDFIRE and no-group fallback below the boreal line | 0.28 h |
 | 9 | eastern hemlock | FEAT-233: the rest of an eastern hardwood or hemlock class (hemlock-hardwood 60 %), up to 1.5 times more on north and east aspects and near water; 12 % of the eastern fallback on flat dry ground | 0.17 h |
 
@@ -485,7 +495,8 @@ boreal line and spruce and fir above it (1,650 m at 35 N to 850 m at 44 N, blend
 Colorado rules above are unchanged. The build logs the region, the LANDFIRE forest under the pack by group, the share
 of it in classes the rules don't name (pack_report.py line 4 warns over 20 %), and the species per group.
 
-Since FEAT-074 the trees are the lidar's detected crowns (local maxima of the canopy height) and the snags; the stems
+Since FEAT-074 the trees are the lidar's detected crowns (local maxima of the canopy height, which leaves out stray
+returns in empty air since BUG-292) and the snags; the stems
 between them are the stand density below, generated by the client. A pack built without lidar (FEAT-225, Silver and
 Bronze trees: the ETH 10 m canopy height on WorldCover tree cover) has no crowns, `treeCount` 0 and `treeCells` []:
 every tree is a stand stem, and the stand height is 0.85 of the ETH height. Older packs also hold synthetic fill trees (a
@@ -592,10 +603,15 @@ folder has (`pack_content.missing`). Optional and ignored by an older game: no f
 Stills per engine (FEAT-425, optional, no format bump): the shots, the ghost takes and `shotGhosts` are one set for
 every game, but each game renders its own still. The TS game's stay as above, `attract/<shot>.jpg` in the top-level
 `stills` and `looks`, so TS packs are unchanged. Any other game in `contract/consumers.json` (today `unity`) has its
-layer under `"engines": {"unity": {"stills": [<shot id>], "looks": {<shot id>: {"code", "pack": <meta.build>}}}}`
-and its jpgs in `attract/unity/<shot>.jpg` (`pipeline/attract_engines.py`). A layer follows the same rule as the TS
-one: a still is shown and kept only while its `looks.<id>.pack` is the pack's `build`, and new shots drop every
-layer's stills. Shot ids are the game's (`[a-z0-9][a-z0-9_-]*`); `engines.ts`, a name that is not a consumer or a
+layer under `"engines": {"unity": {"stills": [<shot id>], "looks": {<shot id>: {"code", "pack": <meta.build>, "taken", "shot"}}}}`
+and its jpgs in `attract/unity/<shot>.jpg` (`pipeline/attract_engines.py`). `taken` is when it was
+shot (UTC, `2026-12-28T12:00:00Z`): the Unity game shows the newer of the pack's picture and its own. `shot` is what it
+shows (`x`, `y`, `h`, `pitch`, `fov`, `eye`, `conditions`): such a still is shown and kept on any build while the pack's
+shot is still that one. Without `shot` it follows the TS rule, only while its `looks.<id>.pack` is the pack's `build`.
+New shots drop every layer's stills. A build on Drew's PC takes a new picture; one on GitHub's runner carries the
+published one over, so a pack never built on the PC has none, which the report's menu line and the publish log say. A
+retake of the same shot does not change the pack's content key, so it goes out with the pack's next change (or
+`--force`); a first picture does. A hand-made menu gets its Unity picture the same way (its shots and takes stay). Shot ids are the game's (`[a-z0-9][a-z0-9_-]*`); `engines.ts`, a name that is not a consumer or a
 layer that is not an object is refused (the carry and the hand copy stop on it). A game that reads no `engines`
 ignores it. `build_resort.py`'s attract stage renders each engine that has a still tool and names why the others
 are skipped. FEAT-470: the Unity layer is shot by the Unity repo's batchmode `StillCapture`
@@ -618,7 +634,11 @@ The pipeline resolves the default start, so the game reads only `meta.start`: a 
 15 m uphill of it, facing through it; `source: "landmark"`, `landmark: <id>`, `label: "Starts at <name>"`), else
 `resorts/<slug>/start.json` (`{x, y, heading in degrees, label, source, note}`; `source: "placed"`), else the start
 `gen_content.py` or `build_pack.py` wrote. While a hand start covers that one it is kept in `meta.baseStart`, so a
-rerun resolves from it again. Both keys are optional; a game that does not read `meta.landmarks` ignores it: no
+rerun resolves from it again. BUG-319: a hand start also gets `run`, which the menu's ghost riders ride and its first
+shot looks at (`gen_content.ghost_run`): the named downhill line run whose corridor holds the start, else, for a start
+inside an area run (the games' ghosts ride line runs only), the nearest one through that area within 120 m of it. It
+must go on 60 m or more past the start and head within 60 degrees of `heading`; when none does there is no `run`, and
+so no ghosts. Both keys are optional; a game that does not read `meta.landmarks` ignores it: no
 format bump.
 
 A hand start off every run in `features.json` (the test `pack_report.py` line 10 makes) is reported by
@@ -632,7 +652,7 @@ A hand start off every run in `features.json` (the test `pack_report.py` line 10
                  "cable": [[x,y,z],...], "capacity", "towersSpaced" }],  // towers: the way's OSM pylons; a chair or gondola with none gets one every 140 m between the end stations (14 m gondola, 11 m chair, the game's own fallback rule) and towersSpaced: true (BUG-102, optional, not read by the game)
   "runs":      [{ "name", "difficulty": "easy|intermediate|advanced|expert|freeride",
                  "groomed": bool, "gladed": bool, "points": [[x,y,z],...], "osmId",
-                 "groomNights", "mogulScore", "altName", "pisteType" }],  // groomNights: nights the resort's reports groomed it (absent when never); mogulScore: 0..1 from pipeline/moguls.py (absent in packs before FEAT-059); altName (FEAT-296, optional, not read by the game): the way's OSM `name` when `piste:name` differs and is the run's name; pisteType (BUG-108, optional, not read by the game): the way's `piste:type` when it is not `downhill` (nordic, skitour, sled, snow_park), so the pipeline's default start leaves those trails out; absent means downhill
+                 "groomNights", "mogulScore", "altName", "pisteType" }],  // groomed: OSM or a report says so, or the run has a park lineup (BUG-304); groomNights: nights the resort's reports groomed it (absent when never); mogulScore: 0..1 from pipeline/moguls.py (absent in packs before FEAT-059); altName (FEAT-296, optional, not read by the game): the way's OSM `name` when `piste:name` differs and is the run's name; pisteType (BUG-108, optional, not read by the game): the way's `piste:type` when it is not `downhill` (nordic, skitour, sled, snow_park), so the pipeline's default start leaves those trails out; absent means downhill
   "buildings": [{ "name", "points": [[x,y],...], "zBase", "zMax", "height", "heightDefault", "roofHeight"?, "kind", "id"?, "source"?, "estimated"? }],  // zMax: highest ground under the footprint, absent in packs before BUG-024; heightDefault: true when OSM had no height or levels and the pipeline used its 5.5 / 9 m fallback (absent in older packs, where the client guesses from those values); terminal footprints are not here (FEAT-519), see `terminals`; roofHeight, id, source, estimated: FEAT-884, optional (below)
   "patios":    [{ "id", "name", "points": [[x,y],...], "zBase", "zMax", "z"?, "source", "estimated": true }],  // FEAT-884, optional (below)
   "terminals": [{ "osmId", "end", "station", "class", "roof", "centre": [x,y], "length", "width", "yaw", "zBase", "zMax",
@@ -726,7 +746,8 @@ A members-only neighbour whose lifts the build dropped, or a Nordic centre, is l
   "start": { "x", "y", "heading", "run", "lift", "label", "source" },  // default drop-in, heading in radians from north;
                                                            // gen_content.py (FEAT-175): source "generated", the top of the
                                                            // highest lift (`lift`) on `run`, `label` the menu's line;
-                                                           // "landmark" or "placed" (FEAT-243, pack_content.py)
+                                                           // "landmark" or "placed" (FEAT-243, pack_content.py; its
+                                                           // `run` is optional, BUG-319)
   "baseStart": {...},                                     // optional (FEAT-243): the build's start under a hand-made one; a log
   "landmarks": [{ "id", "kind", "name", "x", "y", "heading", ... }], // optional (FEAT-243): Landmarks and the start below
   "parkTrees": { "trees": {...}, "stands": {...} },       // optional (FEAT-838): what a generated park's lines took out
@@ -769,7 +790,8 @@ DATA-018, `pipeline/parks.py`. Both keys are optional (absent when a resort has 
 manifest version 6), its points on the 1 m DEM, `area` when the way is closed, and its `width` and `height` tags in
 metres when it has them.
 
-`parks` is written by `pack_content.py` (the content stage, so a layout edit needs no rebuild) from the resort's
+`parks` is written by `pack_content.py` (the content stage, so an edit to a hand layout needs no rebuild;
+a run's first lineup, or a generated one that moved, builds again, since its ground is groomed: BUG-304) from the resort's
 hand layout `resorts/<slug>/parks.json`, the pack's own `runs` and `halfpipes`:
 
 ```

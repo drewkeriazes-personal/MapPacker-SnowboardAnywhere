@@ -35,6 +35,7 @@ from canopy_spots import run_half_width   # run corridor half widths, shared wit
 import species as spc
 import paths
 import stands
+import stray_returns
 import widths
 import tiers
 import tier_sources as ts
@@ -303,7 +304,8 @@ def landcover2():
 
 
 def add_laz(p, src=None):
-    """one EPT node's returns into the 2 m DSM (`src`: a relocate source's node, FEAT-268)"""
+    """one EPT node's returns into the 2 m DSM (`src`: a relocate source's node, FEAT-268); the tall ones wait in
+    `tall` until every node is read (BUG-292)"""
     global n_pts
     try:
         las = laspy.read(p)
@@ -320,8 +322,11 @@ def add_laz(p, src=None):
     col, row, zz, cls = col[ok], row[ok], zz[ok], cls[ok]
     n_pts += len(zz)
     flat = row * W2 + col
-    np.maximum.at(dsm.ravel(), flat, zz.astype(np.float32))
-    np.add.at(cnt.ravel(), flat, 1)
+    zf = zz.astype(np.float32)
+    up = zf - dem2.ravel()[flat] > stray_returns.GAP_M
+    tall.append((flat[up].astype(np.int32), zf[up]))
+    np.maximum.at(dsm.ravel(), flat[~up], zf[~up])
+    np.add.at(cnt.ravel(), flat[~up], 1)
     g = cls == 2
     if g.any():
         np.minimum.at(dtm_l.ravel(), flat[g], zz[g].astype(np.float32))
@@ -338,6 +343,9 @@ if LIDAR:
     dsm = np.full((H2, W2), -1e9, np.float32)
     cnt = np.zeros((H2, W2), np.int32)
     dtm_l = np.full((H2, W2), 1e9, np.float32)
+    # DEM at 2 m (mean of 2x2)
+    dem2 = dem[:H2 * 2, :W2 * 2].reshape(H2, 2, W2, 2).mean(axis=(1, 3)).astype(np.float32)
+    tall = []
     n_pts = 0
     for p in laz_files(raw):
         add_laz(p)
@@ -346,14 +354,20 @@ if LIDAR:
         for p in laz_files(SRC_RAW[_s]):
             add_laz(p, _s)
         log(f"  relocate source {_s}: {(n_pts - _n0) / 1e6:.1f} M points")
+    # BUG-292: a return in empty air is no canopy; the other tall ones join the DSM
+    tf, tz = (np.concatenate(a) for a in zip(*tall)) if tall else (np.zeros(0, np.int32), np.zeros(0, np.float32))
+    del tall
+    stray = stray_returns.strays(stray_returns.block_max(dsm - dem2), tf // W2 // 2, tf % W2 // 2, tz - dem2.ravel()[tf])
+    np.maximum.at(dsm.ravel(), tf[~stray], tz[~stray])
+    np.add.at(cnt.ravel(), tf[~stray], 1)
+    log(f"  stray returns dropped: {stray.sum()} of {len(tf)} over {stray_returns.GAP_M:.0f} m")
+    del tf, tz, stray
     log(f"  {n_pts/1e6:.1f} M points, cells with data {np.mean(cnt>0)*100:.1f}%")
     del dem_f, SRC_DEM
     dsm[cnt == 0] = np.nan
     # cells with a lidar return (dilated by one cell): canopy is only believed where the lidar actually saw something
     has_pts = ndimage.binary_dilation(cnt > 0, iterations=1)
     del cnt, dtm_l
-    # DEM at 2 m (mean of 2x2)
-    dem2 = dem[:H2 * 2, :W2 * 2].reshape(H2, 2, W2, 2).mean(axis=(1, 3)).astype(np.float32)
     chm = dsm - dem2
     del dsm
     chm[np.isnan(chm)] = 0
@@ -873,6 +887,16 @@ if reports:
         log(f"  groomed in reports but no OSM run of that name: {', '.join(missing[:40])}{' ...' if len(missing) > 40 else ''}")
 else:
     log("  no grooming reports (raw/<slug>/grooming/*.json); groomed = OSM piste:grooming tags only")
+# BUG-304: a run with a park lineup is groomed, whatever the reports say, and so are the lineup's lanes (stage 7)
+layout = json.load(open(paths.parks_path(slug), encoding="utf-8")) if os.path.isfile(paths.parks_path(slug)) else None
+for r in runs:
+    if r["osmId"] in parks.laid_out(layout):
+        r["groomed"] = True
+try:
+    park_lanes = parks.lanes({"runs": runs, "halfpipes": halfpipes}, layout)
+except SystemExit as e:      # the content stage stops on it; the build goes on, since --force parks needs a pack
+    park_lanes = []
+    log(f"  WARNING: park lanes not groomed: {e}")
 
 # lifts: aerialway ways + pylon/station nodes
 nodes_by_id = {el["id"]: el for el in ski["elements"] if el.get("type") == "node"}
@@ -1164,6 +1188,8 @@ if not LIDAR and not NAIP:
     # BUG-163: the WorldCover canopy is too coarse for a trail cut; the groomed runs clear it (tier_sources)
     canopy, _n = ts.clear_groomed_trails(canopy, groomed, piste_any)
     log(f"  canopy cleared off groomed runs (no lidar or NAIP): {_n * R2 * R2 / 1e4:.1f} ha")
+for lane in park_lanes:      # after the canopy cuts above, so a lane takes no tree
+    rasterize_corridor(groomed, lane, parks.LANE_SIDE)
 # built-up: roads and building footprints are grey in NAIP and were classified as rock (I-70, the villages)
 built_f = np.zeros((H2, W2), np.float32)
 for rd in roads:
@@ -1260,11 +1286,11 @@ if evt is not None:
 rng = np.random.default_rng(3)
 rows = np.concatenate(tree_rows); cols = np.concatenate(tree_cols); hgt = np.concatenate(tree_h).astype(np.float32)
 # snags (DATA-020, species 7): grey standing dead crowns. Live canopy needs NDVI > 0.30, so the crowns above
-# never include them: local CHM maxima over 6 m with NDVI < 0.15 inside forest, off buildings, lifts and cliffs,
+# never include them: local CHM maxima over 6 m with NDVI < 0.15 inside forest, off groomed runs, buildings, lifts and cliffs,
 # the greyest kept up to 3 % of all trees.
 forest_here = lf_forest2 if evt is not None else ndimage.binary_dilation(canopy, iterations=5)
-snag_c = ((chm_s == maxf) & (chm_s > 6.0) & (ndvi2 < NT["canopy.grow_ndvi"]) & have2 & forest_here & (slope2 < 40)
-          & ~built_any & ~rock_steep & (lift_f == 0))
+snag_c = spc.snag_candidates(chm_s, maxf, ndvi2, NT["canopy.grow_ndvi"], have2 & forest_here & ~built_any & ~rock_steep & (lift_f == 0),
+                             slope2, groomed)
 if not (LIDAR and NAIP):
     snag_c[:] = False     # FEAT-225: a snag is a lidar crown the imagery sees grey; without either there are none
 del lift_f, forest_here

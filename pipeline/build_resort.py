@@ -118,7 +118,7 @@ NOT_BUILD = ("pipeline/tests", "pipeline/resorts", "pipeline/manifests", "pipeli
              "pipeline/resort.py", "pipeline/publish_pack.py", "pipeline/pack_report.py", "pipeline/contract.py",
              "pipeline/prep_textures.py", "pipeline/gen_content.py", "pipeline/published.py",
              "pipeline/pack_content.py", "pipeline/park_find.py", "pipeline/park_gen.py", "pipeline/park_check.py",
-             "pipeline/park_trees.py", "pipeline/structures.py", "pipeline/naip_dates.py",
+             "pipeline/park_trees.py", "pipeline/structures.py", "pipeline/naip_dates.py", "pipeline/flat_runs.py",
               "contract/consumers.json")
 # FEAT-175 step 4: gen_content.py is its own stage (content) after the build, with its own fingerprint; FEAT-243:
 # pack_content.py (the hand content) runs in it too
@@ -540,6 +540,11 @@ def build_inputs(r, code=None, out=None):
                      + ([fetch_aged(s)] if fetch_aged(s) else []))
     if fetch_aged(r):          # FEAT-348: data fetched again for age (none: the formula as before)
         parts.append(fetch_aged(r))
+    if os.path.isfile(paths.parks_path(r.slug, r.resorts)):      # BUG-304: the parks whose ground is groomed (none: as before)
+        import parks
+        with open(paths.parks_path(r.slug, r.resorts), encoding="utf-8") as f:
+            key = parks.build_key(json.load(f))
+        parts += [key] if key else []
     return sha(*parts)
 
 
@@ -687,7 +692,11 @@ def attract_index(r):
 
 
 def attract_inputs(r):
-    return sha((meta(r) or {}).get("build"), file_sha(os.path.join(r.out, "attract", "shots.json")))
+    m = meta(r) or {}
+    start = m.get("start") or {}
+    # BUG-319: the takes ride from a hand start, which can move with the shots unchanged
+    hand = [[start.get(k) for k in ("x", "y", "run")]] if start.get("source") in ("landmark", "placed") else []
+    return sha(m.get("build"), file_sha(os.path.join(r.out, "attract", "shots.json")), *hand)
 
 
 def attract_present(r):
@@ -696,11 +705,14 @@ def attract_present(r):
     idx = attract_index(r)
     if idx is None:                     # done when gen_content.py found no camera spot: nothing to render
         return ((meta(r) or {}).get("generated") or {}).get("shots") == 0
-    if not idx or not idx.get("generated"):
-        return bool(idx)
-    layers = dict(attract_engines.layers(idx))
-    want = {attract_engines.ROOT} | {e for e, (find, _) in ATTRACT_TOOLS.items() if find()[0]}
-    return bool(idx.get("ghosts")) and all((layers.get(e) or {}).get("stills") for e in want)
+    if not idx:
+        return False
+    layers, build = dict(attract_engines.layers(idx)), (meta(r) or {}).get("build")
+    # a hand-made menu brings its own takes and TS still, or none
+    ts = not idx.get("generated") or bool(idx.get("ghosts") and layers[attract_engines.ROOT].get("stills"))
+    # the others are pictures of this very build: a carried one is only for a runner that can't take its own
+    return ts and all(any(look.get("pack") == build for look in ((layers.get(e) or {}).get("looks") or {}).values())
+                      for e, (find, _) in ATTRACT_TOOLS.items() if e != attract_engines.ROOT and find()[0])
 
 
 def packs_folder(r):
@@ -725,11 +737,10 @@ def with_packs(r, fn):
 
 
 def attract_run(r, ctx):
-    """FEAT-425: each engine (attract_engines.ENGINES) renders its stills with its tool, or is skipped with why"""
+    """FEAT-425: each engine (attract_engines.ENGINES) renders its stills with its tool, or is skipped with why. A
+    hand-made menu's shots, takes and TS still are left alone; the other engines still picture its shot."""
     idx = attract_index(r)
-    if idx is not None and not idx.get("generated"):
-        print("  the pack's attract/ is hand-made: left alone")
-        return
+    hand = idx is not None and not idx.get("generated")
     if not os.path.isfile(os.path.join(r.out, "attract", "shots.json")):
         print("  no generated shots (gen_content.py found no camera spot): no menu still or ghosts")
         return
@@ -737,6 +748,8 @@ def attract_run(r, ctx):
     for engine in attract_engines.ENGINES:
         find, render = ATTRACT_TOOLS.get(engine, (lambda: (None, NO_ATTRACT_TOOL), None))
         tool, why = find()
+        if hand and engine == attract_engines.ROOT:
+            tool, why = None, "the pack's attract/ is hand-made: left alone"
         if tool:
             print(f"  {engine}: {tool}")
             done = render(r, ctx, tool) is not False and done

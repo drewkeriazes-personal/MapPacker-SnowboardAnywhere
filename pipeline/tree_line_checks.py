@@ -14,13 +14,12 @@ def validate(lines, planner):
     for li, ln in enumerate(lines):
         p = np.asarray(ln["p"], np.float64).reshape(-1, 4)
         seg = np.hypot(*np.diff(p[:, :2], axis=0).T); km += seg.sum() / 1000
-        if planner.kd is not None:
-            for i in range(len(p) - 1):
-                if p[i, 3] < 0.15:
-                    continue
-                for t in planner.kd.query_ball_point(0.5 * (p[i, :2] + p[i + 1, :2]), p[i, 2] + STEP):
-                    if seg_dist(planner.trunks[t], p[i, :2], p[i + 1, :2]) < p[i, 2]:
-                        inside += 1
+        for i in range(len(p) - 1):
+            if p[i, 3] < 0.15:
+                continue
+            for t in planner.kd.query_ball_point(0.5 * (p[i, :2] + p[i + 1, :2]), p[i, 2] + STEP):
+                if seg_dist(planner.trunks[t], p[i, :2], p[i + 1, :2]) < p[i, 2]:
+                    inside += 1
         # stall: the ground along the line flatter than STALL_TAN for over STALL_M m
         x0, x1 = p[:, 0].min() - 4, p[:, 0].max() + 4
         y0, y1 = p[:, 1].min() - 4, p[:, 1].max() + 4

@@ -28,6 +28,7 @@ from pyproj import Transformer
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import species as spc                       # noqa: E402
+import stray_returns                        # noqa: E402
 from ept_select import node_box, far_box    # noqa: E402
 import paths                                # noqa: E402
 
@@ -189,9 +190,13 @@ def lidar_ring(raw, pack, cfg):
     if not glob.glob(os.path.join(raw, "ept_far", "*.laz")):
         log("no raw/<slug>/ept_far/*.laz: run ept_select.py, gen_manifest.py and fetch.ps1 first"); return 1
     log(f"  {len(files)} lidar nodes over the ring")
+    base = drawn_ground(pack, meta, X0, Y1, WG, HG)
+    if base is None:
+        log("the pack has no mid height set"); return 1
     import laspy
     dsm = np.zeros((H2, W2), np.uint16)                # 0 = no return
     gnd = np.full((HG, WG), np.iinfo(np.uint16).max, np.uint16)
+    tall = []       # BUG-292: the returns that stand high over the drawn ground, until the lidar ground is known
     n_pts = 0
     for i, p in enumerate(files):
         try:
@@ -206,24 +211,38 @@ def lidar_ring(raw, pack, cfg):
         ok = (col >= 0) & (col < W2) & (row >= 0) & (row < H2)
         col, row, z, cls = col[ok], row[ok], z[ok], cls[ok]
         zq = np.clip(np.round((z - z0) * DM), 1, 65534).astype(np.uint16)
-        np.maximum.at(dsm.ravel(), row * W2 + col, zq)
+        flat = row * W2 + col
+        up = z - base[row // 2, col // 2] > stray_returns.GAP_M
+        tall.append((flat[up].astype(np.int32), zq[up]))
+        np.maximum.at(dsm.ravel(), flat[~up], zq[~up])
         g = cls == 2
         if g.any():
             np.minimum.at(gnd.ravel(), (row[g] // 2) * WG + (col[g] // 2), zq[g])
         n_pts += len(z)
         if (i + 1) % 200 == 0:
             log(f"  {i + 1} / {len(files)} nodes, {n_pts / 1e6:.0f} M points")
-    log(f"  {n_pts / 1e6:.0f} M points, CHM cells with a return {np.mean(dsm > 0) * 100:.1f}%")
+    log(f"  {n_pts / 1e6:.0f} M points")
 
     # ---------------------------------------------------------------- ground
-    base = drawn_ground(pack, meta, X0, Y1, WG, HG)
-    if base is None:
-        log("the pack has no mid height set"); return 1
     lg = np.where(gnd < 65535, gnd.astype(np.float32) / DM + z0, np.nan).astype(np.float32)
     log(f"  ground cells with a lidar return {np.isfinite(lg).mean() * 100:.1f}%, "
         f"median lidar - drawn ground {np.nanmedian(lg - base):+.2f} m")
     ground = fill_ground(lg, base)
     del lg, gnd
+    # BUG-292: a return in empty air is no crown; the other tall ones join the surface
+    tf, tq = (np.concatenate(a) for a in zip(*tall)) if tall else (np.zeros(0, np.int32), np.zeros(0, np.uint16))
+    del tall
+    tr, tc = tf // W2 // 2, tf % W2 // 2
+    low = stray_returns.block_max(dsm)
+    low = np.where(low > 0, low / np.float32(DM) + z0 - ground, 0)
+    stray = stray_returns.strays(low, tr, tc, tq / np.float32(DM) + z0 - ground[tr, tc])
+    np.maximum.at(dsm.ravel(), tf[~stray], tq[~stray])
+    # counted outside the pack only: inside it the nodes are thinned (`pin_m`) and no crown is kept
+    x, y = X0 + (tc + 0.5) * RG, Y1 - (tr + 0.5) * RG
+    out = (x < b["minX"]) | (x >= b["maxX"]) | (y < b["minY"]) | (y >= b["maxY"])
+    log(f"  stray returns dropped: {(stray & out).sum()} of {out.sum()} over {stray_returns.GAP_M:.0f} m; "
+        f"CHM cells with a return {np.mean(dsm > 0) * 100:.1f}%")
+    del low, tf, tq, tr, tc, stray, x, y, out
     gyy, gxx = np.gradient(np.nan_to_num(ground, nan=0.0), RG)
     slope_g = np.degrees(np.arctan(np.hypot(gxx, gyy))).astype(np.float32)
     del gyy, gxx

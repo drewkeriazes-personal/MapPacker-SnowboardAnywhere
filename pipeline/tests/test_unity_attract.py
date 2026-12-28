@@ -1,4 +1,5 @@
 """FEAT-470: the Unity game's menu still, shot by its batchmode StillCapture (pipeline/unity_attract.py)."""
+import datetime
 import json
 import os
 import sys
@@ -149,6 +150,8 @@ def test_a_shot_still_lands_in_the_unity_layer(checkout, tmp_path):
     idx = index(p)
     looks = idx["engines"]["unity"]["looks"]["top-of-lift-3"]
     assert idx["engines"]["unity"]["stills"] == ["top-of-lift-3"] and looks["pack"] == "b1" and looks["code"]
+    assert looks["shot"] == {k: SHOT[k] for k in ("x", "y", "h", "pitch", "fov", "eye", "conditions")}
+    datetime.datetime.strptime(looks["taken"], "%Y-%m-%dT%H:%M:%SZ")      # the form the Unity game reads
     assert {k: v for k, v in idx.items() if k != "engines"} == before                # the TS layer untouched
     assert open(os.path.join(p, "attract", "top-of-lift-3.jpg"), "rb").read() == b"ts still"
     assert "  StillCapture: wrote eye.png" in lines and not any("noise" in l for l in lines)
@@ -186,6 +189,31 @@ def test_the_stage_shoots_unity_after_ts_and_is_then_done(resort, checkout, monk
     idx = B.attract_index(resort)
     assert idx["engines"]["unity"]["stills"] == [idx["stills"][0]]
     assert B.attract_present(resort)
+    look = idx["engines"]["unity"]["looks"][idx["stills"][0]]
+    look["pack"] = "an-older-build"                                                          # a carried picture
+    json.dump(idx, open(os.path.join(resort.out, "attract", "index.json"), "w"))
+    assert not B.attract_present(resort)                                                     # this runner takes its own
+
+
+def test_a_hand_menu_gets_its_unity_picture_and_nothing_else(resort, checkout, monkeypatch, tmp_path, capsys):  # noqa: F811
+    with_game(monkeypatch, tmp_path)
+    go(resort, Both(resort, Editor()))
+    att = os.path.join(resort.out, "attract")
+    idx = B.attract_index(resort)
+    hand = {"shots": True, "hand": True, "ghosts": idx["ghosts"]}
+    json.dump(hand, open(os.path.join(att, "index.json"), "w"))
+    assert not B.attract_present(resort)
+    f = Both(resort, Editor())
+    capsys.readouterr()
+    B.attract_run(resort, B.Context(runner=f))
+    assert f.calls == ["StillCapture"]                                                       # not the TS game's tool
+    assert "ts: skipped: the pack's attract/ is hand-made: left alone" in capsys.readouterr().out
+    new = B.attract_index(resort)
+    assert {k: v for k, v in new.items() if k != "engines"} == hand and new["engines"]["unity"]["stills"]
+    assert B.attract_present(resort)
+    monkeypatch.setenv("SBA_UNITY_REPO", str(tmp_path / "nowhere"))
+    json.dump(hand, open(os.path.join(att, "index.json"), "w"))
+    assert B.attract_present(resort)                                                         # no Unity here: done
 
 
 def test_a_failed_unity_shoot_warns_and_the_build_goes_on(resort, checkout, monkeypatch, tmp_path, capsys):  # noqa: F811
