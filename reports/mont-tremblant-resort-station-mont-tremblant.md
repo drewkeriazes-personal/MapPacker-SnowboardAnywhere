@@ -1,6 +1,6 @@
 # Pack report: Mont Tremblant Resort, Station Mont Tremblant (`mont-tremblant-resort-station-mont-tremblant`)
 
-Build `20261221T172714Z-5c5b8f`, pipeline `82e6b55`, format 1. Report 2026-12-21T17:27:29Z by `pipeline/pack_report.py`.
+Build `20261228T214607Z-1950c8`, pipeline `1486bf1`, format 1. Report 2026-12-28T21:46:24Z by `pipeline/pack_report.py`.
 
 **Tier: bronze** (the weakest layer's)
 
@@ -31,15 +31,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 91 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 5 lines |
-| 14 | Validated | ⚠️ | canopy 56% on run centre lines (trail cuts missing?); 11 advanced+ runs never over 15 deg; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | canopy 56% on run centre lines (trail cuts missing?); 2 advanced+ runs never over 15 deg that nothing explains; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
 | 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 45% of the green and blue run length groomed |
 | 16 | Place names | ❌ | no GNIS file in raw/names; 226 peaks, 0 town labels |
-| 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them) |
+| 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them), no Unity picture (a build on Drew's PC takes it) |
 | 18 | Landmark | ❌ | none (optional: resorts/mont-tremblant-resort-station-mont-tremblant/landmarks.json) |
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/mont-tremblant-resort-station-mont-tremblant/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ❌ | no treeline: forested to the top of the box (measured); rock and canopy thresholds are Vail's |
 | 21 | Published figures | ➖ | no English Wikipedia article with an Infobox ski area for Mont Tremblant Resort, Station Mont Tremblant |
+| 22 | Terrain parks | ✅ | 10 placed, 0 estimated (a guess), 0 not placed |
+| 23 | Groomed ground | ✅ | 135.7 ha smoothed, median 4 cm, 99% under 26 cm; 4 places (24 m2) moved over 50 cm, the largest by run: L'Algonquin +0.56 m at -618, -2536; Laurentienne +0.54 m at -90, -1732; Tapecul +0.53 m at -294, -2264 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -56,9 +58,24 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | Green and blue run length groomed | 45% |  |
 | Groomed mask on groomed run centre lines | 100% |  |
 | Far ring crowns | 931,117 |  |
-| Mean mogulScore by difficulty | advanced 0.34, easy 0.0, expert 0.49, intermediate 0.24, none 0.0, novice 0.0 | |
+| Mean mogulScore by difficulty | advanced 0.33, easy 0.0, expert 0.49, intermediate 0.23, none 0.0, novice 0.0 | |
 
-**Advanced or harder runs never over 15 deg:** Vertigo (advanced, 7 deg), unnamed (advanced, 9 deg), Vertigo (advanced, 10 deg), Vertigo (advanced, 12 deg), Johannsen (expert, 12 deg), Grand-Téton (expert, 12 deg), Boomerang (advanced, 12 deg), Vertigo (advanced, 13 deg), and 3 more
+**Advanced or harder runs never over 15 deg, to check on the trail map and fix in OpenStreetMap:** unnamed (advanced, 9 deg; nothing explains it, and it is joined by Lowell Thomas (intermediate); [way 1331510980](https://www.openstreetmap.org/way/1331510980)), Boomerang (advanced, 12 deg; nothing explains it, and it is joined by La Garette (intermediate); [way 1137653917](https://www.openstreetmap.org/way/1137653917))
+
+## Terrain parks (park_find.py)
+
+| Park | Kind | Outcome | OpenStreetMap | Evidence |
+|---|---|---|---|---|
+| Sissy Schuss | park | placed | [31250646](https://www.openstreetmap.org/way/31250646) | tagged piste:type=snow_park |
+| Curé Deslauriers | park | placed | [31786842](https://www.openstreetmap.org/way/31786842) | tagged piste:type=snow_park |
+| Promenade | park | placed | [31786843](https://www.openstreetmap.org/way/31786843) | tagged piste:type=snow_park |
+| Alpine | park | placed | [1252083947](https://www.openstreetmap.org/way/1252083947) | tagged piste:type=snow_park |
+| Dernier Cri Bas | park | placed | [1253099521](https://www.openstreetmap.org/way/1253099521) | tagged piste:type=snow_park |
+| Adrénaline | park | placed | [1278031536](https://www.openstreetmap.org/way/1278031536) | tagged piste:type=snow_park |
+| Progression | park | placed | [1278031537](https://www.openstreetmap.org/way/1278031537) | tagged piste:type=snow_park |
+| Mitik | park | placed | [1278031538](https://www.openstreetmap.org/way/1278031538) | tagged piste:type=snow_park |
+| unnamed | park | placed | [1428886872](https://www.openstreetmap.org/way/1428886872) | tagged piste:type=snow_park |
+| Le P'tit Parc | park | placed | [1472777398](https://www.openstreetmap.org/way/1472777398) | tagged piste:type=snow_park |
 
 ## Trees by elevation band
 
@@ -69,8 +86,8 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 400 | 10.66 | 0 | 148,951 | 13,971 |
 | 500 | 9.13 | 0 | 130,021 | 14,233 |
 | 600 | 9.6 | 0 | 157,405 | 16,400 |
-| 700 | 7.01 | 0 | 206,313 | 29,427 |
-| 800 | 2.8 | 0 | 143,702 | 51,292 |
+| 700 | 7.01 | 0 | 206,313 | 29,426 |
+| 800 | 2.8 | 0 | 143,703 | 51,292 |
 
 ## Compare spots: trees per hectare within 100 m
 
@@ -91,16 +108,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 256 | 64.3 | 2026-12-21 |
-| mid heights | yes | 25 | 10.9 | 2026-12-21 |
-| far heights | yes | 16 | 2.1 | 2026-12-21 |
-| mask | yes | 64 | 0.6 | 2026-12-21 |
-| AO | yes | 64 | 4.1 | 2026-12-21 |
-| piste directions | yes | 64 | 0.2 | 2026-12-21 |
-| moguls | yes | 64 | 0.1 | 2026-12-21 |
-| cover | yes | 4 | 7.3 | 2026-12-21 |
+| fine heights | yes | 256 | 64.2 | 2026-12-28 |
+| mid heights | yes | 25 | 10.9 | 2026-12-28 |
+| far heights | yes | 16 | 2.1 | 2026-12-28 |
+| mask | yes | 64 | 0.6 | 2026-12-28 |
+| AO | yes | 64 | 4.1 | 2026-12-28 |
+| piste directions | yes | 64 | 0.2 | 2026-12-28 |
+| moguls | yes | 64 | 0.1 | 2026-12-28 |
+| afternoon bumps | yes | 16 | 0.0 | 2026-12-28 |
+| cover | yes | 4 | 7.3 | 2026-12-28 |
 | trees (crowns) | no | 0 | 0.0 |  |
-| stands (stems) | yes | 72 | 7.0 | 2026-12-21 |
-| far tree ring | yes | 286 | 22.3 | 2026-12-21 |
-| shrubs | yes | 14 | 0.0 | 2026-12-21 |
-| rocks | yes | 9 | 0.0 | 2026-12-21 |
+| stands (stems) | yes | 72 | 7.0 | 2026-12-28 |
+| far tree ring | yes | 286 | 22.3 | 2026-12-28 |
+| shrubs | yes | 14 | 0.0 | 2026-12-28 |
+| rocks | yes | 9 | 0.0 | 2026-12-28 |
