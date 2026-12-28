@@ -1,8 +1,8 @@
 """FEAT-884: roof heights from the lidar, for the building footprints OSM gives no height or levels.
 
 `roofHeight` is the ridge over the highest ground under the footprint (`zMax`), metres. It is the ROOF_PCT percentile of the
-2 m canopy height cells in the footprint, so no second pass over the returns. On Vail (1,872 footprints) it is 1.0 m from
-what the single returns give, where the game's guess by class and size is 4.1 m off. A footprint it can't tell keeps no
+2 m canopy height cells in the footprint, so no second pass over the returns. On Vail (1,865 footprints) it is 1.2 m from
+what the single returns give, where the game's guess by class and size is 3.9 m off. A footprint it can't tell keeps no
 `roofHeight`, and the game its guess: see `roof_height`.
 """
 import numpy as np
