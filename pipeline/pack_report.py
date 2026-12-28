@@ -38,6 +38,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from canopy_spots import run_half_width  # noqa: E402
 from contract import SHARED  # noqa: E402
+import attract_engines  # noqa: E402
 import fetch_index  # noqa: E402
 import groom_ground  # noqa: E402
 import lift_towers  # noqa: E402
@@ -881,9 +882,10 @@ class Report:
         game's hand-made one, else the pack's generated one (FEAT-175 step 4)"""
         ip = os.path.join(self.pack, "attract", "index.json")
         idx = load_json(ip) if os.path.isfile(ip) else None
+        unity = f", {attract_engines.picture(idx)}"
         if os.path.isfile(os.path.join(paths.attract_dir(self.slug, self.resorts), "index.json")):
             if (idx or {}).get("hand"):
-                return PASS, f"hand-made, resorts/{self.slug}/attract/: {len(idx.get('ghosts') or [])} ghost takes in the pack"
+                return PASS, f"hand-made, resorts/{self.slug}/attract/: {len(idx.get('ghosts') or [])} ghost takes in the pack" + unity
             return FAIL, f"resorts/{self.slug}/attract/ is not in the pack (pipeline/pack_content.py)"
         if self.has_game and os.path.isfile(os.path.join(self.game, "game", "public", "attract", self.slug, "shots.json")):
             return PASS, f"hand-made, game/public/attract/{self.slug}/"
@@ -892,7 +894,7 @@ class Report:
             n = len(load_json(sp)) if os.path.isfile(sp) else 0
             still = bool(idx.get("stills")) and (idx.get("looks") or {}).get(idx["stills"][0], {}).get("pack") == self.meta.get("build")
             ghosts = len(idx.get("ghosts") or [])
-            detail = f"generated (gen_content.py): {n} shots, " + ("a still of this build" if still else "no still of this build") +                 f", {ghosts} ghost takes" + ("" if still and ghosts else " (the game's tools/auto_attract.mjs makes them)")
+            detail = f"generated (gen_content.py): {n} shots, " + ("a still of this build" if still else "no still of this build") +                 f", {ghosts} ghost takes" + ("" if still and ghosts else " (the game's tools/auto_attract.mjs makes them)") + unity
             return (PASS if still and ghosts else WARN), detail
         if idx:
             return PASS, f"hand-made, in the pack's attract/ (resorts/{self.slug}/attract/)" if idx.get("hand") else                 "the pack's own attract/"

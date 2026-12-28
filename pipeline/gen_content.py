@@ -654,13 +654,14 @@ def drop_ghost(index, name):
 def stale_stills(pack_dir):
     """the generated attract/'s stills, in every engine layer (`<shot>`, `unity/<shot>`: attract_engines), the game
     would not show for this pack: rendered from another build (`looks[shot].pack` is not `meta.build`, AttractShots.ts
-    `shippedStill`)"""
+    `shippedStill`), unless its look records the shot and that is still the pack's (`attract_engines.fits`)"""
     index = read_index(pack_dir)
     if not index or not index.get("generated"):
         return []
     build = load_json(os.path.join(pack_dir, "meta.json")).get("build") or ""
     looks = {e: layer.get("looks") or {} for e, layer in attract_engines.layers(index)}
-    return [n for e, s, n in attract_engines.stills(index) if (looks[e].get(s) or {}).get("pack") != build]
+    views = attract_engines.read_views(os.path.join(pack_dir, "attract"))
+    return [n for e, s, n in attract_engines.stills(index) if not attract_engines.fits(looks[e].get(s), s, views, build)]
 
 
 def drop_stills(pack_dir, why, only=None, log=print):

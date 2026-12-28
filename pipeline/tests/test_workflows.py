@@ -262,6 +262,12 @@ def test_build_pack_takes_drews_pc_only_for_a_dispatch_on_main():
     game = next(s for s in build["steps"] if s.get("with", {}).get("path") == "sba-game")
     assert game["with"]["repository"] == "drewkeriazes-personal/SnowboardAnywhere" and game["with"]["ref"] == "main"
     names = [s.get("name") for s in build["steps"]]
+    # the menu picture's Unity checkout: main, outside the job's folder (its Library lives on), never a failed build
+    unity = build["steps"][names.index("unity game")]
+    assert unity["continue-on-error"] is True and unity["if"] == "runner.os == 'Windows'"
+    assert 'dir="$RUNNER_WORKSPACE/sba-unity"' in unity["run"] and "fetch -q --depth 1 origin main" in unity["run"]
+    assert "drewkeriazes-personal/SnowboardAnywhere_Unity" in unity["run"] and "SBA_UNITY_REPO=" in unity["run"]
+    assert names.index("unity game") < names.index("build")
     assert names.index("pc setup") < names.index("inputs")      # its summary line goes above the stage table
 
 

@@ -12,6 +12,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "tools", "ci"))
+import attract_engines  # noqa: E402
 import build_pack_ci as ci  # noqa: E402
 import gen_content as gc  # noqa: E402
 import publish_pack  # noqa: E402
@@ -193,6 +194,66 @@ def test_nothing_to_carry(published, tmp_path):
     (p["fresh"] / "attract").mkdir()                            # a pack folder that has one: left alone
     (p["fresh"] / "attract" / "index.json").write_text("{}")
     assert not rz.carry_attract(p["url"], len(p["srv"].data), str(p["fresh"]), **QUIET)["carried"]
+
+
+def with_unity(folder, shot, **index):
+    """the published index with a Unity picture of `shot`, taken for an older build"""
+    idx = {**index_of(folder), **index}
+    s = shot["id"]
+    idx["engines"] = {"unity": {"stills": [s], "looks": {s: {"code": "c", "pack": "old", "taken": "2026-12-28T12:00:00Z",
+                                                          "shot": attract_engines.view(shot)}}}}
+    (folder / "attract" / "unity").mkdir(exist_ok=True)
+    (folder / "attract" / "unity" / f"{s}.jpg").write_bytes(b"unity")
+    (folder / "attract" / "index.json").write_text(json.dumps(idx))
+    return idx
+
+
+def test_a_hand_menu_carries_its_unity_picture_alone(published):
+    p = published
+    hand = index_of(p["pub"])
+    del hand["generated"]
+    (p["pub"] / "attract" / "index.json").write_text(json.dumps(hand))
+    idx = with_unity(p["pub"], p["shots"][0], hand=True)
+    p["srv"].data = zip_of(p["pub"])
+    assert rz.carry_attract(p["url"], len(p["srv"].data), str(p["fresh"]), **QUIET)["carried"]
+    got = index_of(p["fresh"])
+    assert got["engines"] == idx["engines"] and got["hand"] and not got.get("ghosts")
+    assert sorted(os.listdir(p["fresh"] / "attract")) == ["index.json", "shots.json", "unity"]
+    assert (p["fresh"] / "attract" / "unity" / f"{p['shots'][0]['id']}.jpg").read_bytes() == b"unity"
+
+
+def test_a_changed_pack_keeps_the_unity_picture_of_the_same_shot(published, monkeypatch):
+    """the free runner takes no picture: the published one goes on while the camera is the same, whatever the build"""
+    p, first = published, published["shots"][0]["id"]
+    with_unity(p["pub"], p["shots"][0])
+    p["srv"].data = zip_of(p["pub"])
+    rz.carry_attract(p["url"], len(p["srv"].data), str(p["fresh"]), **QUIET)
+    gc.generate(str(p["fresh"]), **QUIET)
+    meta = json.load(open(p["fresh"] / "meta.json"))
+    (p["fresh"] / "meta.json").write_text(json.dumps(dict(meta, build="new-build")))
+    assert gc.stale_stills(str(p["fresh"])) == [first], "the TS still is of its build alone"
+    assert "still dropped" in ci.settle_stills(str(p["fresh"]), {"content": "0000000000000000"})
+    assert index_of(p["fresh"])["engines"]["unity"]["stills"] == [first]
+    shots = json.loads((p["fresh"] / "attract" / "shots.json").read_text())
+    (p["fresh"] / "attract" / "shots.json").write_text(json.dumps([dict(shots[0], x=shots[0]["x"] + 5)] + shots[1:]))
+    assert gc.stale_stills(str(p["fresh"])) == [f"unity/{first}"]
+
+
+def test_a_retake_is_no_new_version_and_a_first_picture_is(published):
+    p = published
+    key = lambda: publish_pack.content_key(str(p["pub"]))  # noqa: E731
+    bare = key()
+    idx = with_unity(p["pub"], p["shots"][0])
+    first = key()
+    assert first != bare
+    look = idx["engines"]["unity"]["looks"][p["shots"][0]["id"]]
+    look.update(code="d", pack="new", taken="2026-12-29T12:00:00Z")
+    (p["pub"] / "attract" / "index.json").write_text(json.dumps(idx))
+    (p["pub"] / "attract" / "unity" / f"{p['shots'][0]['id']}.jpg").write_bytes(b"taken again")
+    assert key() == first
+    look["shot"]["x"] += 5
+    (p["pub"] / "attract" / "index.json").write_text(json.dumps(idx))
+    assert key() != first, "another camera"
 
 
 def test_a_bad_name_in_the_index_is_refused():
