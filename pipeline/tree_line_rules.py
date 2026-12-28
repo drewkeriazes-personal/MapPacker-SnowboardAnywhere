@@ -5,7 +5,7 @@ hold: they are about what the pipeline bakes.
 
 python pipeline/tree_line_rules.py packs/<slug>     (exit code 1 when a rule breaks)
 
-Every pack: no detected trunk (trees/*.bin) stands in a corridor (within the half-width of a segment of strength
+Every pack: no detected trunk (trees/*.bin; with no lidar no lead stem of its stands, stand_stems.py) stands in a corridor (within the half-width of a segment of strength
 CORRIDOR_STR or more) or in a trench wall (the snow dug over WALL_DIG). A resort's own spots, in
 resorts/<slug>/tree-line-rules.json (`paths.tree_line_rules_path`), add:
   "beside": BESIDE_N_LO..BESIDE_N_HI bobsled runs (dug over BESIDE_DIG) within BESIDE_HALF m of a run: the median over
@@ -26,7 +26,7 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths  # noqa: E402
 from pack_geom import smooth  # noqa: E402
-from tree_lines import FILE, TRENCH_WALL  # noqa: E402
+from tree_lines import FILE, TRENCH_WALL, standing_trees  # noqa: E402
 
 # game/src/pack/treeLines.ts (TS 46b55af): TRENCH_DEPTH :91, EDGE :82, BERM_W and PILE_W (the berm's reach) :95, :109,
 # PILE_CAP :108, the corridor's strength :784, a segment kept by `finish` :482
@@ -130,28 +130,27 @@ def powder(sg, at):
 
 
 def trunks(sg, pack_dir, meta):
-    """(in a corridor, in a trench wall, total) over the pack's detected trunks"""
-    import cover
-    xy = [t[:, :2].astype(np.float64) for t in cover.tree_records(pack_dir, meta)]
-    xy = np.concatenate(xy) if xy else np.zeros((0, 2))
+    """(in a corridor, in a trench wall, total, what they are) over the trees the lines go round (`tree_lines.standing_trees`)"""
+    tr, stems = standing_trees(pack_dir, meta)
+    xy = tr[:, :2]
     # only the trunks near a line: the pairs step is per point, and a pack has a million of them
     near = cKDTree(xy).query_ball_point(sg.mid, sg.half + sg.s[:, 4] + TRENCH_WALL) if len(xy) and len(sg.s) else []
     idx = np.unique(np.fromiter((j for h in near for j in h), int)) if len(near) else np.zeros(0, int)
     pts = xy[idx]
-    return int(sg.in_corridor(pts).sum()), int((sg.dig(pts) > WALL_DIG).sum()), len(xy)
+    return int(sg.in_corridor(pts).sum()), int((sg.dig(pts) > WALL_DIG).sum()), len(xy), "lead stem" if stems else "detected trunk"
 
 
 def check(pack_dir, meta, lines, rules=None):
     """[(rule, ok, detail)] for the pack's baked `lines`; `rules` the resort's spots (tree-line-rules.json); ok None
     when the rule could not be measured"""
     sg = Segments(lines)
-    inside, wall, total = trunks(sg, pack_dir, meta)
+    inside, wall, total, kind = trunks(sg, pack_dir, meta)
+    names = [f"no {kind} in a {where}" for where in ("corridor", "trench wall")]
     if total:
-        out = [("no detected trunk in a corridor", inside == 0, f"{inside} of {total}"),
-               ("no detected trunk in a trench wall", wall == 0, f"{wall} of {total} where the snow is dug over {WALL_DIG} m")]
-    else:   # no lidar: the stands carry every tree, and these rules never see them
-        out = [(name, None, "no detected trunks (the stands' trees are not checked)")
-               for name in ("no detected trunk in a corridor", "no detected trunk in a trench wall")]
+        out = [(names[0], inside == 0, f"{inside} of {total}"),
+               (names[1], wall == 0, f"{wall} of {total} where the snow is dug over {WALL_DIG} m")]
+    else:
+        out = [(name, None, "the pack has no trees") for name in names]
     for r in (rules or {}).get("rules", []):
         if r["rule"] == "beside":
             ok, d = beside(sg, r["at"], r["lines"])

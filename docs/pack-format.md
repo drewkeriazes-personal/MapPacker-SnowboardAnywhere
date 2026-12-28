@@ -241,7 +241,8 @@ ignores both. No game reads it yet. Vail: 1.6 MB. Add it to a built pack without
 `treeLines.json` at the pack root (`pipeline/tree_lines.py`): the worn lines riders cut down through the trees beside the
 black and gladed runs, for the game's trenches, mogul lines, tracked snow, stems on the banks and glade trim
 (SnowboardAnywhere FEAT-333, `game/src/pack/treeLines.ts`). The game loads them in place of its own plan from the runs
-and fetches no tree cells for them (they are already clear of the detected trunks). Described by `meta.treeLines`:
+and fetches no tree cells for them (they are already clear of the detected trunks). On a pack with no
+detected trunks (no lidar) the lines go round the lead stems of its stands instead (BUG-250, below). Described by `meta.treeLines`:
 
 ```
 "treeLines": { "file": "treeLines.json", "lines": 2383, "km": 319.3,
@@ -321,8 +322,15 @@ median (43 m before), 41 m p90 (84 m).
 `sTurnsPerKm` and `weaveOffFall` (the share of the weaves' length over 60 degrees off the fall line); the report is
 `pipeline/straightness.py`. A measure with nothing to measure is `null`: `sinuosity90` or `drift60` when no line is that
 long (Aspen Snowmass, whose lines are cut short by its sparse trunks), a band nobody rode, and `straightInTrees` as a
-whole on a pack with no detected trunks (no lidar: Whistler Blackcomb, Mont Tremblant). On such a pack the two trunk
-rules are logged "not measured": the stands carry every tree there, and the rules see only detected trunks.
+whole when no line is in the trees.
+
+**With no lidar** (BUG-250: Whistler Blackcomb, Mont Tremblant, Chamonix) a pack has no detected trunk, and every tree is a
+stem the game grows from `stands/`. `pipeline/stand_stems.py` grows the same stems with the game's own hash, and the lines
+take the lead ones as their trunks: the tallest in a 14 m window, about as many to the hectare as the detected trunks beside
+Vail's lines. The game moves the other stems out of a line's trench (`placeStem`), as it does on a lidar pack; the corridor
+keeps 0.2 m more room from a lead stem, so the game leaves those where they are. The gate and the trunk rules read the lead
+stems ("no lead stem in a corridor"). An entrance keeps its `open` start there only where it leads into the trees. A pack
+with no tree of either kind gets no lines.
 Add them to a built pack without a rebuild: `python pipeline/tree_lines.py packs/<slug>` (`--only <run name>` for one run).
 
 ## Traffic map (optional, FEAT-379)

@@ -4,8 +4,12 @@ merge as they go down, come out the same every build, and a pack with no line ru
 and forth on the steep and run nearly straight on the gentle, and never turn tighter than the trench draws."""
 import json, math, os, sys
 import numpy as np
+import pytest
+from scipy.spatial import cKDTree
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import stand_stems  # noqa: E402
+import stands  # noqa: E402
 import tree_lines  # noqa: E402
 from packwriter import write_height_set  # noqa: E402
 
@@ -184,15 +188,63 @@ def test_straightness_report(tmp_path):
                                    near=[[[100.0, 0.0], [100.0, 500.0]]])["lines"] == 1
 
 
-def test_no_detected_trunks_still_builds(tmp_path):
-    """BUG-249 (Whistler, Mont Tremblant: no lidar, no detected trunks): the lines are traced, the straightness in the
-    trees and the trunk rules are not measured, and the build does not crash"""
-    d, _ = make_pack(str(tmp_path / "p"), [run_down()], trunks_in=lambda x, y: np.zeros(len(x), bool))
+def stands_pack(tmp_path, runs, forest, trunks_in=lambda x, y: np.zeros(len(x), bool)):
+    """a pack with no lidar: no detected trunk, stands where `forest(x, y)`, off the run's own corridor; and its meta"""
+    d, _ = make_pack(str(tmp_path / "p"), runs, trunks_in=trunks_in)
+    meta = json.load(open(os.path.join(d, "meta.json")))
+    x, y = np.meshgrid(np.arange(B["minX"], B["maxX"], 4) + 2.0, np.arange(B["maxY"], B["minY"], -4) - 2.0)
+    p = np.where(forest(x, y) & (np.abs(x + 100) > 14), 0.6, 0.0)
+    z = ground(x, y)
+    meta["stands"] = stands.write(d, p, np.full(p.shape, 18.0), np.zeros(p.shape), z, 2000, B["minX"], B["minY"], 1, 1, z.min() - 1)
+    return d, meta
+
+
+def test_no_lidar_lines_go_round_the_stands_trees(tmp_path):
+    """BUG-250 (Whistler, Mont Tremblant): on a pack with stands and no detected trunk the lines go round the lead stems, with
+    S-turns, none in a corridor or a trench wall and none that the game would move off its line, and none runs in the open:
+    the east half has no tree"""
+    d, meta = stands_pack(tmp_path, [run_down()], lambda x, y: x < -100)
     logged = []
-    e = tree_lines.build_tree_lines(d, json.load(open(os.path.join(d, "meta.json"))), log=logged.append)
+    e = tree_lines.build_tree_lines(d, meta, log=logged.append)
     st = e["checks"]["straightness"]
-    assert e["lines"] > 0 and st["straightInTrees"] is None and st["sinuosity90"] is not None
-    assert any("not measured: no detected trunk in a corridor" in s for s in logged)
+    assert e["lines"] > 0 and st["straightInTrees"] and st["sTurnsPerKm"] > 0
+    assert sum("rule ok: no lead stem in a" in s for s in logged) == 2
+    stems = stand_stems.lead_stems(d, meta)[:, :2]
+    for p in lines_of(d):
+        assert cKDTree(stems).query(p[1:-1, :2])[0].max() <= tree_lines.OPEN_D
+        for (ax, ay, hw, s), (bx, by, _, _) in zip(p, p[1:]):
+            if s > 0.02:   # the games' placeStem: half-width, TRENCH_WALL, STEM_GAP 0.15
+                near = stems[np.hypot(*(stems - (ax, ay)).T) < 9]
+                assert all(tree_lines.seg_dist(t, np.array([ax, ay]), np.array([bx, by])) >= hw + tree_lines.TRENCH_WALL + 0.15 for t in near)
+
+
+def test_an_entrance_onto_open_ground_is_no_line(tmp_path):
+    """BUG-250: an entrance's open start (70 m with no forest gate) is kept only where it leads into the trees"""
+    d, meta = stands_pack(tmp_path, [run_down()], lambda x, y: y < 480)
+    tree_lines.build_tree_lines(d, meta, log=lambda *a: None)
+    lines = json.load(open(os.path.join(d, "treeLines.json")))["lines"]
+    assert any(ln.get("open") and ln["p"][1] > 520 for ln in lines)   # more than OPEN_D above the first tree
+    d, meta = stands_pack(tmp_path, [run_down()], lambda x, y: y < 300)
+    tree_lines.build_tree_lines(d, meta, log=lambda *a: None)
+    lines = json.load(open(os.path.join(d, "treeLines.json")))["lines"]
+    assert lines and not any(ln.get("open") for ln in lines)
+    assert max(max(ln["p"][1::4]) for ln in lines) < 340
+
+
+def test_a_pack_with_detected_trunks_never_reads_its_stands(tmp_path, monkeypatch):
+    d, meta = stands_pack(tmp_path, [run_down()], lambda x, y: x < 1e9, trunks_in=lambda x, y: x < 1e9)
+    monkeypatch.setattr(stand_stems, "lead_stems", lambda *a: pytest.fail("read the stands"))
+    logged = []
+    assert tree_lines.build_tree_lines(d, meta, log=logged.append)["lines"] > 0
+    assert any("rule ok: no detected trunk in a corridor" in s for s in logged)
+
+
+def test_a_pack_with_no_trees_gets_no_lines(tmp_path):
+    """BUG-250: no trunk and no stand: no forest, so no line (and a stale file goes), not lines everywhere"""
+    d, _ = make_pack(str(tmp_path / "p"), [run_down()], trunks_in=lambda x, y: np.zeros(len(x), bool))
+    open(os.path.join(d, "treeLines.json"), "w").write("{}")
+    assert tree_lines.build_tree_lines(d, json.load(open(os.path.join(d, "meta.json"))), log=lambda *a: None) is None
+    assert not os.path.exists(os.path.join(d, "treeLines.json"))
 
 
 def test_lines_all_shorter_than_90_m_still_build(tmp_path):
@@ -240,7 +292,6 @@ def test_lines_keep_out_of_tree_wells(tmp_path):
     out of the tree well and the low boughs)"""
     d, trunks = make_pack(str(tmp_path / "p"), [run_down()])
     tree_lines.main([d])
-    from scipy.spatial import cKDTree
     kd = cKDTree(trunks[:, :2].astype(np.float64))
     dd = np.concatenate([kd.query(p[p[:, 3] > 0.15, :2])[0] for p in lines_of(d)])
     # all clear of the trunk by BLOCK (a line squeezing past one, where it fades round a break), nearly all of the well

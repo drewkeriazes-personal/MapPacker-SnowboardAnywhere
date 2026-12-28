@@ -38,7 +38,7 @@ When a card touches one of these areas, name the technique in `Decisions:`, cite
 
 | Term | What | Today | Fit | Source |
 | --- | --- | --- | --- | --- |
-| Tree detection by local maximum on a canopy height model | A cell that is the tallest in its window is a treetop; a small window finds more trees, a large one misses small ones | 3 x 3 window on a lightly smoothed 2 m model (`build_pack.py:1208`); stems between crowns come from a density per 4 m cell (`stands.py`) | use; change the window or the smoothing only with crown counts before and after | [lidRbook: tree detection](https://r-lidar.github.io/lidRbook/itd.html) |
+| Tree detection by local maximum on a canopy height model | A cell that is the tallest in its window is a treetop; a small window finds more trees, a large one misses small ones | 3 x 3 window on a lightly smoothed 2 m model (`build_pack.py:1208`); stems between crowns come from a density per 4 m cell (`stands.py`). With no lidar, the tallest generated stem in 14 m stands in for a detected crown (`stand_stems.py`) | use; change the window or the smoothing only with crown counts before and after | [lidRbook: tree detection](https://r-lidar.github.io/lidRbook/itd.html) |
 | Poisson disk sampling | Random points, none closer than a set distance | tree line seeds, by rejecting a candidate too near a kept one (`tree_lines.py:316`) | use for anything scattered that must not clump; compare every pair only for small counts | [Supersampling: Poisson disk](https://en.wikipedia.org/wiki/Supersampling) |
 
 ## Runs, routes and parks
@@ -87,9 +87,9 @@ When a card touches one of these areas, name the technique in `Decisions:`, cite
 
 | Term | What | Today | Fit | Source |
 | --- | --- | --- | --- | --- |
-| Graceful degradation | Lose a source, keep a rideable mountain, say what got worse | Gold, Silver and Bronze per layer (`tiers.py:58`). No lidar: heights from the ETH canopy model (`build_pack.py:365`), no single crowns (`:1228`) | use; every later stage must also know the layer is missing. Tree lines don't (BUG-250) | [AWS REL05-BP01](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_mitigate_interaction_failure_graceful_degradation.html) (summary only) |
+| Graceful degradation | Lose a source, keep a rideable mountain, say what got worse | Gold, Silver and Bronze per layer (`tiers.py:58`). No lidar: heights from the ETH canopy model (`build_pack.py:365`), no single crowns (`:1228`) | use; every later stage must also know the layer is missing, as the tree lines do (BUG-250: `standing_trees` in `tree_lines.py`) | [AWS REL05-BP01](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_mitigate_interaction_failure_graceful_degradation.html) (summary only) |
 | Imputation flag | Mark each filled-in value as filled | Done for lift towers (`build_pack.py:902`) and parks (`park_find.py:325`). Not for terrain: holes are filled (`build_pack.py:150`) before the report counts them (`pack_report.py:421`), so all 20 reports say 0.00% | use; save the hole share from before the fill | [Survey imputation flag](https://www.understandingsociety.ac.uk/?p=193137) (summary only) |
-| Three-valued result | Keep yes, no and unknown apart | Treeline does: measured none is written, not found is left out (`build_pack.py:1541`). With no trunks, tree lines read "infinitely far from a tree" (`tree_lines.py:224`) and skip the forest test (`:849`) | use: "not measured" is never a pass | [PostgreSQL logic](https://www.postgresql.org/docs/18/functions-logical.html) (summary only) |
+| Three-valued result | Keep yes, no and unknown apart | Treeline does: measured none is written, not found is left out (`build_pack.py:1541`). Tree lines on a pack with no tree at all: no line, not lines everywhere (BUG-250) | use: "not measured" is never a pass | [PostgreSQL logic](https://www.postgresql.org/docs/18/functions-logical.html) (summary only) |
 | Source map per cell | Record which source filled each cell | One source and tier for a whole layer (`tiers.py:69`). An unreadable lidar file is logged and skipped (`build_pack.py:310`); a missing photo is skipped with no log line (`:392`) | measure: start with one covered share per source in the report. A full map waits for #61 | [USGS seamless 1 m DEM](https://data.usgs.gov/datacatalog/data/USGS:4f34caac-f28f-4ea0-8d82-eafb2b8f9a5d) (summary only) |
 
 ## Working at every resort
@@ -124,7 +124,7 @@ Status is from GitHub on Dec 24.
 | #57, closed | Lifts had no towers because OSM had none | Fill the gap in the stage, and mark it |
 | #55, open | Big Sky has 3 times Vail's rock share; a later comment says most is real alpine rock | Compare like ground with like |
 | #391, closed | Tree lines crashed on three resorts when a measure was missing | "Not measured" is a normal answer |
-| #398, open | With no lidar, tree lines skip the forest and trunk checks | A missing input must not switch a safety check off |
+| #398 | With no lidar, tree lines skipped the forest and trunk checks: a third of Whistler's were on open snow | A missing input must not switch a safety check off |
 | #399, open | Aspen keeps 1.6 of 276 km of tree lines; cause not known | Report how much a filter throws away |
 | #374, closed | A mogul change tuned on Vail took Imperial Bowl from 0.80 to 0.03 | Test other kinds of resort, and measure the bowl by name |
 | #114, closed | Vail drew 30 to 40% less canopy than the lidar | Tie a look change to a measured target |
