@@ -623,7 +623,11 @@ The pipeline resolves the default start, so the game reads only `meta.start`: a 
 15 m uphill of it, facing through it; `source: "landmark"`, `landmark: <id>`, `label: "Starts at <name>"`), else
 `resorts/<slug>/start.json` (`{x, y, heading in degrees, label, source, note}`; `source: "placed"`), else the start
 `gen_content.py` or `build_pack.py` wrote. While a hand start covers that one it is kept in `meta.baseStart`, so a
-rerun resolves from it again. Both keys are optional; a game that does not read `meta.landmarks` ignores it: no
+rerun resolves from it again. BUG-319: a hand start also gets `run`, which the menu's ghost riders ride and its first
+shot looks at (`gen_content.ghost_run`): the named downhill line run whose corridor holds the start, else, for a start
+inside an area run (the games' ghosts ride line runs only), the nearest one through that area within 120 m of it. It
+must go on 60 m or more past the start and head within 60 degrees of `heading`; when none does there is no `run`, and
+so no ghosts. Both keys are optional; a game that does not read `meta.landmarks` ignores it: no
 format bump.
 
 A hand start off every run in `features.json` (the test `pack_report.py` line 10 makes) is reported by
@@ -716,7 +720,8 @@ A members-only neighbour whose lifts the build dropped, or a Nordic centre, is l
   "start": { "x", "y", "heading", "run", "lift", "label", "source" },  // default drop-in, heading in radians from north;
                                                            // gen_content.py (FEAT-175): source "generated", the top of the
                                                            // highest lift (`lift`) on `run`, `label` the menu's line;
-                                                           // "landmark" or "placed" (FEAT-243, pack_content.py)
+                                                           // "landmark" or "placed" (FEAT-243, pack_content.py; its
+                                                           // `run` is optional, BUG-319)
   "baseStart": {...},                                     // optional (FEAT-243): the build's start under a hand-made one; a log
   "landmarks": [{ "id", "kind", "name", "x", "y", "heading", ... }], // optional (FEAT-243): Landmarks and the start below
   "parkTrees": { "trees": {...}, "stands": {...} },       // optional (FEAT-838): what a generated park's lines took out

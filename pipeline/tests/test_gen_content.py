@@ -175,3 +175,43 @@ def test_no_hand_leaves_it_to_build_resort(tmp_path):
     gc.main([str(pack), "--config", _resort_with_gateway(tmp_path), "--no-hand"])
     m = meta_of(pack)
     assert "landmarks" not in m and m["start"]["source"] == "generated"
+
+
+def _resort_with_start(tmp_path, y):
+    cfg = tmp_path / "resorts" / "demo" / "demo.json"
+    cfg.parent.mkdir(parents=True, exist_ok=True)
+    cfg.write_text("{}", encoding="utf-8")
+    (cfg.parent / "start.json").write_text(json.dumps({"x": -100, "y": y, "heading": 180}), encoding="utf-8")
+    return str(cfg)
+
+
+def test_the_menu_looks_at_the_hand_starts_run(tmp_path):
+    """BUG-319: Breckenridge's menu looked at the generated start's run, 1.4 km from its placed start"""
+    pack = make_pack(tmp_path / "packs")
+    fp = pack / "features.json"
+    f = json.load(open(fp, encoding="utf-8"))
+    # the placed start's run, in an area run: the ghosts take the line, the shot is named for the area
+    f["runs"] += [{"name": "West Line", "difficulty": "easy", "points": [[-70, y, ground(-70, y)] for y in (250, 0, -250)]},
+                  {"name": "West Bowl", "difficulty": "easy", "area": True,
+                   "points": [[x, y, ground(x, y)] for x, y in ((-140, 260), (-60, 260), (-60, -260), (-140, -260))]}]
+    json.dump(f, open(fp, "w", encoding="utf-8"))
+
+    def shots():
+        return json.load(open(pack / "attract" / "shots.json", encoding="utf-8"))
+
+    seen = []
+    real = gc.choose_shots
+    gc.choose_shots = lambda *a, **k: seen.append(a[4]) or real(*a, **k)
+    try:
+        gc.main([str(pack), "--config", _resort_with_start(tmp_path, 100), "--no-hand"])
+        first, m = shots(), meta_of(pack)
+        gc.main([str(pack), "--config", _resort_with_start(tmp_path, 100)])
+        assert shots() == first                          # a rerun keeps the cameras, so the still and takes stay
+        gc.main([str(pack), "--config", _resort_with_start(tmp_path, -295), "--no-hand"])
+    finally:
+        gc.choose_shots = real
+    assert [s["run"] for s in seen] == ["West Line", "West Line", "Main"]     # the last one names no run: as before
+    assert m["start"]["source"] == "generated" and m["start"]["run"] == "Main"
+    names = [v["name"] for v in gc.viewpoints(meta_of(pack), f, seen[0], np.zeros((0, 6)), gc.Ground(str(pack), meta_of(pack)))
+             if v["kind"] == "start"]
+    assert names and set(names) == {"West Bowl"}
