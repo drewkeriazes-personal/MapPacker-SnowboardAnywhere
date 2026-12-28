@@ -154,7 +154,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Mont Tremblant Resort, Station Mont Tremblant
 
-- [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mont-tremblant-resort-station-mont-tremblant/v5) (latest) 131 MB, 2026-12-21
+- [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mont-tremblant-resort-station-mont-tremblant/v6) (latest) 131 MB, 2026-12-28
+- [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mont-tremblant-resort-station-mont-tremblant/v5) 131 MB, 2026-12-21
 - [v4](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mont-tremblant-resort-station-mont-tremblant/v4) 131 MB, 2026-12-20
 - [v3](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mont-tremblant-resort-station-mont-tremblant/v3) 131 MB, 2026-12-15
 - [v2](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mont-tremblant-resort-station-mont-tremblant/v2) 130 MB, 2026-11-22
