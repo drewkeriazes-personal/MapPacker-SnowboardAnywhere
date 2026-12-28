@@ -121,6 +121,9 @@ def test_the_foot_of_a_steep_run():
     assert verdict([{**tail, "name": "Tail"}, black])[0] is None                              # a named run has its own rating
     assert verdict([run(None, length=350, osmId=7, top=foot(black)), black])[0] is None       # longer than the run it came off
     assert verdict([run(None, osmId=7, east=True), black])[0] is None                         # side by side from a lift top
+    gentle = run("Late", top=(0, 0, 3000))                                                    # steep only below the junction
+    gentle["points"] += run("Late", STEEP, top=foot(gentle))["points"][1:]
+    assert verdict([run(None, length=200, osmId=7, top=tuple(gentle["points"][3]), east=True), gentle])[0] is None
     mid = tuple(tail["points"][3])
     blue = run("Blue", top=mid, east=True, difficulty="intermediate")
     assert verdict([tail, black, blue]) == (None, "nothing explains it, and it is joined by Blue (intermediate)")

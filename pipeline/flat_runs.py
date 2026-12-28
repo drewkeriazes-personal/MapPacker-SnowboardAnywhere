@@ -120,9 +120,7 @@ def _across(line, slope_at):
     a, b = np.maximum(i - k, 0), np.minimum(i + k, len(q) - 1)
     own = np.abs(q[a, 2] - q[b, 2]) / np.maximum((b - a) * STEP_M, STEP_M)
     ground = slope_at(q[:, 0], q[:, 1])
-    if not np.isfinite(ground).all():
-        return None
-    deg = float(np.degrees(np.arctan(np.median(ground))))
+    deg = float(np.degrees(np.arctan(np.median(ground))))      # NaN with a hole anywhere under the line: no call
     return deg if deg >= STEEP_DEG and (own < ACROSS * ground).mean() >= ACROSS_SHARE else None
 
 
