@@ -421,15 +421,15 @@
    "tier": "silver",
    "status": "playable",
    "pack": {
-    "version": 10,
+    "version": 11,
     "formatVersion": 1,
-    "build": "20261221T173356Z-c95a02",
-    "built": "2026-12-21",
-    "pipeline": "b129e12",
-    "bytes": 124922199,
-    "sha256": "9248a6950fd5d7bfb67e9cb79d0a1215343db2b54a396856d3bb14e8eda648d5",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/snowbird/v10/snowbird.zip",
-    "content": "d6b9d6c5c13b4b42"
+    "build": "20261228T214601Z-c3fe82",
+    "built": "2026-12-28",
+    "pipeline": "1486bf1",
+    "bytes": 131873700,
+    "sha256": "6eb063cd273ca912796bd9bc9d97d813d81e47f8af3ded714562f88eb0bf3d08",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/snowbird/v11/snowbird.zip",
+    "content": "fa9054b9ea2bd796"
    },
    "report": "reports/snowbird.md"
   },
