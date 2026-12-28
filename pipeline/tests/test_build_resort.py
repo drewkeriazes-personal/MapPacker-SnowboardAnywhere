@@ -574,10 +574,10 @@ def test_a_failed_published_refresh_is_not_recorded(resort):
     assert "published.py" in f.calls
 
 
-def test_a_moved_hand_start_rides_the_ghosts_again(tmp_path):
+def test_a_moved_hand_start_rides_the_ghosts_again(resort):
     """BUG-319: along the same run the shots can stay the same, and the takes would still ride from the old spot"""
-    r = B.Resort("demo", str(tmp_path / "raw"), str(tmp_path / "packs" / "demo"), str(tmp_path / "resorts"), str(tmp_path / "m"))
-    os.makedirs(r.out)
+    r = resort
+    os.makedirs(r.out, exist_ok=True)
 
     def inputs(**start):
         with open(os.path.join(r.out, "meta.json"), "w", encoding="utf-8") as f:
