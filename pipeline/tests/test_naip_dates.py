@@ -1,6 +1,8 @@
 """BUG-312: naip_dates.py, when a resort's photos were flown."""
 import datetime
+import json
 import os
+import re
 import sys
 
 import pytest
@@ -8,6 +10,7 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import build_resort  # noqa: E402
 import naip_dates as N  # noqa: E402
+import paths  # noqa: E402
 
 
 def test_the_flight_date_is_the_first_date_in_the_id():
@@ -28,9 +31,19 @@ def test_off_season_counts_and_names_the_days():
         "2 of 3 photos flown 2021-11-21, on an unknown date, outside May to October"
 
 
-def test_snowbird_is_built_from_summer_photos():
-    items = N.naip_items("snowbird")
-    assert len(items) == 6 and N.off_season(items) is None
+@pytest.mark.parametrize("slug, count", [("snowbird", 6), ("park-city-mountain", 9)])
+def test_a_resort_moved_off_its_snow_photos_stays_off_them(slug, count):
+    """BUG-312, BUG-329: the config's two photo lists, its credit and the download list all name the same summer photos"""
+    with open(paths.config_path(slug), encoding="utf-8") as f:
+        cfg = json.load(f)
+    with open(os.path.join(paths.MANIFESTS, f"{slug}.json"), encoding="utf-8") as f:
+        fetched = {i["meta"]["item"] for i in json.load(f)["items"] if i["path"].startswith("naip1m/")}
+    items = N.naip_items(slug)
+    assert len(items) == count and N.off_season(items) is None
+    assert items == cfg["naip"]["items"] and set(items) == fetched
+    years = {str(N.flight_date(i).year) for i in items}
+    credit = next(a for a in cfg["attribution"] if a.startswith("Imagery"))
+    assert set(re.findall(r"\b20\d\d\b", credit)) == years
 
 
 def test_it_shapes_no_pack():

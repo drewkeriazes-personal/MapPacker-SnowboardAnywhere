@@ -12,7 +12,7 @@ Planned 2026-11-12 by `pipeline/resort.py plan park-city-mountain` (FEAT-223). E
 | Lidar | EPT USGS_LPC_UT_Central_QL1_B1_2018_LAS_2019 (84% of the box, QL 1, 14.9 pts/m2) | 2018-08 to 2018-08, leaf-on | depth 9: 2.8 m | 1144, 42 M points | 373 MB | silver |
 | Lidar (extra) | EPT NV_USFSR4_2_D23 (10% of the box, QL 1, 16.9 pts/m2) | 2023-08 to 2023-09, leaf-on | depth 9: 1.6 m | 3106, 156 M points | 1,372 MB |  |
 | Lidar, far tree ring | same, 5000 m round the box | | depth 9: 2.8 m | 1184 | 335 MB | |
-| Imagery | Planetary Computer naip 2021 60cm | 2021 | 1 m | 20 | 301 MB | gold |
+| Imagery | Planetary Computer naip 2024 60cm | 2024 | 1 m | 20 | 301 MB | gold |
 | Land cover, far terrain | ESA WorldCover 2021 + ETH canopy height 2020 (3 degree tiles) | 2021, 2020 | 10 m | 4 | 746 MB |  |
 | Vegetation type | LANDFIRE EVT, EVC, EVH (`fetch_landfire.mjs`) | | 30 m | | 2 MB | |
 | Runs, lifts, buildings | OSM via Overpass (Geofabrik extract: us/utah) |  |  | 5 | 19 MB |  |
@@ -21,6 +21,10 @@ Planned 2026-11-12 by `pipeline/resort.py plan park-city-mountain` (FEAT-223). E
 Total about **3,793 MB**.
 
 Lidar size is points x 8.8 bytes (LAZ), raster sizes are pixels x bytes per pixel, both measured on Vail's raw data.
+
+## Notes
+
+- NAIP moved from Nov 21 (3 photos, snow on the ground) and Sep 24, 2021 to Jul 9 and Aug 30, 2024 by the rule of BUG-312 on 2026-12-28 (BUG-329); the rest is the plan of 2026-11-12
 
 ## Left out
 
