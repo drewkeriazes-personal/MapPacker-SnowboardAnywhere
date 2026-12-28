@@ -4,7 +4,8 @@ engine).
 The menu's shot (the first in attract/shots.json, as the TS game's tools/auto_attract.mjs stills only that one) is
 written as the one view of a temporary compare spot, and the Unity repo's batchmode StillCapture shoots it at
 1920 x 1080 in the shot's conditions: its eye camera takes the shot's pose fields as they are (x, y, h, pitch, fov,
-eye). The jpg goes to attract/unity/<shot>.jpg and index.json gets `engines.unity`. Needs the Unity checkout
+eye). The jpg goes to attract/unity/<shot>.jpg and index.json gets `engines.unity`, with the shot it shows, so later
+builds keep it while the camera is the same, and when it was taken, so the game can show the newer of this and its own. Needs the Unity checkout
 (paths.unity_repo), its Editor version installed, an active Unity licence and the GPU; the project must not be
 open in the Editor.
 """
@@ -14,7 +15,9 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 
+import attract_engines
 import paths
 
 TOOL = os.path.join("unity", "Assets", "Game", "Editor", "StillCapture.cs")
@@ -105,13 +108,15 @@ def shoot(pack, slug, repo, run, log=print):
             raise ShootFailed(f"StillCapture exited {code}" + ("" if code else " with no still")
                               + f" (log {logfile}; is the Unity licence active? unity license status)")
         os.makedirs(os.path.join(att, "unity"), exist_ok=True)
+        taken = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         shutil.copyfile(jpg, os.path.join(att, "unity", f"{shot['id']}.jpg"))
     with open(os.path.join(pack, "meta.json"), encoding="utf-8") as f:
         build = json.load(f).get("build")
     with open(os.path.join(att, "index.json"), encoding="utf-8") as f:
         index = json.load(f)
     index.setdefault("engines", {})["unity"] = {"stills": [shot["id"]],
-                                                "looks": {shot["id"]: {"code": head(repo), "pack": build}}}
+                                                "looks": {shot["id"]: {"code": head(repo), "pack": build, "taken": taken,
+                                                                       "shot": attract_engines.view(shot)}}}
     with open(os.path.join(att, "index.json"), "w", encoding="utf-8") as f:
         json.dump(index, f, indent=2)
     log(f"  unity: the menu still attract/unity/{shot['id']}.jpg (build {build})")

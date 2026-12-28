@@ -25,7 +25,8 @@
 #            resolved and planned from the OSM id (resort.py add --osm, --alone); an existing one is rebuilt from
 #            resorts/<slug>/, never skipped for being in the catalog. No ride. On the free runner attract
 #            skips: there is no game (publish design section 5); on Drew's PC (build_on: pc) it runs, on the
-#            GPU, against a checkout of the game's main. The spots stage needs no game (FEAT-426): a new resort's
+#            GPU, against a checkout of each game's main (the Unity menu picture; a cloud rebuild then keeps it while
+#            the menu's camera is the same). The spots stage needs no game (FEAT-426): a new resort's
 #            proposed compare spots go in its publish PR. publish_pack.py opens the publish PR with the
 #            App token, labelled automerge when the run's triggering actor is in .github/maintainers.txt, and
 #            publishes nothing when the pack's content equals the published version's or an open publish PR's.
@@ -323,6 +324,20 @@ jobs:
           ref: main
           path: sba-game
           persist-credentials: false
+      # The Unity game's main, for the menu picture (pipeline/unity_attract.py). Beside the job's folder, not in it: the
+      # checkout above empties that every run, and Unity's Library here takes most of an hour to make. Without it the
+      # pack is built all the same and its report says there is no Unity picture
+      - name: unity game
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        run: |
+          dir="$RUNNER_WORKSPACE/sba-unity"
+          [ -d "$dir/.git" ] || git clone -q --depth 1 https://github.com/drewkeriazes-personal/SnowboardAnywhere_Unity "$dir"
+          git -C "$dir" fetch -q --depth 1 origin main
+          git -C "$dir" checkout -q --force --detach FETCH_HEAD
+          git -C "$dir" clean -ffdq
+          rm -f "$dir/unity/Temp/UnityLockfile"      # left by a killed Unity; a running one holds it, and this fails
+          echo "SBA_UNITY_REPO=$(cygpath -m "$dir")" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v7
         if: runner.os == 'Linux'      # the PC's own python (and the packages it already has)
         with:

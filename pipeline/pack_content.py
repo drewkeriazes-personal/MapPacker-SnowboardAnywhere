@@ -20,7 +20,9 @@ The game knows nothing about a resort that its pack does not carry. What a perso
   resort's entry, plus `shots.json`, the stills and the takes it lists): replaces the pack's `attract/` (a generated
   one included), only the listed files, and `meta.attract = {"generated": false}`. The copied `index.json` gets
   `"hand": true`, so gen_content.py leaves it alone and a later run with no hand folder takes it back out.
-  A file listed but missing stops the step. No folder: the pack's generated `attract/`, if any, stays.
+  A file listed but missing stops the step. Another engine's still already in the pack (this build's, or the published
+  one a cloud build carried in) stays while the hand menu has the same shot and no still of its own. No folder: the
+  pack's generated `attract/`, if any, stays.
 - **the terrain parks** (DATA-018, `resorts/<slug>/parks.json`, parks.py): `features.json` `parks`, from the layout,
   the pack's own runs and the OSM halfpipes the build wrote. No layout and no OSM park: no `parks`. A bad layout
   (a run the pack lacks, a feature off its run) stops the step. The afternoon bumps are taken off them (FEAT-843), and
@@ -42,6 +44,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import afternoon_bumps  # noqa: E402
+import attract_engines  # noqa: E402
 import gen_content  # noqa: E402
 import park_trees  # noqa: E402
 import parks  # noqa: E402
@@ -166,6 +169,25 @@ def attract_files(idx):
     return [f for f in files if f != "index.json" and (f != "shots.json" or idx.get("shots"))]
 
 
+def kept_stills(dst, src, idx):
+    """the other engines' stills in the pack's attract/ `dst` that are right for the hand menu in `src` and that it does not
+    have itself -> [(engine, shot id, look, jpg bytes)]"""
+    try:
+        old = _load(os.path.join(dst, "index.json"))
+        layers, views = dict(attract_engines.layers(old)), attract_engines.read_views(src)
+        listed = [(e, s, n) for e, s, n in attract_engines.stills(old) if e != attract_engines.ROOT]
+    except (OSError, ValueError):
+        return []
+    mine = {n for _, _, n in attract_engines.stills(idx)}
+    out = []
+    for e, s, name in listed:
+        look, p = (layers[e].get("looks") or {}).get(s) or {}, attract_engines.still_path(dst, name)
+        if name not in mine and "shot" in look and attract_engines.fits(look, s, views, None) and os.path.isfile(p):
+            with open(p, "rb") as f:
+                out.append((e, s, look, f.read()))
+    return out
+
+
 def copy_attract(slug, pack_dir, resorts=None):
     """-> files copied, 0 when the resort has no hand-made menu, None when an earlier hand copy was taken out"""
     src = paths.attract_dir(slug, resorts)
@@ -182,6 +204,7 @@ def copy_attract(slug, pack_dir, resorts=None):
     for f in files:
         if not os.path.isfile(os.path.join(src, f)):
             raise SystemExit(f"{f} is listed in resorts/{slug}/attract/index.json but is not in that folder")
+    kept = kept_stills(dst, src, idx)
     if os.path.isdir(dst):
         shutil.rmtree(dst)        # a take dropped from the index must not linger in the pack
     os.makedirs(dst)
@@ -190,6 +213,14 @@ def copy_attract(slug, pack_dir, resorts=None):
         shutil.copyfile(os.path.join(src, f), os.path.join(dst, f))
     idx = {k: v for k, v in idx.items() if k != "generated"}
     idx["hand"] = True
+    for e, s, look, jpg in kept:
+        layer = idx.setdefault("engines", {}).setdefault(e, {})
+        layer.setdefault("stills", []).append(s)
+        layer.setdefault("looks", {})[s] = look
+        p = attract_engines.still_path(dst, attract_engines.still_name(e, s))
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "wb") as f:
+            f.write(jpg)
     with open(os.path.join(dst, "index.json"), "w", encoding="utf-8") as f:
         json.dump(idx, f, indent=2)
         f.write("\n")

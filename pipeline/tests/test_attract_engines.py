@@ -145,6 +145,42 @@ def test_a_hand_menu_copies_its_engine_layer(tmp_path):
         P.apply(str(pack), resorts=resorts, log=lambda s: None)
 
 
+VIEW = {"x": 1, "y": 2, "h": 3, "pitch": -4, "fov": 50, "eye": 6, "conditions": {"month": 2}}
+
+
+def test_a_carried_unity_picture_stays_with_the_same_hand_shot(tmp_path):
+    """pack_content.py replaces the pack's attract/: the picture of this very shot comes through, and only that"""
+    resorts, pack = tmp_path / "resorts", tmp_path / "packs" / "demo"
+    src, dst = resorts / "demo" / "attract", pack / "attract"
+    src.mkdir(parents=True)
+    json.dump([{"id": "a", "place": "Top", **VIEW}], open(src / "shots.json", "w"))
+
+    def apply(shot=VIEW, hand=None, jpg=True):
+        import shutil
+        shutil.rmtree(pack, ignore_errors=True)
+        (dst / "unity").mkdir(parents=True)
+        json.dump({"slug": "demo", "build": "b2"}, open(pack / "meta.json", "w"))
+        look = {"code": "c", "pack": "b1", "taken": "2026-12-28T12:00:00Z", **({"shot": shot} if shot else {})}
+        json.dump({"shots": True, "hand": True, "engines": {"unity": {"stills": ["a"], "looks": {"a": look}}}},
+                  open(dst / "index.json", "w"))
+        if jpg:
+            (dst / "unity" / "a.jpg").write_bytes(b"carried")
+        json.dump(hand or {"shots": True, "stills": [], "ghosts": []}, open(src / "index.json", "w"))
+        P.apply(str(pack), resorts=str(resorts), log=lambda s: None)
+        got = json.load(open(dst / "index.json")).get("engines", {}).get("unity", {})
+        return got, (dst / "unity" / "a.jpg").read_bytes() if (dst / "unity" / "a.jpg").exists() else None
+
+    got, jpg = apply()
+    assert got["stills"] == ["a"] and got["looks"]["a"]["taken"] == "2026-12-28T12:00:00Z" and jpg == b"carried"
+    assert apply(shot=dict(VIEW, x=9)) == ({}, None)              # the hand menu's camera moved
+    assert apply(shot=None) == ({}, None)                         # from before looks recorded their shot
+    assert apply(jpg=False) == ({}, None)
+    (src / "unity").mkdir()
+    (src / "unity" / "a.jpg").write_bytes(b"by hand")
+    own = {"stills": ["a"], "looks": {"a": {"pack": "b2"}}}
+    assert apply(hand={"shots": True, "engines": {"unity": own}}) == (own, b"by hand")
+
+
 def with_game(monkeypatch, tmp_path):
     game = tmp_path / "game"
     monkeypatch.setattr(B, "game_tool", lambda rel: str(game / rel))
@@ -170,6 +206,6 @@ def test_an_engine_that_gains_a_tool_gets_its_stills(resort, monkeypatch, tmp_pa
     monkeypatch.setitem(B.ATTRACT_TOOLS, "unity", stub)
     assert not B.attract_present(resort)               # the Unity layer has no still yet: the stage runs again
     idx = B.attract_index(resort)
-    idx["engines"] = {"unity": {"stills": ["a"], "looks": {}}}
+    idx["engines"] = {"unity": {"stills": ["a"], "looks": {"a": {"pack": B.meta(resort)["build"]}}}}
     json.dump(idx, open(os.path.join(resort.out, "attract", "index.json"), "w"))
     assert B.attract_present(resort)

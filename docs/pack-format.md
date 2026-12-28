@@ -592,10 +592,15 @@ folder has (`pack_content.missing`). Optional and ignored by an older game: no f
 Stills per engine (FEAT-425, optional, no format bump): the shots, the ghost takes and `shotGhosts` are one set for
 every game, but each game renders its own still. The TS game's stay as above, `attract/<shot>.jpg` in the top-level
 `stills` and `looks`, so TS packs are unchanged. Any other game in `contract/consumers.json` (today `unity`) has its
-layer under `"engines": {"unity": {"stills": [<shot id>], "looks": {<shot id>: {"code", "pack": <meta.build>}}}}`
-and its jpgs in `attract/unity/<shot>.jpg` (`pipeline/attract_engines.py`). A layer follows the same rule as the TS
-one: a still is shown and kept only while its `looks.<id>.pack` is the pack's `build`, and new shots drop every
-layer's stills. Shot ids are the game's (`[a-z0-9][a-z0-9_-]*`); `engines.ts`, a name that is not a consumer or a
+layer under `"engines": {"unity": {"stills": [<shot id>], "looks": {<shot id>: {"code", "pack": <meta.build>, "taken", "shot"}}}}`
+and its jpgs in `attract/unity/<shot>.jpg` (`pipeline/attract_engines.py`). `taken` is when it was
+shot (UTC, `2026-12-28T12:00:00Z`): the Unity game shows the newer of the pack's picture and its own. `shot` is what it
+shows (`x`, `y`, `h`, `pitch`, `fov`, `eye`, `conditions`): such a still is shown and kept on any build while the pack's
+shot is still that one. Without `shot` it follows the TS rule, only while its `looks.<id>.pack` is the pack's `build`.
+New shots drop every layer's stills. A build on Drew's PC takes a new picture; one on GitHub's runner carries the
+published one over, so a pack never built on the PC has none, which the report's menu line and the publish log say. A
+retake of the same shot does not change the pack's content key, so it goes out with the pack's next change (or
+`--force`); a first picture does. A hand-made menu gets its Unity picture the same way (its shots and takes stay). Shot ids are the game's (`[a-z0-9][a-z0-9_-]*`); `engines.ts`, a name that is not a consumer or a
 layer that is not an object is refused (the carry and the hand copy stop on it). A game that reads no `engines`
 ignores it. `build_resort.py`'s attract stage renders each engine that has a still tool and names why the others
 are skipped. FEAT-470: the Unity layer is shot by the Unity repo's batchmode `StillCapture`

@@ -246,7 +246,8 @@ def test_line_17_reads_the_resorts_menu_first(env, tmp_path):
     r = SimpleNamespace(pack=pack, slug="demo", resorts=resorts, meta=meta(pack), has_game=True, game=str(tmp_path))
     assert Report.check_menu(r) == (FAIL, "resorts/demo/attract/ is not in the pack (pipeline/pack_content.py)")
     P.apply(pack, resorts=resorts, log=lambda s: None)
-    assert Report.check_menu(r) == (PASS, "hand-made, resorts/demo/attract/: 1 ghost takes in the pack")
+    assert Report.check_menu(r) == (PASS, "hand-made, resorts/demo/attract/: 1 ghost takes in the pack, "
+                                            "no Unity picture (a build on Drew's PC takes it)")
 
 
 # BUG-319: a hand start names the run the menu's ghosts ride (`meta.start.run`)
