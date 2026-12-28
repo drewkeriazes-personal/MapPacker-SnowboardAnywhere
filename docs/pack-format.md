@@ -74,7 +74,9 @@ snow-depth reduction under trees.
 B is each groomed run's corridor (its half width either side of the OSM line), off canopy, blurred over about
 2 m. Beside a never-groomed run a corridor keeps only the cells nearer its own line (BUG-030), but always
 the 7 m either side of its line (BUG-067, `moguls.GROOMED_CORE`), so a groomer crossing or running beside a
-bump run stays smooth down its middle.
+bump run stays smooth down its middle. A run with a lineup in `resorts/<slug>/parks.json` is a groomed run whatever the
+reports say (they list parks without their grooming), and so is the ground 14 m either side of each feature, from 60 m above it
+to 80 m below (BUG-304, `parks.lanes`).
 
 R is rock the imagery saw (full weight on steep bare ground, half on grey rock on gentler slopes),
 softened over about 2 m; it carries no slope-only term. The renderer adds rock on faces steeper than
@@ -650,7 +652,7 @@ A hand start off every run in `features.json` (the test `pack_report.py` line 10
                  "cable": [[x,y,z],...], "capacity", "towersSpaced" }],  // towers: the way's OSM pylons; a chair or gondola with none gets one every 140 m between the end stations (14 m gondola, 11 m chair, the game's own fallback rule) and towersSpaced: true (BUG-102, optional, not read by the game)
   "runs":      [{ "name", "difficulty": "easy|intermediate|advanced|expert|freeride",
                  "groomed": bool, "gladed": bool, "points": [[x,y,z],...], "osmId",
-                 "groomNights", "mogulScore", "altName", "pisteType" }],  // groomNights: nights the resort's reports groomed it (absent when never); mogulScore: 0..1 from pipeline/moguls.py (absent in packs before FEAT-059); altName (FEAT-296, optional, not read by the game): the way's OSM `name` when `piste:name` differs and is the run's name; pisteType (BUG-108, optional, not read by the game): the way's `piste:type` when it is not `downhill` (nordic, skitour, sled, snow_park), so the pipeline's default start leaves those trails out; absent means downhill
+                 "groomNights", "mogulScore", "altName", "pisteType" }],  // groomed: OSM or a report says so, or the run has a park lineup (BUG-304); groomNights: nights the resort's reports groomed it (absent when never); mogulScore: 0..1 from pipeline/moguls.py (absent in packs before FEAT-059); altName (FEAT-296, optional, not read by the game): the way's OSM `name` when `piste:name` differs and is the run's name; pisteType (BUG-108, optional, not read by the game): the way's `piste:type` when it is not `downhill` (nordic, skitour, sled, snow_park), so the pipeline's default start leaves those trails out; absent means downhill
   "buildings": [{ "name", "points": [[x,y],...], "zBase", "zMax", "height", "heightDefault", "kind" }],  // zMax: highest ground under the footprint, absent in packs before BUG-024; heightDefault: true when OSM had no height or levels and the pipeline used its 5.5 / 9 m fallback (absent in older packs, where the client guesses from those values); terminal footprints are not here (FEAT-519), see `terminals`
   "terminals": [{ "osmId", "end", "station", "class", "roof", "centre": [x,y], "length", "width", "yaw", "zBase", "zMax",
                  "footprint" }],  // FEAT-519, optional (below)
@@ -773,7 +775,8 @@ DATA-018, `pipeline/parks.py`. Both keys are optional (absent when a resort has 
 manifest version 6), its points on the 1 m DEM, `area` when the way is closed, and its `width` and `height` tags in
 metres when it has them.
 
-`parks` is written by `pack_content.py` (the content stage, so a layout edit needs no rebuild) from the resort's
+`parks` is written by `pack_content.py` (the content stage, so an edit to a hand layout needs no rebuild;
+a run's first lineup, or a generated one that moved, builds again, since its ground is groomed: BUG-304) from the resort's
 hand layout `resorts/<slug>/parks.json`, the pack's own `runs` and `halfpipes`:
 
 ```

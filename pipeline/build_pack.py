@@ -886,6 +886,16 @@ if reports:
         log(f"  groomed in reports but no OSM run of that name: {', '.join(missing[:40])}{' ...' if len(missing) > 40 else ''}")
 else:
     log("  no grooming reports (raw/<slug>/grooming/*.json); groomed = OSM piste:grooming tags only")
+# BUG-304: a run with a park lineup is groomed, whatever the reports say, and so are the lineup's lanes (stage 7)
+layout = json.load(open(paths.parks_path(slug), encoding="utf-8")) if os.path.isfile(paths.parks_path(slug)) else None
+for r in runs:
+    if r["osmId"] in parks.laid_out(layout):
+        r["groomed"] = True
+try:
+    park_lanes = parks.lanes({"runs": runs, "halfpipes": halfpipes}, layout)
+except SystemExit as e:      # the content stage stops on it; the build goes on, since --force parks needs a pack
+    park_lanes = []
+    log(f"  WARNING: park lanes not groomed: {e}")
 
 # lifts: aerialway ways + pylon/station nodes
 nodes_by_id = {el["id"]: el for el in ski["elements"] if el.get("type") == "node"}
@@ -1174,6 +1184,8 @@ if not LIDAR and not NAIP:
     # BUG-163: the WorldCover canopy is too coarse for a trail cut; the groomed runs clear it (tier_sources)
     canopy, _n = ts.clear_groomed_trails(canopy, groomed, piste_any)
     log(f"  canopy cleared off groomed runs (no lidar or NAIP): {_n * R2 * R2 / 1e4:.1f} ha")
+for lane in park_lanes:      # after the canopy cuts above, so a lane takes no tree
+    rasterize_corridor(groomed, lane, parks.LANE_SIDE)
 # built-up: roads and building footprints are grey in NAIP and were classified as rock (I-70, the villages)
 built_f = np.zeros((H2, W2), np.float32)
 for rd in roads:
