@@ -118,7 +118,7 @@ NOT_BUILD = ("pipeline/tests", "pipeline/resorts", "pipeline/manifests", "pipeli
              "pipeline/resort.py", "pipeline/publish_pack.py", "pipeline/pack_report.py", "pipeline/contract.py",
              "pipeline/prep_textures.py", "pipeline/gen_content.py", "pipeline/published.py",
              "pipeline/pack_content.py", "pipeline/park_find.py", "pipeline/park_gen.py", "pipeline/park_check.py",
-             "pipeline/park_trees.py", "pipeline/naip_dates.py", "contract/consumers.json")
+             "pipeline/park_trees.py", "pipeline/naip_dates.py", "pipeline/flat_runs.py", "contract/consumers.json")
 # FEAT-175 step 4: gen_content.py is its own stage (content) after the build, with its own fingerprint; FEAT-243:
 # pack_content.py (the hand content) runs in it too
 NOT_BUILD_SPEC = [f":!{p}" for p in NOT_BUILD]
