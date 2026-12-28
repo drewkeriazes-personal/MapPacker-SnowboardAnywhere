@@ -41,6 +41,7 @@ from contract import SHARED  # noqa: E402
 import fetch_index  # noqa: E402
 import groom_ground  # noqa: E402
 import lift_towers  # noqa: E402
+import naip_dates  # noqa: E402
 from packwriter import FORMAT_VERSION, decode_terrarium  # noqa: E402
 from species import COLORADO_TREELINE, UNKNOWN_WARN  # noqa: E402
 import park_find  # noqa: E402
@@ -69,6 +70,9 @@ PITCH_M = 30.0            # run pitch window
 START_CLEAR_M = 3.0       # a crown edge this close to the start is in the way
 START_STAND_MAX = 0.25    # a stem chance over this round the start is in the way
 TREE_RATIO_WARN = (0.5, 2.0)   # trees per km2 against the reference outside this: worth a look
+# BUG-312: fewer trees per km2 than this fails, unless the config says why (`treeless`). Snowbird v10, whose photos
+# were flown in snow, had 401; the next lowest published pack, Crystal, has 4,844.
+TREES_PER_KM2_FAIL = 2000
 ROCK_RATIO_WARN = 3.0          # rock share over this times the reference: worth a look
 RUN_CANOPY_WARN = 0.15         # canopy left on run centre lines over this: trail cuts missing
 # BUG-115: the groomed mask (B) along the centre lines of the runs features.json calls groomed; a mask that
@@ -655,14 +659,18 @@ class Report:
         else:
             rs, ref = n.get("rockShare", 0), self.ref.get("rockShare")
             detail = f"rock {rs:.1%}" + (f" (reference {ref:.1%})" if ref else "") + f", canopy {n.get('canopyShare', 0):.0%}"
-            st = WARN if ref and rs > ROCK_RATIO_WARN * ref else PASS
-            self.line("6", "Surface: mask, AO, directions, moguls, rocks", st,
-                      detail + (" : more rock than the reference by over 3x, check the thresholds"  # FEAT-175
-                                if st == WARN else ""))
+            rocky = ref and rs > ROCK_RATIO_WARN * ref
+            if rocky:
+                detail += " : more rock than the reference by over 3x, check the thresholds"  # FEAT-175
+            off = naip_dates.off_season(naip_dates.naip_items(self.slug, self.resorts)) if self.naip else None
+            if off:
+                detail += f"; {off}: snow and bare trees read as no canopy"
+            self.line("6", "Surface: mask, AO, directions, moguls, rocks", WARN if rocky or off else PASS, detail)
 
         # 7 trees and shrubs
         probs = []
-        if not len(self.trees) and (self.lidar or not n.get("stems")):
+        treeless = (cfg or {}).get("treeless")
+        if not treeless and not len(self.trees) and (self.lidar or not n.get("stems")):
             probs.append("no tree instances")       # FEAT-225: without lidar the stands are the trees
         if not meta.get("stands"):
             probs.append("no stands/ (an older pack)")  # FEAT-074
@@ -676,6 +684,10 @@ class Report:
             detail += ", no shrubs"
         if not self.lidar:
             detail += " (no lidar: every tree is a stand stem, from the ETH canopy height)"
+        if treeless:
+            detail += f"; treeless by the config: {treeless}"
+        elif tk < TREES_PER_KM2_FAIL:
+            probs.append(f"under {TREES_PER_KM2_FAIL:,} trees per km2: check the photos' dates and the lidar cover")
         if probs:
             self.line("7", "Trees and shrubs with species", FAIL, "; ".join(probs) + "; " + detail)
         else:

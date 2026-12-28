@@ -438,7 +438,31 @@ def test_pick_naip_newest_per_quarter_quad():
     assert got[0][1] == [-111.44, 45.25, -111.37, 45.31]
     src, year = R.naip_source(got + [("mt_m_x_ne_12_060_20210921", w, 2021, 0.6)])
     assert year == 2021
-    assert src == "Planetary Computer naip 2021 60cm (1 quarter quad from 2019 where 2021 has none)"
+    assert src == "Planetary Computer naip 2021 60cm (1 quarter quad from 2019 where 2021 has no summer photo)"
+
+
+def snow_items(*dates, datetime=True):
+    box = [-111.691, 40.56, -111.622, 40.627]
+    out = [naip_item(f"ut_m_4011127_ne_12_060_{d}", box, int(d[:4])) for d in dates]
+    for it, d in zip(out, dates):
+        it["properties"]["datetime"] = f"{d[:4]}-{d[4:6]}-{d[6:]}T16:00:00Z" if datetime else None
+    return out
+
+
+@pytest.mark.parametrize("dates, want", [
+    (("20180909", "20211121"), "20180909"),                # an older summer photo beats Snowbird's snow
+    (("20211121", "20180909", "20240816"), "20240816"),    # the newest of the summer ones
+    (("20191105", "20211121"), "20211121"),                # nothing but off-season: the newest, never a hole
+])
+def test_pick_naip_prefers_a_photo_from_the_growing_season(dates, want):
+    box = [441300, 4487200, 448600, 4494300]
+    for order in (dates, dates[::-1]):
+        got = R.pick_naip(snow_items(*order), box, "EPSG:26912")
+        assert [t[0][-8:] for t in got] == [want]
+
+
+def test_a_config_keeps_its_treeless_reason_on_a_replan():
+    assert R.keep_hand_fields({}, {"treeless": "a glacier"}) == {"treeless": "a glacier"}
 
 
 def test_geofabrik_terrain_status_attribution_tier():
@@ -452,7 +476,7 @@ def test_geofabrik_terrain_status_attribution_tier():
     assert R.terrain_status_url("https://bmbw.com/").startswith("https://www.bmbw.com/the-mountain/")
     a = R.attribution(["CO_Central_Western_2016"], ["A", "B"], [2021, 2021, 2019])
     assert a[0] == "Elevation: USGS 3DEP 1 m lidar DEM (CO_Central_Western_2016), public domain"
-    assert "point clouds A and B" in a[1] and "NAIP 2021 (2019 where 2021 has none)" in a[2]
+    assert "point clouds A and B" in a[1] and "NAIP 2021 (2019 where 2021 has no summer photo)" in a[2]
     assert R.tier_of({"terrain": "gold", "trees": "gold", "surface": "gold"}) == ("gold", [])
     assert R.tier_of({"terrain": "gold", "trees": "silver", "surface": "gold"}) == ("silver", ["trees"])
 
