@@ -685,7 +685,11 @@ def attract_index(r):
 
 
 def attract_inputs(r):
-    return sha((meta(r) or {}).get("build"), file_sha(os.path.join(r.out, "attract", "shots.json")))
+    m = meta(r) or {}
+    start = m.get("start") or {}
+    # BUG-319: the takes ride from a hand start, which can move with the shots unchanged
+    hand = [[start.get(k) for k in ("x", "y", "run")]] if start.get("source") in ("landmark", "placed") else []
+    return sha(m.get("build"), file_sha(os.path.join(r.out, "attract", "shots.json")), *hand)
 
 
 def attract_present(r):

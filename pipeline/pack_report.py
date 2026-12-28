@@ -916,10 +916,12 @@ class Report:
             return FAIL, "no start in meta.json"
         x, y = float(s["x"]), float(s["y"])
         b = self.meta["bounds"]
-        where = f"on {s['run']}" if s.get("run") else "start"
+        said = s.get("run")                                  # the run `where` names, which the end need not repeat
+        where = f"on {said}" if said else "start"
         if s.get("source") == "generated":
             where = f"generated (gen_content.py) {where}" + (f", top of {s['lift']}" if s.get("lift") else "")
         elif s.get("source") in ("landmark", "placed"):      # FEAT-243: resolved by pack_content.py
+            said = None                                      # a label is free text, "Main Lodge" is not the run Main
             where = f"{s.get('label') or 'start'} ({s['source']}, resorts/{self.slug}/" +                 ("landmarks.json)" if s["source"] == "landmark" else "start.json)")
         if not (b["minX"] <= x < b["maxX"] and b["minY"] <= y < b["maxY"]):
             return FAIL, f"{where} is outside the bounds"
@@ -939,7 +941,7 @@ class Report:
             near = np.hypot(self.stand_pts[:, 0] - x, self.stand_pts[:, 1] - y) < 6
             if near.any() and self.stand_pts[near, 3].max() > START_STAND_MAX:
                 probs.append(f"in a stand (stem chance {self.stand_pts[near, 3].max():.2f})")
-        return (FAIL if probs else PASS), "; ".join([where + (f", on {name}" if name and name != s.get("run") and best <= 0 else "")] + probs)
+        return (FAIL if probs else PASS), "; ".join([where + (f", on {name}" if name and name != said and best <= 0 else "")] + probs)
 
     # -------------------------------------------------------------- output
     def to_json(self):

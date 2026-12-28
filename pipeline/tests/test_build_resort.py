@@ -572,3 +572,18 @@ def test_a_failed_published_refresh_is_not_recorded(resort):
     f = Fake(r2)
     go(B.Resort("demo", resort.raw, resort.out, resort.resorts, resort.manifests), f)
     assert "published.py" in f.calls
+
+
+def test_a_moved_hand_start_rides_the_ghosts_again(resort):
+    """BUG-319: along the same run the shots can stay the same, and the takes would still ride from the old spot"""
+    r = resort
+    os.makedirs(r.out, exist_ok=True)
+
+    def inputs(**start):
+        with open(os.path.join(r.out, "meta.json"), "w", encoding="utf-8") as f:
+            json.dump({"build": "b1", "start": {"x": 1, "y": 2, "run": "Ridge", **start}}, f)
+        return B.attract_inputs(r)
+
+    assert inputs(source="placed") != inputs(source="placed", x=9)
+    assert inputs(source="placed") != inputs(source="placed", run="Other")
+    assert inputs(source="generated") == B.sha("b1", B.file_sha(os.path.join(r.out, "attract", "shots.json")))   # as before
