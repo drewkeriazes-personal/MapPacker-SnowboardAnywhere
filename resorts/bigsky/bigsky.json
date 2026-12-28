@@ -162,5 +162,19 @@
     ],
     "source": "USGS GNIS",
     "towns": "US Census 2024 Gazetteer and population estimates"
+  },
+  "run_ratings": {
+    "Elkhorn": {
+      "level": "intermediate",
+      "source": "Big Sky Resort main trail map (PDF, bigskyresort.com/trail-maps, read 2026-12-28): a double blue square, which its legend calls Advanced Intermediate"
+    },
+    "Iron Horse": {
+      "level": "advanced",
+      "source": "Big Sky Resort main trail map (PDF, bigskyresort.com/trail-maps, read 2026-12-28): a single black diamond"
+    },
+    "Lower Trapline": {
+      "level": "advanced",
+      "source": "Big Sky Resort main trail map (PDF, bigskyresort.com/trail-maps, read 2026-12-28): a single black diamond"
+    }
   }
 }

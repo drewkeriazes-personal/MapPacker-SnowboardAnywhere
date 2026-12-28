@@ -506,6 +506,8 @@ def test_keep_hand_fields():
     assert got["relocate"] == old["relocate"] and got["pack_bbox"] == [0, 0, 100, 100]
     facts = {"Park 101": [{"run": 1, "source": "a trail map"}]}                          # FEAT-822
     assert R.keep_hand_fields({"slug": "demo"}, {"park_facts": facts})["park_facts"] == facts
+    ratings = {"Iron Horse": {"level": "advanced", "source": "a trail map"}}              # FEAT-275
+    assert R.keep_hand_fields({"slug": "demo"}, {"run_ratings": ratings})["run_ratings"] == ratings
 
 
 # ------------------------------------------------------------------------------------------------ plan, fake hosts
