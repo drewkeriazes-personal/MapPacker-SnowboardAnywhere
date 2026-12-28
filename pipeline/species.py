@@ -474,6 +474,13 @@ def crown_radius(species, height):
     return (CROWN_K[np.asarray(species, np.int64)] * np.asarray(height, np.float32)).astype(np.float32)
 
 
+def snag_candidates(chm_s, peak, ndvi, grey_ndvi, allowed, slope, groomed):
+    """cells of the 2 m grid where a grey crown may stand as a snag: a local maximum (`peak`) of the smoothed canopy
+    height over 6 m, greyer than `grey_ndvi`, on `allowed` ground under 40 degrees. Never on a groomed run (BUG-292):
+    the same 0.3 of the groomed mask that keeps the stand stems off it"""
+    return (chm_s == peak) & (chm_s > 6.0) & (ndvi < grey_ndvi) & allowed & (slope < 40) & (groomed < 0.3)
+
+
 def cap_snags(ndvi, n_trees, cap=0.03):
     """indices of the snag candidates to keep: the greyest first, at most `cap` of the final tree count"""
     keep = int(cap * n_trees / (1 - cap))
