@@ -41,7 +41,8 @@ def listed(**levels):
 
 
 def test_flat_and_unexplained_is_listed_with_its_way():
-    flat, problems = F.judge([run("A", osmId=7), run("Steep", STEEP), run("Blue", difficulty="intermediate")])
+    flat, problems = F.judge([run("A", osmId=7), run("Steep", STEEP, top=(900, 0, 3000)),
+                                run("Blue", top=(900, 0, 3000), difficulty="intermediate")])
     assert [str(f) for f in flat] == ["A (advanced, 8 deg; nothing explains it; [way 7](https://www.openstreetmap.org/way/7))"]
     assert flat[0].explained is None and problems == []
 
