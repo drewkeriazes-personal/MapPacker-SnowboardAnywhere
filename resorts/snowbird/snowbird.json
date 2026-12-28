@@ -41,49 +41,49 @@
     "chunk_px": 1500
   },
   "naip": {
-    "source": "Planetary Computer naip 2021 60cm",
+    "source": "Planetary Computer naip 2024 60cm",
     "res_m": 1,
     "max_px": 4000,
     "items": [
-      "ut_m_4011127_ne_12_060_20211121",
-      "ut_m_4011127_nw_12_060_20211128",
-      "ut_m_4011127_se_12_060_20211121",
-      "ut_m_4011127_sw_12_060_20211128",
-      "ut_m_4011128_nw_12_060_20211121",
-      "ut_m_4011128_sw_12_060_20211121"
+      "ut_m_4011127_ne_12_060_20240816",
+      "ut_m_4011127_nw_12_060_20240816",
+      "ut_m_4011127_se_12_060_20240816",
+      "ut_m_4011127_sw_12_060_20240816",
+      "ut_m_4011128_nw_12_060_20240830",
+      "ut_m_4011128_sw_12_060_20240830"
     ],
     "item_bboxes_ll": {
-      "ut_m_4011127_ne_12_060_20211121": [
+      "ut_m_4011127_ne_12_060_20240816": [
         -111.691,
         40.56,
         -111.622,
         40.627
       ],
-      "ut_m_4011127_nw_12_060_20211128": [
+      "ut_m_4011127_nw_12_060_20240816": [
         -111.753,
         40.56,
         -111.684,
         40.627
       ],
-      "ut_m_4011127_se_12_060_20211121": [
+      "ut_m_4011127_se_12_060_20240816": [
         -111.691,
         40.498,
         -111.622,
         40.565
       ],
-      "ut_m_4011127_sw_12_060_20211128": [
+      "ut_m_4011127_sw_12_060_20240816": [
         -111.753,
         40.498,
         -111.684,
         40.565
       ],
-      "ut_m_4011128_nw_12_060_20211121": [
+      "ut_m_4011128_nw_12_060_20240830": [
         -111.628,
         40.56,
         -111.56,
         40.627
       ],
-      "ut_m_4011128_sw_12_060_20211121": [
+      "ut_m_4011128_sw_12_060_20240830": [
         -111.628,
         40.498,
         -111.56,
@@ -106,7 +106,7 @@
   "attribution": [
     "Elevation: USGS 3DEP 1 m lidar DEM (NV_USFSR4_D23, UT_Central_QL1_B1_2018, UT_StatewideNCentral_2020_A20), public domain",
     "Canopy: USGS 3DEP lidar point cloud USGS_LPC_UT_Central_QL1_B1_2018_LAS_2019 via AWS usgs-lidar-public, public domain",
-    "Imagery: USDA NAIP 2021 via Microsoft Planetary Computer, public domain",
+    "Imagery: USDA NAIP 2024 via Microsoft Planetary Computer, public domain",
     "Background terrain: Mapterhorn (mapterhorn.com)",
     "Runs, lifts, buildings, roads, names: OpenStreetMap contributors (ODbL)"
   ],

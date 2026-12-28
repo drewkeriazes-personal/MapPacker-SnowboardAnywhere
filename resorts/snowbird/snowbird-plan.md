@@ -11,7 +11,7 @@ Planned 2026-11-14 by `pipeline/resort.py plan snowbird` (FEAT-223). EPSG:26912 
 | Terrain, far ring | Mapterhorn |  | z11 | 196 | 21 MB |  |
 | Lidar | EPT USGS_LPC_UT_Central_QL1_B1_2018_LAS_2019 (93% of the box, QL 1, 14.9 pts/m2) | 2018-08 to 2018-08, leaf-on | depth 9: 2.8 m | 505, 14 M points | 127 MB | silver |
 | Lidar, far tree ring | same, 5000 m round the box | | depth 9: 2.8 m | 2475 | 829 MB | |
-| Imagery | Planetary Computer naip 2021 60cm | 2021 | 1 m | 12 | 124 MB | gold |
+| Imagery | Planetary Computer naip 2024 60cm | 2024 | 1 m | 12 | 124 MB | gold |
 | Land cover, far terrain | ESA WorldCover 2021 + ETH canopy height 2020 (3 degree tiles) | 2021, 2020 | 10 m | 4 | 746 MB |  |
 | Vegetation type | LANDFIRE EVT, EVC, EVH (`fetch_landfire.mjs`) | | 30 m | | 2 MB | |
 | Runs, lifts, buildings | OSM via Overpass (Geofabrik extract: us/utah) |  |  | 5 | 19 MB |  |
@@ -24,6 +24,7 @@ Lidar size is points x 8.8 bytes (LAZ), raster sizes are pixels x bytes per pixe
 
 ## Notes
 
+- NAIP moved from Nov 21 and 28, 2021 (snow on the ground) to Aug 16 and 30, 2024 by the rule of BUG-312 on 2026-12-28; the rest is the plan of 2026-11-14
 - no archived Vail Resorts terrain status page: groomed runs come from OSM tags only
 
 ## Left out
