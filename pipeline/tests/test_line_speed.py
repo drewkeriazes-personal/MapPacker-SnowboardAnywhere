@@ -56,8 +56,8 @@ def test_stored_speeds_fit_the_curvature(tmp_path):
 
 
 def open_slope(tmp_path):
-    """the test slope with no trunks: a rider rides anywhere off the run"""
-    return planner_on(make_pack(str(tmp_path / "p"), [run_down()], trunks_in=lambda x, y: np.zeros(len(x), bool))[0])
+    """the test slope with trunks only in a far corner (with none there is no plan, BUG-250): a rider rides anywhere off the run"""
+    return planner_on(make_pack(str(tmp_path / "p"), [run_down()], trunks_in=lambda x, y: (x > 370) & (y > 570))[0])
 
 
 def test_speed_gains_on_the_pitch(tmp_path):

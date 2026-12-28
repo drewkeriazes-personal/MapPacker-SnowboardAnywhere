@@ -12,7 +12,7 @@ quick look at one glade; the pack it writes then holds only those lines).
 
 Per run that gets lines (gladed, or advanced / expert / freeride / extreme), on a RES m grid over the run's box plus PAD:
   1. Terrain. The fine set's heights (1 m, averaged to RES), smoothed over SMOOTH m for the fall line.
-  2. Obstacles. The pack's detected trunks (trees/*.bin) as a distance-to-trunk raster. Closer than BLOCK m is
+  2. Obstacles. The pack's detected trunks (trees/*.bin; with no lidar the lead stems of its stands, stand_stems.py) as a distance-to-trunk raster. Closer than BLOCK m is
      impassable (a full corridor's half-width plus the trench wall the game keeps clear, squeezed); out to CLEAR m it
      costs more.
   3. Cost field. Each move between neighbouring cells costs its length times (1 + ANGLE_K (1 - cos) of the angle off the
@@ -44,7 +44,7 @@ Per run that gets lines (gladed, or advanced / expert / freeride / extreme), on 
      (the tightest turn the game's trench draws), then the corridor checked
      against the trunks: squeezed to SQUEEZE_HW past one closer than its rim, broken for a step (ramped over RAMP_STEPS)
      where even that hits. Stretches more than OPEN_D m from any trunk are left out (no forest, nothing to wear; the
-     game gates by its cover levels too). Each point carries its half-width and strength (riders: STR_LO at one rider
+     game gates by its cover levels too), and a pack with no tree gets no lines. Each point carries its half-width and strength (riders: STR_LO at one rider
      up to 1 at STR_RIDERS or more), fading in at a seed and out at an exit, and its speed: the one carried, no faster
      than the written line's curvature allows (`line_speed.profile`).
   6. Validate. No trunk inside a corridor; stall stretches (flatter than STALL_TAN for over STALL_M m) counted; the
@@ -174,6 +174,7 @@ WIDTH_VAR, WIDTH_L = 0.3, 25.0
 FADE_IN, FADE_OUT = 12.0, 30.0
 TRENCH_WALL, SQUEEZE_HW, RAMP_STEPS = 1.1, 0.5, 3   # as game/src/pack/treeLines.ts (TRENCH_WALL, SQUEEZE_HW, RAMP_STEPS)
 OPEN_D = 30.0        # m from any trunk: no forest
+STEM_ROOM = 0.2      # m more than TRENCH_WALL from a stem: the games move one nearer than 0.15 (`STEM_GAP`), the rest is rounding
 STALL_M = 30.0
 SPACING_BAND = (3.0, 10.0)
 
@@ -184,17 +185,22 @@ def eligible(r):
     return bool(r.get("gladed") or (r.get("difficulty") in LINE_DIFF))
 
 
+def standing_trees(pack_dir, meta):
+    """the trees the lines go round, as cover.tree_records in one array, and whether they are stems: the detected trunks, or
+    on a pack with none (no lidar, BUG-250) the lead stems of its stands"""
+    import cover, stand_stems
+    tr = list(cover.tree_records(pack_dir, meta))
+    return (np.concatenate(tr).astype(np.float64), False) if tr else (stand_stems.lead_stems(pack_dir, meta), True)
+
+
 class Planner:
     def __init__(self, pack_dir, meta, features, log=print, rough=None):
         from scipy.spatial import cKDTree
-        import cover
         self.log, self.rough = log, rough   # rough: traffic.Rough, or None (seeds read no traffic)
         self.meta, self.runs = meta, features.get("runs", [])
         self.hts = Heights(pack_dir, meta)
-        tr = list(cover.tree_records(pack_dir, meta))
-        self.trunks = np.concatenate([t[:, :2] for t in tr]).astype(np.float64) if tr else np.zeros((0, 2))
-        self.crowns = np.concatenate([t[:, 4] for t in tr]).astype(np.float64) if tr else np.zeros(0)   # crown radius, m
-        sp = np.concatenate([t[:, 5] for t in tr]).astype(np.int64) if tr else np.zeros(0, np.int64)
+        tr, self.stems = standing_trees(pack_dir, meta)
+        self.trunks, self.crowns, sp = tr[:, :2], tr[:, 4], tr[:, 5].astype(np.int64)   # crown radius, m
         # the tree well a rider keeps out of: a conifer's crown radius (low boughs, the well under them), past BLOCK
         self.wells = np.where(np.isin(sp, WELL_SPECIES), np.maximum(self.crowns - BLOCK, 0), 0.0)
         self.kd = cKDTree(self.trunks) if len(self.trunks) else None
@@ -221,8 +227,6 @@ class Planner:
         """the distance from each cell to the nearest trunk, m (FEAT-378 v2: less a conifer's well, `wells`)"""
         xs = x0 + (np.arange(w) + 0.5) * RES; ys = y1 - (np.arange(h) + 0.5) * RES
         X, Y = np.meshgrid(xs, ys)
-        if self.kd is None:
-            return np.full((h, w), np.inf)
         d, _ = self.kd.query(np.column_stack([X.ravel(), Y.ravel()]), distance_upper_bound=OPEN_D + 5)
         dist = d.reshape(h, w)
         if self.wells.max() > 0:
@@ -400,11 +404,10 @@ class Planner:
         if walls.any():
             dist = np.minimum(dist, ndimage.distance_transform_edt(~walls) * RES - RES / 2 + BLOCK - WALL_M)
         dens = np.zeros((h, w))
-        if len(self.trunks):
-            c = np.floor((self.trunks[:, 0] - x0) / RES).astype(np.int64); r = np.floor((y1 - self.trunks[:, 1]) / RES).astype(np.int64)
-            ins = (c >= 0) & (c < w) & (r >= 0) & (r < h)
-            np.add.at(dens, (r[ins], c[ins]), 1e4 / (RES * RES))
-            dens = ndimage.gaussian_filter(dens, TIGHT_SIGMA / RES)
+        c = np.floor((self.trunks[:, 0] - x0) / RES).astype(np.int64); r = np.floor((y1 - self.trunks[:, 1]) / RES).astype(np.int64)
+        ins = (c >= 0) & (c < w) & (r >= 0) & (r < h)
+        np.add.at(dens, (r[ins], c[ins]), 1e4 / (RES * RES))
+        dens = ndimage.gaussian_filter(dens, TIGHT_SIGMA / RES)
         self.rf = {"w": w, "h": h, "x0": x0, "y1": y1, "T": Tf.tolist(), "cx": (cx / L).ravel().tolist(),
                    "cy": (cy / L).ravel().tolist(), "pitch": g.tolist(), "ahead": (acc / max(k_run, 1)).tolist(),
                    "tight": smooth(*TIGHT, dens).ravel().tolist(), "dist": np.minimum(dist, OPEN_D).ravel().tolist(),
@@ -556,15 +559,14 @@ class Planner:
             return abs((course + rel - fall + math.pi) % (2 * math.pi) - math.pi) if sloped else 0.0
 
         best = None
-        if self.kd is not None:
-            mx, my = x + ux * sum(WEAVE_AHEAD) / 2, y + uy * sum(WEAVE_AHEAD) / 2
-            for t in self.kd.query_ball_point((mx, my), (WEAVE_AHEAD[1] - WEAVE_AHEAD[0]) / 2 + WEAVE_LAT):
-                dx, dy = self.trunks[t, 0] - x, self.trunks[t, 1] - y
-                fwd, lat = dx * ux + dy * uy, dx * uy - dy * ux   # lat > 0: the trunk is to the right
-                if WEAVE_AHEAD[0] <= fwd <= WEAVE_AHEAD[1] and abs(lat) <= WEAVE_LAT:
-                    score = self.crowns[t] / (1 + abs(lat) / WEAVE_LAT)
-                    if best is None or score > best[0]:
-                        best = (score, fwd, lat)
+        mx, my = x + ux * sum(WEAVE_AHEAD) / 2, y + uy * sum(WEAVE_AHEAD) / 2
+        for t in self.kd.query_ball_point((mx, my), (WEAVE_AHEAD[1] - WEAVE_AHEAD[0]) / 2 + WEAVE_LAT):
+            dx, dy = self.trunks[t, 0] - x, self.trunks[t, 1] - y
+            fwd, lat = dx * ux + dy * uy, dx * uy - dy * ux   # lat > 0: the trunk is to the right
+            if WEAVE_AHEAD[0] <= fwd <= WEAVE_AHEAD[1] and abs(lat) <= WEAVE_LAT:
+                score = self.crowns[t] / (1 + abs(lat) / WEAVE_LAT)
+                if best is None or score > best[0]:
+                    best = (score, fwd, lat)
         out, lim = [], math.radians(FINISH_MAX)
         if best:
             _, fwd, lat = best
@@ -828,6 +830,7 @@ class Planner:
     def export(self):
         out = []
         stats = {"broken": 0, "squeezed": 0, "trunksIn": 0, "cut": 0.0}
+        wall = TRENCH_WALL + STEM_ROOM * self.stems
         for ln in self.lines:
             sh = self.shape(ln)
             if sh is None:
@@ -846,31 +849,32 @@ class Planner:
             hw = np.maximum(hw, SQUEEZE_HW)
             str_ = np.asarray(str_, np.float64)
             # the trunks: squeeze, and break where even a squeezed corridor hits one
-            if self.kd is not None:
-                mid = 0.5 * (P[:-1] + P[1:])
-                broke = []
-                for i in range(n - 1):
-                    if str_[i] <= 0.02:
-                        continue
-                    a, b = P[i], P[i + 1]
-                    for t in self.kd.query_ball_point(mid[i], hw[i] + TRENCH_WALL + STEP):
-                        d = seg_dist(self.trunks[t], a, b)
-                        if d < hw[i] + TRENCH_WALL:
-                            if d - TRENCH_WALL < SQUEEZE_HW:
-                                broke.append(i)
-                            else:
-                                hw[i] = min(hw[i], d - TRENCH_WALL); stats["squeezed"] += 1
-                for i in broke:
-                    str_[i] = 0
-                    for k in range(1, RAMP_STEPS + 1):
-                        f = k / (RAMP_STEPS + 1)
-                        if i - k >= 0: str_[i - k] = min(str_[i - k], f)
-                        if i + k < n - 1: str_[i + k] = min(str_[i + k], f)
-                stats["broken"] += len(set(broke))
-                # no forest round it: nothing to wear (an entrance's open start stays)
-                dn, _ = self.kd.query(P, distance_upper_bound=OPEN_D)
-                bare = ~np.isfinite(dn) & (q > ln["open"])
-                str_[bare] = 0
+            mid = 0.5 * (P[:-1] + P[1:])
+            broke = []
+            for i in range(n - 1):
+                if str_[i] <= 0.02:
+                    continue
+                a, b = P[i], P[i + 1]
+                for t in self.kd.query_ball_point(mid[i], hw[i] + wall + STEP):
+                    d = seg_dist(self.trunks[t], a, b)
+                    if d < hw[i] + wall:
+                        if d - wall < SQUEEZE_HW:
+                            broke.append(i)
+                        else:
+                            hw[i] = min(hw[i], d - wall); stats["squeezed"] += 1
+            for i in broke:
+                str_[i] = 0
+                for k in range(1, RAMP_STEPS + 1):
+                    f = k / (RAMP_STEPS + 1)
+                    if i - k >= 0: str_[i - k] = min(str_[i - k], f)
+                    if i + k < n - 1: str_[i + k] = min(str_[i + k], f)
+            stats["broken"] += len(set(broke))
+            # no forest round it: nothing to wear (an entrance's open start stays)
+            dn, _ = self.kd.query(P, distance_upper_bound=OPEN_D)
+            bare = ~np.isfinite(dn)
+            if not self.stems or not bare[q <= ln["open"] + STEP].all():   # BUG-250: only where it leads into the trees
+                bare &= q > ln["open"]
+            str_[bare] = 0
             # split at the gaps, trim the zero ends
             on = str_ > 0.02
             i = 0
@@ -911,7 +915,8 @@ def build_tree_lines(pack_dir, meta, features=None, only=None, log=print):
         features = json.load(open(os.path.join(pack_dir, "features.json"), encoding="utf-8"))
     from traffic import Rough
     pl = Planner(pack_dir, meta, features, log=log, rough=Rough.ride(pack_dir, meta, features, log=log))
-    pl.plan(only=only)
+    if pl.kd is not None:   # a pack with no tree has no tree line
+        pl.plan(only=only)
     lines, st = pl.export()
     if not lines:
         log("  tree lines: none")
@@ -922,7 +927,7 @@ def build_tree_lines(pack_dir, meta, features=None, only=None, log=print):
     from tree_line_checks import validate
     chk = validate(lines, pl)
     sl = straightness(lines, pl.hts, trunks=pl.kd)
-    med = lambda v: v and v["median"]   # None: not measured (lines all shorter than the stretch, no detected trunks)
+    med = lambda v: v and v["median"]   # None: not measured (lines all shorter than the stretch)
     trees = sl["straightInTrees"]
     cs = chk["straightness"] = {"sinuosity30": med(sl["sinuosity30"]), "sinuosity90": med(sl["sinuosity90"]),
                                 "drift60": med(sl["drift60"]), "fallLine": sl["fallLine"],
@@ -966,10 +971,9 @@ def main(argv):
         runs = json.load(open(os.path.join(pack_dir, "features.json"), encoding="utf-8")).get("runs", [])
         near = [r["points"] for r in runs if name and name.lower() in (r.get("name") or "").lower()]
         lines = json.load(open(os.path.join(pack_dir, FILE)))["lines"]
-        import cover
         from scipy.spatial import cKDTree
-        tr = [t[:, :2] for t in cover.tree_records(pack_dir, meta)]
-        kd = cKDTree(np.concatenate(tr)) if tr else None
+        tr, _ = standing_trees(pack_dir, meta)
+        kd = cKDTree(tr[:, :2]) if len(tr) else None
         hts = Heights(pack_dir, meta)
         print(json.dumps({**straightness(lines, hts, near, kd), "speed": line_speed.report(lines, hts)}, indent=1))
         return

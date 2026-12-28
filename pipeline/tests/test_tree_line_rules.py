@@ -80,7 +80,7 @@ def pack(tmp_path, trunks):
 ])
 def test_trunk_rules(tmp_path, hw, st, x, corridor, wall):
     d, meta = pack(tmp_path, [(x, 0.0), (500.0, 500.0)])
-    assert tlr.trunks(tlr.Segments([line((0, 50), (0, -50), hw=hw, st=st)]), d, meta) == (corridor, wall, 2)
+    assert tlr.trunks(tlr.Segments([line((0, 50), (0, -50), hw=hw, st=st)]), d, meta) == (corridor, wall, 2, "detected trunk")
 
 
 def test_the_gate_raises_on_a_broken_rule(tmp_path):
@@ -92,13 +92,13 @@ def test_the_gate_raises_on_a_broken_rule(tmp_path):
     tlr.enforce(d, meta, [line((10, 50), (10, -50))], logged.append)
 
 
-def test_no_detected_trunks_is_not_measured(tmp_path):
-    """BUG-249: a pack with no lidar has no detected trunks; the trunk rules say so instead of passing 0 of 0"""
+def test_no_trees_is_not_measured(tmp_path):
+    """BUG-249: with no detected trunk and no stand the trunk rules say so instead of passing 0 of 0"""
     d = tmp_path / "p"
     d.mkdir()
     meta = {"slug": "t", "instances": {"treeCells": []}}
     res = tlr.check(str(d), meta, [line((0, 50), (0, -50))])
-    assert [ok for _, ok, _ in res] == [None, None] and all("not checked" in x for _, _, x in res)
+    assert [ok for _, ok, _ in res] == [None, None] and all("no trees" in x for _, _, x in res)
     logged = []
     tlr.enforce(str(d), meta, [line((0, 50), (0, -50))], logged.append)
     assert len(logged) == 2 and all("not measured" in s and "BROKEN" not in s for s in logged)
