@@ -1,6 +1,6 @@
 # Pack report: Vail (`vail`)
 
-Build `20261228T214440Z-6f9d1e`, pipeline `1815a3f`, format 1. Report 2026-12-28T21:48:26Z by `pipeline/pack_report.py`.
+Build `20261228T221947Z-579eae`, pipeline `b1c225a`, format 1. Report 2026-12-28T22:20:08Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -26,15 +26,15 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 7 | Trees and shrubs with species | ✅ | 0.52 M crowns + 3.84 M stems = 32.1 k per km2 (82% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 1.31 M crowns in 363 cells |
-| 9 | features.json | ✅ | 33 lifts, 46 terminals, 1 boundary, 369 runs, 1963 buildings, 1409 roads, 42 water, 1321 peaks, 74 labels |
+| 9 | features.json | ✅ | 33 lifts, 46 terminals, 1 boundary, 369 runs, 1964 buildings, 1409 roads, 42 water, 1324 peaks, 116 labels |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | Starts at The Legendary Back Bowls (landmark, resorts/vail/landmarks.json), on Timberline Catwalk |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 180 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 10 lines |
 | 14 | Validated | ⚠️ | 18 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
-| 15 | Grooming history | ✅ | 52% of runs with a grooming record, 42 reports in raw; 91% of the green and blue run length groomed |
-| 16 | Place names | ✅ | GNIS CO, gnis.json; 1321 peaks, 74 town labels |
+| 15 | Grooming history | ✅ | 52% of runs with a grooming record, 46 reports in raw; 91% of the green and blue run length groomed |
+| 16 | Place names | ✅ | GNIS CO; 1324 peaks, 116 town labels |
 | 17 | Main menu shot and ghosts | ✅ | hand-made, resorts/vail/attract/: 52 ghost takes in the pack, a Unity picture taken 2026-12-28T21:48:16Z |
 | 18 | Landmark | ✅ | 1 in the pack (The Legendary Back Bowls) |
 | 19 | Compare spots against photos | ✅ | 15 spots with a Street View or photo in resorts/vail/compare, 3 proposed waiting for a Street View link or photo (propose_spots.py) |
@@ -60,7 +60,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | Green and blue run length groomed | 91% |  |
 | Groomed mask on groomed run centre lines | 99% |  |
 | Far ring crowns | 1,307,481 |  |
-| Mean mogulScore by difficulty | advanced 0.45, easy 0.0, expert 0.88, intermediate 0.06 | |
+| Mean mogulScore by difficulty | advanced 0.45, easy 0.0, expert 0.88, intermediate 0.05 | |
 
 **Advanced or harder runs never over 15 deg, for a reason:** Windows Road (advanced, 3 deg; the resort's trail list rates it advanced; [way 1561881363](https://www.openstreetmap.org/way/1561881363)), Resolution (advanced, 8 deg; the resort's trail list rates it advanced; [way 1543256493](https://www.openstreetmap.org/way/1543256493)), Windows Road (advanced, 12 deg; the resort's trail list rates it advanced; [way 191557306](https://www.openstreetmap.org/way/191557306)), Ptarmigan Ridge (advanced, 14 deg; the resort's trail list rates it advanced; [way 95407544](https://www.openstreetmap.org/way/95407544)), Sundown Catwalk (advanced, 15 deg; the resort's trail list rates it advanced; [way 1561881367](https://www.openstreetmap.org/way/1561881367))
 
@@ -162,15 +162,15 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 529 | 144.0 | 2026-12-28 |
+| fine heights | yes | 529 | 144.1 | 2026-12-28 |
 | mid heights | yes | 25 | 12.0 | 2026-12-28 |
 | far heights | yes | 16 | 2.8 | 2026-12-28 |
-| mask | yes | 144 | 11.8 | 2026-12-28 |
-| AO | yes | 144 | 9.2 | 2026-12-28 |
+| mask | yes | 144 | 12.2 | 2026-12-28 |
+| AO | yes | 144 | 9.3 | 2026-12-28 |
 | piste directions | yes | 144 | 0.5 | 2026-12-28 |
 | moguls | yes | 144 | 1.1 | 2026-12-28 |
 | afternoon bumps | yes | 36 | 0.1 | 2026-12-28 |
-| cover | yes | 4 | 22.8 | 2026-12-28 |
+| cover | yes | 4 | 23.1 | 2026-12-28 |
 | trees (crowns) | yes | 144 | 12.5 | 2026-12-28 |
 | stands (stems) | yes | 144 | 22.0 | 2026-12-28 |
 | far tree ring | yes | 363 | 31.4 | 2026-12-28 |
