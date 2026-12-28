@@ -82,6 +82,18 @@ def test_a_lead_stem_is_the_tallest_round_it():
     assert len(stand_stems.lead(s[:0])) == 0
 
 
+def test_a_lead_stem_is_the_tallest_across_an_image_seam(tmp_path):
+    os.makedirs(tmp_path / "stands")
+    for nm in ("0_0", "1_0"):
+        Image.fromarray(stand_img()).save(tmp_path / "stands" / f"{nm}.png")
+    meta = {"stands": {**ST, "cells": ["0_0", "1_0"]}, "instances": {"minX": 0, "minY": 0, "cellSize": 128}}
+    each = [stand_stems.generate(stand_stems.Stand(stand_img(), ST, x0, 0)) for x0 in (0, 128)]
+    top, s = stand_stems.lead_stems(str(tmp_path), meta), np.concatenate(each)
+    d = np.hypot(*(top[:, None, :2] - s[None, :, :2]).transpose(2, 0, 1))
+    assert not ((d < 6) & (s[None, :, 3] > top[:, None, 3])).any()
+    assert 0 < len(top) < sum(len(stand_stems.lead(e)) for e in each)   # the seam has stems only the neighbour's beat
+
+
 def test_a_missing_stand_image_raises(tmp_path):
     os.makedirs(tmp_path / "stands")
     Image.fromarray(stand_img()).save(tmp_path / "stands" / "0_0.png")

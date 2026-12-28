@@ -145,12 +145,13 @@ def lead(stems):
 
 
 def lead_stems(pack_dir, meta):
-    """the lead stems of every stand image of a pack, (n, 6); a listed image that is missing raises"""
+    """the lead stems of a pack's stands, (n, 6), picked over all its images at once so the window reaches across their seams; a
+    listed image that is missing raises"""
     st, inst = meta.get("stands"), meta.get("instances") or {}
     out = [np.zeros((0, 6))]
     for nm in (st or {}).get("cells", []):
         cx, cy = (int(v) for v in nm.split("_"))
         img = np.asarray(Image.open(os.path.join(pack_dir, "stands", f"{nm}.png")).convert("RGB"))
-        out.append(lead(generate(Stand(img, st, inst["minX"] + cx * inst["cellSize"], inst["minY"] + cy * inst["cellSize"]),
-                                 inst.get("crownWidths"))))
-    return np.concatenate(out)
+        out.append(generate(Stand(img, st, inst["minX"] + cx * inst["cellSize"], inst["minY"] + cy * inst["cellSize"]),
+                            inst.get("crownWidths")))
+    return lead(np.concatenate(out))
