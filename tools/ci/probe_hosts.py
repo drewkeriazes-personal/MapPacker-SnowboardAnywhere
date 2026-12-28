@@ -44,6 +44,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "pipeline"))
 from area_names import MAX_SLUG  # noqa: E402
 import gen_manifest  # noqa: E402
+from naip_dates import naip_items  # noqa: E402
 import paths  # noqa: E402
 import placenames  # noqa: E402
 import resort  # noqa: E402
@@ -243,25 +244,6 @@ def build_slug(env=None) -> str:
     rebuild = (env.get("REBUILD") or "").strip()
     slug = rebuild if SLUG_RE.fullmatch(rebuild) else (env.get("SLUG") or "").strip()   # NEW is "(new resort: ...)"
     return slug if SLUG_RE.fullmatch(slug) and len(slug) <= MAX_SLUG else ""
-
-
-def naip_items(slug, resorts_dir=None, seen=None) -> list:
-    """every NAIP item id the config of `slug` names, then those of the configs it builds on (`raw_from`, relocate
-    sources: the build fetches their manifests too); [] when it has no config (a new resort)"""
-    seen = set() if seen is None else seen
-    if slug in seen:
-        return []
-    seen.add(slug)
-    path = paths.config_path(slug, resorts_dir)
-    if not os.path.isfile(path):
-        return []
-    with open(path, encoding="utf-8") as f:
-        cfg = json.load(f)
-    out = list((cfg.get("naip") or {}).get("item_bboxes_ll") or {})
-    for dep in ([cfg["raw_from"]] if cfg.get("raw_from") else []) + \
-            [m["source"] for m in cfg.get("relocate") or [] if m.get("source")]:
-        out += [i for i in naip_items(dep, resorts_dir, seen) if i not in out]
-    return out
 
 
 def is_rebuild(env=None, resorts_dir=None) -> str:

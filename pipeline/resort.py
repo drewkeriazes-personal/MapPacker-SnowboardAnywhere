@@ -34,6 +34,7 @@ import urllib.error, urllib.parse, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import naip_dates  # noqa: E402
 import paths  # noqa: E402
 import tiers  # noqa: E402
 from area_names import (area_slugs, build_source, buildable, config_named, counts, norm,  # noqa: E402,F401
@@ -575,7 +576,8 @@ def season(start_ms, end_ms):
         if short or days >= 7:      # a flight that ends on 2 May is not a May flight
             months.add(m.month)
         m = nxt
-    leaf = "leaf-off" if months <= {11, 12, 1, 2, 3, 4} else "leaf-on" if months <= {5, 6, 7, 8, 9, 10} else "mixed"
+    on = months & set(naip_dates.LEAF_ON)
+    leaf = "leaf-off" if not on else "leaf-on" if on == months else "mixed"
     return {"from": a.strftime("%Y-%m"), "to": b.strftime("%Y-%m"), "leaf": leaf}
 
 
@@ -599,16 +601,18 @@ def quarter_quad(item_id):
 
 
 def pick_naip(items, utm_bbox, crs):
-    """the newest NAIP item per quarter quad that overlaps the box by NAIP_MIN_OVERLAP_M (Big Sky: 2021 everywhere
-    but one quarter quad, which is 2019). `items`: STAC features. -> [(id, bbox rounded to 3 decimals, year, gsd)]"""
+    """the newest NAIP item flown in the growing season (BUG-312; the newest of any date when none was) per quarter
+    quad that overlaps the box by NAIP_MIN_OVERLAP_M (Big Sky: 2021 everywhere but one quarter quad, which is
+    2019). `items`: STAC features. -> [(id, bbox rounded to 3 decimals, year, gsd)]"""
     from pyproj import Transformer
     tr = Transformer.from_crs("EPSG:4326", crs, always_xy=True)
     x0, y0, x1, y1 = utm_bbox
+    def rank(it):
+        return naip_dates.in_season(it["id"]), it["properties"].get("datetime") or ""
     newest = {}
     for it in items:
         q = quarter_quad(it["id"])
-        dt = it["properties"].get("datetime") or ""
-        if q not in newest or dt > newest[q]["properties"].get("datetime", ""):
+        if q not in newest or rank(it) > rank(newest[q]):
             newest[q] = it
     out = []
     for q, it in sorted(newest.items()):
@@ -633,7 +637,7 @@ def naip_source(picked):
     other = sorted({y for y in years if y != main}, reverse=True)
     if other:
         n = sum(1 for y in years if y != main)
-        s += f" ({n} quarter quad{'s' if n > 1 else ''} from {', '.join(map(str, other))} where {main} has none)"
+        s += f" ({n} quarter quad{'s' if n > 1 else ''} from {', '.join(map(str, other))} where {main} has no summer photo)"
     return s, main
 
 
@@ -664,7 +668,7 @@ def attribution(dem_projects, lidar_names, naip_years, mapterhorn=None):
     """one credit line per data set the pack is built from. `mapterhorn` (FEAT-225, terrain outside the US):
     {"zoom", "sources": [{"name", "producer", "license"}]}, the national elevation models Mapterhorn draws there"""
     ys = sorted(set(naip_years), reverse=True)
-    yrs = (f"{ys[0]}" + (f" ({', '.join(map(str, ys[1:]))} where {ys[0]} has none)" if len(ys) > 1 else "")) if ys else ""
+    yrs = (f"{ys[0]}" + (f" ({', '.join(map(str, ys[1:]))} where {ys[0]} has no summer photo)" if len(ys) > 1 else "")) if ys else ""
     if mapterhorn:
         srcs = "; ".join(f"{s['name']}, {s['producer']} ({s['license']})" for s in mapterhorn.get("sources", []))
         elev = (f"Elevation: Mapterhorn (mapterhorn.com) terrain tiles at z{mapterhorn['zoom']}"
@@ -1046,6 +1050,9 @@ def plan(stub, hosts, walk_nodes=True, log=print):
         naip_cover = 0.0
     facts["naip"] = {"items": len(naip_items), "years": sorted({t[2] for t in naip_items}, reverse=True), "cover": naip_cover}
     facts["layers"]["surface"] = "gold" if naip_cover >= COVERED else "bronze"
+    off = naip_dates.off_season([t[0] for t in naip_items])
+    if off:
+        facts["notes"].append(f"NAIP: {off}, and no summer photo there: snow and bare trees read as no canopy")
     if not naip_items:
         facts["notes"].append("no NAIP: rock, scree and canopy masks from ESA WorldCover 10 m (Bronze surface)")
     if not us:
@@ -1214,8 +1221,8 @@ def plan_md(cfg, facts, walked=True):
 # ------------------------------------------------------------------------------------------------ compare
 
 def naip_years(cfg):
-    """the flight years of a config's NAIP items (the first 8-digit date in each id)"""
-    return sorted({int(re.search(r"_(\d{4})\d{4}(?:_|$)", i).group(1)) for i in (cfg.get("naip") or {}).get("items", [])})
+    """the flight years of a config's NAIP items (naip_dates.flight_date)"""
+    return sorted({naip_dates.flight_date(i).year for i in (cfg.get("naip") or {}).get("items", [])})
 
 
 def compare(derived, hand):
@@ -1277,9 +1284,9 @@ def compare(derived, hand):
 def keep_hand_fields(new, old):
     """fields a person set on the config (start_run, grooming aliases, notes, their own exclude entries, FEAT-249's
     relocate moves and the pack box from them, FEAT-268's raw_from and source_only, FEAT-822's
-    park_facts) survive a re-plan"""
+    park_facts, BUG-312's treeless) survive a re-plan"""
     for k in ("start_run", "grooming_aliases", "notes", "landcover", "relocate", "pack_bbox", "raw_from", "source_only",
-              "park_facts"):
+              "park_facts", "treeless"):
         if old.get(k) is not None:
             new[k] = old[k]
     mine = {e["name"] for e in new.get("exclude", [])}

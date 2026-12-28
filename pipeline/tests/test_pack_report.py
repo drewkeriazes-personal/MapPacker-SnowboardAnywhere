@@ -96,6 +96,54 @@ def test_tiny_pack(tmp_path):
     assert "15" not in failing                                     # polish lines never gate
 
 
+def report_with(tmp_path, monkeypatch, trees_per_km2=None, items=("co_m_1_ne_13_060_20230907",), cfg=None):
+    """the tiny pack's report with this config, and with this many trees counted"""
+    pack = make_pack(tmp_path / "packs")
+    meta = json.loads((pack / "meta.json").read_text(encoding="utf-8"))
+    meta["stands"] = {"cells": [], "stems": 0, "res": 4.0, "size": 250, "zBase": 0, "zScale": 32.0, "hStep": 0.25}
+    (pack / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    for slug, c in {"demo": {"naip": {"item_bboxes_ll": dict.fromkeys(items)}, "lidar": {"ept": "x"}, **(cfg or {})},
+                    "other": {"naip": {"item_bboxes_ll": {"ut_m_1_ne_12_060_20211121": None}}}}.items():
+        d = tmp_path / "resorts" / slug
+        d.mkdir(parents=True)
+        (d / f"{slug}.json").write_text(json.dumps({"slug": slug, **c}), encoding="utf-8")
+    if trees_per_km2 is not None:
+        measure = pr.Report.measure
+
+        def counted(self):
+            measure(self)
+            self.numbers["treesPerKm2"] = trees_per_km2
+            if not trees_per_km2:
+                self.trees = self.trees[:0]
+        monkeypatch.setattr(pr.Report, "measure", counted)
+    return pr.build_report(str(pack), repo=str(tmp_path))
+
+
+@pytest.mark.parametrize("trees, cfg, status", [
+    (401, {}, pr.FAIL), (1999, {}, pr.FAIL), (2000, {}, pr.WARN),
+    (401, {"treeless": "all glacier"}, pr.WARN), (0, {"treeless": "all glacier"}, pr.WARN), (0, {}, pr.FAIL)])
+def test_a_map_with_almost_no_trees_fails(tmp_path, monkeypatch, trees, cfg, status):
+    """BUG-312: Snowbird v10 went out as playable with 401 trees per km2"""
+    ln = line(report_with(tmp_path, monkeypatch, trees, cfg=cfg), "7")
+    assert ln["status"] == status, ln["detail"]
+    assert ("all glacier" in ln["detail"]) == bool(cfg)
+
+
+@pytest.mark.parametrize("items, cfg, said", [
+    (("ut_m_1_ne_12_060_20211121", "ut_m_1_nw_12_060_20211128"), {}, "2 of 2 photos flown 2021-11-21, 2021-11-28"),
+    (("ut_m_1_ne_12_060_20240816",), {}, None),
+    (("ut_m_1_ne_12_060_20240816",), {"relocate": [{"source": "other"}]}, "1 of 2 photos flown 2021-11-21"),
+    (("ut_m_1_ne_12_060_20211121",), {"sources": "WorldCover"}, None)])
+def test_photos_from_outside_the_growing_season_are_said(tmp_path, monkeypatch, items, cfg, said):
+    if cfg.get("sources"):          # Bronze: the masks are not from the photos
+        monkeypatch.setattr(pr.tiers, "layer_sources", lambda c: {
+            k: {"source": s, "tier": "gold"} for k, s in (("terrain", "3DEP 1 m"), ("trees", "lidar"), ("surface", "WorldCover 10 m"))})
+        cfg = {}
+    ln = line(report_with(tmp_path, monkeypatch, items=items, cfg=cfg), "6")
+    assert (said or "photos flown") in ln["detail"] if said else "photos flown" not in ln["detail"]
+    assert not said or ln["status"] == pr.WARN
+
+
 def test_start_in_trees_and_cover(tmp_path):
     pack = make_pack(tmp_path / "packs", trees_at_start=True, cover=True)
     rep = pr.build_report(str(pack), repo=str(tmp_path))
