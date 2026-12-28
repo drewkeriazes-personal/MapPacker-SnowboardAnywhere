@@ -44,7 +44,7 @@ def test_no_roof_when_the_lidar_was_flown():
 
 
 def test_too_small_for_the_grid():
-    assert measured(gable, points=((10, 10), (13, 10), (13, 13))) is None
+    assert measured(gable, points=((10, 16), (13, 16), (13, 19.5), (10, 19.5))) is None
 
 
 def test_off_the_grid_is_not_measured_and_does_not_wrap_round():
