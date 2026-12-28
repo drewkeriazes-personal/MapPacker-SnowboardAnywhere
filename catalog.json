@@ -469,15 +469,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 21,
+    "version": 22,
     "formatVersion": 1,
-    "build": "20261227T141502Z-1f27ae",
-    "built": "2026-12-27",
-    "pipeline": "3c504f1",
-    "bytes": 306871752,
-    "sha256": "4161faadd925b66942579d4b9f2a0bb02ca3501827e3debd6b49622c8006d50c",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/vail/v21/vail.zip",
-    "content": "33f1f1b4c690a0a8"
+    "build": "20261228T214440Z-6f9d1e",
+    "built": "2026-12-28",
+    "pipeline": "1815a3f",
+    "bytes": 306498602,
+    "sha256": "5f935978bb74575f4c19317e75036545d891b539ce6d9b1e82fff5ac53c7a711",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/vail/v22/vail.zip",
+    "content": "e7b3cf32c7d6607b"
    },
    "report": "reports/vail.md"
   },
