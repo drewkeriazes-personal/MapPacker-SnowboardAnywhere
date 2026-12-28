@@ -136,6 +136,18 @@ def test_hand_content_runs_only_the_content_stage_again(resort):
     assert m["landmarks"][0]["id"] == "g" and m["build"] == "b1"
 
 
+def test_a_new_park_lineup_builds_again_and_a_hand_edit_to_it_does_not(resort):
+    """BUG-304: the lineup's run is groomed ground; without a lineup the fingerprint is the one from before"""
+    def key(*features, **layout):
+        with open(os.path.join(resort.resorts, "demo", "parks.json"), "w") as fh:
+            json.dump({"parks": [{"osm": 7, "lines": [{"features": list(features)}] if features else []}], **layout}, fh)
+        return B.build_inputs(resort)
+    before = B.build_inputs(resort)
+    assert key() == before
+    assert key({"at": 50}) == key({"at": 60, "offset": 3}) != before
+    assert key({"at": 50}, generated=True) != key({"at": 60}, generated=True)
+
+
 def test_a_build_by_uncommitted_code_is_skipped_once_recorded(resort, monkeypatch):
     # build_pack.py stamps "<sha>+dirty" while pipeline/ has changes; the recorded fingerprint still matches
     monkeypatch.setattr(B, "same_code", lambda commit, repo=B.REPO: False)

@@ -539,6 +539,11 @@ def build_inputs(r, code=None, out=None):
                      + ([fetch_aged(s)] if fetch_aged(s) else []))
     if fetch_aged(r):          # FEAT-348: data fetched again for age (none: the formula as before)
         parts.append(fetch_aged(r))
+    if os.path.isfile(paths.parks_path(r.slug, r.resorts)):      # BUG-304: the parks whose ground is groomed (none: as before)
+        import parks
+        with open(paths.parks_path(r.slug, r.resorts), encoding="utf-8") as f:
+            key = parks.build_key(json.load(f))
+        parts += [key] if key else []
     return sha(*parts)
 
 

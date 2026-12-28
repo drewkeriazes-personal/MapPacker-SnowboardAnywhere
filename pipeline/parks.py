@@ -24,6 +24,9 @@ RAIL_SHAPES = ("flat-bar", "double", "tube")    # a rail's make; without one it 
 JIB_WIDTH = (0.05, 3)                     # metres across the top a game takes; without a width it is the type's usual
 FEATURE_TYPES = ("jump", "rail", "box")
 TOP_MOVED = 15                            # metres a run's top may move before the layout's distances are off
+# m: the ground a cat grooms round each feature of a lineup. The game's widest lane is about 13 m a side, its lead at most 60 m
+# and its longest jump 64 m with 15 m of lane past it (SnowboardAnywhere_Unity JumpShape.cs, docs/dev/park.md)
+LANE_SIDE, LANE_UP, LANE_DOWN = 14, 60, 80
 HALFPIPE = "piste:halfpipe"               # OSM man_made=piste:halfpipe: a way down the pipe, or its area
 
 
@@ -243,4 +246,31 @@ def build(features, layout, where="parks.json"):
     out = {"parks": parks, "pipes": pipes}
     if layout.get("season"):
         out["season"] = layout["season"]
+    return out
+
+
+def laid_out(layout):
+    """BUG-304: the OSM ids of the runs a layout puts a lineup on. A park with a lineup is groomed: the resorts' reports list
+    parks but not their grooming (Vail's was open on 16 of 32 nights and groomed on none)"""
+    return sorted(p["osm"] for p in (layout or {}).get("parks") or [] if p.get("lines") and "osm" in p)
+
+
+def build_key(layout):
+    """what of a layout the build's ground depends on, for build_resort.py's fingerprint; None without a lineup. A person's
+    edit to a lineup needs no rebuild (the game smooths its own lanes), so only a generated one counts feature by feature."""
+    ids = laid_out(layout)
+    if not ids or not layout.get("generated"):
+        return ids or None
+    return [[p["osm"], [[f["at"], f.get("offset", 0)] for ln in p["lines"] for f in ln["features"]]]
+            for p in layout["parks"] if p.get("lines")]
+
+
+def lanes(features, layout):
+    """BUG-304: the groomed ground round each feature of the lineups, as lines of (x, y) down the run at the feature's offset,
+    LANE_SIDE m either side of each (`along` keeps them on the run); raises SystemExit as `build` does"""
+    out = []
+    for park in (build(features, layout) or {}).get("parks", []) if laid_out(layout) else []:
+        line = Line(park["line"])
+        for f in (f for ln in park["lines"] for f in ln["features"]):
+            out.append([line.point(f["at"] + d, f["offset"])[:2] for d in range(-LANE_UP, LANE_DOWN + 1, 5)])
     return out

@@ -245,3 +245,36 @@ def test_a_run_whose_top_moved_stops_the_build():
     assert parks.build(feats(RUN), layout(top=[0, 14]))
     with pytest.raises(SystemExit, match=r"now starts at 0, 0, not \[0, 16\]"):
         parks.build(feats(RUN), layout(top=[0, 16]))
+
+
+def test_a_run_with_a_lineup_counts_as_groomed_and_no_other():
+    """BUG-304: Vail's reports list its park and never call it groomed"""
+    two = layout()
+    two["parks"].append({"name": "Kids Park", "osm": 2, "size": "small", "lines": []})
+    assert parks.laid_out(two) == [1]
+    assert parks.laid_out(None) == parks.laid_out({"parks": []}) == []
+
+
+def test_a_lane_is_groomed_round_each_feature_on_its_side_and_stays_on_the_run():
+    for run in (RUN, {**RUN, "points": RUN["points"][::-1]}):          # as mapped, and drawn uphill
+        jump, rail = parks.lanes(feats(run), LAYOUT)
+        assert jump[0] == pytest.approx((0, 0)) and jump[-1] == pytest.approx((0, 130))       # 60 m up is off the top
+        assert rail[0] == pytest.approx((-10, 140)) and rail[-1] == pytest.approx((-10, 280))
+        assert max(b[1] - a[1] for a, b in zip(rail, rail[1:])) <= 5
+    low, = parks.lanes(feats(RUN), feature(type="jump", size="small", at=290, offset=4))
+    assert low[-1] == pytest.approx((4, 300))
+    assert parks.lanes(feats(RUN), None) == parks.lanes(feats(SNOW_PARK), None) == []
+
+
+def test_lanes_of_a_layout_that_no_longer_fits_say_so():
+    for bad, runs in ((layout(top=[0, 16]), [RUN]), (LAYOUT, [SNOW_PARK])):
+        with pytest.raises(SystemExit):
+            parks.lanes(feats(*runs), bad)
+
+
+def test_the_build_depends_on_which_runs_are_parks_and_on_a_generated_lineup():
+    moved = layout()
+    moved["parks"][0]["lines"][0]["features"][0]["at"] = 70
+    assert parks.build_key(None) is None and parks.build_key({"parks": []}) is None
+    assert parks.build_key(LAYOUT) == parks.build_key(moved) == [1]
+    assert parks.build_key({**LAYOUT, "generated": True}) != parks.build_key({**moved, "generated": True})
