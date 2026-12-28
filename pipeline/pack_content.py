@@ -12,7 +12,8 @@ The game knows nothing about a resort that its pack does not carry. What a perso
   `START_BACK_M` uphill of it, facing through it, label `Starts at <name>`, `source: "landmark"`), else
   `resorts/<slug>/start.json` (`{x, y, heading, label, source, note}`, heading in degrees clockwise from north;
   `source: "placed"`), else the start the build or gen_content.py wrote. That one is kept in `meta.baseStart` while
-  a hand start covers it, so a rerun (or a dropped landmark) resolves from it again. A hand start off every run in
+  a hand start covers it, so a rerun (or a dropped landmark) resolves from it again. A hand start gets its `run` from
+  the pack's runs, for the menu's ghost riders (BUG-319, `gen_content.ghost_run`). A hand start off every run in
   the pack's `features.json` (pack_report.py's `nearest_run`, the test line 10 makes) is said here, with how far,
   and left where it is (BUG-132): moving it is a person's call, in its file.
 - **the main menu** (`resorts/<slug>/attract/`, the layout gen_content.py writes into a pack: `index.json` is the
@@ -41,6 +42,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import afternoon_bumps  # noqa: E402
+import gen_content  # noqa: E402
 import park_trees  # noqa: E402
 import parks  # noqa: E402
 import paths  # noqa: E402
@@ -96,6 +98,19 @@ def resolve_start(base, landmarks, placed):
             s["label"] = placed["label"]
         return s, "placed"
     return base, "build"
+
+
+def with_run(pack_dir, start):
+    """a hand start with the `run` its ghosts ride (BUG-319), or without one when the pack's runs give none"""
+    fp = os.path.join(pack_dir, "features.json")
+    run = gen_content.ghost_run(_load(fp).get("runs") or [], start) if os.path.isfile(fp) else None
+    return {**start, "run": run} if run else start
+
+
+def hand_start(pack_dir, slug, resorts=None):
+    """the start apply() will give the pack from the resort's folder, or None when that places none"""
+    start, _ = resolve_start(None, read_landmarks(slug, resorts), read_placed(slug, resorts)) if slug else (None, None)
+    return with_run(pack_dir, start) if start else None
 
 
 def read_parks(slug, resorts=None):
@@ -199,6 +214,7 @@ def apply(pack_dir, slug=None, resorts=None, log=print):
     meta.pop("baseStart", None)
     if kind != "build":
         meta["baseStart"] = base
+        start = with_run(pack_dir, start)
     if start:
         meta["start"] = start
     copied = copy_attract(slug, pack_dir, resorts)
@@ -218,6 +234,7 @@ def apply(pack_dir, slug=None, resorts=None, log=print):
     said = {"landmark": "a landmark", "placed": "start.json", "build": "the build"}[kind]
     log(f"{slug}: {out['landmarks']} landmarks, start from {said}"
         + (f" ({start.get('label')})" if kind != "build" and start.get("label") else "")
+        + (f", its ghosts on {start.get('run') or 'no run'}" if kind != "build" else "")
         + (f", hand-made menu ({copied} files)" if copied else "")
         + (f", {n_parks} parks ({n_features} features), {n_pipes} pipes" if n_parks or n_pipes else "")
         + f"; build {meta.get('build')} kept")

@@ -22,7 +22,8 @@ rendered from this build stays valid:
   terrain) and how far you can see (the median and the far tenth of the hit distances), less any slope that blocks
   the upper half close by. The first shot, the one the menu uses, must see the start run (and still score at least
   60 % of the best view) (the ghost riders ride it,
-  `game/tools/auto_attract.mjs`); the rest are the best of the other spots, at least 250 m apart. Each is an
+  `game/tools/auto_attract.mjs`; a start from the resort's folder that names a run takes the generated one's place
+  here, BUG-319); the rest are the best of the other spots, at least 250 m apart. Each is an
   `AttractShot` (`game/src/world/AttractShots.ts`) in the default conditions, with a `note` giving its numbers.
   The folder has the shape FEAT-243 gives the pack's `attract/`: `index.json` is one resort's manifest entry
   (`shots`, `stills`, `ghosts`, `looks`, `shotGhosts`) plus `generated: true`. A pack whose `attract/` is hand-made
@@ -50,7 +51,8 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pack_report import (AERIAL, START_CLEAR_M, START_STAND_MAX, distance_to_polyline, grid_top,  # noqa: E402
-                         load_json, polyline_length, read_heights, read_instances, read_mask, read_stands, resample)
+                         load_json, nearest_run, point_in_polygon, polyline_length, read_heights, read_instances, read_mask,
+                         read_stands, resample)
 from packwriter import decode_terrarium, write_meta  # noqa: E402
 import attract_engines  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -70,6 +72,7 @@ START_ROLL_M = 60.0            # and the run falls on from there: START_ROLL_DRO
 START_ROLL_DROP = 6.0
 START_ROLL_RISE = 0.3
 RUN_NEAR_TOP_M = 120.0         # a run leaves a lift when it passes this close to its top station
+GHOST_TURN_DEG = 60.0          # BUG-319: a hand start's run heads this close to the way the start faces
 LIFT_TRIES = 6                 # highest lift tops tried
 DIFF_RANK = {"intermediate": 0, "easy": 1, "novice": 1, "advanced": 2}
 EXPERT = {"expert", "extreme", "freeride"}
@@ -202,6 +205,31 @@ def walk_from(points, x, y):
     rest = resample(p[i:], START_STEP_M)
     d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(rest[:, :2], axis=0).T))])
     return rest, d
+
+
+def ghost_run(runs, start):
+    """BUG-319: the name of the run the menu's ghosts take from a hand start (`meta.start.run`), or None: a named
+    downhill line run whose corridor holds the start, else, in an area run, one that passes through the area within
+    RUN_NEAR_TOP_M (both games skip areas). It goes on START_ROLL_M or more, the way the start faces."""
+    x, y, h = start["x"], start["y"], start["heading"]
+
+    def goes(r):
+        pts, d = walk_from(r["points"], x, y)
+        if d[-1] < START_ROLL_M:
+            return False
+        px, py = pts[int(np.searchsorted(d, START_ROLL_M))][:2] - pts[0][:2]
+        return px * math.sin(h) + py * math.cos(h) >= math.hypot(px, py) * math.cos(math.radians(GHOST_TURN_DEG))
+
+    # the games look a run up by name and ride its way nearest the start, so only that way counts
+    ways = {}
+    for r in sorted(runs_from(runs, x, y), key=lambda r: distance_to_polyline(x, y, r["points"])):
+        ways.setdefault(r["name"], r)
+    off = {n: nearest_run([r], x, y)[0] for n, r in ways.items() if is_downhill(r) and goes(r)}
+    near = [n for n in off if off[n] <= 0]
+    if not near:
+        areas = [r["points"] for r in runs if r.get("area") and point_in_polygon(x, y, r["points"])]
+        near = [n for n in off if any(point_in_polygon(p[0], p[1], a) for a in areas for p in ways[n]["points"])]
+    return min(near, key=off.get, default=None)
 
 
 class StartCheck:
@@ -467,10 +495,13 @@ def viewpoints(meta, features, start, trees, ground):
             out.append({"kind": "peak", "x": pk["x"], "y": pk["y"], "name": pk["name"], "z": pk.get("z")})
     if start:
         hx, hy = math.sin(start["heading"]), math.cos(start["heading"])
+        name = start.get("run")
+        if start.get("source") in ("landmark", "placed"):      # the run it stands on, which can be an area
+            name = nearest_run(features.get("runs", []), start["x"], start["y"])[1] or name
         for back in START_BACK_M:
             for lift in (0.0, START_HIGH_EYE):      # and high, to see out of a bowl
                 out.append({"kind": "start", "x": start["x"] - hx * back, "y": start["y"] - hy * back,
-                            "name": start.get("run"), "z": None, "eyeMin": lift})
+                            "name": name, "z": None, "eyeMin": lift})
     for v in out:
         g = ground.at(v["x"], v["y"])
         v["ground"] = g
@@ -767,7 +798,9 @@ def drop_attract(pack_dir, log=print):
     return True
 
 
-def generate(pack_dir, config=None, count=SHOTS, dry=False, log=print):
+def generate(pack_dir, config=None, count=SHOTS, dry=False, log=print, hand=None):
+    """`hand`: the resort's own start (pack_content.hand_start). It replaces the generated one after this, so when it
+    names a run the menu looks at that run (BUG-319)"""
     meta = load_json(os.path.join(pack_dir, "meta.json"))
     features = load_json(os.path.join(pack_dir, "features.json"))
     cfg = load_json(config) if config and os.path.isfile(config) else {}
@@ -785,7 +818,8 @@ def generate(pack_dir, config=None, count=SHOTS, dry=False, log=print):
     else:
         log(f"  no generated start: meta.start stays {meta.get('start')}")
     log("shots")
-    shots = choose_shots(meta, features, ground, trees, start or meta.get("start"), count, log=log)
+    menu_start = hand if (hand or {}).get("run") else start or meta.get("start")
+    shots = choose_shots(meta, features, ground, trees, menu_start, count, log=log)
     for i, s in enumerate(shots):
         log(f"  {i + 1}. {s['id']}: {s['place']} at {s['x']}, {s['y']}, heading {s['h']}, pitch {s['pitch']}, "
             f"{s['eye']} m up ({s['note'].split(': ', 1)[1]})")
@@ -818,17 +852,16 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if not os.path.isfile(os.path.join(a.pack_dir, "meta.json")):
         ap.error(f"no meta.json in {a.pack_dir}")
-    config = a.config
+    import pack_content
+    import paths
+    config, slug = a.config, load_json(os.path.join(a.pack_dir, "meta.json")).get("slug")
     if not config:
-        import paths
-        slug = load_json(os.path.join(a.pack_dir, "meta.json")).get("slug")
         config = paths.config_path(slug) if slug else None
-    generate(a.pack_dir, config, a.shots, a.dry_run)
+    # the resort folder is the config's (resorts/<slug>/<slug>.json), else this checkout's resorts/
+    resorts = os.path.dirname(os.path.dirname(os.path.abspath(config))) if config and os.path.isfile(config) else None
+    generate(a.pack_dir, config, a.shots, a.dry_run, hand=pack_content.hand_start(a.pack_dir, slug, resorts))
     if not (a.dry_run or a.no_hand):
-        # BUG-156: a generated start and menu alone drop the resort's landmarks and placed start; the resort folder
-        # is the config's (resorts/<slug>/<slug>.json), else this checkout's resorts/
-        import pack_content
-        resorts = os.path.dirname(os.path.dirname(os.path.abspath(config))) if config and os.path.isfile(config) else None
+        # BUG-156: a generated start and menu alone drop the resort's landmarks and placed start
         pack_content.apply(a.pack_dir, resorts=resorts)
     return 0
 

@@ -927,7 +927,7 @@ class Report:
             near = np.hypot(self.stand_pts[:, 0] - x, self.stand_pts[:, 1] - y) < 6
             if near.any() and self.stand_pts[near, 3].max() > START_STAND_MAX:
                 probs.append(f"in a stand (stem chance {self.stand_pts[near, 3].max():.2f})")
-        return (FAIL if probs else PASS), "; ".join([where + (f", on {name}" if name and name != s.get("run") and best <= 0 else "")] + probs)
+        return (FAIL if probs else PASS), "; ".join([where + (f", on {name}" if name and name not in where and best <= 0 else "")] + probs)
 
     # -------------------------------------------------------------- output
     def to_json(self):

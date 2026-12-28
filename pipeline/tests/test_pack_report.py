@@ -120,6 +120,7 @@ def test_hand_content_lines_read_the_pack_not_the_game(tmp_path):
     rep = pr.build_report(str(pack), repo=str(tmp_path), game=str(tmp_path / "no-game"))
     assert line(rep, "18")["status"] == pr.PASS and "The Gate" in line(rep, "18")["detail"]
     assert "Starts at The Gate (landmark, resorts/demo/landmarks.json)" in line(rep, "10")["detail"]
+    assert line(rep, "10")["detail"].endswith(", on Main")      # BUG-319: also when start.run is Main
     assert line(rep, "17")["status"] == pr.PASS and "resorts/demo/attract/" in line(rep, "17")["detail"]
     assert line(rep, "19")["status"] == pr.FAIL                    # FEAT-426: no spots in resorts/demo/compare
     for spot, link in (("top", "https://www.google.com/maps/@1,2"), ("base", "")):
