@@ -108,6 +108,18 @@ def test_crowns_and_snag_cap():
     assert len(spc.cap_snags(ndvi[:10], 9700)) == 10
 
 
+def test_no_snag_on_a_groomed_run():
+    """BUG-292: the same grey 15 m crown on groomed snow, at the run's soft edge, on an ungroomed run and on ground
+    the caller rules out; then one that is too short, too green or on a cliff"""
+    grey = lambda n: np.full(n, 0.05)
+    h, ok = np.full(4, 15.0), np.array([True, True, True, False])
+    got = spc.snag_candidates(h, h, grey(4), 0.15, ok, np.full(4, 20.0), np.array([1.0, 0.2, 0.0, 0.0]))
+    assert got.tolist() == [False, True, True, False]
+    h = np.array([5.0, 15.0, 15.0])
+    got = spc.snag_candidates(h, h, np.array([0.05, 0.3, 0.05]), 0.15, np.ones(3, bool), np.array([20.0, 20.0, 50.0]), np.zeros(3))
+    assert not got.any()
+
+
 def test_terrain_fields_aspect():
     # a plane falling to the north: row 0 is north and lowest
     h, w = 200, 200
