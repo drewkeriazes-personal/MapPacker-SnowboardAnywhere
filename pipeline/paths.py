@@ -78,6 +78,11 @@ def tree_line_rules_path(slug, resorts=None) -> str:
     return os.path.join(resort_dir(slug, resorts), "tree-line-rules.json")
 
 
+def structures_path(slug, resorts=None) -> str:
+    """resorts/<slug>/structures.json, the buildings and patios no data source outlines (FEAT-884, structures.py)"""
+    return os.path.join(resort_dir(slug, resorts), "structures.json")
+
+
 def parks_path(slug, resorts=None) -> str:
     """resorts/<slug>/parks.json, the terrain parks' layout (DATA-018, parks.py; pack_content.py applies it)"""
     return os.path.join(resort_dir(slug, resorts), "parks.json")

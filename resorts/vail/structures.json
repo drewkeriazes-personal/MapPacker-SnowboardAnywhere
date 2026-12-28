@@ -1,0 +1,34 @@
+{
+  "buildings": [
+    {
+      "id": "rockys-roadhouse",
+      "name": "Rocky's Roadhouse",
+      "kind": "kiosk",
+      "points": [
+        [-816.8, 556.8],
+        [-816.3, 553.3],
+        [-812.4, 553.8],
+        [-812.9, 557.3]
+      ],
+      "height": 3.2,
+      "roofHeight": 3.9,
+      "source": "OSM node 13340820370 (takeaway, outdoor seating) for what it is; outline and heights from 7 returns of the 2016 lidar",
+      "note": "The grill east of Buffalo's (Drew, Dec 28). The returns lie at 3431.6 to 3432.4 m over a 4 x 3.5 m patch, ridge east to west. The 2023 NAIP photo has a pale roof there. OSM's outlines here sit about 2.5 m west of the lidar roofs, so the hut is about 3 m off the drawn wall of Buffalo's."
+    }
+  ],
+  "patios": [
+    {
+      "id": "buffalos-patio",
+      "name": "Buffalo's patio",
+      "points": [
+        [-820.7, 559.4],
+        [-819.9, 553.0],
+        [-810.2, 554.2],
+        [-811.0, 560.6]
+      ],
+      "z": 3429.2,
+      "source": "2016 lidar: a level surface at 3429.2 m over ground at 3427.7 to 3428.6 m",
+      "note": "East of Buffalo's (Drew, Dec 28), from its wall out 9.7 m, where the returns drop back to the ground. The deck goes on north to about y = 564; it stops here at 560.6 because the games push a rider off Mountaintop Express due west along y = 563."
+    }
+  ]
+}
