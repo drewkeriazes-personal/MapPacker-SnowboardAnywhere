@@ -633,7 +633,8 @@ A hand start off every run in `features.json` (the test `pack_report.py` line 10
   "runs":      [{ "name", "difficulty": "easy|intermediate|advanced|expert|freeride",
                  "groomed": bool, "gladed": bool, "points": [[x,y,z],...], "osmId",
                  "groomNights", "mogulScore", "altName", "pisteType" }],  // groomNights: nights the resort's reports groomed it (absent when never); mogulScore: 0..1 from pipeline/moguls.py (absent in packs before FEAT-059); altName (FEAT-296, optional, not read by the game): the way's OSM `name` when `piste:name` differs and is the run's name; pisteType (BUG-108, optional, not read by the game): the way's `piste:type` when it is not `downhill` (nordic, skitour, sled, snow_park), so the pipeline's default start leaves those trails out; absent means downhill
-  "buildings": [{ "name", "points": [[x,y],...], "zBase", "zMax", "height", "heightDefault", "kind" }],  // zMax: highest ground under the footprint, absent in packs before BUG-024; heightDefault: true when OSM had no height or levels and the pipeline used its 5.5 / 9 m fallback (absent in older packs, where the client guesses from those values); terminal footprints are not here (FEAT-519), see `terminals`
+  "buildings": [{ "name", "points": [[x,y],...], "zBase", "zMax", "height", "heightDefault", "roofHeight"?, "kind", "id"?, "source"?, "estimated"? }],  // zMax: highest ground under the footprint, absent in packs before BUG-024; heightDefault: true when OSM had no height or levels and the pipeline used its 5.5 / 9 m fallback (absent in older packs, where the client guesses from those values); terminal footprints are not here (FEAT-519), see `terminals`; roofHeight, id, source, estimated: FEAT-884, optional (below)
+  "patios":    [{ "id", "name", "points": [[x,y],...], "zBase", "zMax", "z"?, "source", "estimated": true }],  // FEAT-884, optional (below)
   "terminals": [{ "osmId", "end", "station", "class", "roof", "centre": [x,y], "length", "width", "yaw", "zBase", "zMax",
                  "footprint" }],  // FEAT-519, optional (below)
   "boundary":  [{ "name", "points": [[x,y],...] }],        // FEAT-313, optional (below)
@@ -645,6 +646,20 @@ A hand start off every run in `features.json` (the test `pack_report.py` line 10
   "labels":    [{ "name", "kind", "x", "y", "z" }]          // towns: OSM places_far, else US Census places (FEAT-235); kind city (100,000 people), town (10,000) or village
 }
 ```
+
+`roofHeight` (FEAT-884, `pipeline/roofs.py`) is the ridge over `zMax` in metres, from the lidar: the 95th percentile of the
+2 m canopy height cells in the footprint. It is there only for a building OSM gives no height or levels (a big lodge with
+the `bigLodge` height included), and only where the lidar shows a roof: a footprint under 4 cells, one under 2.5 m (not built
+when the lidar was flown) and one whose top stands over 4 m above its 75th percentile (a tree leans over it) have none, and
+a game keeps its own guess. `height` is as it was. On Vail 1,509 of 1,865 such buildings get one, about 1.2 m from what the
+lidar's single returns give, where the Unity game's guess is 3.9 m off.
+
+`patios`, and the `buildings` that carry a `source`, are what no data source outlines (FEAT-884): `pack_content.py` merges
+them from `resorts/<slug>/structures.json` (`pipeline/structures.py`, which says what the file holds). `source` says where the
+shape came from and `estimated` that it is one. `zBase` and `zMax` are the lowest and highest ground under it (corners and
+centre) in the pack's own heights; a patio's `z` is the measured level of a raised deck, absent when it lies on the ground.
+Every one is 8 m or more from a run's and a lift's line. Optional, and ignored by a game that does not read them: no format
+bump.
 
 `terminals` (FEAT-519, `pipeline/terminals.py`; absent in older packs, where the games draw their own model per lift
 type): one entry per lift end that has a terminal. `osmId` is the lift's, `end` is `bottom` or `top` by the stations'
@@ -872,6 +887,7 @@ then here.
 | Tree shadow height (FEAT-168) | JSON `shadowH`; `pipeline/cover.py` `SHADOW_H` (the shade raster's weight) | `game/src/terrain/TerrainMaterial.ts` `TREE_SHADOW_H` | `PackContract.ShadowHeight`, no reader yet (the Unity terrain has no tree-shadow march) | `pipeline/contract.py`: the game's `contract.json` must equal the JSON |
 | `packs/index.json` `{"packs", "names"}` | `pipeline/packwriter.py:100` `index_packs` | `game/tools/get_pack.mjs:59` `writePackIndex` (rewrites it after an install); `game/src/resorts.ts:14` `PackIndex` | not read: the Unity game lists the pack folders on disk (`unity/Assets/Game/Packs/PackInstall.cs:48` `Scan`, `PackLibrary.cs:65` `Find`); the index is there because a web page can't list a folder, so it goes when the TS game is frozen (T-04) | `tests/test_publish_pack.py` round trip through `get_pack.mjs` (needs the game checkout and node) |
 | `meta.landmarks` (the `Landmark` shape) and `meta.start` `source` / `label` (FEAT-243) | `pipeline/pack_content.py` `read_landmarks`, `resolve_start` (from `resorts/<slug>/landmarks.json`, `start.json`) | `game/src/world/Landmarks.ts` `Landmark`, `game/src/pack/types.ts` `PackMeta.landmarks`, `start.label` (from SnowboardAnywhere's FEAT-243 PR) | `unity/Assets/Game/Props/Landmarks.cs:65` `Landmarks.Parse`, `unity/Assets/Game/People/PeoplePlan.cs:58`; `start` `x`, `y`, `heading` at `unity/Packages/com.snowboardanywhere.pack/Runtime/PackMeta.cs:131`, `label` and `source` not read yet (FEAT-678, SnowboardAnywhere_Unity#431) | `tests/test_pack_content.py` (the writer's side only) |
+| `features.json` `patios`, and a building's `roofHeight`, `source`, `estimated` (FEAT-884, optional) | `pipeline/structures.py` `merge`, `pipeline/roofs.py` `add` | not read (ignored) | not read yet (SnowboardAnywhere_Unity#969) | `tests/test_structures.py`, `tests/test_roofs.py` (the writer's side; its `game` test holds that both readers ignore a key they do not know) |
 | `catalog.json` | `pipeline/publish_pack.py:141` `catalog_entry`, `:156` `update_catalog` | `game/tools/get_pack.mjs:19` `CATALOG_URL`, `:75` `getPack`; `game/src/ui/ResortPicker.ts:42` | `unity/Assets/Game/Packs/Catalog.cs:49` `Parse`, `:108` `Read`; `unity/Assets/Game/Packs/ResortRows.cs:43` `Rows` (the resort picker) | `tests/test_publish_pack.py` round trip; `pipeline/check_catalog.py` (FEAT-265, `catalog.yml`) every entry's keys, types and published release |
 | `meta.canopy` and `canopy.png` (FEAT-331): the key's fields, 8-bit greyscale value / 255 = score, row 0 = north, absent = 0 | `pipeline/canopy.py` `build_canopy` (`RES`, `FILE`), `grid` | the game's FEAT-330 canopy reader (SnowboardAnywhere#757) | `unity/Packages/com.snowboardanywhere.pack/Runtime/CanopyGrid.cs:27` `CanopyGrid`, `PackMeta.cs:144`, `PackReader.cs:71` `CanopyAt` | `tests/test_canopy.py` (the writer's side only) |
 | `meta.afternoonBumps` and `afternoonBumps/` (FEAT-843, optional): the key's fields, greyscale value / 255 = strength, absent = 0 | `pipeline/afternoon_bumps.py` `build`, `clear_parks` | not read (ignored) | not read yet (SnowboardAnywhere_Unity#840) | `tests/test_afternoon_bumps.py` (the writer's side only) |

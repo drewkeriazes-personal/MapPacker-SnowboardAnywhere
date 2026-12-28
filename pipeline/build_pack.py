@@ -42,6 +42,7 @@ from lift_towers import AERIAL, SPACING, spaced_towers
 import terminals as term
 import boundary
 import groom_ground
+import roofs
 from coarse_set import write_coarse
 from contract import SHARED
 from species import evt_luts
@@ -907,6 +908,7 @@ spaced = [l["name"] or str(l["osmId"]) for l in lifts if l.get("towersSpaced")]
 log(f"  lifts {len(lifts)}" + (f"; towers spaced every {SPACING:g} m on {len(spaced)} with no OSM pylons: {', '.join(spaced)}" if spaced else ""))
 
 buildings, roads, water = [], [], []
+no_height = []      # the ones OSM gives no height or levels, a big lodge included (roofs.py)
 BIG_LODGE = SHARED["bigLodge"]  # BUG-024: named buildings over minArea m2 get its height when OSM has none
 
 
@@ -940,6 +942,8 @@ for el in built["elements"]:
         cx_, cy_ = sum(p[0] for p in pts[:-1]) / (len(pts) - 1), sum(p[1] for p in pts[:-1]) / (len(pts) - 1)
         z_hi = max(zs + [ground(cx_, cy_)])
         buildings.append({"name": t.get("name"), "points": [[x, y] for x, y in pts[:-1]], "zBase": float(min(zs)), "zMax": float(z_hi), "height": h, "heightDefault": h_default, "kind": t.get("building")})
+        if "height" not in t and "building:levels" not in t:
+            no_height.append(buildings[-1])
     elif "highway" in t and len(pts) >= 2:
         kind = t["highway"]
         width = {"motorway": 24, "trunk": 14, "primary": 10, "secondary": 8, "tertiary": 7, "residential": 6, "service": 4, "track": 3, "path": 1.5, "footway": 1.5}.get(kind, 4)
@@ -1197,6 +1201,8 @@ log(f"  fine written {fine_meta['tilesX']} x {fine_meta['tilesY']}, coarse {coar
 Z_MIN, Z_MAX = float(np.nanmin(dem)), float(np.nanmax(dem))
 del dem   # 540 MB; everything from here works on the 2 m grid
 groom_ground.settle(dz, X0 - OX, Y1 - OY, runs + roads, lifts, drawn_buildings, terminals)
+if LIDAR:       # after the ground under them settled: a roof is measured from zMax
+    log("  roof heights from the lidar: " + roofs.add(no_height, chm, dem2, X0 - OX, Y1 - OY, R2))
 groomed_log = groom_ground.write_log(out, dz, groom_ground.places(dz, runs, X0 - OX, Y1 - OY))
 log("  groomed ground: " + groom_ground.report(groomed_log))
 snow2 = dem2 + dz[:H2 * 2, :W2 * 2].reshape(H2, 2, W2, 2).mean(axis=(1, 3))

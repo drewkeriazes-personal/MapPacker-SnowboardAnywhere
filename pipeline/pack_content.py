@@ -24,6 +24,8 @@ The game knows nothing about a resort that its pack does not carry. What a perso
   the pack's own runs and the OSM halfpipes the build wrote. No layout and no OSM park: no `parks`. A bad layout
   (a run the pack lacks, a feature off its run) stops the step. The afternoon bumps are taken off them (FEAT-843), and
   the trees that block a generated park's lines come out (FEAT-838, park_trees.py).
+- **the buildings and patios no source outlines** (FEAT-884, `resorts/<slug>/structures.json`, structures.py): into
+  `features.json` `buildings` and `patios`.
 
 `write_meta(..., stamp=False)`: `meta.build` does not change, so a menu still rendered from this build stays valid.
 The format does not change either: every key here is optional and a game that does not read it ignores it.
@@ -45,6 +47,7 @@ import park_trees  # noqa: E402
 import parks  # noqa: E402
 import paths  # noqa: E402
 import release_zip  # noqa: E402
+import structures  # noqa: E402
 from pack_report import nearest_run  # noqa: E402
 from packwriter import write_features, write_meta  # noqa: E402
 
@@ -141,6 +144,15 @@ def apply_parks(pack_dir, slug, resorts, meta, log=print):
             sum(len(ln["features"]) for p in block["parks"] for ln in p["lines"]))
 
 
+def structures_for(pack_dir, slug, resorts, meta, log=print):
+    """-> (the pack's features, the same with the resort's structures in them); (None, None) without a features.json"""
+    fp = os.path.join(pack_dir, "features.json")
+    if not os.path.isfile(fp):
+        return None, None
+    feats = _load(fp)
+    return feats, structures.merge(pack_dir, meta, feats, structures.read(slug, resorts), log)
+
+
 def attract_files(idx):
     """the files a resort's attract/index.json lists (besides itself): release_zip.attract_files' takes and every
     engine layer's stills, and shots.json when it says so; raises SystemExit on a name that is not a file there"""
@@ -208,6 +220,9 @@ def apply(pack_dir, slug=None, resorts=None, log=print):
         meta.pop("attract", None)
         log("  the hand-made menu copied earlier is gone from the resort folder: removed from the pack too "
             "(gen_content.py makes a generated one: build_resort.py --force content)")
+    feats, built = structures_for(pack_dir, slug, resorts, meta, log)
+    if built != feats:
+        write_features(pack_dir, built)
     n_parks, n_pipes, n_features = apply_parks(pack_dir, slug, resorts, meta, log)
     write_meta(pack_dir, meta, stamp=False)      # same build: a still rendered from it stays valid
     out = {"slug": slug, "landmarks": len(landmarks), "start": kind, "attract": copied or 0, "parks": n_parks,
@@ -232,7 +247,8 @@ def missing(meta, slug=None, resorts=None, pack_dir=None):
     """BUG-156: why the pack (its meta.json) lacks the hand content its resort folder has, or None: the landmarks
     differ from resorts/<slug>/landmarks.json, the folder gives a hand start the pack does not use, or it has a
     hand-made menu (attract/index.json) the pack does not carry (FEAT-605); with `pack_dir`, its features.json
-    `parks` are not what resorts/<slug>/parks.json makes (DATA-018), or a tree blocks a generated line (FEAT-838)"""
+    `parks` are not what resorts/<slug>/parks.json makes (DATA-018), its structures.json is not in it
+    (FEAT-884), or a tree blocks a generated line (FEAT-838)"""
     slug = slug or meta.get("slug")
     want, have = read_landmarks(slug, resorts), meta.get("landmarks") or []
     if want != have:
@@ -246,6 +262,9 @@ def missing(meta, slug=None, resorts=None, pack_dir=None):
     if menu and meta.get("attract") != {"generated": False}:
         return f"{slug}'s pack does not carry resorts/{slug}/attract/ (the hand-made menu)"
     if pack_dir:
+        feats, built = structures_for(pack_dir, slug, resorts, meta, log=lambda s: None)
+        if feats != built:
+            return f"{slug}'s features.json does not hold what resorts/{slug}/structures.json makes"
         feats, block = parks_for(pack_dir, slug, resorts)
         if feats is not None and feats.get("parks") != block:
             return f"{slug}'s features.json parks are not what resorts/{slug}/parks.json makes"

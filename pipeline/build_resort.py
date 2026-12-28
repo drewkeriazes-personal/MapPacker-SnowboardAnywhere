@@ -118,7 +118,7 @@ NOT_BUILD = ("pipeline/tests", "pipeline/resorts", "pipeline/manifests", "pipeli
              "pipeline/resort.py", "pipeline/publish_pack.py", "pipeline/pack_report.py", "pipeline/contract.py",
              "pipeline/prep_textures.py", "pipeline/gen_content.py", "pipeline/published.py",
              "pipeline/pack_content.py", "pipeline/park_find.py", "pipeline/park_gen.py", "pipeline/park_check.py",
-             "pipeline/park_trees.py", "contract/consumers.json")
+             "pipeline/park_trees.py", "pipeline/structures.py", "contract/consumers.json")
 # FEAT-175 step 4: gen_content.py is its own stage (content) after the build, with its own fingerprint; FEAT-243:
 # pack_content.py (the hand content) runs in it too
 NOT_BUILD_SPEC = [f":!{p}" for p in NOT_BUILD]
@@ -625,7 +625,7 @@ def build_run(r, ctx):
 def hand_content(r):
     """FEAT-243: the resort's hand content (pack_content.py copies it into the pack): names and bytes"""
     files = [paths.landmarks_path(r.slug, r.resorts), paths.start_path(r.slug, r.resorts),
-             paths.parks_path(r.slug, r.resorts)]
+             paths.parks_path(r.slug, r.resorts), paths.structures_path(r.slug, r.resorts)]
     d = paths.attract_dir(r.slug, r.resorts)
     files += sorted(glob.glob(os.path.join(d, "*")))
     return [(os.path.relpath(f, paths.resort_dir(r.slug, r.resorts)).replace(os.sep, "/"), file_sha(f))
@@ -650,7 +650,8 @@ def content_inputs(r):
     m = meta(r) or {}
     return sha(m.get("build"), file_sha(os.path.join(HERE, "gen_content.py")), file_sha(r.cfg_path),
                file_sha(os.path.join(HERE, "pack_content.py")), file_sha(os.path.join(HERE, "parks.py")),
-               file_sha(os.path.join(HERE, "park_trees.py")), hand_content(r))
+               file_sha(os.path.join(HERE, "park_trees.py")), file_sha(os.path.join(HERE, "structures.py")),
+               hand_content(r))
 
 
 def content_present(r):
