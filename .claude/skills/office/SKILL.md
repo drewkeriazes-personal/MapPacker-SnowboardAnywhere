@@ -9,7 +9,7 @@ The PR is the gate (Drew, Dec 10): Drew merges every PR by hand, and the PR bot 
 
 `U` below is the Unity repo, `C:/Users/Drew/Projects/SA_Unity/SnowboardAnywhere_Unity`. It holds what the repos share: the board doc, `card_id.py` and `rm_worktree.mjs`. The builder, the critic and the office tools here are its own, fitted to this repo (FEAT-829): never run its `tools/office/` for a card here.
 
-**Scope:** open cards in this repo except `type: epic`, `status: in progress` and `human assistance requested`. One epic at a time unless Drew names a card or an epic; within it `status: ready` first, then oldest. At most 3 cards in progress: at 6 the usage limit stopped 4 of 10 runs (the Unity office's retro 1).
+**Scope:** open cards in this repo except `type: epic`, `status: in progress` and `human assistance requested`. One epic at a time unless Drew names a card or an epic; within it `status: ready` first, then oldest. At most 6 cards in progress, one subagent each (Drew, Dec 28: "increase number of sub agents you can use to 6"). At 6 the usage limit once stopped 4 of 10 runs (the Unity office's retro 1): if it does again, finish the running cards before claiming more.
 
 ## Before a card is filed or claimed
 1. Pull: `git fetch origin`, and `git pull --ff-only` in the main checkout if it is clean and on `main`.
@@ -18,7 +18,7 @@ The PR is the gate (Drew, Dec 10): Drew merges every PR by hand, and the PR bot 
 4. If Drew is in the session, talk the approach through with them before a builder starts, and put the outcome on the card. If they are away, go on (rule 2 says when they count as present).
 
 ## Loop
-1. **Claim** from the main checkout: `node tools/office/claim.mjs next [--epic <ref>]`, or `claim.mjs <n>` for a named card; `--dry-run` lists what is free. It pushes `issue-<n>-office` atomically, so two sessions never get the same card, makes `../wt-mp<n>`, labels the card, opens its draft PR and prints JSON (`was` is the old status label). Exit 3: nothing free, or 3 cards in progress. Exit 4: a leftover branch or folder is in the way, with the command that clears it. Exit 1: a step after the push failed, with the commands left to run.
+1. **Claim** from the main checkout: `node tools/office/claim.mjs next [--epic <ref>]`, or `claim.mjs <n>` for a named card; `--dry-run` lists what is free. It pushes `issue-<n>-office` atomically, so two sessions never get the same card, makes `../wt-mp<n>`, labels the card, opens its draft PR and prints JSON (`was` is the old status label). Exit 3: nothing free, or 6 cards in progress. Exit 4: a leftover branch or folder is in the way, with the command that clears it. Exit 1: a step after the push failed, with the commands left to run.
    **Release** a claim: `gh pr close <pr>`, `git push origin --delete issue-<n>-office`, `node U/tools/rm_worktree.mjs <absolute path of wt-mp<n>>`, put the old status label back and take `status: in progress` off. If the branch holds work, say on the card what was left.
 2. **Build:** one `builder` subagent (`.claude/agents/builder.md`) per card, with only this brief and nothing you have not checked:
    ```
