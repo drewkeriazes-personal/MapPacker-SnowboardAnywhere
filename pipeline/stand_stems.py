@@ -139,9 +139,10 @@ def lead(stems):
         return stems
     c, r = (np.floor(stems[:, k] / LEAD_RES).astype(int) for k in (0, 1))
     c, r = c - c.min(), r - r.min()
-    top = np.zeros((r.max() + 1, c.max() + 1))
-    np.maximum.at(top, (r, c), stems[:, 3])
-    return stems[stems[:, 3] >= ndimage.maximum_filter(top, LEAD_WIN)[r, c]]
+    h = stems[:, 3].astype(np.float32)   # the grid spans the pack: half the memory of float64
+    top = np.zeros((r.max() + 1, c.max() + 1), np.float32)
+    np.maximum.at(top, (r, c), h)
+    return stems[h >= ndimage.maximum_filter(top, LEAD_WIN)[r, c]]
 
 
 def lead_stems(pack_dir, meta):
