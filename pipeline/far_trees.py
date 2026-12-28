@@ -237,9 +237,12 @@ def lidar_ring(raw, pack, cfg):
     low = np.where(low > 0, low / np.float32(DM) + z0 - ground, 0)
     stray = stray_returns.strays(low, tr, tc, tq / np.float32(DM) + z0 - ground[tr, tc])
     np.maximum.at(dsm.ravel(), tf[~stray], tq[~stray])
-    log(f"  stray returns dropped: {stray.sum()} of {len(tf)} over {stray_returns.GAP_M:.0f} m; "
+    # counted outside the pack only: inside it the nodes are thinned (`pin_m`) and no crown is kept
+    x, y = X0 + (tc + 0.5) * RG, Y1 - (tr + 0.5) * RG
+    out = (x < b["minX"]) | (x >= b["maxX"]) | (y < b["minY"]) | (y >= b["maxY"])
+    log(f"  stray returns dropped: {(stray & out).sum()} of {out.sum()} over {stray_returns.GAP_M:.0f} m; "
         f"CHM cells with a return {np.mean(dsm > 0) * 100:.1f}%")
-    del low, tf, tq, tr, tc, stray
+    del low, tf, tq, tr, tc, stray, x, y, out
     gyy, gxx = np.gradient(np.nan_to_num(ground, nan=0.0), RG)
     slope_g = np.degrees(np.arctan(np.hypot(gxx, gyy))).astype(np.float32)
     del gyy, gxx

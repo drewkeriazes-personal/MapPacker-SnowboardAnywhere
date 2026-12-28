@@ -74,7 +74,7 @@ def test_the_order_of_the_returns_does_not_matter():
     assert np.array_equal(chm(SNOW + tall)[0], chm(SNOW + tall[::-1])[0])
 
 
-def test_the_far_ring_drops_a_stray_and_keeps_the_trees(tmp_path):
+def test_the_far_ring_drops_a_stray_and_keeps_the_trees(tmp_path, capsys):
     """lidar_ring from its .laz nodes: the stray makes no crown, a 30 m tree with branches does"""
     laspy = pytest.importorskip("laspy")
     from pyproj import Transformer
@@ -102,4 +102,5 @@ def test_the_far_ring_drops_a_stray_and_keeps_the_trees(tmp_path):
            "lidar": {"far": {"pad_m": 200}}}
     assert ft.lidar_ring(str(raw), str(pack), cfg) == 0
     t = np.concatenate([np.fromfile(f, "<f4").reshape(-1, 6) for f in (pack / "farTrees").glob("*.bin")])
+    assert "stray returns dropped: 1 of 2 over 20 m" in capsys.readouterr().out
     assert len(t) == 1 and abs(t[0, 3] - 30) < 0.2 and np.hypot(t[0, 0] - 201, t[0, 1] + 99) < 4
