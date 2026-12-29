@@ -21,9 +21,11 @@ import parks  # noqa: E402
 from park_ground import in_the_way, read  # noqa: E402
 
 # from the hand layouts, with room either side of them (taste calls, MapPacker#558): features from and to, lines side by
-# side, sizes that must be there, Larges, where the last feature may not end above, the longest stretch with nothing, and
-# the least share of rails and boxes (by hand 57, 70 and 80 %)
-GATES = {"Golden Peak Terrain Park": dict(features=(24, 38), abreast=(2, 2), jibs=0.4, sizes={"small", "medium", "large"}, last=1350, empty=378),
+# side, sizes that must be there, Larges, where the last feature may not end above, the longest stretch with nothing,
+# the least share of rails and boxes (by hand 68, 70 and 80 %), and for a park on a line of its own how far aside of the hand
+# line it may run and how far turned from it. Golden Peak by hand: 22 features, 3 abreast, 3 Larges, the last at 414 m
+GATES = {"Golden Peak Terrain Park": dict(features=(16, 28), abreast=(3, 4), jibs=0.5, sizes={"medium", "large"}, larges=2, last=300,
+                                          empty=130, aside=30, turned=15),
          "Freeway Terrain Park": dict(features=(8, 14), abreast=(2, 2), jibs=0.4, sizes={"large"}, larges=2),
          "Eldorado Terrain Park": dict(features=(8, 13), abreast=(2, 3), jibs=0.5, sizes={"small"})}
 
@@ -33,9 +35,19 @@ def measure(park):
     ends = [f["at"] + f.get("length", 0) for f in fs]
     sizes = [f["size"] for f in fs if f["type"] == "jump"]
     spans = [(ln["features"][0]["at"], ln["features"][-1]["at"]) for ln in park["lines"] if ln["features"]]
-    return {"features": len(fs), "lines": len(spans), "abreast": max(sum(a <= d <= b for a, b in spans) for d, _ in spans), "sizes": {s: sizes.count(s) for s in parks.SIZES},
+    return {"features": len(fs), "lines": len(spans), "abreast": max(sum(a <= d <= b for a, b in spans) for d, _ in spans),
+            "sizes": {s: sizes.count(s) for s in parks.SIZES},
             "first": fs[0]["at"], "last": fs[-1]["at"],
             "empty": max((b["at"] - max(ends[:i + 1]) for i, b in enumerate(fs[1:])), default=0)}
+
+
+def beside(park, hand):
+    """how far the middle of a park's own line is to a side of a hand line's, and how many degrees it is turned from it"""
+    if not ("line" in park and "line" in hand):
+        return {}
+    (x, y, h), (u, v, way) = (line.point(line.length / 2) for line in (parks.Line(park["line"]), parks.Line(hand["line"])))
+    return {"aside": abs(round((x - u) * math.cos(way) - (y - v) * math.sin(way))),
+            "turned": abs(round((math.degrees(h - way) + 180) % 360 - 180))}
 
 
 def misses(m, gate):
@@ -48,6 +60,8 @@ def misses(m, gate):
         out.append(f"{m['sizes']['large']} Larges, want {gate['larges']}")
     if 1 - sum(m["sizes"].values()) / m["features"] < gate["jibs"]:
         out.append(f"{sum(m['sizes'].values())} of {m['features']} are jumps, want {gate['jibs']:.0%} rails and boxes")
+    out += [f"{k} {m.get(k, 'none: it follows the run')}, want {gate[k]} at most" for k in ("aside", "turned")
+            if k in gate and m.get(k, math.inf) > gate[k]]
     if m["last"] < gate.get("last", 0):
         out.append(f"the last at {m['last']} m, want {gate['last']}")
     if m["empty"] > gate.get("empty", math.inf):
@@ -56,15 +70,15 @@ def misses(m, gate):
 
 
 def blind(pack_dir, hand, layout):
-    """the hand park's run laid out by the generator, with the resort's pipes where they are"""
+    """-> (the parks the generator lays round the hand park's run, with the resort's pipes where they are; its log)"""
     feats, meta = read(pack_dir, "features.json"), read(pack_dir, "meta.json")
     run = next(r for r in feats["runs"] if r["osmId"] == hand["osm"])
     pipes = [p for p in layout.get("pipes") or [] if p.get("park") in (None, hand["name"])]
     stand = [p for p in parks.build(feats, {**layout, "parks": [{**hand, "lines": []}], "pipes": pipes})["pipes"]]
     log = []
-    park, _ = park_gen.lay(pack_dir, feats, meta, {"name": hand["name"]}, run, park_gen.level_of(hand["name"], run, {}),
-                           in_the_way(feats, run, stand), pipes, log.append)
-    return park, log
+    made, why = park_gen.lay(pack_dir, feats, meta, {"name": hand["name"]}, run, park_gen.level_of(hand["name"], run, {}),
+                             in_the_way(feats, run, stand), pipes, log.append)
+    return [park for park, _ in made], log + ([why] if why else [])
 
 
 def main(argv=None):
@@ -77,12 +91,13 @@ def main(argv=None):
     with ThreadPoolExecutor(len(todo)) as ex:
         got = list(ex.map(lambda t: blind(os.path.join(a.packs, t[0]), t[1], t[2]), todo))
     failed, out = False, {}
-    for (slug, hand, _), (park, log) in zip(todo, got):
+    for (slug, hand, _), (made, log) in zip(todo, got):
+        now = {**measure(made[0]), **beside(made[0], hand)} if made else None
         print(f"\n{hand['name']}\n" + "\n".join(log) + f"\n  by hand   {measure(hand)}")
-        bad = misses(measure(park), GATES[hand["name"]]) if park else ["nothing fits"]
-        print(f"  generated {measure(park) if park else None}\n  " + ("FAILS: " + "; ".join(bad) if bad else "passes"))
+        bad = misses(now, GATES[hand["name"]]) if made else ["nothing fits"]
+        print(f"  generated {now}\n  " + ("FAILS: " + "; ".join(bad) if bad else "passes"))
         failed |= bool(bad)
-        out.setdefault(slug, []).append(park)
+        out.setdefault(slug, []).extend(made)
     if a.out:
         with open(a.out, "w", encoding="utf-8") as f:
             json.dump(out, f, indent=1)
