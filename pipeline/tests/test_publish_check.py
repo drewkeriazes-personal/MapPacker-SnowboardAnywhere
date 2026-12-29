@@ -87,7 +87,7 @@ def test_check_refuses_a_bad_slug_or_version_before_any_download():
         assert len(out) == 1 and len(next(iter(out.values()))) == 1, (slug, version)
 
 
-def test_a_big_change_from_the_previous_version_fails_until_accepted(monkeypatch):
+def test_a_big_change_from_the_previous_version_fails_until_accepted(monkeypatch, capsys):
     """FEAT-264: the new zip's report.json against the previous version's"""
     import publish_check
     import big_change
@@ -102,7 +102,10 @@ def test_a_big_change_from_the_previous_version_fails_until_accepted(monkeypatch
     monkeypatch.setattr(publish_check, "asset_url", lambda slug, v, repo: new["pack"]["url"])
     out = publish_check.check(base, head, "o/r", fetch=fetch, previous=previous)
     assert len(out["demo"]) == 1 and "accept-change" in out["demo"][0] and "Trees" in out["demo"][0]
+    annotation = f"::error title={big_change.TITLE}::demo: big change since v3"   # FEAT-698: accept looks for it
+    assert annotation in capsys.readouterr().out
     assert publish_check.check(base, head, "o/r", fetch=fetch, previous=previous, accepted=lambda: True)["demo"] == []
+    assert "::error" not in capsys.readouterr().out
     same = lambda slug, version, repo: report(17_500)   # noqa: E731
     assert publish_check.check(base, head, "o/r", fetch=fetch, previous=same)["demo"] == []
     first = publish_check.check({"resorts": []}, head, "o/r", fetch=fetch,

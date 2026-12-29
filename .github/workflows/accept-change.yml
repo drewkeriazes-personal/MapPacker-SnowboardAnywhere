@@ -1,0 +1,68 @@
+# Accept change (FEAT-698): a maintainer adds the `accept-change` label to a publish PR that failed `publish-check` on a
+# big change (FEAT-264), and the check runs again by itself. `python pipeline/publish_merge.py accept` does the work:
+# for every open publish/ PR it re-runs the failed Checks jobs once per label, waits for them (10 minutes at most),
+# then starts Publish merge for the PRs that are also labelled `automerge`. It never releases or merges.
+#
+# It runs when the label is added; when a publish/ branch's Checks fail (the label came while they ran); when main's
+# Checks finish (a PR in conflict with main gets no pull_request run); on a schedule, which GitHub runs hours late
+# (3 to 8 hours apart in Dec 2026, not 15 minutes), so it is only the fallback; and by hand.
+# It has to start Publish merge itself: a run the workflow token (re-)started fires no workflow_run event.
+#
+# Security: `actions: write` on the workflow token, no secret, main's script only. pull_request, never
+# pull_request_target (BUG-168). The label counts only from a maintainer (big_change.accepted), as in publish-check.
+
+name: Accept change
+
+on:
+  pull_request:
+    types: [labeled]
+    paths: [catalog.json]     # every publish PR changes it, and few others do
+  workflow_run:
+    workflows: [Checks]
+    types: [completed]
+  schedule:
+    - cron: '7-59/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  accept-change:   # its check run sits on the PR's head: publish_merge.py leaves it out of the checks, by this name
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.label.name == 'accept-change' &&
+       startsWith(github.head_ref, 'publish/') &&
+       github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       (github.event.workflow_run.head_branch == 'main' ||
+        (startsWith(github.event.workflow_run.head_branch, 'publish/') &&
+         github.event.workflow_run.conclusion == 'failure'))) ||
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch'
+    # GitHub drops an older pending run; whichever is left looks at every open publish PR
+    concurrency:
+      group: accept-change
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: write            # re-run the failed jobs, start publish-merge.yml
+      checks: read
+      contents: read
+      pull-requests: read       # who added the label (the PR timeline)
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: pip install numpy pillow   # publish_merge imports publish_pack, which imports packwriter
+      - name: re-run what was accepted
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python pipeline/publish_merge.py accept

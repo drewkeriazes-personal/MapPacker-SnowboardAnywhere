@@ -684,7 +684,7 @@ def test_the_schedule_with_nothing_open_does_nothing(monkeypatch):
 
 def test_sweep_takes_no_pr_and_the_others_need_one(monkeypatch):
     fake_gh(monkeypatch, pr={}, release_draft=True)
-    for argv in (["sweep", "7"], ["ready"], ["closed"]):
+    for argv in (["sweep", "7"], ["accept", "7"], ["ready"], ["closed"]):
         with pytest.raises(SystemExit):
             publish_merge.main(argv)
 

@@ -6,8 +6,10 @@
                                                     and the publish/ branch
     python pipeline/publish_merge.py sweep          the schedule and a manual run: no PR of its own; `closed` for the
                                                     recently closed publish PRs (BUG-168: there is no closed event)
+    python pipeline/publish_merge.py accept         FEAT-698: re-run publish-check where a maintainer accepted a big
+                                                    change (accept-change.yml, the workflow token; not the App's)
 
-Every run then does `ready` for each open `publish/` PR labelled `automerge` (advance_open), so a PR whose own run
+Every run but `pure` and `accept` then does `ready` for each open `publish/` PR labelled `automerge` (advance_open), so a PR whose own run
 was dropped from the queue, or that waited on the activity log or a check still running, is picked up again.
 
 `ready` merges only a `publish/<slug>-v<N>` PR from this repo (not a fork) into main, labelled `publish` and
@@ -30,6 +32,7 @@ from typing import Callable
 from urllib.parse import quote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import big_change  # noqa: E402
 from publish_check import changed_entries  # noqa: E402
 from publish_pack import REPO, RESORTS_REPO, all_entries, asset_url, maintainers, run, update_catalog  # noqa: E402
 from releases import INDEX, list_releases, release_tag, write_index  # noqa: E402
@@ -46,7 +49,8 @@ REFRESH_SLACK_S = 600                 # a build counts as the refresh's when cre
 RETRY_WORKFLOW = ".github/workflows/build-pack-retry.yml"   # FEAT-314: re-runs a Build pack run's failed jobs
 RETRY_SLACK_S = 600                   # an attempt counts as the retry's when it began while that ran, or 10 min after
 REQUIRED = "publish-check"            # the check that downloads the draft zip and lints it: must be success
-SELF_JOBS = {"publish-merge"}         # this workflow's job name: its own check run never counts
+SELF_JOBS = {"publish-merge", "accept-change"}   # job names whose own check runs never count (FEAT-698: the second's
+                                                 # sits on the PR's head and is still running when it starts this one)
 PREFIX = "[publish-merge]"
 UNTRUSTED = "refuse: the automerge label is not trusted"
 sleep = time.sleep
@@ -598,6 +602,14 @@ def closed(n: int, repo: str) -> int:
 ADVANCE = 20   # how many open publish PRs each run looks at (one page, most recently updated first)
 
 
+def is_publish_pr(p: dict, repo: str, label: str) -> bool:
+    """a listed PR from this repo's publish/ branch into main that carries `label`"""
+    head = p.get("head") or {}
+    return (bool(parse_branch(head.get("ref", ""))) and (p.get("base") or {}).get("ref") == "main"
+            and (head.get("repo") or {}).get("full_name", "").lower() == repo.lower()
+            and label in [lb.get("name") for lb in p.get("labels") or []])
+
+
 def advance_open(repo: str, app_login: str, skip: int | None = None) -> None:
     """`ready` for each open, same-repo, base-main publish/ PR labelled `automerge`, other than `skip` (the one this
     run already handled): GitHub keeps one pending run per concurrency group, so a PR's own run can be dropped, and a
@@ -609,16 +621,100 @@ def advance_open(repo: str, app_login: str, skip: int | None = None) -> None:
         return print(f"advance: could not list open PRs: {e}") or None
     for p in listed[:ADVANCE]:
         try:
-            n, head = p.get("number"), p.get("head") or {}
-            same_repo = (head.get("repo") or {}).get("full_name", "").lower() == repo.lower()
-            labels = [lb.get("name") for lb in p.get("labels") or []]
-            if n == skip or not parse_branch(head.get("ref", "")) or not same_repo \
-                    or (p.get("base") or {}).get("ref") != "main" or "automerge" not in labels:
+            n = p.get("number")
+            if n == skip or not is_publish_pr(p, repo, "automerge"):
                 continue
             print(f"advance: #{n}")
             ready(n, repo, app_login, sweep_closed=False)
         except (Exception, SystemExit) as e:
             print(f"advance: #{p.get('number') if isinstance(p, dict) else p}: {e}")
+
+
+# --- FEAT-698: the accept-change label re-runs publish-check ---------------------------------------------------------
+
+MERGE_WORKFLOW = "publish-merge.yml"
+POLL_S, POLLS = 15, 40                # wait for the re-runs, 10 minutes in all
+
+
+def rerun_due(check: dict, events: list[dict]) -> bool:
+    """`check` (the API's check run) failed and the label came after it started: the check reads the label while it
+    runs, so one added mid-run was missed too. The re-run starts after the label, so a label gives one re-run"""
+    return (check.get("status") == "completed" and check.get("conclusion") == "failure"
+            and _time(last_label(events, big_change.ACCEPT)["created_at"]) > _time(check["started_at"]))
+
+
+def rerun_accepted(n: int, repo: str, sha: str, events: list[dict]) -> tuple[str, int] | None:
+    """re-run the failed jobs of the Checks run whose publish-check failed on a big change before the label; returns
+    (its run id, the attempt that failed), None when nothing was due. One run per PR and sweep: a PR's Checks runs
+    share a concurrency group that cancels the one in progress, so a second re-run, or one of an old head, would
+    cancel another"""
+    due = next((c for c in api_pages(f"repos/{repo}/commits/{sha}/check-runs?check_name={REQUIRED}", "check_runs")
+                if rerun_due(c, events) and any(a.get("title") == big_change.TITLE for a in
+                                                api_pages(f"repos/{repo}/check-runs/{c['id']}/annotations"))), None)
+    if not due:
+        return None
+    run_id = re.search(r"/actions/runs/(\d+)/", due["details_url"])[1]
+    r = api(f"repos/{repo}/actions/runs/{run_id}")
+    if r["status"] != "completed":
+        return print(f"#{n}: run {run_id} is still {r['status']}: its end starts this again")
+    if api(f"repos/{repo}/pulls/{n}")["head"]["sha"] != sha:
+        return print(f"#{n}: the branch moved: its new head has Checks of its own")
+    try:
+        gh("run", "rerun", run_id, "--failed", "--repo", repo)
+    except SystemExit:                # someone clicked Re-run first: fine
+        if api(f"repos/{repo}/actions/runs/{run_id}")["run_attempt"] <= r["run_attempt"]:
+            raise
+    print(f"#{n}: re-ran the failed jobs of run {run_id}")
+    return run_id, r["run_attempt"]
+
+
+def wait_reruns(repo: str, runs: dict[str, int]) -> None:
+    """until each run {id: the attempt before} has finished a later attempt, POLLS * POLL_S at most"""
+    for _ in range(POLLS):
+        for run_id, before in list(runs.items()):
+            r = api(f"repos/{repo}/actions/runs/{run_id}")
+            if r["run_attempt"] > before and r["status"] == "completed":
+                print(f"run {run_id}: {r['conclusion']}")
+                del runs[run_id]
+        if not runs:
+            return
+        sleep(POLL_S)
+    print(f"still running: {', '.join(runs)}")
+
+
+def accept(repo: str) -> int:
+    """each open publish PR a maintainer labelled accept-change: rerun_accepted; then, for those labelled automerge,
+    wait and start Publish merge, whether or not this sweep did the re-run (an earlier one may have died after it).
+    Publish merge has no event of its own here: a run the workflow token started fires no workflow_run. 1 when
+    something could not be read or re-run, after the other PRs had their turn"""
+    rc, runs, merge = 0, {}, False
+    maint = maintainers()
+    for p in api_pages(f"repos/{repo}/pulls?state=open&base=main&per_page=100"):
+        if not is_publish_pr(p, repo, big_change.ACCEPT):
+            continue
+        n = p["number"]
+        try:
+            events = api_pages(f"repos/{repo}/issues/{n}/timeline")
+            if not big_change.accepted(events, maint):
+                print(f"#{n}: {big_change.ACCEPT} was not added by a maintainer")
+                continue
+            automerge = is_publish_pr(p, repo, "automerge")
+            merge = merge or automerge
+            rerun = rerun_accepted(n, repo, p["head"]["sha"], events)
+            if rerun and automerge:
+                runs[rerun[0]] = rerun[1]
+        except (Exception, SystemExit) as e:
+            print(f"::error::#{n}: {' '.join(str(e).split())}")
+            rc = 1
+    try:
+        wait_reruns(repo, runs)
+    except (Exception, SystemExit) as e:
+        print(f"::error::waiting for the re-runs: {' '.join(str(e).split())}")
+        rc = 1
+    if merge:
+        gh("workflow", "run", MERGE_WORKFLOW, "--ref", "main", "--repo", repo)
+        print("started Publish merge")
+    return rc
 
 
 def pure(n: int, repo: str) -> bool:
@@ -642,15 +738,17 @@ def pure(n: int, repo: str) -> bool:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("action", choices=["ready", "closed", "pure", "sweep"])
+    ap.add_argument("action", choices=["ready", "closed", "pure", "sweep", "accept"])
     ap.add_argument("pr", type=int, nargs="?")
     a = ap.parse_args(argv)
-    if (a.pr is None) != (a.action == "sweep"):
-        ap.error("ready, closed and pure take a PR number; sweep takes none")
+    if (a.pr is None) != (a.action in ("sweep", "accept")):
+        ap.error("ready, closed and pure take a PR number; sweep and accept take none")
     repo = os.environ.get("GITHUB_REPOSITORY") or RESORTS_REPO
     if a.action == "pure":
         print("true" if pure(a.pr, repo) else "false")
         return 0
+    if a.action == "accept":
+        return accept(repo)
     app_login = os.environ.get("PUBLISH_APP_LOGIN", "")
     try:              # the run's own PR first; its exit code is the run's
         if a.action == "closed":

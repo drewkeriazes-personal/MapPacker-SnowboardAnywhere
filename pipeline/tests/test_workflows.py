@@ -104,6 +104,35 @@ def test_publish_merge_hands_the_tool_its_env():
     assert any("publish_merge.py" in s.get("run", "") for s in all_steps(wf))
 
 
+def test_accept_change_runs_mains_script_on_the_workflow_token_only():
+    """FEAT-698: it can re-run and start workflows, so no secret, no PR code and no pull_request_target"""
+    path = ".github/workflows/accept-change.yml"
+    wf = load(path)
+    (name, job), = wf["jobs"].items()
+    assert name in publish_merge.SELF_JOBS and "name" not in job          # its check run sits on the PR's head
+    assert job["permissions"] == {"actions": "write", "checks": "read", "contents": "read", "pull-requests": "read"}
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        assert "secrets." not in f.read()
+    checkout, = [s for s in job["steps"] if s.get("uses", "").startswith("actions/checkout")]
+    assert checkout["with"] == {"ref": "main", "persist-credentials": False}
+    runs = [s["run"] for s in job["steps"] if "run" in s]
+    assert runs == ["pip install numpy pillow", "python pipeline/publish_merge.py accept"]
+    assert job["concurrency"] == {"group": "accept-change", "cancel-in-progress": False}
+    assert job["timeout-minutes"] * 60 > publish_merge.POLLS * publish_merge.POLL_S
+
+
+def test_accept_change_starts_on_the_label_a_failed_publish_check_and_the_schedule():
+    wf = load(".github/workflows/accept-change.yml")
+    on, cond = triggers(wf), " ".join(str(wf["jobs"]["accept-change"]["if"]).split())
+    assert set(on) == {"pull_request", "workflow_run", "schedule", "workflow_dispatch"}
+    assert on["pull_request"] == {"types": ["labeled"], "paths": ["catalog.json"]}
+    assert on["workflow_run"] == {"workflows": ["Checks"], "types": ["completed"]}     # not Publish merge: a loop
+    assert f"github.event.label.name == '{publish_merge.big_change.ACCEPT}'" in cond
+    assert "head.repo.full_name == github.repository" in cond and "startsWith(github.head_ref, 'publish/')" in cond
+    merge = load(f".github/workflows/{publish_merge.MERGE_WORKFLOW}")
+    assert "workflow_dispatch" in triggers(merge)
+
+
 def test_review_runs_on_a_publish_pr_with_code():
     assert publish_merge.files_ok(["catalog.json", "pipeline/x.py"], "a") is False   # pure -> false -> review runs
     wf = load(".github/workflows/pr-review.yml")
