@@ -1,0 +1,18 @@
+{
+ "season": "2026-27",
+ "read": "2026-12-29",
+ "parks": {
+  "Golden Peak Terrain Park": [
+   {
+    "lift": "Riva Bahn Express Lift",
+    "source": "vail.com, Terrain Parks (undated, read 2026-12-29): 'Golden Peak is home to our largest terrain park located under the Riva Bahn chairlift'"
+   }
+  ]
+ },
+ "night": [
+  {
+   "open": false,
+   "source": "en.wikipedia.org, Vail Ski Resort (undated, read 2026-12-29): the infobox has Night skiing 'No'; no page of the resort's own could be read on it"
+  }
+ ]
+}

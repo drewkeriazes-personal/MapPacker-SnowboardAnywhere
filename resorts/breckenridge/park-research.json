@@ -1,0 +1,36 @@
+{
+ "season": "2026-27",
+ "read": "2026-12-29",
+ "parks": {
+  "Freeway Terrain Park": [
+   {
+    "level": "advanced",
+    "source": "en.wikipedia.org, Breckenridge Ski Resort (undated, read 2026-12-29): 'the black diamond rated Freeway and blue Park Lane terrain parks'"
+   },
+   {
+    "lift": "FIVE SuperChair",
+    "source": "skiresort.com, Breckenridge snow park test (undated, read 2026-12-29): 'The Freeway Terrain Park & Pipe is large and served by the 5-Chair chairlift'; the pack has that chair as FIVE SuperChair, our reading"
+   }
+  ],
+  "Eldorado Terrain Park": [
+   {
+    "level": "easy",
+    "source": "breckenridgeskiandsport.com, A Guide to Breckenridge's Terrain Parks (a ski shop, 2023-02-22, read 2026-12-29): 'With approachable features geared toward beginners, Eldorado is the perfect place to practice fundamental skills'"
+   },
+   {
+    "lift": "QuickSilver SuperChair",
+    "source": "breckenridgeskiandsport.com, A Guide to Breckenridge's Terrain Parks (a ski shop, 2023-02-22, read 2026-12-29): Eldorado is on Peak 9, reached by the Quicksilver Superchair"
+   }
+  ]
+ },
+ "night": [
+  {
+   "open": false,
+   "source": "hipcamp.com, Breckenridge Ski Resort (a travel guide, undated, read 2026-12-29): 'Night skiing is not available at Breckenridge.'"
+  },
+  {
+   "open": false,
+   "source": "en.wikipedia.org, Breckenridge Ski Resort (undated, read 2026-12-29): the infobox has Night skiing 'none'"
+  }
+ ]
+}
