@@ -16,7 +16,8 @@ main (FEAT-272). Steps:
      one whose build stamp (meta.json `pipeline`) is missing, `+dirty` or not on origin/main (stamp_problem)
   2. refuse a pack pack_lint.py finds problems in (the publish-check job would reject its zip), dry run included,
      and a resort pack without the hand content of `resorts/<slug>/` (pack_content.missing, BUG-156: landmarks,
-     a placed start, FEAT-605: a hand-made menu);
+     a placed start, FEAT-605: a hand-made menu), or whose generated terrain park the game's own check fails or
+     did not check, or that has no park and no reason for it (park_refusal, FEAT-890);
      zip the pack, stored (PNG tiles do not compress), fixed timestamps so the same pack gives the same sha256;
      refuse a zip over 1.9 GiB (GitHub's limit per release asset is 2 GiB)
   3. `gh release create <slug>/v<N> --draft` in this repo with the zip, meta.json, report.json and the report if
@@ -414,6 +415,34 @@ def lint_refusal(pack_dir: str) -> None:
                                     *shown]))
 
 
+def park_refusal(pack_dir: str, slug: str) -> str | None:
+    """FEAT-890: why the pack's terrain parks may not go out, or None: a generated lineup the game's own check fails on this
+    pack or did not check at all, or a resort park_gen.py makes parks for with neither a park nor the reason (`none` in
+    its parks.json). A hand layout is its author's to check"""
+    import pack_content     # here, not at the top: it pulls in shapely (see main)
+    import park_check
+    import park_gen
+    layout = pack_content.read_parks(slug) or {}
+    if layout and not layout.get("generated"):
+        return None
+    if not layout.get("parks"):
+        if layout.get("none"):
+            print(f"no terrain park: {layout['none']}")
+        elif slug in park_gen.PARKS:
+            return f"{slug} has no terrain park and resorts/{slug}/parks.json does not say why"
+        return None
+    try:
+        report = park_check.ask(pack_dir, pack_content.parks_for(pack_dir, slug)[1])
+    except park_check.Unavailable as e:
+        return f"the park check did not run ({e})"
+    fs = [(p, ln, f) for p in report["parks"] for ln in p["lines"] for f in ln["features"]]
+    bad = [f"{p['name']}, {ln['name']}, {f['type']} at {f['at']} m: {f.get('reason')}" for p, ln, f in fs if not f["ok"]]
+    if bad or not fs:
+        return "the park check fails " + ("; ".join(bad) or "the lineup: it has no feature")
+    print(f"park check: the .NET SDK is here, and all {len(fs)} features pass at Unity {park_check.UNITY_REF[:8]}")
+    return None
+
+
 def changes_since(old: dict, entry: dict, pack_dir: str, repo: str, accept: bool) -> str:
     """FEAT-264: the "Changes since v<N>" table against the catalog's version, and a warning when it has a big
     change that --accept-change did not accept"""
@@ -496,6 +525,9 @@ def main(argv=None) -> None:
         if hand:
             raise SystemExit(f"refusing to publish: {hand}: python pipeline/pack_content.py {pack_dir}, "
                              f"or python pipeline/build_resort.py {slug} --force content")
+        park = park_refusal(pack_dir, slug)
+        if park:
+            raise SystemExit(f"refusing to publish: {park}: python pipeline/build_resort.py {slug} --force parks")
         report = a.report or (os.path.join(pack_dir, "report.md") if os.path.isfile(os.path.join(pack_dir, "report.md")) else None)
     print(f"status {a.status} ({why})")
 

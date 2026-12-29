@@ -219,9 +219,9 @@ def _layout_pipe(p, halfpipes, lines, where):
     return pipe
 
 
-def build(features, layout, where="parks.json"):
+def build(features, layout, where="parks.json", not_parks=()):
     """the pack's `parks` block from its features (runs, halfpipes) and the resort's layout (None: no layout), or None
-    when there is no park at all. Raises SystemExit naming the layout's bad entry."""
+    when there is no park at all. `not_parks`: ways OSM tags a snow park and a source says are none (park-research.json). Raises SystemExit naming the layout's bad entry."""
     runs = {r.get("osmId"): r for r in features.get("runs") or [] if len(r.get("points") or []) >= 2}
     halfpipes = {h["osmId"]: h for h in features.get("halfpipes") or []}
     if layout is not None:
@@ -236,7 +236,7 @@ def build(features, layout, where="parks.json"):
         lines[park["name"]] = (line, park["width"] / 2)
     claimed = {p["osmId"] for p in parks}
     parks += [_osm_park(r) for r in runs.values() if r.get("pisteType") == "snow_park" and r["osmId"] not in claimed
-              and not RACE_NAME.search(r.get("name") or "")]
+              and r["osmId"] not in not_parks and not RACE_NAME.search(r.get("name") or "")]
     pipes = [_layout_pipe(p, halfpipes, lines, f"{where}: pipe {p.get('name') or i + 1}")
              for i, p in enumerate(layout.get("pipes") or [])]
     used = {p.get("osmId") for p in pipes}
@@ -263,13 +263,10 @@ def laid_out(layout):
 
 
 def build_key(layout):
-    """what of a layout the build's ground depends on, for build_resort.py's fingerprint; None without a lineup. A person's
-    edit to a lineup needs no rebuild (the game smooths its own lanes), so only a generated one counts feature by feature."""
-    ids = laid_out(layout)
-    if not ids or not layout.get("generated"):
-        return ids or None
-    return [[p["osm"], [[f["at"], f.get("offset", 0)] for ln in p["lines"] for f in ln["features"]]]
-            for p in layout["parks"] if p.get("lines")]
+    """what of a layout the build's ground depends on, for build_resort.py's fingerprint: the runs it is on, and not where its
+    features stand; None without a lineup. An edit to a lineup needs no rebuild: the game smooths its own lanes, and a
+    generated park is groomed by its run's own cut (park_ground.groomed), so a lineup never changes the ground it was fitted to."""
+    return laid_out(layout) or None
 
 
 def lanes(features, layout):

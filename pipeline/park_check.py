@@ -9,9 +9,9 @@ import tempfile
 
 import paths
 
-# a commit of SnowboardAnywhere_Unity's main (Dec 23 2026: FEAT-827's rails, BUG-301's smoothed lanes). After moving it,
+# a commit of SnowboardAnywhere_Unity's main (Dec 29 2026: a jump is built for the speed pumping gives, FEAT-868). After moving it,
 # remake the generated parks (build_resort.py --force parks) and compare
-UNITY_REF = "6f2f43291516d906dba7b4aaa594488b8e6dd970"
+UNITY_REF = "ea9e6f6ac61b0654ee4af3fa284d3726f22a5e90"
 UNITY_URL = "https://github.com/drewkeriazes-personal/SnowboardAnywhere_Unity.git"
 TOOL = "dotnet/SnowboardAnywhere.ParkCheck"
 NEEDS = (TOOL, "dotnet/SnowboardAnywhere.Pack", "dotnet/SnowboardAnywhere.Sim", "dotnet/SnowboardAnywhere.Trees",

@@ -19,8 +19,8 @@ LAYOUT = {"generated": True, "season": "2025-26", "sources": ["a test"], "parks"
     {"name": "Demo Park", "osm": 1, "size": "large", "lines": [{"name": "Main", "features": [
         {"type": "jump", "size": "large", "at": 100, "offset": 0, "length": 40},
         {"type": "box", "kind": "flat", "length": 10, "at": 200, "offset": 0}]}]}]}
-BLOCKING = [(104, 890), (98.5, 750), (102, 702), (108, 790)]             # run-in, gap, box, 7 m off the landing
-STAYING = [(106, 890), (106, 740), (110, 790), (109, 700), (102, 680), (102, 600), (300, 300)]
+BLOCKING = [(104, 850), (98.5, 750), (102, 702), (108, 790)]             # run-in, gap, box, 7 m off the landing
+STAYING = [(104, 890), (106, 850), (106, 740), (110, 790), (109, 700), (102, 680), (102, 600), (300, 300)]
 MIXED = [*BLOCKING[:2], *STAYING[:3], *BLOCKING[2:], *STAYING[3:]]        # a file holds them in any order
 CELL = 1000
 
