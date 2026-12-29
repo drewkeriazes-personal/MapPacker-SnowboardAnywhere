@@ -17,6 +17,7 @@ from pack_report import sample
 from piste_dir import read_mask_channel
 
 PITCH_OVER_M = 40
+ASIDE_M = 4                               # the side slope is taken this far to each side of the line
 MAX_MOGUL = 0.05                          # mogul strength (0..1) under a feature
 MAX_BEND_M = 1.5                          # a feature is straight: how far the run may bend away from its end
 CANOPY = 0.5                              # the mask's canopy share where the forest starts
@@ -148,6 +149,22 @@ class Ground:
     def pitch(self, at, offset):
         p = self.ahead(at, offset, PITCH_OVER_M)
         return math.degrees(math.atan2(self.height(*p[0]) - self.height(*p[-1]), PITCH_OVER_M))
+
+    def aside(self, at, offset, stand=False):
+        """how much the hill above a jump falls to a side for each metre it falls down the line, over the PITCH_OVER_M a rider
+        comes in on: past 1 he edges against it all the way and arrives slower than the park check has it. From a `stand`, the
+        worse half: with no speed he does not get over a flat top"""
+        x, y, h = self.line.point(at, offset)
+        ux, uy = math.sin(h), math.cos(h)
+
+        def over(near, far):
+            way = [(x - ux * d, y - uy * d) for d in range(near, far + 1, 5)]
+            side = np.mean([self.height(a - uy * ASIDE_M, b + ux * ASIDE_M) - self.height(a + uy * ASIDE_M, b - ux * ASIDE_M)
+                            for a, b in way]) / (2 * ASIDE_M)
+            fall = (self.height(*way[-1]) - self.height(*way[0])) / (far - near)
+            return abs(side) / fall if fall > 0 else math.inf
+        half = PITCH_OVER_M // 2
+        return max(over(0, half), over(half, PITCH_OVER_M)) if stand else over(0, PITCH_OVER_M)
 
     def uneven(self, at, offset, length):
         """how far the ground strays from the straight line from one end of a feature to the other, to the centimetre"""

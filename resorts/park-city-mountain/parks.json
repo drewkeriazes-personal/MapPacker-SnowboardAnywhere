@@ -36,10 +36,8 @@
       {"type": "jump", "size": "small", "at": 30, "offset": -4, "length": 34.6},
       {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 105, "offset": -4},
       {"type": "box", "kind": "down", "length": 7.3, "at": 162, "offset": -4},
-      {"type": "jump", "size": "small", "at": 210, "offset": -4, "length": 14.5},
-      {"type": "jump", "size": "small", "at": 270, "offset": -13, "length": 17.3},
-      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 342, "offset": -13},
-      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 382, "offset": -13}
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 207, "offset": -4},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 262, "offset": -13}
      ]
     }
    ]

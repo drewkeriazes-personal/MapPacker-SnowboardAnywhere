@@ -200,6 +200,42 @@ def test_a_jump_below_a_rail_starts_from_a_stand_again():
     assert features[after]["at"] - (above["at"] + above["length"]) >= MARK["small"]
 
 
+def gaps(line):
+    """metres from each jump's end to the next jump of the line"""
+    js = [f for f in line["features"] if f["type"] == "jump"]
+    return [b["at"] - a["at"] - a["length"] for a, b in zip(js, js[1:])]
+
+
+def test_no_jump_stands_past_the_reach_of_the_last_with_only_rails_between():
+    """the game would build it for a rider from a stand, and he comes at speed"""
+    steps = lambda x, y: 1000 - 0.18 * y + 0.14 * min(max(y - 60, 0), 110)          # noqa: E731  a bench too mellow for a jump
+    for part in G.split("", line_of(ground(height=steps), asker(), G.SIDE)):
+        assert all(gap <= 120 for gap in gaps(part))
+
+
+def test_a_jump_the_whole_list_leaves_too_far_below_the_last_goes_too(monkeypatch):
+    """in a line of three jumps the middle one fails: what is below it is over 120 m from the first"""
+    three = [{"type": "jump", "size": "small", "at": at, "length": 20, "offset": 0} for at in (30, 110, 190)]
+    monkeypatch.setattr(G.Walk, "down", lambda self: [dict(f) for f in three])
+    lines, dropped = quiet(ground(wide=(-10, 10)), asker(whole=lambda f: {"ok": f["at"] != 110}))
+    assert [f["at"] for ln in lines for f in ln["features"]] == [30] and "too far below" in dropped[-1]
+
+
+@pytest.mark.parametrize("side, stands", [(0.1, True), (0.17, True), (0.19, False), (-0.19, False)])
+def test_no_jump_where_the_hill_falls_more_to_a_side_than_down_the_line(side, stands):
+    slant = lambda x, y: 1000 - 0.18 * y - side * x                                 # noqa: E731
+    assert ground(height=slant).aside(60, 0) == pytest.approx(abs(side) / 0.18)
+    features = line_of(ground(height=slant), asker())
+    assert bool(jumps(features)) == stands and features
+
+
+def test_a_flat_top_on_a_side_slope_stops_only_a_rider_from_a_stand():
+    bench = lambda x, y: 1000 - 0.18 * y + 0.18 * min(max(y - 20, 0), 15) - 0.1 * x      # noqa: E731  flat from 20 to 35 m
+    g = ground(height=bench)
+    assert g.aside(60, 0) < G.MAX_ASIDE < g.aside(60, 0, stand=True)
+    assert jumps(line_of(ground(), asker()))[0] == ("large", 60) != jumps(line_of(g, asker()))[0]
+
+
 @pytest.mark.parametrize("say", [{"ok": False}, {"slow": True}])
 def test_a_size_that_does_not_land_or_is_slower_than_its_sign_moves_then_steps_down(say):
     moved = asker(lambda s, at, o: say if s == "large" and 100 < at < 135 else {})

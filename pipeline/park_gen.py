@@ -35,6 +35,7 @@ from park_ground import EDGE_M, STEP_M, Ground, in_the_way, read, stretches
 PARKS = {"park-city-mountain": ("3 Kings",), "keystone": ("A51", "Freda's Incubator"), "deer-valley": ()}
 
 JUMP_PITCH_DEG = 5                        # no jump is asked for where the ground falls less over 40 m: the game builds none
+MAX_ASIDE = 1                             # nor where the hill above it falls more to a side than down the line (Ground.aside)
 JIB_PITCH_DEG = 4                         # and no rail or box where a rider would stop (the hand layouts' mellowest is 6)
 WINDOW_M = 30                             # a jump's spots: every STEP_M, and this much further for a bigger one
 START_M = 60                              # and this much for one that fits but needs more hill above it, from a stand
@@ -147,13 +148,14 @@ class Walk:
         """(the biggest jump of `sizes` within WINDOW_M of `at`, its length), or (None, 0). From a stand, its speed mark must
         be below `stand`"""
         best, last, answers = (None, 0), at + WINDOW_M, {}
-        above = split("", self.features)[-1]["features"] if self.features else []
+        above = split("", self.features)[-1]["features"] if self.features and at - self.free <= JOIN_M else []
+        end = reach(above)
 
         def asked(a):
             f = {"type": "jump", "size": sizes[0], "at": a, "offset": self.offset}
             line = {"name": self.level.name, "features": (above if a - self.free <= JOIN_M else []) + [f]}
             return self.ask([line])[0]["features"][-1]["sizes"]
-        while sizes and at <= last and at < self.end and self.ground.pitch(at, self.offset) >= JUMP_PITCH_DEG:
+        while sizes and at <= min(last, end) and at < self.end and self.ground.pitch(at, self.offset) >= JUMP_PITCH_DEG:
             f = {"type": "jump", "size": sizes[0], "at": at, "offset": self.offset}
             if at not in answers:         # the first spot alone, as it mostly fits; then the rest of the window at once
                 spots = [a for a in range(at, last + 1, STEP_M) if a < self.end][:None if answers else 1]
@@ -161,7 +163,7 @@ class Walk:
                     answers.update(zip(spots, ex.map(asked, spots)))
             wait = []                     # how much further down each size that fits has its speed mark on the run
             for size in sizes[:sizes.index(best[0]["size"])] if best[0] else sizes:
-                length = self._fits(answers[at][size], at)
+                length = self._fits(answers[at][size], at, end == math.inf)
                 if not length:
                     continue
                 if stand is not None:
@@ -181,12 +183,13 @@ class Walk:
             at += move
         return best
 
-    def _fits(self, answer, at):
-        """the jump's length, or None"""
+    def _fits(self, answer, at, first):
+        """the jump's length, or None; `first`: no jump above it gives a rider speed"""
         if not flows(answer):
             return None
         length = answer["jump"]["length"]
-        return length if at + length <= self.end and self.ground.fits(at, self.offset, length) else None
+        return length if (at + length <= self.end and self.ground.fits(at, self.offset, length)
+                          and self.ground.aside(at, self.offset, first) <= MAX_ASIDE) else None
 
     def jib(self, at, what):
         """the rail or box on the evenest ground within JIB_WINDOW_M of `at`, or None"""
@@ -196,6 +199,12 @@ class Walk:
                  and self.ground.fits(a, self.offset, length)]
         uneven, a = min(spots, default=(math.inf, at))
         return {**what, "at": a, "offset": self.offset} if uneven <= MAX_UNEVEN_M else None
+
+
+def reach(above):
+    """how far down a line the next jump may stand: past JOIN_M below the last one the game has a rider start from a stand, but
+    he comes off the rails between at speed"""
+    return max((f["at"] + f["length"] + JOIN_M for f in above if f["type"] == "jump"), default=math.inf)
 
 
 def split(name, features):
@@ -230,7 +239,8 @@ def lineup(ground, ask, level=None, log=print, seed=0):
     dropped = []
     while lines := whole(lines):
         got = [(ln, i, a) for ln, row in zip(lines, ask(lines)) for i, a in enumerate(row["features"])]
-        bad = [g for g in got if not flows(g[2])]
+        bad = [(ln, i, a) for ln, i, a in got
+               if not flows(a) or "jump" in a and ln["features"][i]["at"] > reach(ln["features"][:i])]
         if not bad:
             for ln, i, a in got:          # a jump's length, for the trees in its way (park_trees.py); no pack or game reads it
                 if "jump" in a:
@@ -239,7 +249,7 @@ def lineup(ground, ask, level=None, log=print, seed=0):
         ln, i, a = bad[0]                 # one at a time: taking it out changes the speed of what is below
         f = ln["features"].pop(i)
         dropped.append(f"{ln['name']}, {f.get('size') or f['kind']} {f['type']} at {f['at']} m: "
-                       f"{a.get('reason') or 'pointed, slower than its sign'}")
+                       f"{a.get('reason') or ('pointed, slower than its sign' if not flows(a) else 'too far below the last jump')}")
         log("left out " + dropped[-1])
     return [], []
 
