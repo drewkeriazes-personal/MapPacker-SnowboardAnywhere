@@ -869,7 +869,8 @@ layout makes.
 A layout `pipeline/park_gen.py` made (FEAT-824, the `parks` stage) has the same shape plus `"generated": true`, `check` (the
 Unity commit whose park check passed it), and per park `found` (`placed`, `estimated` or `invented`) and, when the
 check took something out, `dropped`. Each of its jumps has the `length` the check gave it, run-in to run-out. Only `found`
-reaches the pack. The build leaves the file as it is, unless its run
+reaches the pack. A park the generator
+puts on a slope of its own has a `line`, and its `width` is what the build grooms. The build leaves the file as it is, unless its run
 moved or went or the park check fails a feature on the new build; `--force parks` makes it again. To take a park over, edit the file and remove `generated`: no tool writes
 it after that. `publish_pack.py` puts a generated file in the publish PR, and never a hand-written one.
 
