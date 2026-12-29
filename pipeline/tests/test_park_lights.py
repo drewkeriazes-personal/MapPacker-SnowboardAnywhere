@@ -75,7 +75,7 @@ def test_only_a_run_a_source_names_is_lit():
 
 def test_no_pole_stands_on_a_park_line_or_another_run():
     feats = {"runs": [run(1), run(2, 34)], "lifts": [], "parks": {"pipes": [], "parks": [
-        {"line": [[0, 0], [0, LENGTH]], "lines": [{"features": [{"at": 100, "offset": -30}]}, {"features": []}]}]}}
+        {"osmId": 1, "line": [[0, 0, 1000], [0, LENGTH, 940]], "lines": [{"features": [{"at": 100, "offset": -30}]}, {"features": []}]}]}}
     got = lights(feats, night(runs=[1]))["poles"]
     line = shapely.LineString([(-30, 100 - parks.LANE_UP), (-30, 100 + parks.LANE_DOWN)])
     assert got and all(line.distance(shapely.Point(p["x"], p["y"])) > L.LINE_M - 0.1 for p in got)
