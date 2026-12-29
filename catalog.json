@@ -519,15 +519,15 @@
    "tier": null,
    "status": "test",
    "pack": {
-    "version": 6,
+    "version": 8,
     "formatVersion": 1,
-    "build": "20261223T202350Z-6c48b6",
-    "built": "2026-12-23",
-    "pipeline": "56d6e49",
-    "bytes": 49193597,
-    "sha256": "d350d81dff257b2d6ed80d1f1adb9057d112c8031c3ca9894c479d6564254776",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/synth/v6/synth.zip",
-    "content": "217dd746f0bafd11"
+    "build": "20261229T215845Z-5b834d",
+    "built": "2026-12-29",
+    "pipeline": "4dc1571",
+    "bytes": 49193623,
+    "sha256": "81cd21ec67e76a428a399fc62869bc32e87105764300a330ed4dcae455325b85",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/synth/v8/synth.zip",
+    "content": "1e408a9d868d09e9"
    },
    "report": null
   }
