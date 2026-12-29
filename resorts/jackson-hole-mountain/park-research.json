@@ -1,0 +1,70 @@
+{
+ "season": "2026-27",
+ "read": "2026-12-29",
+ "parks": {
+  "Bronco Park": [
+   {
+    "lift": "Teewinot High Speed Quad",
+    "source": "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): 'With easy access right next to the Teewinot lift, the Bronco Park is our most popular terrain park.' It names no run"
+   },
+   {
+    "level": "intermediate",
+    "source": "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): 'roughly 2 dozen challenging intermediate terrain features and jumps, rails, boxes, and step-ups'"
+   }
+  ],
+  "Antelope Flats": [
+   {
+    "level": "easy",
+    "source": "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): 'The perfect learning area for skiers or riders wanting to test out the terrain park', 'small jumps and rails'; easy is our reading"
+   },
+   {
+    "name": "Antelope Flats",
+    "source": "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): it names the park Antelope Flats, and 'the Antelope Flats run' beside Little Stash; the pack has two ways of that name and the page does not say which part is the park"
+   }
+  ],
+  "Eagle's Rest": [
+   {
+    "lift": "Eagle's Rest",
+    "source": "skiresort.com, Snow parks Jackson Hole (undated, read 2026-12-29): 'Bronco Park, Antelope Flats, and Eagle's Rest', 'easily accessible via the Teewinot Express and the Eagle's Rest chairlift'; giving this park that lift is our reading, and the resort's own park page does not list the park"
+   }
+  ],
+  "Little Stash": [
+   {
+    "level": "easy",
+    "source": "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): 'Little Stash is perfect for beginners and families', 'Located next to the Antelope Flats run (in between the Sweetwater Gondola and Teewinot lift)'; a Burton Stash, a wooded line of natural and log features, not a built park"
+   }
+  ],
+  "Deer Flat Stash": [
+   {
+    "lift": "Apres Vous High Speed Quad",
+    "source": "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): 'Situated off Apres Vous lift below the Nastar course'; a Burton Stash, a wooded line of natural and log features, not a built park"
+   },
+   {
+    "level": "easy",
+    "source": "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): 'a perfect beginner/intermediate area'; a Burton Stash, a wooded line of natural and log features, not a built park"
+   },
+   {
+    "level": "intermediate",
+    "source": "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): 'a perfect beginner/intermediate area'; a Burton Stash, a wooded line of natural and log features, not a built park"
+   }
+  ],
+  "Campground Stash": [
+   {
+    "lift": "Casper Bowl High Speed Quad",
+    "source": "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): 'In between the Casper and Bridger lifts'; the page sends riders up Casper and left off the chair; a Burton Stash, a wooded line of natural and log features, not a built park"
+   }
+  ],
+  "Stashley Ridge": [
+   {
+    "level": "advanced",
+    "source": "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): ''Stashley' Ridge is our most difficult stash with large features'; advanced is our reading. 'Find this stash off the Ashley Ridge run (right between the Casper and Teton lifts)', so beside that run, not on it; a Burton Stash, a wooded line of natural and log features, not a built park"
+   }
+  ]
+ },
+ "night": [
+  {
+   "open": false,
+   "source": "en.wikipedia.org, Jackson Hole Mountain Resort (undated, read 2026-12-29), infobox: Night skiing 'No'; jacksonhole.com/help lists every lift closing by 4pm ('Teewinot: 9am - 4pm')"
+  }
+ ]
+}

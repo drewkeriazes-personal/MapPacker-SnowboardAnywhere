@@ -1,0 +1,97 @@
+{
+ "season": "2026-27",
+ "read": "2026-12-29",
+ "parks": {
+  "Adrénaline Park": [
+   {
+    "run": 31786842,
+    "name": "Curé-Deslauriers",
+    "source": "blogue.tremblant.ca, My Day in Tremblant's Snowparks (the resort's blog, 2025-02-06, two winters old, read 2026-12-29): 'Adrénaline Park (Curé-Deslauriers and Promenade trails), also on the South Side'",
+    "top": [
+     -1318.1003266584594,
+     -469.61363712418824
+    ]
+   },
+   {
+    "run": 31786843,
+    "name": "Promenade",
+    "source": "blogue.tremblant.ca, My Day in Tremblant's Snowparks (the resort's blog, 2025-02-06, two winters old, read 2026-12-29): 'Adrénaline Park (Curé-Deslauriers and Promenade trails), also on the South Side'",
+    "top": [
+     -1646.2399206944974,
+     -705.4992350749671
+    ]
+   },
+   {
+    "lift": "Flying Mile Express",
+    "source": "skiresort.com, Snow parks Tremblant (undated, read 2026-12-29): 'located on the south side of the ski area at the Flying Mile four-seater chairlift'"
+   },
+   {
+    "level": "advanced",
+    "source": "skiresort.com, Snow parks Tremblant (undated, read 2026-12-29): 'mainly offers features for advanced skiers and snowboarders'"
+   },
+   {
+    "length_m": 1000,
+    "source": "skiresort.com, Snow parks Tremblant (undated, read 2026-12-29): 'you can use the jumps and obstacles over almost a kilometer'"
+   }
+  ],
+  "Progression Park": [
+   {
+    "run": 1252083947,
+    "name": "Alpine",
+    "source": "blogue.tremblant.ca, My Day in Tremblant's Snowparks (the resort's blog, 2025-02-06, two winters old, read 2026-12-29): 'Progression Park (Alpine trail)'; the pack has two ways named Alpine, and taking the one OpenStreetMap tags snow_park is our reading",
+    "top": [
+     -788.4621145949932,
+     -203.0218729749322
+    ]
+   },
+   {
+    "lift": "TGV",
+    "source": "skiresort.com, Snow parks Tremblant (undated, read 2026-12-29): 'The park is easily accessible via the TGV quad chairlift'"
+   },
+   {
+    "level": "intermediate",
+    "source": "skiresort.com, Snow parks Tremblant (undated, read 2026-12-29): 'mostly of medium difficulty and are very well suited for intermediate freestyle skiers and snowboarders'"
+   }
+  ],
+  "Mitik Park": [
+   {
+    "run": 31250646,
+    "name": "Sissy Schuss",
+    "source": "blogue.tremblant.ca, My Day in Tremblant's Snowparks (the resort's blog, 2025-02-06, two winters old, read 2026-12-29): 'Mitik Park (Sissy Schuss trail), the only one on the North Side'; the pack has two ways named Sissy Schuss, and taking the one OpenStreetMap tags snow_park is our reading",
+    "top": [
+     1229.9722321294248,
+     -11.901822039857507
+    ]
+   },
+   {
+    "level": "easy",
+    "source": "skiresort.com, Snow parks Tremblant (undated, read 2026-12-29): 'ideal for beginners and families'"
+   },
+   {
+    "length_m": 1700,
+    "source": "skiresort.com, Snow parks Tremblant (undated, read 2026-12-29): 'It is situated on the Sissy Schuss slope and stretches over 1.7 km in length'"
+   }
+  ],
+  "Le P'tit Parc": [
+   {
+    "run": 1253099521,
+    "name": "Dernier Cri",
+    "source": "blogue.tremblant.ca, My Day in Tremblant's Snowparks (the resort's blog, 2025-02-06, two winters old, read 2026-12-29): 'the newest one, Le P'tit Parc (Dernier Cri trail)'; the pack has three ways of that name, and taking the one OpenStreetMap tags snow_park (Dernier Cri Bas) is our reading",
+    "top": [
+     -1297.7124720102875,
+     -1087.7322553535923
+    ]
+   },
+   {
+    "level": "easy",
+    "source": "onthesnow.com, Tremblant (undated, shows the 2026-27 season dates, read 2026-12-29): 'Le P'tit Parc is designed for beginners, with small modules and a gentle incline'"
+   }
+  ]
+ },
+ "night": [
+  {
+   "open": false,
+   "source": "hipcamp.com, Mont-Tremblant Resort (a travel listing, not the resort; undated, copyright 2026, read 2026-12-29): 'there are no specific night skiing areas'; skiresort.com lists 'Opening times: 08:30 - 16:00'"
+  }
+ ]
+}
