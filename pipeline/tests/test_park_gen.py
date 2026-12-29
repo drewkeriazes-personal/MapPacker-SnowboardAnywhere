@@ -519,6 +519,16 @@ def test_questions_side_by_side_each_get_their_own_answer_from_a_few_checks(hold
     assert got == list(range(40)) and 1 <= len(holds) <= 3
 
 
+def test_the_checks_stay_open_until_the_last_of_two_parks_is_done(holds):
+    first, second = park_check.loaded("pack"), park_check.loaded("pack")
+    first.__enter__(), second.__enter__()
+    pid = park_check.ask("pack", {"n": 1})["pid"]
+    first.__exit__(None, None, None)
+    assert park_check.ask("pack", {"n": 2})["pid"] == pid and holds[0].poll() is None
+    second.__exit__(None, None, None)
+    assert holds[0].returncode == 0 and not park_check._loaded
+
+
 def test_a_question_with_no_answer_says_why_and_the_next_is_answered(holds):
     with park_check.loaded("pack"):
         with pytest.raises(park_check.Unavailable, match="off the line"):

@@ -19,7 +19,7 @@ TOOL = "dotnet/SnowboardAnywhere.ParkCheck"
 NEEDS = (TOOL, "dotnet/SnowboardAnywhere.Pack", "dotnet/SnowboardAnywhere.Sim", "dotnet/SnowboardAnywhere.Trees",
          "unity/Packages/com.snowboardanywhere.pack/Runtime", "unity/Packages/com.snowboardanywhere.sim/Runtime",
          "unity/Assets/Game/Ride", "unity/Assets/Game/World", "unity/Assets/Game/Trees", "unity/Assets/StreamingAssets/pack")
-AT_ONCE = 8                               # checks of a pack side by side, half a gigabyte each
+AT_ONCE = 4                               # checks of a pack side by side, half a gigabyte or more each
 ANSWER_S = 300                            # a check that takes longer hangs
 
 
@@ -106,22 +106,26 @@ class _Loaded:
             err.close()
 
 
-_loaded = {}
+_loaded, _users, _lock = {}, {}, threading.Lock()
 
 
 @contextlib.contextmanager
 def loaded(pack_dir):
     """while it is open, `ask` about this pack keeps the pack in memory: for many questions in a row, from any thread. The
     pack must not change meanwhile"""
-    if pack_dir in _loaded:
-        yield
-        return
-    _loaded[pack_dir] = checks = _Loaded(pack_dir)
+    with _lock:
+        checks = _loaded.setdefault(pack_dir, _Loaded(pack_dir))
+        _users[pack_dir] = _users.get(pack_dir, 0) + 1
     try:
         yield
     finally:
-        del _loaded[pack_dir]
-        checks.close()
+        with _lock:                       # the last one out closes them: two parks of a pack may be laid at once
+            _users[pack_dir] -= 1
+            last = not _users[pack_dir]
+            if last:
+                del _loaded[pack_dir], _users[pack_dir]
+        if last:
+            checks.close()
 
 
 def ask(pack_dir, block):
