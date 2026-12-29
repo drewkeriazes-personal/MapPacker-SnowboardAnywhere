@@ -6,40 +6,43 @@
 Where a sign goes and what it says is the Unity game's own rule, asked at UNITY_REF (unity_tool.py), so no distance or
 angle is written here. SBA_SIGNS_UNITY=<a Unity checkout> asks that checkout's rule instead, uncommitted edits included.
 Hand fixes are in resorts/<slug>/signs.json: {"<sign id>": {"x", "y", "heading", "hide", "note"}}, pack metres, degrees
-clockwise from north, each key optional; the note stays there.
+clockwise from north, each key optional (x and y together); the note says why and stays there.
 
-A pack never keeps signs made for something else: the old block goes before the rule is asked, so when the rule can't
-answer the pack has none and the game works them out itself. What the pack must not carry (the rule's commit, the counts,
-why there are none) is in <pack_dir>/.signs.json, a dot file, which publish_pack.py leaves out of the zip and the content key.
+A pack never keeps signs made for something else. When the rule can't answer, signs made from this very pack, these fixes
+and this rule stay; any others come out, and the game works them out itself. What the pack must not carry (what the signs
+were made from, the rule's commit, why a run has none) is in <pack_dir>/.signs.json, a dot file, which publish_pack.py
+leaves out of the zip and the content key.
 
-build_resort.py's `signs` stage runs it after the hand content, which the signs keep clear of.
+build_resort.py's `signs` stage runs it after the hand content, which the signs keep clear of. Anything that changes the
+features or the landmarks afterwards (pack_content.py by hand) leaves signs that `stale` finds: the next build makes them
+again, and publish_pack.py refuses the pack until then.
 """
 import argparse
-import collections
 import hashlib
 import json
+import math
 import os
 import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths  # noqa: E402
+import sign_checks  # noqa: E402
 import unity_tool  # noqa: E402
+from sign_checks import BLOCK  # noqa: E402
+from stages import Failed, warn  # noqa: E402
 
-# a commit of SnowboardAnywhere_Unity that has SignPlan. None: no signs are made. After moving it, make the signs again at
-# the pipeline-toolbox's test set (build_resort.py --from signs) and compare
+# a commit of SnowboardAnywhere_Unity that has SignPlan. None: no signs are made. After moving it, make the signs of every
+# published pack again and read line 24 of each: a rule tuned on open runs failed in the forest (MapPacker#572)
 UNITY_REF = None
 LOCAL_ENV = "SBA_SIGNS_UNITY"
 TOOL = "dotnet/SnowboardAnywhere.SignPlan"
 NEEDS = (TOOL, "dotnet/SnowboardAnywhere.Pack", "dotnet/SnowboardAnywhere.Sim",
          "unity/Packages/com.snowboardanywhere.pack/Runtime", "unity/Packages/com.snowboardanywhere.sim/Runtime",
          "unity/Assets/Game/Props", "unity/Assets/Game/World", "unity/Assets/StreamingAssets/pack")
-VERSION = 1                               # of the block
-BLOCK = "trailSigns"
 NOTES = ".signs.json"
-ANSWER_S = 600                            # the rule reads the pack's fine tiles
-AT_M, AT_DEG = 0.06, 0.51                 # the block's rounding: metres to 0.1, whole degrees
-FIX_KEYS = {"x": (int, float), "y": (int, float), "heading": (int, float), "hide": bool, "note": str}
+ANSWER_S = 600                            # a resort took 2 to 26 s (Dec 29, all 21)
+FIX_KEYS = ("x", "y", "heading", "hide", "note")
 
 
 def _load(path):
@@ -53,9 +56,31 @@ def _features(pack_dir):
     return _load(path) if os.path.isfile(path) else None
 
 
+def _write_features(pack_dir, feats):
+    from packwriter import write_features     # here, not at the top: numpy, which build_resort.py's importers may lack
+    write_features(pack_dir, feats)
+
+
+# ------------------------------------------------------------------------------------------------ the hand fixes
+
 def fixes_path(slug, resorts=None):
     """resorts/<slug>/signs.json. Not in paths.py: that is build code, and a new line there builds every pack again"""
     return os.path.join(paths.resort_dir(slug, resorts), "signs.json")
+
+
+def _fix_problem(fix):
+    if not isinstance(fix, dict):
+        return "is not an object"
+    if set(fix) - set(FIX_KEYS):
+        return f"has {', '.join(sorted(set(fix) - set(FIX_KEYS)))}: a fix takes {', '.join(FIX_KEYS)}"
+    for k in ("x", "y", "heading"):
+        if k in fix and (isinstance(fix[k], bool) or not isinstance(fix[k], (int, float)) or not math.isfinite(fix[k])):
+            return f"has a {k} that is not a number: {fix[k]!r}"
+    if ("x" in fix) != ("y" in fix):
+        return "needs both x and y, or neither"
+    if not isinstance(fix.get("hide", False), bool):
+        return f"has a hide that is not true or false: {fix['hide']!r}"
+    return None
 
 
 def read_fixes(slug, resorts=None):
@@ -70,15 +95,12 @@ def read_fixes(slug, resorts=None):
     if not isinstance(fixes, dict):
         raise SystemExit(f"{path}: an object of fixes by sign id expected")
     for sign, fix in fixes.items():
-        if not isinstance(fix, dict) or not fix.keys() <= FIX_KEYS.keys():
-            raise SystemExit(f"{path}: {sign!r} takes {', '.join(FIX_KEYS)}")
-        for k, v in fix.items():
-            if not isinstance(v, FIX_KEYS[k]) or (k in ("x", "y", "heading") and isinstance(v, bool)):
-                raise SystemExit(f"{path}: {sign!r} has a {k} that can't be used: {v!r}")
-        if ("x" in fix) != ("y" in fix):
-            raise SystemExit(f"{path}: {sign!r} needs both x and y, or neither")
+        if why := _fix_problem(fix):
+            raise SystemExit(f"{path}: {sign!r} {why}")
     return {sign: {k: v for k, v in fix.items() if k != "note"} for sign, fix in fixes.items()}
 
+
+# ------------------------------------------------------------------------------------------------ the rule
 
 def rule_version():
     """the commit whose rule is asked: the local checkout's when LOCAL_ENV names one, else the pin"""
@@ -87,7 +109,7 @@ def rule_version():
 
 
 def ask(pack_dir, fixes):
-    """what the game's rule says of the pack: {"trailSigns", "unknownFixes", "runs"}"""
+    """what the game's rule says of the pack: {"trailSigns", "runs", "unknownFixes", "fixWarnings"}, its block sound"""
     local = os.environ.get(LOCAL_ENV)
     dll = unity_tool.build(local, TOOL) if local else unity_tool.pinned("_sign_plan", UNITY_REF, TOOL, NEEDS)
     with tempfile.TemporaryDirectory() as tmp:
@@ -97,103 +119,116 @@ def ask(pack_dir, fixes):
             with open(args[1], "w", encoding="utf-8") as f:
                 json.dump(fixes, f)
         got = unity_tool.answer("the trail sign rule", dll, *args, timeout=ANSWER_S)
-    block = got.get(BLOCK) if isinstance(got, dict) else None
-    if not isinstance(block, dict) or block.get("version") != VERSION or not isinstance(block.get("signs"), list):
-        raise unity_tool.Unavailable(f"the trail sign rule's answer has no {BLOCK} of version {VERSION}")
+    if not isinstance(got, dict) or BLOCK not in got:
+        raise unity_tool.Unavailable(f"the trail sign rule's answer has no {BLOCK}")
+    wrong = sign_checks.problems({**_features(pack_dir), BLOCK: got[BLOCK]}, _load(os.path.join(pack_dir, "meta.json")))
+    if wrong:
+        raise unity_tool.Unavailable(f"the trail sign rule's answer has {len(wrong)} bad signs: {wrong[0]}")
     return got
 
 
-def leans_on(pack_dir, meta):
-    """a hash of what the signs keep clear of and point at: the pack's features and its landmarks"""
-    feats = {k: v for k, v in (_features(pack_dir) or {}).items() if k != BLOCK}
-    return hashlib.sha256(json.dumps([feats, meta.get("landmarks")], sort_keys=True).encode()).hexdigest()
+# ------------------------------------------------------------------------------------------------ the pack
+
+def read_notes(pack_dir):
+    """what make() wrote beside this build of the pack; {} for a downloaded one"""
+    path = os.path.join(pack_dir, NOTES)
+    notes = _load(path) if os.path.isfile(path) else {}
+    return notes if notes.get("build") == _load(os.path.join(pack_dir, "meta.json")).get("build") else {}
 
 
-def strip(pack_dir):
-    """take the signs and their notes out of the pack; -> were there any?"""
-    from packwriter import write_features     # here, not at the top: numpy, which build_resort.py's importers may lack
-    notes = os.path.join(pack_dir, NOTES)
-    if os.path.isfile(notes):
-        os.remove(notes)
+def _write_notes(pack_dir, notes):
+    with open(os.path.join(pack_dir, NOTES), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(notes, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+
+
+def made_from(pack_dir, slug, resorts=None):
+    """a hash of all the signs depend on: the build, the features but the signs, the landmarks, the trees a park took out,
+    the fixes file and the rule; None when one can't be told"""
     feats = _features(pack_dir)
-    if not feats or BLOCK not in feats:
+    try:
+        rule = rule_version()
+    except unity_tool.Unavailable:
+        return None
+    if feats is None:
+        return None
+    feats.pop(BLOCK, None)
+    meta, fixes = _load(os.path.join(pack_dir, "meta.json")), b""
+    if os.path.isfile(fixes_path(slug, resorts)):
+        with open(fixes_path(slug, resorts), "rb") as f:      # its bytes: a bad file is make()'s to say
+            fixes = f.read()
+    parts = [feats, [meta.get(k) for k in ("build", "landmarks", "parkTrees")], rule]
+    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode() + fixes).hexdigest()[:16]
+
+
+def fresh(pack_dir, slug, resorts=None):
+    """the pack has signs, and they were made from what is here now"""
+    if BLOCK not in (_features(pack_dir) or {}):
         return False
-    del feats[BLOCK]
-    write_features(pack_dir, feats)
-    return True
+    made = made_from(pack_dir, slug, resorts)
+    return made is not None and read_notes(pack_dir).get("madeFrom") == made
 
 
-def fixes_missing(feats, slug, resorts=None):
-    """why the pack's signs do not follow resorts/<slug>/signs.json, or None (also for a pack with no signs)"""
-    signs = {s["id"]: s for s in (feats.get(BLOCK) or {}).get("signs") or []}
-    for sign, fix in read_fixes(slug, resorts).items() if signs else ():
-        got = signs.get(sign)
-        if got is None:
-            continue
-        turn = (fix.get("heading", got["heading"]) - got["heading"] + 180) % 360 - 180
-        if fix.get("hide") or abs(turn) > AT_DEG or any(abs(fix.get(k, got[k]) - got[k]) > AT_M for k in ("x", "y")):
-            return f"{slug}'s trail sign {sign!r} is not as resorts/{slug}/signs.json has it (python pipeline/sign_gen.py)"
-    return None
+def stale(pack_dir, slug, resorts=None):
+    """why the pack's signs may not be published, or None: a pack without any may be, since the game has its own rule"""
+    if BLOCK not in (_features(pack_dir) or {}) or fresh(pack_dir, slug, resorts):
+        return None
+    return (f"{slug}'s trail signs were made before its features, landmarks, resorts/{slug}/signs.json or the sign rule changed: "
+            f"python pipeline/sign_gen.py {pack_dir}")
 
 
 def make(pack_dir, slug=None, resorts=None, log=print):
-    """write the pack's `trailSigns`; -> False when the rule could not be asked (the pack then has none)"""
-    from packwriter import write_features
-    if _features(pack_dir) is None:
+    """write the pack's `trailSigns`; -> False when it has none because the rule could not be asked"""
+    feats = _features(pack_dir)
+    if feats is None:
         log("no features.json: no trail signs")
         return False
     meta = _load(os.path.join(pack_dir, "meta.json"))
-    fixes = read_fixes(slug or meta["slug"], resorts)
-    strip(pack_dir)
-    notes = {"build": meta.get("build")}
+    slug = slug or meta["slug"]
+    fixes = read_fixes(slug, resorts)
+    good = feats.get(BLOCK) if fresh(pack_dir, slug, resorts) else None
+    notes = {"build": meta.get("build"), "madeFrom": made_from(pack_dir, slug, resorts)}
+    if feats.pop(BLOCK, None) is not None:
+        _write_features(pack_dir, feats)      # out before the rule is asked, so old signs can't sway it
     try:
         notes["rule"] = rule_version()
         got = ask(pack_dir, fixes)
     except unity_tool.Unavailable as e:
-        log(f"WARNING: no trail signs in the pack, so the game works them out itself: {e}")
-        notes["unavailable"] = str(e)
-        got = None
-    if got:
-        block = got[BLOCK]
-        write_features(pack_dir, {**_features(pack_dir), BLOCK: block})
-        left = collections.Counter(s["why"] for s in block.get("left") or [])
-        notes |= {"signs": len(block["signs"]), "left": dict(sorted(left.items())), "runs": got.get("runs"),
-                  "unknownFixes": got.get("unknownFixes") or []}
-        log(f"{len(block['signs'])} trail signs" + "".join(f", {n} {why}" for why, n in sorted(left.items()))
-            + f"; runs {json.dumps(got.get('runs'))}; rule {notes['rule']}")
-        for sign in notes["unknownFixes"]:
-            log(f"WARNING: signs.json fixes {sign!r}, which is no sign here: was a run renamed?")
-    with open(os.path.join(pack_dir, NOTES), "w", encoding="utf-8", newline="\n") as f:
-        json.dump(notes, f, indent=1, ensure_ascii=False)
-        f.write("\n")
-    return got is not None
+        if good:
+            _write_features(pack_dir, {**feats, BLOCK: good})
+            log(f"kept the trail signs already here, made from this same pack, fixes and rule: {e}")
+            return True
+        log(f"no trail signs in the pack, so the game works them out itself: {e}")
+        _write_notes(pack_dir, {**notes, "unavailable": str(e)})
+        return False
+    feats[BLOCK] = got[BLOCK]
+    _write_features(pack_dir, feats)
+    notes |= {"unsigned": (got.get("runs") or {}).get("unsigned") or [], "unknownFixes": got.get("unknownFixes") or [],
+              "fixWarnings": got.get("fixWarnings") or []}
+    _write_notes(pack_dir, notes)
+    log(f"trail signs: {sign_checks.line(feats, notes)[1]}")
+    return True
 
 
 # ------------------------------------------------------------------------------- build_resort.py's stage (r: its Resort)
 
 def signs_inputs(r):
-    try:
-        rule = rule_version()
-    except unity_tool.Unavailable as e:
-        rule = str(e)
-    h = hashlib.sha256()
-    for path in (fixes_path(r.slug, r.resorts), os.path.abspath(__file__)):
-        if os.path.isfile(path):
-            with open(path, "rb") as f:
-                h.update(f.read())
-        h.update(b"\0")
-    meta = os.path.join(r.out, "meta.json")
-    build = _load(meta).get("build") if os.path.isfile(meta) else None
-    h.update(json.dumps([build, r.state.get("content"), rule]).encode())
-    return h.hexdigest()[:16]
+    return made_from(r.out, r.slug, r.resorts)
 
 
 def signs_present(r):
-    return BLOCK in (_features(r.out) or {})
+    return fresh(r.out, r.slug, r.resorts)
 
 
 def signs_run(r, ctx):
-    return make(r.out, r.slug, r.resorts, log=lambda s: print("  " + s, flush=True))
+    try:
+        done = make(r.out, r.slug, r.resorts, log=lambda s: print("  " + s, flush=True))
+    except SystemExit as e:
+        raise Failed(f"sign_gen.py: {e}")
+    status, detail = sign_checks.line(_features(r.out) or {}, read_notes(r.out))
+    if status == sign_checks.FAIL:
+        warn(f"trail signs: {detail}")
+    return done
 
 
 def main(argv=None):

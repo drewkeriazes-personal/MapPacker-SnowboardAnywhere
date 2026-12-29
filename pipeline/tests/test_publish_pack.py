@@ -224,6 +224,15 @@ def test_a_pack_without_its_resorts_landmarks_is_refused(tmp_path, monkeypatch, 
     assert not any(c[:2] in (["gh", "release"], ["git", "push"]) for c in calls)
 
 
+def test_trail_signs_made_for_something_else_are_refused(tmp_path, monkeypatch):
+    """FEAT-898: nothing says what this pack's signs were made from"""
+    fake_gh_and_git(monkeypatch)
+    pack = tiny_pack_with_stamp(tmp_path)
+    write_json(os.path.join(pack, "features.json"), {"runs": [], "lifts": [], "trailSigns": {"version": 1, "signs": [], "left": []}})
+    with pytest.raises(SystemExit, match="refusing to publish: demo's trail signs.*sign_gen.py"):
+        publish_pack.main([pack, "--status", "preview", "--dry-run"])
+
+
 @pytest.mark.parametrize("dry", [False, True])
 def test_a_pack_the_lint_rejects_is_refused_before_the_zip_and_any_release(tmp_path, monkeypatch, dry):
     calls = fake_gh_and_git(monkeypatch)

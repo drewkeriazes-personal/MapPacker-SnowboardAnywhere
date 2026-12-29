@@ -30,9 +30,6 @@ The game knows nothing about a resort that its pack does not carry. What a perso
 - **the buildings and patios no source outlines** (FEAT-884, `resorts/<slug>/structures.json`, structures.py): into
   `features.json` `buildings` and `patios`.
 
-The trail signs (sign_gen.py) keep clear of all this, so when it changes the features or the landmarks the pack's signs
-come out, to be made again after it.
-
 `write_meta(..., stamp=False)`: `meta.build` does not change, so a menu still rendered from this build stays valid.
 The format does not change either: every key here is optional and a game that does not read it ignores it.
 `build_resort.py`'s `content` stage runs it after gen_content.py, and gen_content.py run by hand runs it too
@@ -55,7 +52,6 @@ import park_trees  # noqa: E402
 import parks  # noqa: E402
 import paths  # noqa: E402
 import release_zip  # noqa: E402
-import sign_gen  # noqa: E402
 import structures  # noqa: E402
 from pack_report import nearest_run  # noqa: E402
 from packwriter import write_features, write_meta  # noqa: E402
@@ -250,7 +246,6 @@ def apply(pack_dir, slug=None, resorts=None, log=print):
     slug = slug or meta.get("slug")
     if not slug:
         raise SystemExit(f"{mp} has no slug: pass --slug")
-    signs_lean_on = sign_gen.leans_on(pack_dir, meta)
     landmarks = read_landmarks(slug, resorts)
     if landmarks:
         meta["landmarks"] = landmarks
@@ -276,9 +271,6 @@ def apply(pack_dir, slug=None, resorts=None, log=print):
     if built != feats:
         write_features(pack_dir, built)
     n_parks, n_pipes, n_features = apply_parks(pack_dir, slug, resorts, meta, log)
-    if sign_gen.leans_on(pack_dir, meta) != signs_lean_on and sign_gen.strip(pack_dir):
-        log("  the trail signs were made for what was here before: taken out (build_resort.py's signs stage, or "
-            f"python pipeline/sign_gen.py {pack_dir}, makes them again)")
     write_meta(pack_dir, meta, stamp=False)      # same build: a still rendered from it stays valid
     out = {"slug": slug, "landmarks": len(landmarks), "start": kind, "attract": copied or 0, "parks": n_parks,
            "pipes": n_pipes}
@@ -304,7 +296,7 @@ def missing(meta, slug=None, resorts=None, pack_dir=None):
     differ from resorts/<slug>/landmarks.json, the folder gives a hand start the pack does not use, or it has a
     hand-made menu (attract/index.json) the pack does not carry (FEAT-605); with `pack_dir`, its features.json
     `parks` are not what resorts/<slug>/parks.json makes (DATA-018), its structures.json is not in it
-    (FEAT-884), a tree blocks a generated line (FEAT-838), or its trail signs do not follow signs.json (FEAT-898)"""
+    (FEAT-884), or a tree blocks a generated line (FEAT-838)"""
     slug = slug or meta.get("slug")
     want, have = read_landmarks(slug, resorts), meta.get("landmarks") or []
     if want != have:
@@ -326,8 +318,6 @@ def missing(meta, slug=None, resorts=None, pack_dir=None):
             return f"{slug}'s features.json parks are not what resorts/{slug}/parks.json makes"
         if feats is not None and park_trees.blocking(pack_dir, meta, park_ground(slug, resorts, feats)):
             return f"{slug}'s pack has trees in the lines of its generated park"
-        if feats is not None and (why := sign_gen.fixes_missing(feats, slug, resorts)):
-            return why
     return None
 
 

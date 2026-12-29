@@ -16,12 +16,14 @@ import unity_tool  # noqa: E402
 
 SIGN = {"id": "split Évettes, Pylônes", "reason": "split", "x": 10.1, "y": 20.0, "heading": 289,
         "panels": [{"name": "Évettes", "kind": "run", "difficulty": "easy", "groomed": True, "leaves": 270}]}
+MOUNTAIN = {"runs": [{"name": "Évettes"}, {"name": "Flat Run"}], "lifts": []}
 OLD = {"version": 1, "estimated": True, "signs": [{**SIGN, "id": "old"}], "left": []}
 
 
-def answer(signs=(SIGN,), left=(), unknown=()):
+def answer(signs=(SIGN,), left=(), unknown=(), warned=()):
     return {"trailSigns": {"version": 1, "estimated": True, "signs": list(signs), "left": list(left)},
-            "unknownFixes": list(unknown), "runs": {"named": 3, "signed": 2}}
+            "unknownFixes": list(unknown),
+            "fixWarnings": list(warned), "runs": {"named": 2, "signed": 1, "unsigned": [{"name": "Flat Run", "why": "flat"}]}}
 
 
 @pytest.fixture
@@ -31,8 +33,9 @@ def resort(tmp_path, monkeypatch):
     (tmp_path / "resorts" / "demo" / "demo.json").write_text('{"slug": "demo", "name": "Demo"}')
     pack = tmp_path / "packs" / "demo"
     pack.mkdir(parents=True)
-    (pack / "meta.json").write_text('{"slug": "demo", "build": "b1", "generated": {}}')
-    (pack / "features.json").write_text('{"runs": [], "lifts": []}')
+    (pack / "meta.json").write_text(json.dumps({"slug": "demo", "build": "b1", "generated": {},
+                                                "bounds": {"minX": 0, "minY": 0, "maxX": 100, "maxY": 100}}))
+    (pack / "features.json").write_text(json.dumps(MOUNTAIN))
     monkeypatch.delenv(S.LOCAL_ENV, raising=False)
     monkeypatch.setattr(S, "UNITY_REF", "ref1")
     monkeypatch.setattr(unity_tool, "pinned", lambda *a: "SignPlan.dll")
@@ -60,7 +63,7 @@ def notes(r):
 
 def put_old(r):
     with open(os.path.join(r.out, "features.json"), "w") as f:
-        json.dump({"runs": [], "trailSigns": OLD, "lifts": []}, f)
+        json.dump({"runs": MOUNTAIN["runs"], "trailSigns": OLD, "lifts": []}, f)
 
 
 def fix(r, fixes):
@@ -83,7 +86,7 @@ def raw_bytes(r):
 
 def test_the_signs_go_in_and_the_rest_of_the_pack_stays(resort):
     assert S.make(resort.out, "demo", resort.resorts) is True
-    assert features(resort) == {"runs": [], "lifts": [], "trailSigns": answer()["trailSigns"]}
+    assert features(resort) == {**MOUNTAIN, "trailSigns": answer()["trailSigns"]}
     with open(os.path.join(resort.out, "meta.json")) as f:
         assert json.load(f)["build"] == "b1"
 
@@ -103,12 +106,12 @@ def test_no_sign_here_is_an_answer(resort):
     assert stage(resort) == ["[signs] skip: inputs unchanged"]
 
 
-def test_the_commit_and_the_counts_stay_out_of_the_zip_and_the_content_key(resort, monkeypatch):
-    resort.says = answer(left=[{"id": "a", "why": "noRoom"}, {"id": "b", "why": "noRoom"}], unknown=["gone"])
+def test_the_rules_commit_stays_out_of_the_zip_and_the_content_key(resort, monkeypatch):
+    resort.says = answer(unknown=["gone"], warned=[{"id": SIGN["id"], "why": "trees"}])
     S.make(resort.out, "demo", resort.resorts)
-    key = publish_pack.content_key(resort.out)
-    assert notes(resort) == {"build": "b1", "rule": "ref1", "signs": 1, "left": {"noRoom": 2},
-                             "runs": {"named": 3, "signed": 2}, "unknownFixes": ["gone"]}
+    key, was = publish_pack.content_key(resort.out), notes(resort)
+    assert was["rule"] == "ref1" and was["unknownFixes"] == ["gone"] and was["fixWarnings"][0]["why"] == "trees"
+    assert was["unsigned"] == [{"name": "Flat Run", "why": "flat"}] and S.read_notes(resort.out) == was
     monkeypatch.setattr(S, "UNITY_REF", "ref2")
     S.make(resort.out, "demo", resort.resorts)
     assert notes(resort)["rule"] == "ref2" and publish_pack.content_key(resort.out) == key
@@ -118,27 +121,49 @@ def test_the_commit_and_the_counts_stay_out_of_the_zip_and_the_content_key(resor
 # ------------------------------------------------------------------------------------------------ no rule
 
 @pytest.mark.parametrize("says", [unity_tool.Unavailable("no network"), {}, [], {"trailSigns": {"version": 2, "signs": []}},
-                                  {"trailSigns": {"version": 1}}])
+                                  {"trailSigns": {"version": 1}}, answer(signs=[{**SIGN, "x": 500}])])
 def test_without_an_answer_the_old_signs_go_and_the_build_goes_on(resort, says, capsys):
     put_old(resort)
     resort.says = says
     assert stage(resort)[-1] == "[signs] not done, the build goes on"
     assert S.BLOCK not in features(resort) and "signs" not in resort.state
-    assert "WARNING: no trail signs" in capsys.readouterr().out and notes(resort)["unavailable"]
+    assert "warning: trail signs: none in the pack" in capsys.readouterr().out and notes(resort)["unavailable"]
     resort.says = answer()
-    assert stage(resort)[0] == "[signs] run: not done yet" and S.BLOCK in features(resort)
+    assert stage(resort)[0].startswith("[signs] run") and S.BLOCK in features(resort)
 
 
-def test_signs_lost_to_a_failed_remake_are_made_the_next_time(resort):
+def test_good_signs_stay_when_the_rule_cannot_be_asked_again(resort, capsys):
     stage(resort)
-    good, resort.says = resort.says, unity_tool.Unavailable("no network")
+    before = raw_bytes(resort), notes(resort)
+    resort.says = unity_tool.Unavailable("no network")
+    assert stage(resort, "signs")[-1].startswith("[signs] done")
+    out = capsys.readouterr().out
+    assert (raw_bytes(resort), notes(resort)) == before and "kept the trail signs" in out and "warning" not in out
+    assert all(S.BLOCK not in seen for seen, _ in resort.asked)            # still never shown to the rule
+
+
+@pytest.mark.parametrize("change", ["features", "landmarks", "build", "fixes", "rule", "no record"])
+def test_signs_made_from_something_else_go_when_the_rule_cannot_be_asked(resort, monkeypatch, change):
+    stage(resort)
+    changed(resort, monkeypatch, change)
+    resort.says = unity_tool.Unavailable("no network")
+    assert stage(resort, "signs")[-1] == "[signs] not done, the build goes on"
+    assert S.BLOCK not in features(resort)
+    resort.says = answer()
+    assert stage(resort)[0].startswith("[signs] run") and S.BLOCK in features(resort)
+
+
+def test_a_github_run_marks_a_build_with_no_signs(resort, monkeypatch, capsys):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    stage(resort)
+    assert "::warning::" not in capsys.readouterr().out
+    resort.says = answer(signs=())
     stage(resort, "signs")
-    resort.says = good
-    assert stage(resort)[0] == "[signs] run: output missing" and S.BLOCK in features(resort)
+    assert "::warning::trail signs: 0 stand" in capsys.readouterr().out
 
 
 def test_no_pin_is_no_rule(resort, monkeypatch, tmp_path):
-    monkeypatch.undo()
+    monkeypatch.undo()                                             # the real unity_tool.pinned
     monkeypatch.delenv(S.LOCAL_ENV, raising=False)
     monkeypatch.setattr(S, "UNITY_REF", None)
     assert stage(resort)[-1] == "[signs] not done, the build goes on"
@@ -160,61 +185,96 @@ def test_a_fix_reaches_the_rule_without_its_note(resort):
 
 
 @pytest.mark.parametrize("bad", ["[]", "{", {"a": []}, {"a": {"z": 1}}, {"a": {"x": 1}}, {"a": {"heading": "north"}},
-                                 {"a": {"heading": True}}, {"a": {"hide": 1}}])
+                                 {"a": {"heading": True}}, {"a": {"hide": 1}}, {"a": {"x": float("nan"), "y": 1}}])
 def test_a_bad_fix_stops_before_the_old_signs_are_touched(resort, bad):
     put_old(resort)
     fix(resort, bad)
     with pytest.raises(SystemExit, match="signs.json"):
         S.make(resort.out, "demo", resort.resorts)
-    assert features(resort)["trailSigns"] == OLD
-
-
-@pytest.mark.parametrize("one, follows", [
-    ({"x": 10.12, "y": 20, "heading": -71}, True), ({"x": 11, "y": 20}, False), ({"heading": 84}, False), ({"hide": True}, False)])
-def test_a_pack_that_does_not_follow_a_fix_is_not_published(resort, one, follows):
-    S.make(resort.out, "demo", resort.resorts)
-    fix(resort, {SIGN["id"]: one, "a run renamed since": {"x": 0, "y": 0}})
-    with open(os.path.join(resort.out, "meta.json")) as f:
-        why = pack_content.missing(json.load(f), "demo", resort.resorts, resort.out)
-    assert (why is None) == follows and (follows or "signs.json" in why)
+    with pytest.raises(B.Failed, match="signs.json"):                       # the build's own way to stop
+        stage(resort)
+    assert features(resort)["trailSigns"] == OLD and not resort.asked
 
 
 def test_vails_fixes_can_be_read():
-    assert len(S.read_fixes("vail")) == 2
+    fixes = S.read_fixes("vail")
+    assert len(fixes) == 2 and all(set(f) == {"x", "y", "heading"} for f in fixes.values())
 
 
 # ------------------------------------------------------------------------------------------------ the stage
 
-def test_what_makes_the_stage_run_again(resort, monkeypatch):
+def changed(r, monkeypatch, what):
+    """change one thing the signs are made from"""
+    meta = os.path.join(r.out, "meta.json")
+    with open(meta, encoding="utf-8") as f:
+        m = json.load(f)
+    if what == "features":
+        with open(os.path.join(r.out, "features.json"), "w") as f:
+            json.dump({"lifts": [{"name": "New Chair"}], **{k: v for k, v in features(r).items() if k != "lifts"}}, f)
+    elif what == "fixes":
+        fix(r, {"a": {"hide": True}})
+    elif what == "rule":
+        monkeypatch.setattr(S, "UNITY_REF", "ref2")
+    elif what == "no record":                                               # a downloaded pack
+        os.remove(os.path.join(r.out, S.NOTES))
+    else:
+        m[what] = {"build": "b2", "landmarks": [{"id": "g"}]}[what]
+        with open(meta, "w", encoding="utf-8") as f:
+            json.dump(m, f)
+
+
+@pytest.mark.parametrize("change", ["features", "landmarks", "build", "fixes", "rule", "no record"])
+def test_what_the_signs_are_made_from_runs_the_stage_again_and_stops_a_publish(resort, monkeypatch, change):
     stage(resort)
+    assert stage(resort) == ["[signs] skip: inputs unchanged"] and S.stale(resort.out, "demo", resort.resorts) is None
+    changed(resort, monkeypatch, change)
+    assert "sign_gen.py" in S.stale(resort.out, "demo", resort.resorts)
+    assert stage(resort)[0].startswith("[signs] run")
+    assert stage(resort) == ["[signs] skip: inputs unchanged"] and S.stale(resort.out, "demo", resort.resorts) is None
+
+
+def test_a_menu_or_a_start_that_moves_makes_no_new_signs(resort):
+    stage(resort)
+    path = os.path.join(resort.out, "meta.json")
+    with open(path) as f:
+        m = json.load(f)
+    with open(path, "w") as f:
+        json.dump({**m, "start": {"x": 1}, "attract": {}}, f)
     assert stage(resort) == ["[signs] skip: inputs unchanged"]
-    fix(resort, {"a": {"hide": True}})
-    assert stage(resort)[0] == "[signs] run: inputs changed"
-    monkeypatch.setattr(S, "UNITY_REF", "ref2")
-    assert stage(resort)[0] == "[signs] run: inputs changed"
-    resort.state["content"] = "new hand content"
-    assert stage(resort)[0] == "[signs] run: inputs changed"
-    with open(os.path.join(resort.out, "meta.json"), "w") as f:
-        f.write('{"slug": "demo", "build": "b2"}')
-    assert stage(resort)[0] == "[signs] run: inputs changed"
-    assert stage(resort) == ["[signs] skip: inputs unchanged"]
+
+
+def test_a_pack_with_no_signs_may_be_published(resort):
+    assert S.stale(resort.out, "demo", resort.resorts) is None
 
 
 def test_the_stage_comes_after_what_the_signs_keep_clear_of_and_before_the_stills():
     at = B.STAGES.index
     assert at("parks") < at("content") < at("signs") < at("attract")
-    assert {"pipeline/sign_gen.py", "pipeline/unity_tool.py"} <= set(B.NOT_BUILD)      # no pack is built again for them
+    ours = ("sign_gen", "sign_checks", "unity_tool", "stages", "pack_lint", "big_change")     # no pack is built again for them
+    assert {f"pipeline/{f}.py" for f in ours} <= set(B.NOT_BUILD)
 
 
-def test_hand_content_that_moves_takes_the_signs_out_and_a_rerun_that_changes_nothing_does_not(resort):
+def test_what_left_the_build_code_is_counted_as_it_was(monkeypatch):
+    """a pack recorded while pack_lint.py and big_change.py were build code is not built again because they left"""
+    other = "100644 blob aaaa\tpipeline/build_pack.py", "100644 blob bbbb\tpipeline/zz.py"
+
+    def code(*lint):
+        tree = "\n".join(sorted([*other, *lint], key=lambda ln: ln.split("\t")[1])) + "\n"
+        monkeypatch.setattr(B.subprocess, "run",
+                            lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, tree if "ls-tree" in cmd else "", ""))
+        return B.pipeline_code()
+    was = B.sha("\n".join(sorted([*other, *B.LEFT_BUILD], key=lambda ln: ln.split("\t")[1])), [])
+    assert code(*B.LEFT_BUILD) == was and code("100644 blob cccc\tpipeline/pack_lint.py") == was
+
+
+def test_hand_content_put_in_by_hand_makes_the_signs_stale_only_when_it_changes_something(resort):
     S.make(resort.out, "demo", resort.resorts)
     pack_content.apply(resort.out, "demo", resort.resorts, log=lambda s: None)
-    assert S.BLOCK in features(resort)
+    assert S.stale(resort.out, "demo", resort.resorts) is None
     with open(os.path.join(resort.resorts, "demo", "landmarks.json"), "w") as f:
         json.dump([{"id": "g", "kind": "gateway", "name": "The Gate", "x": 5, "y": 6, "heading": 90}], f)
-    said = []
-    pack_content.apply(resort.out, "demo", resort.resorts, log=said.append)
-    assert S.BLOCK not in features(resort) and any("sign_gen.py" in s for s in said)
+    pack_content.apply(resort.out, "demo", resort.resorts, log=lambda s: None)
+    assert S.stale(resort.out, "demo", resort.resorts)
 
 
 # ------------------------------------------------------------------------------------------------ the tools
@@ -250,10 +310,12 @@ def test_a_local_checkout_that_is_not_there_is_no_rule(resort, monkeypatch, tmp_
 
 
 def test_the_two_tools_have_their_own_folders(monkeypatch, tmp_path):
-    ran = []
-    monkeypatch.setattr(unity_tool.subprocess, "run", lambda cmd, **kw: ran.append(cmd) or subprocess.CompletedProcess(cmd, 0, "", ""))
+    ran, envs = [], []
+    monkeypatch.setattr(unity_tool.subprocess, "run", lambda cmd, env, **kw: (
+        ran.append(cmd), envs.append(env), subprocess.CompletedProcess(cmd, 0, "", ""))[-1])
     monkeypatch.setenv("SBA_RAW_ROOT", str(tmp_path))
     dll = unity_tool.pinned("_sign_plan", "abc", S.TOOL, S.NEEDS)
     assert dll == os.path.join(str(tmp_path), "_sign_plan", "abc", "dotnet", "SnowboardAnywhere.SignPlan", "bin", "Release", "net8.0",
                                "SnowboardAnywhere.SignPlan.dll")
     assert "abc" in ran[2] and ran[-1][:2] == ["dotnet", "build"]
+    assert all(e["GIT_LFS_SKIP_SMUDGE"] == "1" for e in envs)               # no texture or model is downloaded

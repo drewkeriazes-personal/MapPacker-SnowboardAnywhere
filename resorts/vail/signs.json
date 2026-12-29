@@ -1,4 +1,10 @@
 {
-  "split Fall Line, Golden Peak Race": { "x": -474.7, "y": 3285.6, "heading": -71 },
-  "top Compromise": { "x": -1360, "y": 2421.2, "heading": 84 }
+  "split Fall Line, Golden Peak Race": {
+    "x": -474.7, "y": 3285.6, "heading": -71,
+    "note": "the pack's canopy covers the run here, so the rule finds no open spot"
+  },
+  "top Compromise": {
+    "x": -1360, "y": 2421.2, "heading": 84,
+    "note": "the rule stood it below the road's lip, out of sight from above"
+  }
 }

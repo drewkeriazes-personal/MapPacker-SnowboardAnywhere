@@ -23,7 +23,8 @@ packs/<slug>). The config is resorts/<slug>/<slug>.json, the manifest manifests/
   content   gen_content.py (FEAT-175 step 4): the default start and the main menu shots, from the pack; then
             pack_content.py (FEAT-243): the hand content in resorts/<slug>/ (landmarks, a placed start, a menu) over them
   signs     sign_gen.py (FEAT-898): the trail signs, by the Unity game's own rule (git, the .NET SDK and the network the
-            first time), with the fixes in resorts/<slug>/signs.json. Without the rule: none, and the build goes on
+            first time), with the fixes in resorts/<slug>/signs.json. Without the rule: none
+            (or the ones made from this same pack), and the build goes on
   attract   the game's tools/auto_attract.mjs: the menu still and ghost takes down the start run (on the GPU; skipped
             without a SnowboardAnywhere checkout that has the tool, paths.game_repo); FEAT-425: per engine, each game
             in contract/consumers.json renders its own still or says why it can't; FEAT-470: the Unity game's
@@ -66,6 +67,7 @@ import fetch_index  # noqa: E402
 import osm_check  # noqa: E402
 import paths  # noqa: E402
 import unity_attract  # noqa: E402
+from stages import Failed, warn  # noqa: E402
 from sign_gen import signs_inputs, signs_present, signs_run  # noqa: E402,F401  (STAGE_FN finds them by name)
 
 STAGES = ["nodes", "manifest", "fetch", "landfire", "grooming", "build", "published", "parks", "content", "signs",
@@ -95,10 +97,6 @@ def raw_need(cfg):
     return need
 
 
-class Failed(Exception):
-    """a stage failed; the message says what to do"""
-
-
 def sha(*parts) -> str:
     h = hashlib.sha256()
     for p in parts:
@@ -122,7 +120,12 @@ NOT_BUILD = ("pipeline/tests", "pipeline/resorts", "pipeline/manifests", "pipeli
              "pipeline/prep_textures.py", "pipeline/gen_content.py", "pipeline/published.py",
              "pipeline/pack_content.py", "pipeline/park_find.py", "pipeline/park_gen.py", "pipeline/park_check.py",
              "pipeline/park_trees.py", "pipeline/structures.py", "pipeline/naip_dates.py", "pipeline/flat_runs.py",
-             "pipeline/sign_gen.py", "pipeline/unity_tool.py", "contract/consumers.json")
+             "pipeline/sign_gen.py", "pipeline/sign_checks.py", "pipeline/unity_tool.py", "pipeline/stages.py",
+             "pipeline/pack_lint.py", "pipeline/big_change.py", "contract/consumers.json")
+# build code until FEAT-898, though they shape no pack. Counted as they were then, so that leaving builds no pack again; drop
+# this with the next change that builds every pack anyway
+LEFT_BUILD = ("100644 blob 168ab8e44ba0d149fe7a8e12be3eb79c98a3890d\tpipeline/big_change.py",
+              "100644 blob d507535e3293c9e0ae068c4262317314cee6b3f4\tpipeline/pack_lint.py")
 # FEAT-175 step 4: gen_content.py is its own stage (content) after the build, with its own fingerprint; FEAT-243:
 # pack_content.py (the hand content) runs in it too
 NOT_BUILD_SPEC = [f":!{p}" for p in NOT_BUILD]
@@ -141,7 +144,8 @@ def pipeline_code(repo=REPO) -> str | None:
                                + NOT_BUILD_SPEC, cwd=repo, capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError):
         return None
-    keep = [l for l in tree.splitlines() if not l.split("\t")[-1].startswith(NOT_BUILD)]
+    keep = sorted([l for l in tree.splitlines() if not l.split("\t")[-1].startswith(NOT_BUILD)] + list(LEFT_BUILD),
+                  key=lambda l: l.split("\t")[-1])
     changed = sorted(l[3:].strip().strip('"') for l in dirty.splitlines() if l.strip())
     blobs = [(p, file_sha(os.path.join(repo, p))) for p in changed]
     return sha("\n".join(keep), blobs) + ("+dirty" if changed else "")
@@ -385,10 +389,6 @@ FETCH_FAILED = "Failed items (re-run this script to retry them):"
 
 def few(paths):
     return ", ".join(paths[:5]) + (", ..." if len(paths) > 5 else "")
-
-
-def warn(msg):
-    print(f"::warning::{msg}" if os.environ.get("GITHUB_ACTIONS") else f"  warning: {msg}", flush=True)
 
 
 def osm_plan(r, ctx):
