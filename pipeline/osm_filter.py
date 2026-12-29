@@ -15,6 +15,8 @@ start off Nordic, ski-touring and sled trails. Pure helpers, tested in tests/tes
 
 import math
 
+from run_names import clean
+
 PRIVATE = ("private", "no", "members")
 ACCESS_KEYS = ("access", "aerialway:access", "piste:access")
 SKI_KEYS = ("piste:type", "aerialway")
@@ -25,9 +27,17 @@ def run_names(tags):
     nearly always the summer road, ridge or lift the run follows ("Meadow Road", "Bottom Lift 10", "McConkeys"; on
     Beaver Creek, Park City and Breckenridge 26 of 33 such ways match the resort's own trail list only by
     piste:name, none only by name), as OpenSkiData reads it too. The other name is kept as altName, or None."""
-    pn, n = (tags.get("piste:name") or "").strip() or None, (tags.get("name") or "").strip() or None
+    pn, n = clean(tags.get("piste:name")), clean(tags.get("name"))
     first = pn or n
     return first, (n if pn and n and n != pn else None)
+
+
+def grading(country):
+    """FEAT-896: how a country's resorts mark their runs, in OpenSkiData's words (openskidata-format RunDifficultyConvention):
+    `easy` is a green circle in North America and Oceania, a blue piste in Europe."""
+    if country == "JP":
+        return "japan"
+    return "north_america" if country in ("US", "CA", "AU", "NZ", "CN", "KR") else "europe"
 
 
 def is_downhill(run):

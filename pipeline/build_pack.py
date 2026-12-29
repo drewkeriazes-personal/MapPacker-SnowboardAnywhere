@@ -14,7 +14,8 @@ Steps
   10 m canopy height on WorldCover tree cover, with no crowns (the trees are all stands, step 8) and a far tree
   ring generated on it (FEAT-257); no `naip` makes step 5's masks from the WorldCover classes. `meta.json` records `tier` and `sources`.
   6. OSM: pistes, lifts (+pylons, stations), buildings, roads, water, peaks -> features.json
-     (a run's name is its piste:name, else its name; a different name is kept as altName, FEAT-296)
+     (a run's name is its piste:name, else its name; a different name is kept as altName, FEAT-296; run_names.py cleans it
+     and gives one run one spelling, FEAT-896)
   7. Masks (2 m): rock, scree, groomed piste corridors, canopy cover; piste direction for the groomers. The groomed
      runs' ground smoothed (groom_ground.py, FEAT-841), then the fine and coarse height sets and features.json
   8. Trees: crown detection on the CHM/NDVI, species 0..7 (species.py: LANDFIRE class, elevation, aspect,
@@ -757,6 +758,7 @@ def load_osm(name, raw=raw):
 ski = load_osm("ski"); built = load_osm("built"); natural = load_osm("natural"); peaks_far = load_osm("peaks_far"); places_far = load_osm("places_far")
 # DATA-021: members-only neighbours (cfg["exclude"], access=private tags) keep their terrain but lose their runs and lifts
 import osm_filter
+from run_names import one_spelling
 ski, ski_dropped = osm_filter.filter_ski(ski, osm_filter.exclude_areas(cfg.get("exclude"), ski, lambda m: log("  " + m)))
 if ski_dropped:
     log("  private runs and lifts dropped: " + ", ".join(f"{k} {v}" for k, v in sorted(ski_dropped.items())))
@@ -830,7 +832,8 @@ for el in ski["elements"]:
         rec["pisteType"] = t["piste:type"]   # BUG-108: the default start leaves these out (osm_filter.is_downhill)
     rec["mogulTag"] = grooming == "mogul"   # FEAT-059: popped before writing
     runs.append(rec)
-log(f"  runs {len(runs)}")
+respelled = one_spelling(runs)            # FEAT-896: before the grooming reports and the trail list look names up
+log(f"  runs {len(runs)}" + (f"; one spelling each: {', '.join(f'{a} -> {b}' for a, b in respelled)}" if respelled else ""))
 import parks   # DATA-018: OSM halfpipes; pack_content.py folds them into the parks
 halfpipes = parks.osm_halfpipes(ski["elements"], way_points, ground)
 
@@ -1560,6 +1563,7 @@ if lf_tifs and LANDFIRE_ATTRIBUTION not in meta["attribution"]:   # FEAT-175: pa
 # ETH credits go in whenever they built the trees or the masks, not only the far cover levels (cover.py)
 meta["sources"] = SOURCES
 meta["tier"] = tiers.tier_of({k: v["tier"] for k, v in SOURCES.items()})[0]
+meta["grading"] = osm_filter.grading(cfg.get("country", "US"))     # FEAT-896
 if not (LIDAR and NAIP):
     from cover import ATTRIBUTION as COVER_ATTRIBUTION
     meta["attribution"] = meta["attribution"] + [a for a in COVER_ATTRIBUTION if a not in meta["attribution"]]
