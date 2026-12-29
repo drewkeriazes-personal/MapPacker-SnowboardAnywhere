@@ -133,15 +133,15 @@
    "tier": "bronze",
    "status": "playable",
    "pack": {
-    "version": 1,
+    "version": 2,
     "formatVersion": 1,
-    "build": "20261227T013534Z-3460a8",
-    "built": "2026-12-26",
-    "pipeline": "dfc4e2e",
-    "bytes": 477839265,
-    "sha256": "ef7093d0a919d45e2d5252c005f2e8c51ff61392daff4333a92c073f282a0bb7",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/chamonix-mont-blanc/v1/chamonix-mont-blanc.zip",
-    "content": "6a89b678784311e4"
+    "build": "20261229T015750Z-d152e1",
+    "built": "2026-12-29",
+    "pipeline": "6d081ae",
+    "bytes": 474431663,
+    "sha256": "4b6678d8d0a7248e498047d84c784c4438ae533ea1b2ae20c738f3affe22643d",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/chamonix-mont-blanc/v2/chamonix-mont-blanc.zip",
+    "content": "fa9aea077c2616ac"
    },
    "report": "reports/chamonix-mont-blanc.md"
   },
