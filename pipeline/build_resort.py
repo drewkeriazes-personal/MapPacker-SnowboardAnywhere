@@ -22,6 +22,8 @@ packs/<slug>). The config is resorts/<slug>/<slug>.json, the manifest manifests/
             stays until --force parks. Without the check it writes nothing and the build goes on
   content   gen_content.py (FEAT-175 step 4): the default start and the main menu shots, from the pack; then
             pack_content.py (FEAT-243): the hand content in resorts/<slug>/ (landmarks, a placed start, a menu) over them
+  signs     sign_gen.py (FEAT-898): the trail signs, by the Unity game's own rule (git, the .NET SDK and the network the
+            first time), with the fixes in resorts/<slug>/signs.json. Without the rule: none, and the build goes on
   attract   the game's tools/auto_attract.mjs: the menu still and ghost takes down the start run (on the GPU; skipped
             without a SnowboardAnywhere checkout that has the tool, paths.game_repo); FEAT-425: per engine, each game
             in contract/consumers.json renders its own still or says why it can't; FEAT-470: the Unity game's
@@ -64,9 +66,10 @@ import fetch_index  # noqa: E402
 import osm_check  # noqa: E402
 import paths  # noqa: E402
 import unity_attract  # noqa: E402
+from sign_gen import signs_inputs, signs_present, signs_run  # noqa: E402,F401  (STAGE_FN finds them by name)
 
-STAGES = ["nodes", "manifest", "fetch", "landfire", "grooming", "build", "published", "parks", "content", "attract",
-          "spots", "index", "report"]
+STAGES = ["nodes", "manifest", "fetch", "landfire", "grooming", "build", "published", "parks", "content", "signs",
+          "attract", "spots", "index", "report"]
 STATE = "build_resort.json"
 LANDFIRE = (("EVT", "landfire"), ("EVC", os.path.join("landfire", "evc")), ("EVH", os.path.join("landfire", "evh")))
 # raw layers build_pack.py needs (pack_report.py line 2): folder, and a file that must be in it
@@ -119,7 +122,7 @@ NOT_BUILD = ("pipeline/tests", "pipeline/resorts", "pipeline/manifests", "pipeli
              "pipeline/prep_textures.py", "pipeline/gen_content.py", "pipeline/published.py",
              "pipeline/pack_content.py", "pipeline/park_find.py", "pipeline/park_gen.py", "pipeline/park_check.py",
              "pipeline/park_trees.py", "pipeline/structures.py", "pipeline/naip_dates.py", "pipeline/flat_runs.py",
-              "contract/consumers.json")
+             "pipeline/sign_gen.py", "pipeline/unity_tool.py", "contract/consumers.json")
 # FEAT-175 step 4: gen_content.py is its own stage (content) after the build, with its own fingerprint; FEAT-243:
 # pack_content.py (the hand content) runs in it too
 NOT_BUILD_SPEC = [f":!{p}" for p in NOT_BUILD]

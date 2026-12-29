@@ -667,6 +667,7 @@ A hand start off every run in `features.json` (the test `pack_report.py` line 10
   "boundary":  [{ "name", "points": [[x,y],...] }],        // FEAT-313, optional (below)
   "halfpipes": [{ "osmId", "name", "points": [[x,y,z],...], "area", "width", "height" }],   // DATA-018, optional (below)
   "parks":     { "season", "parks": [...], "pipes": [...] },  // DATA-018, optional (below)
+  "trailSigns": { "version", "estimated", "signs": [...], "left": [...] },  // FEAT-898, optional (below)
   "roads":     [{ "name", "kind", "points": [[x,y,z],...], "width" }],
   "water":     [{ "name", "points": [[x,y],...], "z" }],
   "peaks":     [{ "name", "x", "y", "z" }],                 // OSM peaks, plus USGS GNIS summits OSM lacks (FEAT-235; z: the highest ground near it)
@@ -869,6 +870,38 @@ their counts. A hand-written layout takes out nothing. What came out is kept in 
 `[place in the file, the record's 6 numbers]`, and `stands`, per cell `[row, column, chance byte]`. The next content stage
 puts it back before it cuts again, so a changed layout leaves no hole. The game ignores the key. `cover/` and `canopy.png`
 keep the shade of what came out.
+
+### Trail signs
+
+`features.json` `trailSigns` (FEAT-898, `pipeline/sign_gen.py`, the `signs` stage) is every sign that names the runs: at the top of a
+lift, before a split, and at the top of a run no other sign names.
+
+```
+{ "version": 1,
+  "estimated": true,                         // the places are a rule's, not a survey's
+  "signs": [{ "id",                          // from the runs it names, so it holds between builds until one is renamed
+              "reason": "liftTop|split|runTop",
+              "x", "y",                      // its middle, between the posts
+              "heading",                     // the way a rider reading it faces, whole degrees clockwise from north
+              "panels": [{ "name", "kind": "run|lift",
+                           "difficulty",     // the run's, as in `runs`: a game draws it by `meta.grading`
+                           "groomed",
+                           "leaves" }] }],   // the way that run leaves the sign, degrees clockwise from north: the arrow
+  "left": [{ "id", "why": "offMap|noRoom|noGround" }] }   // signs the rule wanted and found no place for
+```
+
+The rule is the Unity game's own, asked when the pack is built, so there is one copy of it. It finds a place on the edge of the
+run, in sight of a rider coming down, and clear of the lifts, parks, buildings, gateways and trial gates. OpenStreetMap's guideposts are
+not used: none is within 30 m of a downhill run at Vail.
+
+No `trailSigns` means the rule was not asked (an older pack, or the build had no .NET SDK or no network): the Unity game then works
+the signs out itself. An empty `signs` means there are none here. Optional, and ignored by a game that does not read it: no format
+bump. The synthetic pack has none, so its content does not depend on what the machine that built it could run.
+
+Hand fixes are in `resorts/<slug>/signs.json`: `{"<sign id>": {"x", "y", "heading", "hide", "note"}}`, each key optional, `x` and `y` together,
+`hide` takes the sign out. `publish_pack.py` refuses a pack whose signs do not follow it. The rule's commit, the counts and why
+there are no signs are in the pack folder's `.signs.json`, which is not published: it would make every pack look changed when only
+the commit moved.
 
 ## formatVersion
 
