@@ -171,7 +171,8 @@ def test_a_feature_keeps_off_a_tower_and_the_line_goes_on_below_it():
 
 def test_what_is_in_the_way():
     feats = {"lifts": [{"towers": [[0, 0, 9]], "stations": []}], "buildings": [{"points": [[50, 0], [60, 0], [60, 9], [50, 0]]}],
-             "roads": [{"points": [[100, -50], [100, 50]], "width": 6}],
+             "roads": [{"points": [[100, -50], [100, 50]], "width": 6, "kind": "service"},
+                       {"points": [[7, -50], [7, 50]], "width": 3, "kind": "track"}],    # under the snow
              "runs": [{"osmId": 1, "points": [[0, 0, 0], [0, 9, 0]]}, {"osmId": 2, "points": [[150, -50, 0], [150, 50, 0]]}]}
     way = PG.in_the_way(feats, feats["runs"][0], [{"line": [[200, -50], [200, 50]], "width": 20}])
     hit = lambda x: way.contains(shapely.Point(x, 1))  # noqa: E731

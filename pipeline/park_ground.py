@@ -27,6 +27,8 @@ EDGE_M = 10                               # from a line's middle to the forest: 
 MIN_STRETCH_M = 60
 GROOM_M = 30                              # groomed this far either side of the middle at most: both lines and room to ride past
 TOWER_M, BUILDING_M, ROAD_M = 6, 6, 4     # what a feature and its run-out keep from each (taste calls)
+# under the snow in winter, as the game has it (RoadNetwork.cs SUMMER): a hiking path or a dirt road down a run is no road
+SUMMER = {"path", "footway", "cycleway", "steps", "bridleway", "track"}
 RUN_M = 8                                 # from another run's middle: its riders pass the feature, not cross it
 PIPE_M = 6                                # from a pipe's edge
 RUN_OUT_M = 10                            # the way out of a feature that is kept clear too
@@ -110,7 +112,8 @@ def in_the_way(feats, run, pipes=()):
     line = lambda pts: shapely.LineString([p[:2] for p in pts])  # noqa: E731
     out = [shapely.Point(p[:2]).buffer(TOWER_M) for l in feats.get("lifts") or [] for p in [*l["towers"], *l["stations"]]]
     out += [shapely.Polygon([p[:2] for p in b["points"]]).buffer(BUILDING_M) for b in feats.get("buildings") or [] if len(b["points"]) > 3]
-    out += [line(r["points"]).buffer((r.get("width") or 0) / 2 + ROAD_M) for r in feats.get("roads") or [] if len(r["points"]) > 1]
+    out += [line(r["points"]).buffer((r.get("width") or 0) / 2 + ROAD_M) for r in feats.get("roads") or []
+            if len(r["points"]) > 1 and r.get("kind") not in SUMMER]
     out += [line(r["points"]).buffer(RUN_M) for r in feats["runs"]
             if r["osmId"] != run["osmId"] and not r.get("area") and len(r["points"]) > 1]
     out += [line(p["line"]).buffer(p["width"] / 2 + PIPE_M) for p in pipes if p.get("width") and len(p["line"]) > 1]
