@@ -9,8 +9,8 @@ VERSION = 1
 REASONS = ("liftTop", "split", "runTop")
 WHYS = ("offMap", "noGround", "trees", "rock", "bank", "run", "lift", "building", "park", "gate", "sign", "sight")
 MAX_PANELS = 7
-# line 24 warns when a smaller share of the named runs is on a sign. On the 21 packs of Dec 29 the first rule signed 81 to
-# 99% at 18 of them; the three below were the ones it failed: Mount Bohemia 40%, Whistler 67%, Mont Tremblant 78%
+# line 24 warns when a smaller share of the named runs is on a sign. On the 21 packs of Dec 29 it was 82% (Snowbird, whose
+# rest are bowls drawn as areas and runs off the map) to 100%; a rule that failed in forest gave Mount Bohemia 40%
 SIGNED_WARN = 0.80
 PASS, WARN, FAIL, SKIP = "pass", "warn", "fail", "skip"      # pack_report.py's, which imports this
 

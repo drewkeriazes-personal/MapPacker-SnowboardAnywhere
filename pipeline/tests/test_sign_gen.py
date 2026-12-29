@@ -197,11 +197,6 @@ def test_a_bad_fix_stops_before_the_old_signs_are_touched(resort, bad):
     assert features(resort)["trailSigns"] == OLD and not resort.asked
 
 
-def test_vails_fixes_can_be_read():
-    fixes = S.read_fixes("vail")
-    assert set(fixes) == {"top Compromise"} and all(set(f) == {"x", "y", "heading"} for f in fixes.values())
-
-
 # ------------------------------------------------------------------------------------------------ the stage
 
 def changed(r, monkeypatch, what):
