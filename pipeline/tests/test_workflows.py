@@ -104,6 +104,35 @@ def test_publish_merge_hands_the_tool_its_env():
     assert any("publish_merge.py" in s.get("run", "") for s in all_steps(wf))
 
 
+def test_accept_change_runs_mains_script_on_the_workflow_token_only():
+    """FEAT-698: it can re-run and start workflows, so no secret, no PR code and no pull_request_target"""
+    path = ".github/workflows/accept-change.yml"
+    wf = load(path)
+    (name, job), = wf["jobs"].items()
+    assert name in publish_merge.SELF_JOBS and "name" not in job          # its check run sits on the PR's head
+    assert job["permissions"] == {"actions": "write", "checks": "read", "contents": "read", "pull-requests": "read"}
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        assert "secrets." not in f.read()
+    checkout, = [s for s in job["steps"] if s.get("uses", "").startswith("actions/checkout")]
+    assert checkout["with"] == {"ref": "main", "persist-credentials": False}
+    runs = [s["run"] for s in job["steps"] if "run" in s]
+    assert runs == ["pip install numpy pillow", "python pipeline/publish_merge.py accept"]
+    assert job["concurrency"] == {"group": "accept-change", "cancel-in-progress": False}
+    assert job["timeout-minutes"] * 60 > publish_merge.POLLS * publish_merge.POLL_S
+
+
+def test_accept_change_starts_on_the_label_a_failed_publish_check_and_the_schedule():
+    wf = load(".github/workflows/accept-change.yml")
+    on, cond = triggers(wf), " ".join(str(wf["jobs"]["accept-change"]["if"]).split())
+    assert set(on) == {"pull_request", "workflow_run", "schedule", "workflow_dispatch"}
+    assert on["pull_request"] == {"types": ["labeled"], "paths": ["catalog.json"]}
+    assert on["workflow_run"] == {"workflows": ["Checks"], "types": ["completed"]}     # not Publish merge: a loop
+    assert f"github.event.label.name == '{publish_merge.big_change.ACCEPT}'" in cond
+    assert "head.repo.full_name == github.repository" in cond and "startsWith(github.head_ref, 'publish/')" in cond
+    merge = load(f".github/workflows/{publish_merge.MERGE_WORKFLOW}")
+    assert "workflow_dispatch" in triggers(merge)
+
+
 def test_review_runs_on_a_publish_pr_with_code():
     assert publish_merge.files_ok(["catalog.json", "pipeline/x.py"], "a") is False   # pure -> false -> review runs
     wf = load(".github/workflows/pr-review.yml")
@@ -289,11 +318,13 @@ def test_build_pack_names_a_step_per_stage_in_order():
 def test_build_pack_gives_the_secrets_only_to_the_steps_that_need_them():
     steps = load(BUILD)["jobs"]["build"]["steps"]
     holders = {s.get("name") or s.get("id"): s for s in steps if "secrets." in str(s) or "steps.app" in str(s)}
-    assert set(holders) == {"fetch", "the App is set up", "app", "publish", "restore_token", "save_token"}
+    assert set(holders) == {"fetch", "the App is set up", "app", "publish", "restore_token", "save_token",
+                            "mirror_token"}
     assert holders["fetch"]["env"] == {"LANDFIRE_EMAIL": "${{ secrets.LANDFIRE_EMAIL }}"}
     names = [s.get("name") or s.get("id") for s in steps]
     # each token is minted right before the one step that holds it (it lasts an hour), and no other step sees it
-    for token, user in (("app", "publish"), ("restore_token", "restore"), ("save_token", "save")):
+    for token, user in (("app", "publish"), ("restore_token", "restore"), ("save_token", "save"),
+                        ("mirror_token", "eth mirror")):
         assert names.index(token) == names.index(user) - 1
         assert [n for n, s in zip(names, steps) if f"steps.{token}." in str(s)] == [user]
         assert steps[names.index(user)]["env"]["GH_TOKEN"] == f"${{{{ steps.{token}.outputs.token }}}}"
@@ -331,7 +362,8 @@ def test_build_pack_narrows_the_app_tokens():
     perms = {i: {k for k in s["with"] if k.startswith("permission-")} for i, s in tokens.items()}
     assert perms == {"app": {"permission-contents", "permission-pull-requests"},
                      "restore_token": {"permission-contents"}, "save_token": {"permission-contents"},   # FEAT-346
-                     "cache_token": {"permission-contents"}}                                              # FEAT-347
+                     "cache_token": {"permission-contents"},                                              # FEAT-347
+                     "mirror_token": {"permission-contents"}}                                             # FEAT-708
 
 
 def test_the_probe_reads_the_raw_cache_with_its_own_token_and_never_fails_on_it():
@@ -369,6 +401,18 @@ def test_the_raw_cache_runs_on_the_free_runner_around_the_fetch_and_never_fails_
     assert steps[names.index("fetch")].get("id") == "fetch"
     for n in ("restore_token", "save_token"):
         assert steps[names.index(n)]["continue-on-error"] is True
+
+
+def test_the_eth_mirror_step_runs_on_both_runners_after_the_fetch_and_never_fails_the_build():
+    """FEAT-708: after a failed fetch too (its whole tiles are good), never after a cancel or a fetch not run"""
+    steps = load(BUILD)["jobs"]["build"]["steps"]
+    names = [s.get("name") or s.get("id") for s in steps]
+    assert names.index("save") < names.index("mirror_token") < names.index("eth mirror") < names.index("build")
+    for n in ("mirror_token", "eth mirror"):
+        step = steps[names.index(n)]
+        assert step["if"] == "!cancelled() && contains(fromJSON('[\"success\", \"failure\"]'), steps.fetch.outcome)"
+        assert step["continue-on-error"] is True
+    assert step["run"] == "python tools/ci/eth_mirror.py upload" and step["timeout-minutes"] <= 60   # the token's hour
 
 
 def test_build_pack_retry_reruns_a_run_from_env_only():
@@ -562,5 +606,5 @@ def test_every_action_is_on_a_node24_major():
 def test_app_tokens_name_the_app_by_client_id():
     """create-github-app-token v3 marks `app-id` deprecated (a warning on every run); `client-id` takes the App ID too"""
     steps = [s for p in workflow_files() for s in all_steps(load(p)) if "create-github-app-token" in s.get("uses", "")]
-    assert len(steps) == 6
+    assert len(steps) == 7
     assert all("client-id" in s["with"] and "app-id" not in s["with"] for s in steps)

@@ -3,7 +3,7 @@ noticed) can't publish quietly.
 
 The numbers come from each version's report.json (pack_report.py) and catalog entry. A measure that moves more than
 THRESHOLD, or a report line that passed and now fails, is a big change: the `publish-check` job fails on it until a
-maintainer adds the `accept-change` label to the publish PR and re-runs the job. publish_pack.py writes the same
+maintainer adds the `accept-change` label to the publish PR, which re-runs the job (FEAT-698, accept-change.yml). publish_pack.py writes the same
 table into the release notes and the PR body ("Changes since v<N>").
 Thresholds (taste call, from the 62 republishes in reports/*.md history to 2026-12-13): no unchanged pipeline moved a
 count by more than 6% (Aspen runs -6.2%) or a share by more than 0.2 points; every move over 15% was a tree or
@@ -20,6 +20,7 @@ THRESHOLD = 0.15          # relative move of a count, a range or a share
 SHARE_FLOOR = 0.005       # a share must also move half a point: rock 0.6% -> 0.7% is rounding, not a change
 MOGUL_FLOOR = 0.05        # a mean mogul score (0 to 1) must also move 0.05: Vail's intermediate 0.05 -> 0.06 is +20%
 ACCEPT = "accept-change"
+TITLE = "Big change"      # the annotation publish-check fails with; publish_merge.py accept looks for it (FEAT-698)
 
 # (label, report.json numbers key, is a share); zRange is worked out here
 MEASURES = [
