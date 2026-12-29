@@ -133,6 +133,27 @@ def test_accept_change_starts_on_the_label_a_failed_publish_check_and_the_schedu
     assert "workflow_dispatch" in triggers(merge)
 
 
+def test_publish_nudge_starts_publish_merge_on_the_automerge_label_and_on_close():
+    """BUG-336: GitHub runs Publish merge's schedule hours late. The job only starts main's Publish merge: no secret,
+    no checkout, no pull_request_target"""
+    path = ".github/workflows/publish-nudge.yml"
+    wf = load(path)
+    assert triggers(wf) == {"pull_request": {"types": ["labeled", "closed"], "paths": ["catalog.json"]}}
+    (name, job), = wf["jobs"].items()
+    assert name in publish_merge.SELF_JOBS and "name" not in job          # its check run sits on the PR's head
+    assert " ".join(job["if"].split()) == (
+        "(github.event.action == 'closed' || github.event.label.name == 'automerge') && "
+        "startsWith(github.head_ref, 'publish/') && "
+        "github.event.pull_request.head.repo.full_name == github.repository")
+    assert wf["permissions"] == {} and job["permissions"] == {"actions": "write"}
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        assert "secrets." not in f.read()
+    step, = job["steps"]
+    assert step["env"] == {"GH_TOKEN": "${{ github.token }}"}
+    assert step["run"] == (f"gh workflow run {publish_merge.MERGE_WORKFLOW} --ref main "      # main: the environment's
+                           '--repo "$GITHUB_REPOSITORY"')                                      # rule; no checkout: --repo
+
+
 def test_review_runs_on_a_publish_pr_with_code():
     assert publish_merge.files_ok(["catalog.json", "pipeline/x.py"], "a") is False   # pure -> false -> review runs
     wf = load(".github/workflows/pr-review.yml")
@@ -342,7 +363,7 @@ PUBLISH_JOBS = {(BUILD, "probe"), (BUILD, "build"), (".github/workflows/publish-
 def test_only_the_publish_jobs_read_the_publish_secrets_and_they_name_the_main_only_environment():
     """BUG-113: the App's secrets and the LANDFIRE email are environment secrets of `publish` (deployment branches
     main only), so a branch's copy of a workflow can't read them. Every job that names one of them must name that
-    environment, without a deployment record (publish-merge runs every 15 minutes), and no other job may name them:
+    environment, without a deployment record (publish-merge runs many times a day), and no other job may name them:
     a new job reading them would get nothing, or, while repository copies still exist, read them from any branch."""
     seen = set()
     for path in workflow_files():

@@ -7,8 +7,8 @@
 # Run workflow, or `gh workflow run mirror-releases.yml`). A publish PR reaches main through publish-merge.yml,
 # which publishes the draft release before it merges (publish_merge.py release_then_merge), so the release is out by
 # the time this push runs; that merge is the publisher App's, and an App's push starts workflows. A publish PR merged
-# by hand while its release was still a draft is released by publish-merge's sweep within 15 minutes, so the script
-# waits up to 20 minutes for a draft before it reports it and keeps the mirror's previous entry for that slug.
+# by hand while its release was still a draft is released by the publish-merge run its close starts (publish-nudge.yml),
+# so the script waits up to 20 minutes for a draft before it reports it and keeps the mirror's previous entry for that slug.
 #
 # Security: writes go through the releases App (installed only on drewkeriazes/releases; RELEASES_APP_ID /
 # RELEASES_APP_KEY in the main-only environment `releases`) with a token narrowed to Contents; only on main,
