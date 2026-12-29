@@ -11,9 +11,9 @@ import threading
 
 import paths
 
-# a commit of SnowboardAnywhere_Unity (Dec 29 2026: many questions from one load of the pack, FEAT-894, its PR #1002). After moving
+# a commit of SnowboardAnywhere_Unity main (Dec 29 2026: many questions from one load of the pack, FEAT-894, its PR #1002). After moving
 # it, remake the generated parks (build_resort.py --force parks) and compare
-UNITY_REF = "088686a5576876968a48949a016023e04910b191"
+UNITY_REF = "47e13b1f96aeb651961f4e7ab484d37445a87b7e"
 UNITY_URL = "https://github.com/drewkeriazes-personal/SnowboardAnywhere_Unity.git"
 TOOL = "dotnet/SnowboardAnywhere.ParkCheck"
 NEEDS = (TOOL, "dotnet/SnowboardAnywhere.Pack", "dotnet/SnowboardAnywhere.Sim", "dotnet/SnowboardAnywhere.Trees",
