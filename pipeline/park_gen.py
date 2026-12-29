@@ -45,6 +45,7 @@ MAX_UNEVEN_M = 0.15                       # the ground off the straight line und
 WAY_OUT_M = 25                            # nothing on the last of the run
 REST_M = 130                              # open snow after a section: past JOIN_M, so the next starts from a stand
 SIDEWAYS = 4                              # metres down the run for each one across, where the cut's middle moves (taste call)
+LONGEST_M = 1550                          # no park goes on for longer: Golden Peak's, the longest laid out by hand, is on a run of 1,547
 SHORT_M = 300                             # a run this short is a beginner's place: room for a third line when it is easy
 CHECKS = threading.Semaphore(8)           # park checks at once, half a gigabyte each
 
@@ -70,9 +71,10 @@ SIDE = Level("Small", (("small",),), 30, "JRRJJRR", (
     jib("box", "flat", 4.5, width=0.9), jib("box", "flat-down", 6, width=0.7), jib("rail", "flat", 6, shape="double"),
     jib("box", "down", 7.3), jib("rail", "flat-down", 7.3)))
 RAILS = Level("Rails", ((),), 30, "RRRR", (
-    jib("rail", "flat", 8, shape="flat-bar"), jib("box", "rainbow", 7), jib("rail", "down-flat-down", 9),
-    jib("box", "down", 8), jib("rail", "flat-down", 8, shape="double")))
-EASY, UNKNOWN = "easy", "unknown"         # an easy park gets the small line's jumps, rails and boxes, mostly rails and boxes
+    jib("rail", "flat", 6, shape="flat-bar"), jib("box", "rainbow", 6), jib("rail", "down-flat-down", 7.3),
+    jib("box", "down", 7), jib("rail", "flat-down", 7, shape="double")))
+EASY, UNKNOWN = "easy", "unknown"         # an easy park gets the small line's jumps, rails and boxes, mostly rails and boxes,
+                                          # none longer than 7.3 m, a hand-made small park's longest
 BIGGEST = {EASY: "small", "intermediate": "medium", UNKNOWN: "medium"}       # by level_of; any other level takes any size
 NAMED = ((re.compile(r"beginner|progression|learn|first|little|kids|family", re.I), EASY),
          (re.compile(r"intermediate", re.I), "intermediate"), (re.compile(r"expert|advanced", re.I), "advanced"))
@@ -212,7 +214,9 @@ def lineup(ground, ask, level=None, log=print, seed=0):
     """-> (lines, what the whole list's check took out, with why); no lines when nothing fits"""
     across = levels(level, ground.line.length < SHORT_M)
     pieces = stretches(ground.bands, len(across))
-    walks = [Walk(ground, ask, lv, [(s.start, s.end, s.offsets[i]) for s in pieces if i < len(s.offsets)], seed)
+    bottom = pieces[0].start + LONGEST_M if pieces else 0
+    walks = [Walk(ground, ask, lv, [(s.start, min(s.end, bottom), s.offsets[i]) for s in pieces
+                                   if i < len(s.offsets) and s.start < bottom], seed)
              for i, lv in enumerate(across)]
     with ThreadPoolExecutor(len(walks)) as ex:          # no line's jumps are asked about beside another's, so the order is free
         lines = [part for w, fs in zip(walks, ex.map(Walk.down, walks)) for part in split(w.level.name, fs)]
@@ -353,7 +357,7 @@ def make(pack_dir, slug, resorts=None, log=print):
     feats, meta = read(pack_dir, "features.json"), read(pack_dir, "meta.json")
     trails = (published.load(slug, resorts) or {}).get("trails")
     research = park_research.read(slug, resorts)
-    found = {p.name: p for p in park_find.find(feats, published.trail_entries(trails), research)[0] if p.runs}
+    found = {p.name: p for p in park_find.find(feats, published.trail_entries(trails), research)[0] if p.runs and p.kind == "park"}
     out = {"generated": True, "check": park_check.UNITY_REF, "season": season(trails) if trails else research.get("season"),
            "sources": [trails["source"]] if trails else [],
            "note": "Made by pipeline/park_gen.py (FEAT-824), not the resort's own lineup: the jumps the game's park check (Unity "
@@ -367,6 +371,10 @@ def make(pack_dir, slug, resorts=None, log=print):
         for p in (found[name] for name in PARKS[slug] if name in found):
             got = 0
             for name, run in pieces_of(p, feats, research):
+                if other := next((q["name"] for q in out["parks"] if q["osm"] == run["osmId"]), None):
+                    log(f"{name}: on {other}'s run, which has its lineup")
+                    got += 1
+                    continue
                 log(f"{name}, {p.outcome}:")
                 blocked = in_the_way(feats, run).union(laid)
                 park, ground = lay(pack_dir, feats, meta, {"name": name, "found": p.outcome}, run,

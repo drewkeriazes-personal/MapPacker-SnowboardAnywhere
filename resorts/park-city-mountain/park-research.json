@@ -6,6 +6,32 @@
    {
     "lift": "Bonanza Hi-Speed Six-Pack",
     "source": "Ski Utah blog, family guide to Park City Mountain (2021-09-08): 'the Little Kings park off the Bonanza Express chairlift'"
+   },
+   {
+    "lift": "Bonanza Hi-Speed Six-Pack",
+    "level": "easy",
+    "source": "skiutah.com, Utah terrain parks (2023-04-22, read 2026-12-29): 'Start small with the Little Kings park which is just off the Bonanza lift'"
+   }
+  ],
+  "Pick Axe": [
+   {
+    "lift": "King Con Express",
+    "level": "intermediate",
+    "source": "skiutah.com, Utah terrain parks (2023-04-22, read 2026-12-29): 'the Pick Axe terrain park located off the King Con lift', its jumps 'bigger and a little less forgiving' than Little Kings'"
+   }
+  ],
+  "Transitions": [
+   {
+    "lift": "Sun Peak Express",
+    "level": "intermediate",
+    "source": "skiutah.com, Utah terrain parks (2023-04-22, read 2026-12-29): 'just off the Sun Peak lift is the Transitions terrain park', 'an intermediate level slopestyle-like course'"
+   }
+  ],
+  "3 Kings": [
+   {
+    "lift": "3 Kings Lift",
+    "level": "advanced",
+    "source": "skiutah.com, Utah terrain parks (2023-04-22, read 2026-12-29): 'Three Kings has its own lift to access the park', 'the high-level intermediate to expert park-rider zone'"
    }
   ]
  }

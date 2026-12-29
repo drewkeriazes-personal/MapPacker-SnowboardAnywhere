@@ -71,6 +71,13 @@ def test_a_wide_park_gets_a_big_line_and_a_small_one_side_by_side_and_never_a_th
         assert all(b["at"] - end >= gap for end, b in zip(ends, features[1:])) and ends[-1] <= FOOT - G.WAY_OUT_M
 
 
+def test_a_park_on_a_very_long_run_ends_where_the_longest_hand_one_does():
+    far = ground(height=lambda x, y: 1000 - 0.17 * y, line=((0, 0, 1000), (0, 3000, 490)))
+    lines, _ = quiet(far, asker())
+    last = max(f["at"] for ln in lines for f in ln["features"])
+    assert G.LONGEST_M - 300 < last < G.LONGEST_M
+
+
 def test_a_long_run_steps_down_a_size_each_section():
     long = ground(height=lambda x, y: 1000 - 0.17 * y, line=((0, 0, 1000), (0, 1500, 745)))
     features = G.Walk(long, asker(), G.MAIN, [(0, 1500, 0)]).down()
@@ -269,7 +276,9 @@ def resort(tmp_path, monkeypatch):
 
     def check(pack_dir, block):
         r.asked.append(block)
-        return {"parks": [{"name": p["name"], "lines": asker()(p["lines"])} for p in block["parks"]]}
+        return {"parks": [{"name": p["name"], "lines": [
+            {**said, "features": [{"type": f["type"], "at": f["at"], **a} for f, a in zip(ln["features"], said["features"])]}
+            for ln, said in zip(p["lines"], asker()(p["lines"]))]} for p in block["parks"]]}
     r.check = check
     monkeypatch.setattr(park_check, "ask", lambda *a: r.check(*a))
     return r
@@ -374,6 +383,23 @@ def test_a_resort_with_no_trail_list_takes_its_park_and_season_from_what_was_rea
     assert got["season"] == "2026-27" and got["sources"] == ["a guide", "OpenStreetMap way 1"]
     block = parks.build(json.load(open(os.path.join(resort.out, "features.json"))), got)
     assert block["parks"][0]["found"] == "placed" and block["sources"] == got["sources"]
+
+
+def test_two_parks_a_source_puts_on_one_run_share_a_lineup(resort, monkeypatch, capsys):
+    monkeypatch.setattr(G, "PARKS", {"demo": ("Demo Kings", "Demo Queens")})
+    with open(os.path.join(resort.resorts, "demo", "park-research.json"), "w") as f:
+        json.dump({"season": "2026-27", "parks": {"Demo Queens": [{"run": 1, "name": "Demo Kings", "source": "a guide"}]}}, f)
+    out = stage(resort)
+    assert [p["name"] for p in json.loads(resort.file.read_text())["parks"]] == ["Demo Kings"]
+    assert "Demo Queens: on Demo Kings's run" in capsys.readouterr().out and "[parks] not done, the build goes on" not in out
+
+
+def test_a_halfpipe_gets_no_jumps_and_rails(resort, monkeypatch):
+    monkeypatch.setattr(G, "PARKS", {"demo": ("Demo Superpipe",)})
+    with open(os.path.join(resort.resorts, "demo", "park-research.json"), "w") as f:
+        json.dump({"season": "2026-27", "parks": {"Demo Superpipe": [{"run": 1, "name": "Demo Kings", "source": "a guide"}]}}, f)
+    stage(resort)
+    assert not resort.file.exists() and not resort.asked
 
 
 def test_a_resort_with_no_park_to_make_is_done(resort, monkeypatch):
