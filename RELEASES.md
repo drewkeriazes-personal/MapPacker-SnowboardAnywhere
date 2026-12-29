@@ -4,7 +4,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Aspen Snowmass
 
-- [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v5) (latest) 128 MB, 2026-12-21
+- [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v6) (latest) 128 MB, 2026-12-29
+- [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v5) 128 MB, 2026-12-21
 - [v4](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v4) 128 MB, 2026-12-20
 - [v3](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v3) 128 MB, 2026-12-15
 - [v2](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v2) 125 MB, 2026-11-22
@@ -194,7 +195,7 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Snowbird
 
-- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v11) (latest) 132 MB, 2026-12-28
+- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v11) (latest) 132 MB, 2026-12-29
 - [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v10) 125 MB, 2026-12-21
 - [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v9) 125 MB, 2026-12-20
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v8) 125 MB, 2026-12-15
