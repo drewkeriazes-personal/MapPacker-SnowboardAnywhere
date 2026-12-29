@@ -209,8 +209,9 @@ def changed(r, monkeypatch, what):
     with open(meta, encoding="utf-8") as f:
         m = json.load(f)
     if what == "features":
-        with open(os.path.join(r.out, "features.json"), "w") as f:
-            json.dump({"lifts": [{"name": "New Chair"}], **{k: v for k, v in features(r).items() if k != "lifts"}}, f)
+        moved = {**features(r), "lifts": [{"name": "New Chair"}]}
+        with open(os.path.join(r.out, "features.json"), "w", encoding="utf-8") as f:
+            json.dump(moved, f)
     elif what == "fixes":
         fix(r, {"a": {"hide": True}})
     elif what == "rule":

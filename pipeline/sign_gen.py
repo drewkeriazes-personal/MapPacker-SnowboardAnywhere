@@ -37,9 +37,10 @@ from stages import Failed, warn  # noqa: E402
 UNITY_REF = None
 LOCAL_ENV = "SBA_SIGNS_UNITY"
 TOOL = "dotnet/SnowboardAnywhere.SignPlan"
-NEEDS = (TOOL, "dotnet/SnowboardAnywhere.Pack", "dotnet/SnowboardAnywhere.Sim",
+NEEDS = (TOOL, "dotnet/SnowboardAnywhere.Pack", "dotnet/SnowboardAnywhere.Sim", "dotnet/SnowboardAnywhere.Trees",
          "unity/Packages/com.snowboardanywhere.pack/Runtime", "unity/Packages/com.snowboardanywhere.sim/Runtime",
-         "unity/Assets/Game/Props", "unity/Assets/Game/World", "unity/Assets/StreamingAssets/pack")
+         "unity/Assets/Game/Props", "unity/Assets/Game/World", "unity/Assets/Game/Trees/Generation",
+         "unity/Assets/StreamingAssets/pack")
 NOTES = ".signs.json"
 ANSWER_S = 600                            # a resort took 2 to 26 s (Dec 29, all 21)
 FIX_KEYS = ("x", "y", "heading", "hide", "note")
