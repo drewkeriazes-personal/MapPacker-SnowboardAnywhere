@@ -1,6 +1,6 @@
 # Pack report: Park City Mountain (`park-city-mountain`)
 
-Build `20261228T215826Z-46d7c0`, pipeline `1486bf1`, format 1. Report 2026-12-28T21:59:09Z by `pipeline/pack_report.py`.
+Build `20261229T222302Z-4442ba`, pipeline `c1d8e47`, format 1. Report 2026-12-29T22:23:37Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -26,10 +26,10 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 7 | Trees and shrubs with species | ✅ | 0.27 M crowns + 2.66 M stems = 22.3 k per km2 (57% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.14 M crowns in 82 cells |
-| 9 | features.json | ⚠️ | 40 runs without a difficulty; 42 lifts, 76 terminals, 3 boundary, 616 runs, 6188 buildings, 5076 roads, 94 water, 687 peaks, 146 labels |
+| 9 | features.json | ⚠️ | 40 runs without a difficulty; 42 lifts, 76 terminals, 3 boundary, 616 runs, 6188 buildings, 5077 roads, 94 water, 687 peaks, 146 labels |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on Panorama, top of Dreamscape |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
-| 12 | Time trial courses | ✅ | 310 runs of 300 m and 60 m drop or more |
+| 12 | Time trial courses | ✅ | 309 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 9 lines |
 | 14 | Validated | ⚠️ | 2 advanced+ runs never over 15 deg that nothing explains; 20 crowns per km within 5 m of lift lines; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
@@ -76,36 +76,36 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | Base | 2,103 m (6,900 ft) | Wikipedia: Park City Mountain Resort | 2,050 m (6,726 ft) | ✅ | lowest of the lift stations, -53 m |
 | Vertical | 975 m (3,199 ft) | Wikipedia: Park City Mountain Resort | 991 m (3,251 ft) | ✅ | +16 m (+2%) |
 | Lifts | 41 | Wikipedia: Park City Mountain Resort | 42 | ✅ | every lift (38 chairs and gondolas) |
-| Runs | 324 | Wikipedia: Park City Mountain Resort | 420 | ✅ | 420 run names over 616 segments, 77 unnamed; 130% of the published count; of the 349 trails on parkcitymountain.com terrain status, 2026-04-01, 326 have an OSM run and 23 have none (the OSM to-do below: not mapped in OSM, or named differently); 98 OSM names are not on the list |
+| Runs | 324 | Wikipedia: Park City Mountain Resort | 418 | ✅ | 418 run names over 616 segments, 77 unnamed; 129% of the published count; of the 349 trails on parkcitymountain.com terrain status, 2026-04-01, 326 have an OSM run and 23 have none (the OSM to-do below: not mapped in OSM, or named differently); 96 OSM names are not on the list |
 | Skiable area | 27.1 km2 (6,699 acres) | Wikipedia: Park City Mountain Resort | 28.2 km2 (6,963 acres) | ✅ | run lines widened 50 m each side, plus the area runs, 1.04 times the published |
 
 **OSM to-do: published trails with no OSM run** (23 of 349 on parkcitymountain.com terrain status, 2026-04-01). Map each one in OpenStreetMap (or fix its name there) and the next build has it; the link opens the editor where the trail's area's other runs are.
 
 | Trail | Area | Difficulty | Where |
 |---|---|---|---|
-| Alloy Alley | Payday/Town/Crescent | intermediate | [edit](https://www.openstreetmap.org/edit#map=16/40.63950/-111.51395) |
+| Alloy Alley | Payday/Town/Crescent | intermediate | [edit](https://www.openstreetmap.org/edit#map=16/40.63880/-111.51466) |
 | Berg's Bowl | Bonanza/McConkey's/Pioneer | expert | [edit](https://www.openstreetmap.org/edit#map=16/40.62106/-111.52639) |
-| Bonanza Access | Payday/Town/Crescent | easy | [edit](https://www.openstreetmap.org/edit#map=16/40.63950/-111.51395) |
-| Half Pipe | Payday/Town/Crescent | terrain park | [edit](https://www.openstreetmap.org/edit#map=16/40.63950/-111.51395) |
+| Bonanza Access | Payday/Town/Crescent | easy | [edit](https://www.openstreetmap.org/edit#map=16/40.63880/-111.51466) |
+| Half Pipe | Payday/Town/Crescent | terrain park | [edit](https://www.openstreetmap.org/edit#map=16/40.63880/-111.51466) |
 | Homerun (Full) | Bonanza/McConkey's/Pioneer | easy | [edit](https://www.openstreetmap.org/edit#map=16/40.62106/-111.52639) |
-| Ladies' Slalom | Payday/Town/Crescent | intermediate | [edit](https://www.openstreetmap.org/edit#map=16/40.63950/-111.51395) |
+| Ladies' Slalom | Payday/Town/Crescent | intermediate | [edit](https://www.openstreetmap.org/edit#map=16/40.63880/-111.51466) |
 | Lite's Out | Jupiter | expert | [edit](https://www.openstreetmap.org/edit#map=16/40.62353/-111.54750) |
 | Little Kings | Bonanza/McConkey's/Pioneer | terrain park | [edit](https://www.openstreetmap.org/edit#map=16/40.62106/-111.52639) |
-| Men's Slalom | Payday/Town/Crescent | advanced | [edit](https://www.openstreetmap.org/edit#map=16/40.63950/-111.51395) |
+| Men's Slalom | Payday/Town/Crescent | advanced | [edit](https://www.openstreetmap.org/edit#map=16/40.63880/-111.51466) |
 | Mid-Mountain | Bonanza/McConkey's/Pioneer | easy | [edit](https://www.openstreetmap.org/edit#map=16/40.62106/-111.52639) |
 | Mid-Mountain Cutoff | Bonanza/McConkey's/Pioneer | easy | [edit](https://www.openstreetmap.org/edit#map=16/40.62106/-111.52639) |
-| Mini Pipe | Payday/Town/Crescent | terrain park | [edit](https://www.openstreetmap.org/edit#map=16/40.63950/-111.51395) |
+| Mini Pipe | Payday/Town/Crescent | terrain park | [edit](https://www.openstreetmap.org/edit#map=16/40.63880/-111.51466) |
 | OO2 | Day Break / Dreamscape / Dreamcatcher | intermediate | [edit](https://www.openstreetmap.org/edit#map=16/40.65148/-111.56440) |
 | One Hundred Turns | Condor | expert | [edit](https://www.openstreetmap.org/edit#map=16/40.69057/-111.58630) |
 | Paradise Bowl | Peak 5/9990/Tombstone | advanced | [edit](https://www.openstreetmap.org/edit#map=16/40.66437/-111.57372) |
 | Pinecone Bowl | Jupiter | expert | [edit](https://www.openstreetmap.org/edit#map=16/40.62353/-111.54750) |
 | Rendezvous Bowl | Condor | advanced | [edit](https://www.openstreetmap.org/edit#map=16/40.69057/-111.58630) |
 | Snowonder | Iron Mountain | intermediate | [edit](https://www.openstreetmap.org/edit#map=16/40.65809/-111.54926) |
-| Sweet Pea | OBX/Saddleback/Sun Peak | easy | [edit](https://www.openstreetmap.org/edit#map=16/40.68254/-111.57797) |
+| Sweet Pea | OBX/Saddleback/Sun Peak | easy | [edit](https://www.openstreetmap.org/edit#map=16/40.68249/-111.57814) |
 | The Chutes | Bonanza/McConkey's/Pioneer | expert | [edit](https://www.openstreetmap.org/edit#map=16/40.62106/-111.52639) |
-| The Drain | OBX/Saddleback/Sun Peak | intermediate | [edit](https://www.openstreetmap.org/edit#map=16/40.68254/-111.57797) |
+| The Drain | OBX/Saddleback/Sun Peak | intermediate | [edit](https://www.openstreetmap.org/edit#map=16/40.68249/-111.57814) |
 | Tombstone Alley | Peak 5/9990/Tombstone | intermediate | [edit](https://www.openstreetmap.org/edit#map=16/40.66437/-111.57372) |
-| Tube | OBX/Saddleback/Sun Peak | advanced | [edit](https://www.openstreetmap.org/edit#map=16/40.68254/-111.57797) |
+| Tube | OBX/Saddleback/Sun Peak | advanced | [edit](https://www.openstreetmap.org/edit#map=16/40.68249/-111.57814) |
 
 ## Terrain parks (park_find.py)
 
@@ -115,9 +115,9 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | Pick 'N Shovel | park | placed | [770890708](https://www.openstreetmap.org/way/770890708) | the same name |
 | Pick Axe | park | placed | [10158573](https://www.openstreetmap.org/way/10158573) | the same name |
 | Transitions Terrain Park | park | placed | [260779445](https://www.openstreetmap.org/way/260779445) | the same name but for the park words, in the listed area |
-| Half Pipe | pipe | not placed | [edit](https://www.openstreetmap.org/edit#map=16/40.63941/-111.51405) | no run of that name |
-| Little Kings | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/40.62535/-111.53087) | best guess Home Run, way 1343884062 (in the listed area; not on the list as another trail; a park's length and pitch; starts at the park's lift), 1 ahead of the next |
-| Mini Pipe | pipe | not placed | [edit](https://www.openstreetmap.org/edit#map=16/40.63941/-111.51405) | no run of that name |
+| Half Pipe | pipe | not placed | [edit](https://www.openstreetmap.org/edit#map=16/40.63858/-111.51490) | no run of that name |
+| Little Kings | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/40.62652/-111.52690) | 5 runs fit it equally well (in the listed area; not on the list as another trail; a park's length and pitch) |
+| Mini Pipe | pipe | not placed | [edit](https://www.openstreetmap.org/edit#map=16/40.63858/-111.51490) | no run of that name |
 
 ## Trees by elevation band
 
@@ -155,17 +155,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 528 | 137.3 | 2026-12-28 |
-| mid heights | yes | 25 | 11.7 | 2026-12-28 |
-| far heights | yes | 16 | 2.3 | 2026-12-28 |
-| mask | yes | 132 | 11.1 | 2026-12-28 |
-| AO | yes | 132 | 8.7 | 2026-12-28 |
-| piste directions | yes | 132 | 0.6 | 2026-12-28 |
-| moguls | yes | 132 | 0.8 | 2026-12-28 |
-| afternoon bumps | yes | 36 | 0.1 | 2026-12-28 |
-| cover | yes | 4 | 17.5 | 2026-12-28 |
-| trees (crowns) | yes | 125 | 6.6 | 2026-12-28 |
-| stands (stems) | yes | 125 | 15.6 | 2026-12-28 |
-| far tree ring | yes | 82 | 3.4 | 2026-12-28 |
-| shrubs | yes | 142 | 1.3 | 2026-12-28 |
-| rocks | yes | 138 | 0.4 | 2026-12-28 |
+| fine heights | yes | 528 | 137.3 | 2026-12-29 |
+| mid heights | yes | 25 | 11.7 | 2026-12-29 |
+| far heights | yes | 16 | 2.3 | 2026-12-29 |
+| mask | yes | 132 | 11.1 | 2026-12-29 |
+| AO | yes | 132 | 8.7 | 2026-12-29 |
+| piste directions | yes | 132 | 0.6 | 2026-12-29 |
+| moguls | yes | 132 | 0.8 | 2026-12-29 |
+| afternoon bumps | yes | 36 | 0.1 | 2026-12-29 |
+| cover | yes | 4 | 17.5 | 2026-12-29 |
+| trees (crowns) | yes | 125 | 6.6 | 2026-12-29 |
+| stands (stems) | yes | 125 | 15.6 | 2026-12-29 |
+| far tree ring | yes | 82 | 3.4 | 2026-12-29 |
+| shrubs | yes | 142 | 1.3 | 2026-12-29 |
+| rocks | yes | 138 | 0.4 | 2026-12-29 |

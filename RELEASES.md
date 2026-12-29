@@ -56,7 +56,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Breckenridge
 
-- [v16](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v16) (latest) 228 MB, 2026-12-28
+- [v17](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v17) (latest) 228 MB, 2026-12-29
+- [v16](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v16) 228 MB, 2026-12-28
 - [v15](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v15) 228 MB, 2026-12-27
 - [v14](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v14) 228 MB, 2026-12-23
 - [v13](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v13) 228 MB, 2026-12-23
@@ -197,7 +198,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Park City Mountain
 
-- [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/park-city-mountain/v8) (latest) 251 MB, 2026-12-29
+- [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/park-city-mountain/v9) (latest) 251 MB, 2026-12-29
+- [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/park-city-mountain/v8) 251 MB, 2026-12-29
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/park-city-mountain/v7) 252 MB, 2026-12-21
 - [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/park-city-mountain/v6) 252 MB, 2026-12-20
 - [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/park-city-mountain/v5) 252 MB, 2026-12-15
@@ -229,7 +231,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Vail
 
-- [v23](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v23) (latest) 307 MB, 2026-12-28
+- [v24](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v24) (latest) 307 MB, 2026-12-29
+- [v23](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v23) 307 MB, 2026-12-28
 - [v22](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v22) 306 MB, 2026-12-28
 - [v21](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v21) 307 MB, 2026-12-27
 - [v20](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v20) 305 MB, 2026-12-24

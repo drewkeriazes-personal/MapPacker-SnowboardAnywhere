@@ -109,15 +109,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 16,
+    "version": 17,
     "formatVersion": 1,
-    "build": "20261228T220044Z-35594f",
-    "built": "2026-12-28",
-    "pipeline": "1486bf1",
-    "bytes": 228295409,
-    "sha256": "54cf82c90b65d5ecd0d0a5f9e47f66378d51614c38799e2bb23dce8513f10c35",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/breckenridge/v16/breckenridge.zip",
-    "content": "23e6e4fdd487aab2"
+    "build": "20261229T222141Z-536433",
+    "built": "2026-12-29",
+    "pipeline": "c1d8e47",
+    "bytes": 228281275,
+    "sha256": "b2518c65f33c4bc12202bf306547f7adc630e2ebbaf5f42fdfa5ea716c2b9158",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/breckenridge/v17/breckenridge.zip",
+    "content": "1629c464eef9ae45"
    },
    "report": "reports/breckenridge.md"
   },
@@ -397,15 +397,15 @@
    "tier": "silver",
    "status": "playable",
    "pack": {
-    "version": 8,
+    "version": 9,
     "formatVersion": 1,
-    "build": "20261228T215826Z-46d7c0",
-    "built": "2026-12-28",
-    "pipeline": "1486bf1",
-    "bytes": 251410818,
-    "sha256": "0b00f2a106bce26218722b513c0c56b6a60f2fea7ce2bd826535ad357887abb0",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/park-city-mountain/v8/park-city-mountain.zip",
-    "content": "41417b5943170108"
+    "build": "20261229T222302Z-4442ba",
+    "built": "2026-12-29",
+    "pipeline": "c1d8e47",
+    "bytes": 251410933,
+    "sha256": "058a913739d68517e93e987944a9030e6fbc34e66efd50a3f59ffa0e92d602d3",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/park-city-mountain/v9/park-city-mountain.zip",
+    "content": "c20e63a74052f82a"
    },
    "report": "reports/park-city-mountain.md"
   },
@@ -469,15 +469,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 23,
+    "version": 24,
     "formatVersion": 1,
-    "build": "20261228T221947Z-579eae",
-    "built": "2026-12-28",
-    "pipeline": "b1c225a",
-    "bytes": 307321236,
-    "sha256": "5237b7b10f8b68464a52cfc1a05432a1b73fc1fc6b2601196df4cf987af7052e",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/vail/v23/vail.zip",
-    "content": "536347bb62953e95"
+    "build": "20261229T223530Z-26ac11",
+    "built": "2026-12-29",
+    "pipeline": "c1d8e47",
+    "bytes": 307374799,
+    "sha256": "c6868c396ad3f2f2eccd7b7b03da6f1c898a03a24b0e3837b9985370c1c5ae2a",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/vail/v24/vail.zip",
+    "content": "f3e11b52ba4b4c98"
    },
    "report": "reports/vail.md"
   },
