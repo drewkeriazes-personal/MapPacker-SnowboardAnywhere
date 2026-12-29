@@ -15,7 +15,6 @@ import json
 import math
 import os
 import re
-import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 
@@ -47,7 +46,6 @@ REST_M = 130                              # open snow after a section: past JOIN
 SIDEWAYS = 4                              # metres down the run for each one across, where the cut's middle moves (taste call)
 LONGEST_M = 1550                          # no park goes on for longer: Golden Peak's, the longest laid out by hand, is on a run of 1,547
 SHORT_M = 300                             # a run this short is a beginner's place: room for a third line when it is easy
-CHECKS = threading.Semaphore(8)           # park checks at once, half a gigabyte each
 
 
 @dataclass(frozen=True)
@@ -320,10 +318,10 @@ def lay(pack_dir, feats, meta, park, run, level, blocked, pipes=(), log=print):
 
     def ask(lines):
         block = parks.build(feats, {"season": "a try", "sources": ["a try"], "parks": [{**park, "lines": lines}], "pipes": list(pipes)})
-        with CHECKS:
-            return park_check.ask(pack_dir, {"parks": block["parks"][:1], "pipes": block["pipes"]})["parks"][0]["lines"]
+        return park_check.ask(pack_dir, {"parks": block["parks"][:1], "pipes": block["pipes"]})["parks"][0]["lines"]
 
-    lines, dropped = lineup(ground, ask, level, lambda s: log("  " + s), run["osmId"])
+    with park_check.loaded(pack_dir):
+        lines, dropped = lineup(ground, ask, level, lambda s: log("  " + s), run["osmId"])
     if not lines:
         return None, ground
     fs = [f for ln in lines for f in ln["features"]]
@@ -371,10 +369,6 @@ def make(pack_dir, slug, resorts=None, log=print):
         for p in (found[name] for name in PARKS[slug] if name in found):
             got = 0
             for name, run in pieces_of(p, feats, research):
-                if other := next((q["name"] for q in out["parks"] if q["osm"] == run["osmId"]), None):
-                    log(f"{name}: on {other}'s run, which has its lineup")
-                    got += 1
-                    continue
                 log(f"{name}, {p.outcome}:")
                 blocked = in_the_way(feats, run).union(laid)
                 park, ground = lay(pack_dir, feats, meta, {"name": name, "found": p.outcome}, run,

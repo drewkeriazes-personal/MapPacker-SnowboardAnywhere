@@ -2,21 +2,25 @@
 whether a rider lands each jump. It is the game's own code, fetched at UNITY_REF and built once with the .NET SDK, so this
 repo holds no jump number.
 """
+import contextlib
 import json
 import os
 import subprocess
 import tempfile
+import threading
 
 import paths
 
-# a commit of SnowboardAnywhere_Unity's main (Dec 29 2026: a jump is built for the speed pumping gives, FEAT-868). After moving it,
-# remake the generated parks (build_resort.py --force parks) and compare
-UNITY_REF = "ea9e6f6ac61b0654ee4af3fa284d3726f22a5e90"
+# a commit of SnowboardAnywhere_Unity (Dec 29 2026: many questions from one load of the pack, FEAT-894, its PR #1002). After moving
+# it, remake the generated parks (build_resort.py --force parks) and compare
+UNITY_REF = "088686a5576876968a48949a016023e04910b191"
 UNITY_URL = "https://github.com/drewkeriazes-personal/SnowboardAnywhere_Unity.git"
 TOOL = "dotnet/SnowboardAnywhere.ParkCheck"
 NEEDS = (TOOL, "dotnet/SnowboardAnywhere.Pack", "dotnet/SnowboardAnywhere.Sim", "dotnet/SnowboardAnywhere.Trees",
          "unity/Packages/com.snowboardanywhere.pack/Runtime", "unity/Packages/com.snowboardanywhere.sim/Runtime",
          "unity/Assets/Game/Ride", "unity/Assets/Game/World", "unity/Assets/Game/Trees", "unity/Assets/StreamingAssets/pack")
+AT_ONCE = 8                               # checks of a pack side by side, half a gigabyte each
+ANSWER_S = 300                            # a check that takes longer hangs
 
 
 class Unavailable(Exception):
@@ -48,8 +52,82 @@ def tool():
     return dll
 
 
+class _Loaded:
+    """checks that hold one pack and answer a question each at a time; another is started when all are busy, up to AT_ONCE"""
+
+    def __init__(self, pack_dir):
+        self.pack_dir, self.room, self.started, self.idle = pack_dir, threading.Semaphore(AT_ONCE), [], []
+
+    def _start(self):
+        err = tempfile.TemporaryFile()    # not a pipe: a full one would stop the check
+        try:
+            p = subprocess.Popen(["dotnet", tool(), self.pack_dir, "--questions"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                 stderr=err, text=True, encoding="utf-8")
+        except OSError as e:
+            err.close()
+            raise Unavailable(f"dotnet: {e}")
+        self.started.append((p, err))
+        return p, err
+
+    def ask(self, block):
+        with self.room:
+            try:
+                p, err = self.idle.pop()
+            except IndexError:
+                p, err = self._start()
+            late = threading.Timer(ANSWER_S, p.kill)
+            late.start()
+            try:
+                p.stdin.write(json.dumps(block) + "\n")
+                p.stdin.flush()
+                got = json.loads(p.stdout.readline())
+            except (OSError, ValueError):     # no line: it stopped, and said why on stderr
+                p.kill()
+                p.wait()
+                err.seek(0)
+                raise Unavailable(f"the park check: {err.read().decode('utf-8', 'replace').strip()[-500:] or 'it stopped'}")
+            finally:
+                late.cancel()
+            self.idle.append((p, err))
+        if "error" in got:
+            raise Unavailable(f"the park check: {got['error']}")
+        return got
+
+    def close(self):
+        for p, err in self.started:
+            with contextlib.suppress(OSError):
+                p.stdin.close()               # its end of questions
+            try:
+                p.wait(10)
+            except subprocess.TimeoutExpired:
+                p.kill()
+                p.wait()
+            p.stdout.close()
+            err.close()
+
+
+_loaded = {}
+
+
+@contextlib.contextmanager
+def loaded(pack_dir):
+    """while it is open, `ask` about this pack keeps the pack in memory: for many questions in a row, from any thread. The
+    pack must not change meanwhile"""
+    if pack_dir in _loaded:
+        yield
+        return
+    _loaded[pack_dir] = checks = _Loaded(pack_dir)
+    try:
+        yield
+    finally:
+        del _loaded[pack_dir]
+        checks.close()
+
+
 def ask(pack_dir, block):
     """the check's report on `block` (the shape of a pack's `parks`) laid on the pack in place of its own"""
+    if pack_dir in _loaded:
+        return _loaded[pack_dir].ask(block)
     dll = tool()
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "candidates.json")

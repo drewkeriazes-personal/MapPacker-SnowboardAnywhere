@@ -67,8 +67,9 @@ def poles(line, cut, blocked, taken=()):
 
 def lights(pack_dir, meta, feats, research):
     """the `lights` block of features.json, or None where no source names a lit run this pack has"""
-    by_id = {r["osmId"]: r for r in feats["runs"] if len(r["points"]) > 1}
-    rows = [n for n in research.get("night") or [] if n.get("open") is not False and any(w in by_id for w in n.get("runs") or [])]
+    rows = [n for n in research.get("night") or [] if n.get("open") is not False and n.get("runs")]
+    by_id = {r["osmId"]: r for r in feats["runs"] if len(r["points"]) > 1} if rows else {}
+    rows = [n for n in rows if any(w in by_id for w in n["runs"])]
     if not rows:
         return None
     lit = sorted({w for n in rows for w in n["runs"] if w in by_id})

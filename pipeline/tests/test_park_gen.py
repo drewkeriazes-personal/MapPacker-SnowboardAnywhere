@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 import types
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pytest
@@ -385,15 +386,6 @@ def test_a_resort_with_no_trail_list_takes_its_park_and_season_from_what_was_rea
     assert block["parks"][0]["found"] == "placed" and block["sources"] == got["sources"]
 
 
-def test_two_parks_a_source_puts_on_one_run_share_a_lineup(resort, monkeypatch, capsys):
-    monkeypatch.setattr(G, "PARKS", {"demo": ("Demo Kings", "Demo Queens")})
-    with open(os.path.join(resort.resorts, "demo", "park-research.json"), "w") as f:
-        json.dump({"season": "2026-27", "parks": {"Demo Queens": [{"run": 1, "name": "Demo Kings", "source": "a guide"}]}}, f)
-    out = stage(resort)
-    assert [p["name"] for p in json.loads(resort.file.read_text())["parks"]] == ["Demo Kings"]
-    assert "Demo Queens: on Demo Kings's run" in capsys.readouterr().out and "[parks] not done, the build goes on" not in out
-
-
 def test_a_halfpipe_gets_no_jumps_and_rails(resort, monkeypatch):
     monkeypatch.setattr(G, "PARKS", {"demo": ("Demo Superpipe",)})
     with open(os.path.join(resort.resorts, "demo", "park-research.json"), "w") as f:
@@ -486,3 +478,51 @@ def test_a_check_that_cannot_answer_says_why(ran, results, said):
 def test_a_list_that_is_not_ok_is_an_answer(ran):
     ran.results = {"dll": (1, '{"ok": false, "parks": []}', "")}
     assert park_check.ask("pack", {"parks": []}) == {"ok": False, "parks": []}
+
+
+ANSWERS = """
+import json, os, sys
+print("loading", file=sys.stderr)
+for line in sys.stdin:
+    q = json.loads(line)
+    if q.get("die"):
+        sys.exit("the pack is gone")
+    print(json.dumps({"error": q["bad"]} if "bad" in q else {"pid": os.getpid(), "q": q}), flush=True)
+"""
+
+
+@pytest.fixture
+def holds(monkeypatch):
+    """a stand-in for the check's --questions command: it answers with its process and the question"""
+    popen, started = subprocess.Popen, []
+    monkeypatch.setattr(park_check, "tool", lambda: "check.dll")
+
+    def start(cmd, **kw):
+        assert cmd == ["dotnet", "check.dll", "pack", "--questions"]
+        started.append(popen([sys.executable, "-c", ANSWERS], **kw))
+        return started[-1]
+    monkeypatch.setattr(park_check.subprocess, "Popen", start)
+    return started
+
+
+def test_questions_in_a_row_are_answered_by_one_check_that_is_closed_after(holds):
+    with park_check.loaded("pack"):
+        got = [park_check.ask("pack", {"n": n}) for n in range(5)]
+    assert [g["q"]["n"] for g in got] == list(range(5)) and len({g["pid"] for g in got}) == 1
+    assert len(holds) == 1 and holds[0].returncode == 0 and not park_check._loaded
+
+
+def test_questions_side_by_side_each_get_their_own_answer_from_a_few_checks(holds, monkeypatch):
+    monkeypatch.setattr(park_check, "AT_ONCE", 3)
+    with park_check.loaded("pack"), ThreadPoolExecutor(8) as ex:
+        got = list(ex.map(lambda n: park_check.ask("pack", {"n": n})["q"]["n"], range(40)))
+    assert got == list(range(40)) and 1 <= len(holds) <= 3
+
+
+def test_a_question_with_no_answer_says_why_and_the_next_is_answered(holds):
+    with park_check.loaded("pack"):
+        with pytest.raises(park_check.Unavailable, match="off the line"):
+            park_check.ask("pack", {"bad": "a place off the line"})
+        with pytest.raises(park_check.Unavailable, match="the pack is gone"):
+            park_check.ask("pack", {"die": True})
+        assert park_check.ask("pack", {"n": 1})["q"] == {"n": 1}

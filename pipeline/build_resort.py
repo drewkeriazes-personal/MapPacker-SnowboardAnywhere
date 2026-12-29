@@ -909,15 +909,16 @@ def decide(r, stage, ctx):
     if stage == "fetch" and present(r) and (again := osm_plan(r, ctx)):
         return True, f"OpenStreetMap to fetch again ({few(again)})"
     seen = r.state.get(stage)
-    if seen == fp and present(r):
+    here = seen is not None and present(r)    # once: the parks' runs the game's check
+    if seen == fp and here:
         return False, "inputs unchanged"
-    if stage == "build" and seen is not None and present(r) and built_before_move(r, seen):
+    if stage == "build" and here and built_before_move(r, seen):
         return False, MOVED_WHY
     if seen is None and ADOPT.get(stage, present)(r):
         return False, "already on disk (adopted)"
     if seen is None:
         return True, "not done yet"
-    return True, "inputs changed" if present(r) else "output missing"
+    return True, "inputs changed" if here else "output missing"
 
 
 def build(r, ctx, first=None, last=None, dry=False, out=print):
