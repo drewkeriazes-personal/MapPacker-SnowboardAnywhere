@@ -308,7 +308,7 @@ def planner_on(d, ri=0):
     dist = pl.trunk_dist(x0, y1, w, h)
     walls, exits = pl.run_masks(ri, x0, y1, w, h, float(p[-1, 2]))
     T, _ = pl.field(z, dist, walls, exits)
-    pl.rider_fields(T, z, dist, walls & ~exits, exits & np.isfinite(T), x0, y1)
+    pl.rider_fields(T, z, dist, walls & ~exits, exits & np.isfinite(T), x0, y1, dist <= tree_lines.TREES_D)
     return pl
 
 

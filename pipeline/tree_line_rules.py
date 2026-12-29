@@ -6,7 +6,8 @@ hold: they are about what the pipeline bakes.
 python pipeline/tree_line_rules.py packs/<slug>     (exit code 1 when a rule breaks)
 
 Every pack: no detected trunk (trees/*.bin; with no lidar no lead stem of its stands, stand_stems.py) stands in a corridor (within the half-width of a segment of strength
-CORRIDOR_STR or more) or in a trench wall (the snow dug over WALL_DIG). A resort's own spots, in
+CORRIDOR_STR or more) or in a trench wall (the snow dug over WALL_DIG), and no solid rock's disc reaches into a
+corridor (BUG-331, tree_line_rocks.py). A resort's own spots, in
 resorts/<slug>/tree-line-rules.json (`paths.tree_line_rules_path`), add:
   "beside": BESIDE_N_LO..BESIDE_N_HI bobsled runs (dug over BESIDE_DIG) within BESIDE_HALF m of a run: the median over
             transects across it (east to west) every BESIDE_STEP m along it (north to south), BESIDE_SPAN m either way
@@ -25,7 +26,8 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths  # noqa: E402
-from pack_geom import smooth  # noqa: E402
+from pack_geom import Heights, smooth  # noqa: E402
+from tree_line_rocks import SPAN, discs, rock_records  # noqa: E402
 from tree_lines import FILE, TRENCH_WALL, standing_trees  # noqa: E402
 
 # game/src/pack/treeLines.ts (TS 46b55af): TRENCH_DEPTH :91, EDGE :82, BERM_W and PILE_W (the berm's reach) :95, :109,
@@ -53,11 +55,11 @@ class Segments:
         self.kd = cKDTree(self.mid) if len(self.s) else None
 
     def pairs(self, pts, reach):
-        """(point, segment, distance) for every segment whose centreline comes within its half-width plus `reach` of a point"""
+        """(point, segment, distance) for every segment whose centreline comes within its half-width plus `reach` (m, one or one a point) of a point"""
         pts = np.asarray(pts, np.float64).reshape(-1, 2)
         if self.kd is None or not len(pts):
             return np.zeros(0, int), np.zeros(0, int), np.zeros(0)
-        r = float(self.half.max() + self.s[:, 4].max() + reach)
+        r = float(self.half.max() + self.s[:, 4].max() + np.max(reach))
         hits = cKDTree(pts).query_ball_tree(self.kd, r)
         pi = np.repeat(np.arange(len(pts)), [len(h) for h in hits])
         si = np.fromiter((j for h in hits for j in h), int, len(pi))
@@ -66,7 +68,7 @@ class Segments:
         l2 = (d * d).sum(1)
         t = np.clip(np.where(l2 > 0, ((p - a) * d).sum(1) / np.where(l2 > 0, l2, 1), 0), 0, 1)
         dist = np.hypot(*(a + d * t[:, None] - p).T)
-        keep = dist < self.s[si, 4] + reach
+        keep = dist < self.s[si, 4] + np.broadcast_to(reach, len(pts))[pi]
         return pi[keep], si[keep], dist[keep]
 
     def dig(self, pts):
@@ -94,8 +96,9 @@ class Segments:
         out[pi] = True
         return out
 
-    def in_corridor(self, pts):
-        pi, si, _ = self.pairs(pts, 0)
+    def in_corridor(self, pts, r=0):
+        """true where a corridor comes within `r` m of the point"""
+        pi, si, _ = self.pairs(pts, r)
         out = np.zeros(len(np.asarray(pts).reshape(-1, 2)), bool)
         out[pi[self.s[si, 5] >= CORRIDOR_STR]] = True
         return out
@@ -140,6 +143,16 @@ def trunks(sg, pack_dir, meta):
     return int(sg.in_corridor(pts).sum()), int((sg.dig(pts) > WALL_DIG).sum()), len(xy), "lead stem" if stems else "detected trunk"
 
 
+def rocks(sg, pack_dir, meta):
+    """(reaching into a corridor, total) over the pack's rocks of a solid size"""
+    r = rock_records(pack_dir, meta)
+    if not len(r) or not len(sg.s):
+        return 0, len(r)
+    near = r[sg.kd.query(r[:, :2])[0] < sg.half.max() + sg.s[:, 4].max() + SPAN * r[:, 3]]
+    d = discs(near, Heights(pack_dir, meta)) if len(near) else np.zeros((0, 3))
+    return int(sg.in_corridor(d[:, :2], d[:, 2]).sum()), len(r)
+
+
 def check(pack_dir, meta, lines, rules=None):
     """[(rule, ok, detail)] for the pack's baked `lines`; `rules` the resort's spots (tree-line-rules.json); ok None
     when the rule could not be measured"""
@@ -151,6 +164,8 @@ def check(pack_dir, meta, lines, rules=None):
                (names[1], wall == 0, f"{wall} of {total} where the snow is dug over {WALL_DIG} m")]
     else:
         out = [(name, None, "the pack has no trees") for name in names]
+    hit, total = rocks(sg, pack_dir, meta)
+    out.append(("no rock in a corridor", hit == 0 if total else None, f"{hit} of {total}" if total else "the pack has no rocks"))
     for r in (rules or {}).get("rules", []):
         if r["rule"] == "beside":
             ok, d = beside(sg, r["at"], r["lines"])

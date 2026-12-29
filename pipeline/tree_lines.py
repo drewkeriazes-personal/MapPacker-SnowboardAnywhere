@@ -12,7 +12,8 @@ quick look at one glade; the pack it writes then holds only those lines).
 
 Per run that gets lines (gladed, or advanced / expert / freeride / extreme), on a RES m grid over the run's box plus PAD:
   1. Terrain. The fine set's heights (1 m, averaged to RES), smoothed over SMOOTH m for the fall line.
-  2. Obstacles. The pack's detected trunks (trees/*.bin; with no lidar the lead stems of its stands, stand_stems.py) as a distance-to-trunk raster. Closer than BLOCK m is
+  2. Obstacles. The pack's detected trunks (trees/*.bin; with no lidar the lead stems of its stands, stand_stems.py) and
+     the edges of its solid rocks (tree_line_rocks.py, BUG-331) as a distance raster. Closer than BLOCK m is
      impassable (a full corridor's half-width plus the trench wall the game keeps clear, squeezed); out to CLEAR m it
      costs more.
   3. Cost field. Each move between neighbouring cells costs its length times (1 + ANGLE_K (1 - cos) of the angle off the
@@ -42,12 +43,12 @@ Per run that gets lines (gladed, or advanced / expert / freeride / extreme), on 
      what this turn or the next allows, and no turn is tighter than its board holds at that speed.
   5. Smooth. Resampled every STEP m, smoothed lightly (SMOOTH_PASSES) with the ends held, curvature clamped to R_MIN
      (the tightest turn the game's trench draws), then the corridor checked
-     against the trunks: squeezed to SQUEEZE_HW past one closer than its rim, broken for a step (ramped over RAMP_STEPS)
+     against the trunks and rocks: squeezed to SQUEEZE_HW past one closer than its rim, broken for a step (ramped over RAMP_STEPS)
      where even that hits. Stretches more than OPEN_D m from any trunk are left out (no forest, nothing to wear; the
      game gates by its cover levels too), and a pack with no tree gets no lines. Each point carries its half-width and strength (riders: STR_LO at one rider
      up to 1 at STR_RIDERS or more), fading in at a seed and out at an exit, and its speed: the one carried, no faster
      than the written line's curvature allows (`line_speed.profile`).
-  6. Validate. No trunk inside a corridor; stall stretches (flatter than STALL_TAN for over STALL_M m) counted; the
+  6. Validate. No trunk or rock inside a corridor; stall stretches (flatter than STALL_TAN for over STALL_M m) counted; the
      spacing between neighbouring lines in the glades (`tree_line_checks.py`); how straight they run (`straightness.py`);
      the speeds against the board (`line_speed.report`). Logged, and kept in meta `treeLines.checks`. --straightness
      reports it on a pack's lines as they are, round one run.
@@ -64,7 +65,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from straightness import FALL_DEG, TREES_D, off_chord, straightness  # noqa: E402
 from pack_geom import Heights, along, h01, run_line, seg_dist, smooth  # noqa: E402,F401
-import line_speed  # noqa: E402
+import line_speed, tree_line_rocks  # noqa: E401,E402
 from line_speed import MARGIN, V_MIN, V_START, brake, glide, grip  # noqa: E402
 
 FILE = "treeLines.json"
@@ -195,7 +196,6 @@ def standing_trees(pack_dir, meta):
 
 class Planner:
     def __init__(self, pack_dir, meta, features, log=print, rough=None):
-        from scipy.spatial import cKDTree
         self.log, self.rough = log, rough   # rough: traffic.Rough, or None (seeds read no traffic)
         self.meta, self.runs = meta, features.get("runs", [])
         self.hts = Heights(pack_dir, meta)
@@ -203,7 +203,11 @@ class Planner:
         self.trunks, self.crowns, sp = tr[:, :2], tr[:, 4], tr[:, 5].astype(np.int64)   # crown radius, m
         # the tree well a rider keeps out of: a conifer's crown radius (low boughs, the well under them), past BLOCK
         self.wells = np.where(np.isin(sp, WELL_SPECIES), np.maximum(self.crowns - BLOCK, 0), 0.0)
-        self.kd = cKDTree(self.trunks) if len(self.trunks) else None
+        rk = tree_line_rocks.near_runs(tree_line_rocks.rock_records(pack_dir, meta), [r for r in self.runs if eligible(r) and run_line(r)], PAD)
+        self.rocks = tree_line_rocks.discs(rk, self.hts)
+        # what a corridor keeps clear of: the trunks, the rocks. `kd`, the forest, is the trunks alone
+        self.standing = [tree_line_rocks.Obstacles(self.trunks, np.zeros(len(self.trunks))), tree_line_rocks.Obstacles(self.rocks[:, :2], self.rocks[:, 2])]
+        self.kd = self.standing[0].kd
         b = meta["bounds"]
         self.gx0, self.gy1 = float(b["minX"]), float(b["maxY"])
         self.kinds = {}     # metres ridden by each kind of plan (turn, shot, traverse, s-tree, s-free, field), for the log
@@ -360,10 +364,10 @@ class Planner:
         u = np.random.default_rng((int(r.get("osmId") or ri) * 389) & 0x7FFFFFFF).uniform(size=len(cand))
         return [c for c, k in zip(cand, u < chance) if k]
 
-    def rider_fields(self, T, z, dist, walls, exits, x0, y1):
+    def rider_fields(self, T, z, dist, walls, exits, x0, y1, trees):
         """what the rider reads on its way down, flat lists by cell (row-major): the course (unit vector toward where the
         cheapest way out goes COURSE_M m ahead), the pitch (tan, over TURN_SMOOTH m), the pitch ahead along the course
-        over RUNUP_M m, the trees' tightness (0..1), the clearance (to a trunk, or WALL_M m less than BLOCK to a run's
+        over RUNUP_M m, the trees' tightness (0..1), the clearance (to a trunk or a rock, or WALL_M m less than BLOCK to a run's
         wall), the exits, each cell's cheapest next step"""
         from scipy import ndimage
         h, w = T.shape
@@ -400,7 +404,6 @@ class Planner:
         L = np.maximum(np.hypot(cx, cy), 1e-9)
         cx, cy = ndimage.gaussian_filter(cx / L, 1.0), ndimage.gaussian_filter(cy / L, 1.0)
         L = np.maximum(np.hypot(cx, cy), 1e-9)
-        trees = (dist <= TREES_D).ravel().tolist()
         if walls.any():
             dist = np.minimum(dist, ndimage.distance_transform_edt(~walls) * RES - RES / 2 + BLOCK - WALL_M)
         dens = np.zeros((h, w))
@@ -412,7 +415,7 @@ class Planner:
                    "cy": (cy / L).ravel().tolist(), "pitch": g.tolist(), "ahead": (acc / max(k_run, 1)).tolist(),
                    "tight": smooth(*TIGHT, dens).ravel().tolist(), "dist": np.minimum(dist, OPEN_D).ravel().tolist(),
                    "exit": exits.ravel().tolist(), "nxt": nxt.tolist(), "join": self.join_r.ravel().tolist(),
-                   "z": zs.ravel().tolist(), "fall": np.arctan2(gr, -gc).ravel().tolist(), "trees": trees,
+                   "z": zs.ravel().tolist(), "fall": np.arctan2(gr, -gc).ravel().tolist(), "trees": trees.ravel().tolist(),
                    "grip": grip(nz).tolist(), "brake": brake(nz).tolist()}
 
     def probe(self, x, y):
@@ -750,9 +753,11 @@ class Planner:
             if not np.isfinite(z).any():
                 continue
             dist = self.trunk_dist(x0, y1, w, h)
+            trees = dist <= TREES_D
+            dist = np.minimum(dist, tree_line_rocks.edge_dist(self.rocks, x0, y1, w, h, RES, CLEAR + RES))
             walls, exits = self.run_masks(ri, x0, y1, w, h, float(p[-1, 2]))
             T, zs = self.field(z, dist, walls, exits)
-            self.rider_fields(T, z, dist, walls & ~exits, exits & np.isfinite(T), x0, y1)
+            self.rider_fields(T, z, dist, walls & ~exits, exits & np.isfinite(T), x0, y1, trees)
             rng = np.random.default_rng((int(r.get("osmId") or ri) * 7919) & 0x7FFFFFFF)
             sd = self.seeds(ri, r, p, s)
             zsd = []
@@ -848,15 +853,12 @@ class Planner:
             hw = (HW_FAR + (HW_NEAR - HW_FAR) * str_) * wander
             hw = np.maximum(hw, SQUEEZE_HW)
             str_ = np.asarray(str_, np.float64)
-            # the trunks: squeeze, and break where even a squeezed corridor hits one
-            mid = 0.5 * (P[:-1] + P[1:])
+            # the trunks and the rocks: squeeze, and break where even a squeezed corridor hits one
             broke = []
             for i in range(n - 1):
                 if str_[i] <= 0.02:
                     continue
-                a, b = P[i], P[i + 1]
-                for t in self.kd.query_ball_point(mid[i], hw[i] + wall + STEP):
-                    d = seg_dist(self.trunks[t], a, b)
+                for d in (d for o in self.standing for d in o.gaps(P[i], P[i + 1], hw[i] + wall)):
                     if d < hw[i] + wall:
                         if d - wall < SQUEEZE_HW:
                             broke.append(i)
@@ -942,7 +944,7 @@ def build_tree_lines(pack_dir, meta, features=None, only=None, log=print):
         json.dump({"version": VERSION, "step": STEP, "lines": lines}, f, separators=(",", ":"))
     sp = chk["spacing"] or {}
     log(f"  tree lines: {len(lines)} lines, {chk['km']} km from {len(pl.lines)} riders' traces, {st['squeezed']} squeezes and "
-        f"{st['broken']} breaks at a trunk, {chk['trunksInCorridor']} trunks in a corridor, {chk['stalls']} stall stretches "
+        f"{st['broken']} breaks at a trunk or rock, {chk['trunksInCorridor']} trunks and {chk['rocksInCorridor']} rocks in a corridor, {chk['stalls']} stall stretches "
         f"over {STALL_M:g} m, spacing median {sp.get('median')} m ({(sp.get('inBand') or 0) * 100:.0f}% in "
         f"{SPACING_BAND[0]:g} to {SPACING_BAND[1]:g} m); {os.path.getsize(path) / 1e3:.0f} KB")
     log(f"  tree lines ridden: " + ", ".join(f"{k} {v / 1000:.1f} km" for k, v in sorted(pl.kinds.items())) +

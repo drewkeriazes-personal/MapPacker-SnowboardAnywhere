@@ -39,6 +39,18 @@ class Heights:
             self.cache[k] = self.dec(np.asarray(Image.open(p).convert("RGB"))) if os.path.exists(p) else np.full((T, T), np.nan, np.float32)
         return self.cache[k]
 
+    def at(self, x, y):
+        """the fine sample under each point (arrays of pack metres), NaN where there is none"""
+        m, T = self.m, self.m["tileSize"]
+        gc = np.floor((x - m["minX"]) / m["res"]).astype(np.int64)
+        gr = np.floor((y - m["minY"]) / m["res"]).astype(np.int64)   # from the south
+        out = np.full(len(gc), np.nan)
+        key = np.where((gc >= 0) & (gc < m["tilesX"] * T) & (gr >= 0) & (gr < m["tilesY"] * T), gr // T * m["tilesX"] + gc // T, -1)
+        for k in np.unique(key[key >= 0]):
+            i = np.nonzero(key == k)[0]
+            out[i] = self.tile(int(k % m["tilesX"]), int(k // m["tilesX"]))[T - 1 - gr[i] % T, gc[i] % T]
+        return out
+
     def window(self, x0, y1, w, h, res):
         """heights at cell centres of a w x h grid of `res` m cells from (x0, y1) (its north-west corner), row 0 = north"""
         m, T = self.m, self.m["tileSize"]
