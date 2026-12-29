@@ -217,6 +217,12 @@ def test_no_jump_is_bigger_than_the_parks_level(level, sizes):
         assert max(f["length"] for ln in lines for f in ln["features"] if f["type"] != "jump") == 7.3
 
 
+def test_a_feature_that_stands_alone_is_left_out_unless_it_is_all_there_is():
+    line = lambda *at: {"name": "Main", "features": [{"at": a} for a in at]}  # noqa: E731
+    assert G.whole([line(30), line(), line(200, 260)]) == [line(200, 260)]
+    assert G.whole([line(30), line()]) == [line(30)]
+
+
 def test_moguls_everywhere_leave_nothing():
     assert quiet(ground(mogul=lambda x, y: 0 * x + 0.5), asker()) == ([], [])
 

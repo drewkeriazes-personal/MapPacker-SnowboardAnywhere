@@ -68,7 +68,7 @@ MAIN = Level("Main", (("large", "medium", "small"), ("medium", "small"), ("small
 SIDE = Level("Small", (("small",),), 30, "JRRJJRR", (
     jib("box", "flat", 4.5, width=0.9), jib("box", "flat-down", 6, width=0.7), jib("rail", "flat", 6, shape="double"),
     jib("box", "down", 7.3), jib("rail", "flat-down", 7.3)))
-RAILS = Level("Rails", ((),), 30, "RRRR", (
+RAILS = Level("Rails", ((),), 30, "RRRRR", (
     jib("rail", "flat", 6, shape="flat-bar"), jib("box", "rainbow", 6), jib("rail", "down-flat-down", 7.3),
     jib("box", "down", 7), jib("rail", "flat-down", 7, shape="double")))
 EASY, UNKNOWN = "easy", "unknown"         # an easy park gets the small line's jumps, rails and boxes, mostly rails and boxes,
@@ -208,6 +208,12 @@ def split(name, features):
     return [{"name": f"{name} {i + 1}" if i else name, "features": fs} for i, fs in enumerate(out)]
 
 
+def whole(lines):
+    """the lines with something in them, without a jump, rail or box that stands alone, unless that is all there is"""
+    lines = [ln for ln in lines if ln["features"]]
+    return [ln for ln in lines if len(ln["features"]) > 1] or lines
+
+
 def lineup(ground, ask, level=None, log=print, seed=0):
     """-> (lines, what the whole list's check took out, with why); no lines when nothing fits"""
     across = levels(level, ground.line.length < SHORT_M)
@@ -218,10 +224,11 @@ def lineup(ground, ask, level=None, log=print, seed=0):
              for i, lv in enumerate(across)]
     with ThreadPoolExecutor(len(walks)) as ex:          # no line's jumps are asked about beside another's, so the order is free
         lines = [part for w, fs in zip(walks, ex.map(Walk.down, walks)) for part in split(w.level.name, fs)]
+    lines = whole(lines)
     for ln in lines:
         log(f"{ln['name']}: " + ", ".join(f"{f.get('size') or f['kind']} {f['type']} at {f['at']} m" for f in ln["features"]))
     dropped = []
-    while lines := [ln for ln in lines if ln["features"]]:
+    while lines := whole(lines):
         got = [(ln, i, a) for ln, row in zip(lines, ask(lines)) for i, a in enumerate(row["features"])]
         bad = [g for g in got if not flows(g[2])]
         if not bad:
