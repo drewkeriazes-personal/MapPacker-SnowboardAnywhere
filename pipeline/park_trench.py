@@ -99,7 +99,7 @@ def measure(z, known):
 
 def measured(pack_dir, meta, features):
     """[(Trench, run)] of every run that has any, the highest first; none on a pack without the 1 m set"""
-    if not meta["terrain"].get("fine"):
+    if not meta.get("terrain", {}).get("fine"):
         return []
     heights, out = Heights(pack_dir, meta), []
     for run in features.get("runs") or []:
