@@ -1,6 +1,6 @@
 # Pack report: Steamboat (`steamboat`)
 
-Build `20261221T173321Z-c399db`, pipeline `e557739`, format 1. Report 2026-12-21T17:33:35Z by `pipeline/pack_report.py`.
+Build `20261229T020408Z-9c2fb7`, pipeline `3ce176b`, format 1. Report 2026-12-29T02:04:25Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -31,38 +31,48 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 127 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 9 lines |
-| 14 | Validated | ⚠️ | 7 advanced+ runs never over 15 deg; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | 7 advanced+ runs never over 15 deg that nothing explains; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
 | 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 2% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM) |
 | 16 | Place names | ✅ | GNIS CO, WY; 835 peaks, 54 town labels |
-| 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them) |
+| 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them), no Unity picture (a build on Drew's PC takes it) |
 | 18 | Landmark | ❌ | none (optional: resorts/steamboat/landmarks.json) |
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/steamboat/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | no treeline: forested to the top of the box (measured); canopy.grow_ndvi 0.1024; canopy.leaf_ndvi 0.3; canopy.veg_ndvi 0.2; rock.bare_ndvi 0.2; rock.dark 68.3333; rock.grey_sat 0.2621; rock.ndvi 0.1185 |
 | 21 | Published figures | ➖ | no English Wikipedia article with an Infobox ski area for Steamboat Ski Resort |
+| 22 | Terrain parks | ✅ | 3 placed, 0 estimated (a guess), 0 not placed |
+| 23 | Groomed ground | ✅ | 3.7 ha smoothed, median 6 cm, 99% under 40 cm; 12 places (59 m2) moved over 50 cm, the largest by run: Rabbit Ears Terrain Park +1.01 m at -1376, 520; Calf Roper +0.74 m at 1524, -52 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 63.2 |  |
-| Trees (crowns + stems) per km2 | 16,512 | 39,201 |
+| Trees (crowns + stems) per km2 | 16,509 | 39,201 |
 | Rock share | 0.8% | 1.1% |
 | Canopy share | 35% | 66% |
 | Canopy on run centre lines | 5.5% | 3.7% |
 | Groomed share | 0.1% |  |
-| Crowns per km within 5 m of lift lines | 4.0 |  |
+| Crowns per km within 5 m of lift lines | 3.9 |  |
 | Stems per km within 5 m of lift lines | 0.0 |  |
 | Runs with a grooming record | 0% |  |
 | Runs groomed in OSM | 1% |  |
 | Green and blue run length groomed | 2% |  |
 | Groomed mask on groomed run centre lines | 100% |  |
-| Far ring crowns | 496,017 |  |
+| Far ring crowns | 495,977 |  |
 | Mean mogulScore by difficulty | advanced 0.39, easy 0.0, expert 0.58, intermediate 0.2, none 0.0 | |
 
-**Advanced or harder runs never over 15 deg:** To Pony (advanced, 6 deg), Storm Peak Catwalk (advanced, 9 deg), unnamed (advanced, 9 deg), First Chance (advanced, 12 deg), Corridor (advanced, 13 deg), Chuckwagon (advanced, 13 deg), Cheesy Grits (advanced, 14 deg)
+**Advanced or harder runs never over 15 deg, to check on the trail map and fix in OpenStreetMap:** To Pony (advanced, 6 deg; nothing explains it; [way 1213474443](https://www.openstreetmap.org/way/1213474443)), Storm Peak Catwalk (advanced, 9 deg; nothing explains it, and it is joined by High Line (intermediate); [way 387939509](https://www.openstreetmap.org/way/387939509)), unnamed (advanced, 9 deg; nothing explains it; [way 1450075209](https://www.openstreetmap.org/way/1450075209)), First Chance (advanced, 12 deg; nothing explains it; [way 902039592](https://www.openstreetmap.org/way/902039592)), Corridor (advanced, 13 deg; nothing explains it, and it is joined by Over Easy (intermediate); [way 862397839](https://www.openstreetmap.org/way/862397839)), Chuckwagon (advanced, 13 deg; nothing explains it, and it is joined by Longhorn (intermediate) and Wapiti (intermediate); [way 902039599](https://www.openstreetmap.org/way/902039599)), Cheesy Grits (advanced, 14 deg; nothing explains it, and it is joined by Buddy's Run Upper (intermediate) and Traverse (intermediate); [way 862397844](https://www.openstreetmap.org/way/862397844))
 
-**Lifts with the most crowns on the line:** Wild Blue Gondola II (43), Mahogany Ridge Express (35), Bar UE (8), Burgess Creek (5), Sunshine Express (4)
+**Lifts with the most crowns on the line:** Wild Blue Gondola II (40), Mahogany Ridge Express (36), Bar UE (9), Sunshine Express (4), Burgess Creek (4)
+
+## Terrain parks (park_find.py)
+
+| Park | Kind | Outcome | OpenStreetMap | Evidence |
+|---|---|---|---|---|
+| Maverick's Half Pipe | pipe | placed | [697652160](https://www.openstreetmap.org/way/697652160) | its name says so |
+| Rabbit Ears Terrain Park | park | placed | [697652161](https://www.openstreetmap.org/way/697652161) | its name says so |
+| Maverick's Terrain Park | park | placed | [1571126932](https://www.openstreetmap.org/way/1571126932) | tagged piste:type=snow_park |
 
 ## Trees by elevation band
 
@@ -70,46 +80,47 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 |---|---:|---:|---:|---:|
 | 2000 | 5.63 | 0 | 0 | 0 |
 | 2100 | 9.24 | 0 | 0 | 0 |
-| 2200 | 6.41 | 2,510 | 23,905 | 4,123 |
-| 2300 | 5.05 | 5,425 | 42,083 | 9,400 |
-| 2400 | 4.39 | 8,601 | 65,386 | 16,867 |
-| 2500 | 3.94 | 10,577 | 96,081 | 27,078 |
-| 2600 | 3.81 | 12,154 | 110,641 | 32,239 |
-| 2700 | 4.18 | 14,211 | 119,120 | 31,923 |
-| 2800 | 8.05 | 27,406 | 198,239 | 28,042 |
-| 2900 | 6.16 | 20,274 | 130,848 | 24,540 |
-| 3000 | 4.54 | 15,180 | 100,108 | 25,420 |
-| 3100 | 1.74 | 5,914 | 33,943 | 22,924 |
+| 2200 | 6.41 | 2,510 | 23,970 | 4,133 |
+| 2300 | 5.05 | 5,425 | 42,005 | 9,384 |
+| 2400 | 4.39 | 8,601 | 65,319 | 16,852 |
+| 2500 | 3.94 | 10,577 | 96,142 | 27,094 |
+| 2600 | 3.81 | 12,154 | 110,444 | 32,187 |
+| 2700 | 4.18 | 14,211 | 119,325 | 31,972 |
+| 2800 | 8.05 | 27,406 | 198,230 | 28,041 |
+| 2900 | 6.16 | 20,274 | 131,136 | 24,587 |
+| 3000 | 4.54 | 15,183 | 99,977 | 25,391 |
+| 3100 | 1.74 | 5,920 | 33,629 | 22,746 |
 
 ## Compare spots: trees per hectare within 100 m
 
 | Spot | Trees per ha |
 |---|---:|
 | base-of-steamboat-gondola | 0 |
-| base-of-storm-peak-express | 184 |
+| base-of-storm-peak-express | 191 |
 | base-of-thunderhead-express | 0 |
-| mount-werner | 174 |
-| top-of-four-points | 27 |
-| top-of-mahogany-ridge-express | 227 |
-| top-of-morningside-lift | 64 |
-| top-of-pony-express | 31 |
-| top-of-storm-peak-express | 92 |
-| top-of-sundown-express | 57 |
+| mount-werner | 177 |
+| top-of-four-points | 28 |
+| top-of-mahogany-ridge-express | 222 |
+| top-of-morningside-lift | 61 |
+| top-of-pony-express | 30 |
+| top-of-storm-peak-express | 90 |
+| top-of-sundown-express | 54 |
 
 ## Layers
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 256 | 66.0 | 2026-12-21 |
-| mid heights | yes | 25 | 11.1 | 2026-12-21 |
-| far heights | yes | 16 | 2.6 | 2026-12-21 |
-| mask | yes | 64 | 6.0 | 2026-12-21 |
-| AO | yes | 64 | 4.5 | 2026-12-21 |
-| piste directions | yes | 64 | 0.0 | 2026-12-21 |
-| moguls | yes | 64 | 0.6 | 2026-12-21 |
-| cover | yes | 4 | 12.3 | 2026-12-21 |
-| trees (crowns) | yes | 42 | 2.9 | 2026-12-21 |
-| stands (stems) | yes | 42 | 6.6 | 2026-12-21 |
-| far tree ring | yes | 143 | 11.9 | 2026-12-21 |
-| shrubs | yes | 64 | 0.3 | 2026-12-21 |
-| rocks | yes | 64 | 0.3 | 2026-12-21 |
+| fine heights | yes | 256 | 66.0 | 2026-12-29 |
+| mid heights | yes | 25 | 11.1 | 2026-12-29 |
+| far heights | yes | 16 | 2.6 | 2026-12-29 |
+| mask | yes | 64 | 6.0 | 2026-12-29 |
+| AO | yes | 64 | 4.5 | 2026-12-29 |
+| piste directions | yes | 64 | 0.0 | 2026-12-29 |
+| moguls | yes | 64 | 0.6 | 2026-12-29 |
+| afternoon bumps | yes | 16 | 0.0 | 2026-12-29 |
+| cover | yes | 4 | 12.2 | 2026-12-29 |
+| trees (crowns) | yes | 42 | 2.9 | 2026-12-29 |
+| stands (stems) | yes | 42 | 6.6 | 2026-12-29 |
+| far tree ring | yes | 143 | 11.9 | 2026-12-29 |
+| shrubs | yes | 64 | 0.3 | 2026-12-29 |
+| rocks | yes | 64 | 0.3 | 2026-12-29 |
