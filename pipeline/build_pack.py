@@ -1201,10 +1201,8 @@ if not LIDAR and not NAIP:
     log(f"  canopy cleared off groomed runs (no lidar or NAIP): {_n * R2 * R2 / 1e4:.1f} ha")
 for lane in park_lanes:      # after the canopy cuts above, so a lane takes no tree
     rasterize_corridor(groomed, lane, parks.LANE_SIDE)
-for r in runs if (layout or {}).get("generated") else []:      # FEAT-890: a generated park, from edge to edge of its run's cut
-    if r["osmId"] in parks.laid_out(layout):
-        for strip in park_ground.groomed(parks.Line(parks.centre_line(r["points"], r.get("area"))), canopy_at):
-            rasterize_corridor(groomed, strip, R2)
+for strip in park_ground.groomed_parks(layout, runs, canopy_at):      # FEAT-890: a generated park, from edge to edge of its cut
+    rasterize_corridor(groomed, strip, R2)
 # built-up: roads and building footprints are grey in NAIP and were classified as rock (I-70, the villages)
 built_f = np.zeros((H2, W2), np.float32)
 for rd in roads:
