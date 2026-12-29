@@ -14,7 +14,7 @@ to main that changes catalog.json, weekly and by hand. It only reads: no release
             GitHub digest is `pack.sha256` (no download: GitHub hashes every asset it stores; an asset with no
             digest is left to --deep). A token that can't push (the workflow's) does not list drafts, so a draft
             reads as missing; --wait-drafts re-lists once a minute while only missing releases are left (a
-            hand-merged publish PR whose draft publish-merge's sweep releases within 15 minutes)
+            hand-merged publish PR whose draft the publish-merge run its close starts releases)
   --deep    downloads each zip and checks its size and sha256 itself (slow: every pack, one at a time)
   orphans   listed, never a failure: a slug with published releases and no catalog entry, and a resorts/<slug>/
             folder with no catalog entry (a source_only config, which is never built, is not one). Older versions of a
