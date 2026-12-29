@@ -229,7 +229,7 @@ def test_what_the_signs_are_made_from_runs_the_stage_again_and_stops_a_publish(r
     stage(resort)
     assert stage(resort) == ["[signs] skip: inputs unchanged"] and S.stale(resort.out, "demo", resort.resorts) is None
     changed(resort, monkeypatch, change)
-    assert "sign_gen.py" in S.stale(resort.out, "demo", resort.resorts)
+    assert "sign_gen.py" in (S.stale(resort.out, "demo", resort.resorts) or "not stale")
     assert stage(resort)[0].startswith("[signs] run")
     assert stage(resort) == ["[signs] skip: inputs unchanged"] and S.stale(resort.out, "demo", resort.resorts) is None
 
@@ -264,8 +264,10 @@ def test_what_left_the_build_code_is_counted_as_it_was(monkeypatch):
         monkeypatch.setattr(B.subprocess, "run",
                             lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, tree if "ls-tree" in cmd else "", ""))
         return B.pipeline_code()
-    was = B.sha("\n".join(sorted([*other, *B.LEFT_BUILD], key=lambda ln: ln.split("\t")[1])), [])
-    assert code(*B.LEFT_BUILD) == was and code("100644 blob cccc\tpipeline/pack_lint.py") == was
+    then = ("100644 blob 168ab8e44ba0d149fe7a8e12be3eb79c98a3890d\tpipeline/big_change.py",      # main's, when they left
+            "100644 blob d507535e3293c9e0ae068c4262317314cee6b3f4\tpipeline/pack_lint.py")
+    was = B.sha("\n".join(sorted([*other, *then], key=lambda ln: ln.split("\t")[1])), [])
+    assert code(*then) == was and code("100644 blob cccc\tpipeline/pack_lint.py") == was
 
 
 def test_hand_content_put_in_by_hand_makes_the_signs_stale_only_when_it_changes_something(resort):
@@ -295,14 +297,13 @@ def test_a_local_checkouts_version_follows_its_commit_and_its_edits(tmp_path):
     assert len(clean) == 40
     (tmp_path / "elsewhere.cs").write_text("not the tool's")
     assert unity_tool.checkout_version(str(tmp_path), needs) == clean
-    seen = {clean}
     (tmp_path / "tool" / "Évettes.cs").write_text("2")
-    seen.add(unity_tool.checkout_version(str(tmp_path), needs))
+    edited = unity_tool.checkout_version(str(tmp_path), needs)
     (tmp_path / "tool" / "New.cs").write_text("3")
-    seen.add(unity_tool.checkout_version(str(tmp_path), needs))
-    git(tmp_path, "add", ".")                                      # staged is an edit too
-    seen.add(unity_tool.checkout_version(str(tmp_path), needs))
-    assert len(seen) == 3 and all(v.startswith(clean) for v in seen)
+    added = unity_tool.checkout_version(str(tmp_path), needs)
+    assert len({clean, edited, added}) == 3 and edited.startswith(clean) and added.startswith(clean)
+    git(tmp_path, "add", ".")                                      # staged, the same edits
+    assert unity_tool.checkout_version(str(tmp_path), needs) == added
 
 
 def test_a_local_checkout_that_is_not_there_is_no_rule(resort, monkeypatch, tmp_path):
