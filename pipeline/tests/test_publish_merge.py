@@ -404,6 +404,16 @@ def test_the_publish_merge_job_does_not_count_itself(monkeypatch):
     assert merged(calls)
 
 
+def test_a_publish_nudge_still_running_on_the_head_does_not_hold_the_merge(monkeypatch):
+    """BUG-336: the label's own job starts this run, and its check run can still be in progress"""
+    calls = fake_gh(monkeypatch, pr={}, release_draft=True)
+    calls.state["open_list"] = [listed_pr(7)]
+    calls.state["checks"].append({"name": "publish-nudge", "status": "in_progress", "conclusion": None,
+                                  "details_url": f"https://github.com/{REPO}/actions/runs/98/job/1"})
+    publish_merge.main(["sweep"])
+    assert merged(calls)
+
+
 def test_a_refusal_comments_once(monkeypatch):
     over = {"timeline": [labeled("automerge", "someone")]}
     calls = fake_gh(monkeypatch, pr={}, release_draft=True, **over)

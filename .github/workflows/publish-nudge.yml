@@ -1,0 +1,34 @@
+# Publish nudge (BUG-336): starts Publish merge when a publish PR gets the `automerge` label or closes, since GitHub
+# runs that workflow's 15 minute schedule only every 3 to 11 hours (Dec 2026). Publish merge then does it all: it
+# merges a green labelled PR, releases a hand-merged PR's draft, deletes a closed unmerged PR's draft and branch.
+#
+# GitHub starts no pull_request run for a PR in conflict with main. Labelled or closed like that, it waits for
+# Publish merge's next run: Actions > Publish merge > Run workflow, or the schedule.
+#
+# Security: `actions: write` on the workflow token, no secret, no checkout. pull_request, never pull_request_target
+# (BUG-168). Who added the label is checked by publish_merge.py, on main.
+
+name: Publish nudge
+
+on:
+  pull_request:
+    types: [labeled, closed]
+    paths: [catalog.json]     # every publish PR changes it, and few others do
+
+permissions: {}
+
+jobs:
+  publish-nudge:   # its check run sits on the PR's head: publish_merge.py leaves it out of the checks, by this name
+    if: >-
+      (github.event.action == 'closed' || github.event.label.name == 'automerge') &&
+      startsWith(github.head_ref, 'publish/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write            # start publish-merge.yml
+    steps:
+      - name: start Publish merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run publish-merge.yml --ref main --repo "$GITHUB_REPOSITORY"

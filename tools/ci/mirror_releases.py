@@ -10,8 +10,8 @@ Packs: each entry in `resorts` and `test` (synth: the game's CI reads it from th
 file name from `pack.url`, `<slug>/v<N>`), is checked against `pack.bytes` and `pack.sha256`, uploaded with
 --latest=false and deleted before the next (the runner's disk is small, packs are 100-300 MB). Only a published
 source release is copied; a draft is waited for up to --wait-drafts minutes (a hand-merged publish PR: the
-publish-merge sweep releases it within 15), then reported and skipped. A leftover draft in the mirror (an upload that
-died) is deleted and made again.
+publish-merge run its close starts releases it), then reported and skipped. A leftover draft in the mirror (an upload
+that died) is deleted and made again.
 
 Catalog: `snowboardanywhere/catalog.json` on the mirror's main, this catalog with each `pack.url` pointing at the
 mirror and no `report` (build reports are pipeline paths; neither game reads them). An entry whose mirror release is

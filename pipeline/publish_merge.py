@@ -4,8 +4,8 @@
     python pipeline/publish_merge.py pure <pr>      print true when it is a publish PR changing only the publish file set
     python pipeline/publish_merge.py closed <pr>    merged: publish a draft still unpublished; unmerged: delete it
                                                     and the publish/ branch
-    python pipeline/publish_merge.py sweep          the schedule and a manual run: no PR of its own; `closed` for the
-                                                    recently closed publish PRs (BUG-168: there is no closed event)
+    python pipeline/publish_merge.py sweep          publish-nudge.yml, the schedule, a manual run: no PR of its own;
+                                                    `closed` for the recently closed publish PRs
     python pipeline/publish_merge.py accept         FEAT-698: re-run publish-check where a maintainer accepted a big
                                                     change (accept-change.yml, the workflow token; not the App's)
 
@@ -49,8 +49,9 @@ REFRESH_SLACK_S = 600                 # a build counts as the refresh's when cre
 RETRY_WORKFLOW = ".github/workflows/build-pack-retry.yml"   # FEAT-314: re-runs a Build pack run's failed jobs
 RETRY_SLACK_S = 600                   # an attempt counts as the retry's when it began while that ran, or 10 min after
 REQUIRED = "publish-check"            # the check that downloads the draft zip and lints it: must be success
-SELF_JOBS = {"publish-merge", "accept-change"}   # job names whose own check runs never count (FEAT-698: the second's
-                                                 # sits on the PR's head and is still running when it starts this one)
+# job names whose own check runs never count: the last two sit on the PR's head and can still be running when they
+# start this one (FEAT-698, BUG-336)
+SELF_JOBS = {"publish-merge", "accept-change", "publish-nudge"}
 PREFIX = "[publish-merge]"
 UNTRUSTED = "refuse: the automerge label is not trusted"
 sleep = time.sleep
@@ -487,11 +488,10 @@ SWEEP = 20     # how many recently closed PRs the sweep looks through for a publ
 
 
 def sweep(repo: str, skip: int | None = None) -> None:
-    """BUG-168: no workflow runs on a PR's `closed` event (pull_request_target is blocked by default in public repos
-    from 2026-12-02), so the schedule and each `ready` run do what `closed` would for the last SWEEP closed publish/
-    PRs: a merged one's draft still unpublished whose tag main's catalog names is published, an unmerged one's draft
-    and branch are deleted (closed() keeps its fail-closed rules and leaves a newer publish of the same version
-    alone). Never raises: a failure here must not stop `ready`."""
+    """BUG-168: this workflow has no `closed` event of its own (publish-nudge.yml starts it on one, except for a PR in
+    conflict with main), so every run does what `closed` would for the last SWEEP closed publish/ PRs: a merged one's
+    draft still unpublished whose tag main's catalog names is published, an unmerged one's draft and branch are
+    deleted (closed() keeps its fail-closed rules and leaves a newer publish of the same version alone). Never raises: a failure here must not stop `ready`."""
     try:
         listed = api(f"repos/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page={SWEEP}")[:SWEEP]  # page 1 only
     except (Exception, SystemExit) as e:

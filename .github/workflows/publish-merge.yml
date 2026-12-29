@@ -1,14 +1,15 @@
 # Publish-merge (FEAT-272): a pack goes out through a pull request, and this workflow finishes it.
 # pipeline/publish_merge.py does the work (README > Publishing a pack, docs/ > publish design):
-#   ready <pr>   once the Checks have finished (or `automerge` was just added): refresh the branch onto main when
-#                main moved, then release the draft and squash-merge, only for a trusted publish PR; otherwise
-#                wait, or refuse with one comment
-#   sweep        (every 15 minutes, and Run workflow) no PR of its own: what `closed <pr>` does for the recently
-#                closed publish PRs: merged, publish a draft still unpublished; closed unmerged, delete the draft
-#                and the branch
+#   ready <pr>   once the Checks have finished (a late `automerge` label comes through `sweep`): refresh the
+#                branch onto main when main moved, then release the draft and squash-merge, only for a trusted
+#                publish PR; otherwise wait, or refuse with one comment
+#   sweep        (publish-nudge.yml, the schedule, and Run workflow) no PR of its own: what `closed <pr>` does
+#                for the recently closed publish PRs: merged, publish a draft still unpublished; closed unmerged,
+#                delete the draft and the branch
 # BUG-168: no pull_request_target trigger (blocked by default in public repos from 2026-12-02). An `automerge` label
-# added after the checks finished is picked up by the next scheduled run (at most 15 minutes), and a closed PR by
-# the sweep.
+# added after the checks finished, or a closed PR, starts a run through publish-nudge.yml (BUG-336). A PR in conflict
+# with main starts none (GitHub's rule for pull_request): it waits for the next run, or Run workflow. The schedule is
+# only the fallback: GitHub runs it every 3 to 11 hours, not every 15 minutes (Dec 2026).
 # Every run then does `ready` for each open publish/ PR labelled automerge (up to 20), so a PR is never stranded:
 # GitHub keeps one pending run per concurrency group and drops the older pending one, and a `wait` (the activity
 # log not caught up yet, a check such as `review` still running) has no event of its own to come back on.
@@ -32,7 +33,7 @@
 # branched, the refresh push is refused (safely, nothing merges); that PR needs a hand refresh (merge main into the
 # branch locally and push, then remove and re-add the `automerge` label: a push after the label by anyone but the
 # App is refused as untrusted).
-# Remaining risk: a hand-merged PR's draft waits for the next run (at most 15 minutes).
+# Remaining risk: a hand-merged PR's release stays a draft until the run publish-nudge.yml starts has swept it.
 
 name: Publish merge
 
@@ -57,7 +58,7 @@ jobs:
       (github.event_name == 'schedule' && vars.PUBLISH_APP_LOGIN != '') ||
       github.event_name == 'workflow_dispatch'
     # Per job, so a run the `if` skips never queues: GitHub keeps one pending run per group and cancels an older
-    # pending one. Whatever run is left does every open publish PR too, and the schedule comes back every 15 min.
+    # pending one. Whatever run is left does every open publish PR too.
     concurrency:
       group: publish-merge
       cancel-in-progress: false
@@ -65,7 +66,7 @@ jobs:
     timeout-minutes: 30   # a branch refresh, then the draft zip is waited for
     # BUG-113: the App's secrets are environment secrets of `publish`, which only main may use. workflow_run
     # and schedule run as the default branch, so they pass; a dispatch on a branch is refused.
-    # No deployment record per run (this runs every 15 minutes)
+    # No deployment record per run (this runs many times a day)
     environment:
       name: publish
       deployment: false
