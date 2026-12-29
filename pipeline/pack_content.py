@@ -135,7 +135,11 @@ def parks_for(pack_dir, slug, resorts=None):
         return None, None
     feats = _load(fp)
     not_parks = {n.get("run") for n in park_research.read(slug, resorts).get("notParks") or []}
-    return feats, parks.build(feats, read_parks(slug, resorts), f"resorts/{slug}/parks.json", not_parks)
+    where = f"resorts/{slug}/parks.json"
+    block = parks.build(feats, read_parks(slug, resorts), where, not_parks)
+    if block and (bad := parks.on_pipes(block)):
+        raise SystemExit(f"{where}: {'; '.join(bad)}")
+    return feats, block
 
 
 def lights_for(pack_dir, slug, resorts, meta, feats, block):
@@ -170,6 +174,9 @@ def apply_parks(pack_dir, slug, resorts, meta, log=print):
     if not block:
         return 0, 0, 0
     afternoon_bumps.clear_parks(pack_dir, meta, block)
+    layout = read_parks(slug, resorts)
+    for what in park_trees.standing(pack_dir, meta, block) if layout and not layout.get("generated") else []:
+        log(f"  WARNING: {what}")
     return (len(block["parks"]), len(block["pipes"]),
             sum(len(ln["features"]) for p in block["parks"] for ln in p["lines"]))
 

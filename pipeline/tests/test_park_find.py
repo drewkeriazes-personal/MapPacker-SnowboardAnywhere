@@ -291,6 +291,12 @@ def test_a_hand_layout_is_final():
     found, problems = find([*FRONT, run(4, "Delta", x=180)], entries, {"Zoom Room": [MAP], "Park 101": [MAP]}, LAYOUT)
     assert not problems and one(found, "Zoom Room").runs == (1,) and one(found, "Pipe").kind == "pipe"
     assert one(found, "Park 101").why == one(found, "Delta Park").why == "the hand layout leaves it out"
+    # two parks laid out on one run: a listed part that is one of them is that one, any other is the first
+    two = {"parks": [LAYOUT["parks"][0], {"name": "Zoom Room - Small Features", "osm": 1}]}
+    zoom = [run(1, "Zoom Room"), *FRONT[1:]]
+    found, _ = find(zoom, [listed(n) for n in ("Zoom Room - Small Features", "Zoom Room - Upper", "Zoom Room")], None, two)
+    assert {f.name: set(f.listed) for f in found} == {"Zoom Room": {"Zoom Room", "Zoom Room - Upper"},
+                                                      "Zoom Room - Small Features": {"Zoom Room - Small Features"}}
     made = find(FRONT, LIST, {"Zoom Room": [MAP]}, {**LAYOUT, "generated": True})[0]
     assert one(made, "Zoom Room").runs == (3,)                     # a generated layout is not evidence
 

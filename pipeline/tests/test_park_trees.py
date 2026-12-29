@@ -7,11 +7,13 @@ import sys
 
 import numpy as np
 import pytest
+import shapely
 from PIL import Image
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import build_resort as B  # noqa: E402
 import pack_content as P  # noqa: E402
+import park_trees  # noqa: E402
 import stands  # noqa: E402
 
 # a run 400 m due south from (101, 900): a line on its middle with a 40 m Large from y 800, and a box from y 700 to 690
@@ -159,3 +161,24 @@ def test_a_change_to_the_cut_runs_the_content_stage_again(env, monkeypatch):
     before, real = B.content_inputs(r), B.file_sha
     monkeypatch.setattr(B, "file_sha", lambda p: "other" if p.endswith("park_trees.py") else real(p))
     assert B.content_inputs(r) != before
+
+
+def test_a_tree_in_a_persons_line_is_named_and_stays(env):
+    lay = copy.deepcopy(LAYOUT)
+    del lay["generated"]
+    del lay["parks"][0]["lines"][0]["features"][0]["length"]
+    lay["pipes"] = [{"name": "Pipe", "park": "Demo Park", "line": [[300, 330], [300, 290]], "wall": 6.7, "width": 19}]
+    path, before, said = f"{env[0]}/demo/parks.json", files(env[1]), []
+    put(path, lay)
+    P.apply(env[1], resorts=env[0], log=said.append)
+    named = [s.split("in the way of ")[1] for s in said if "WARNING" in s]
+    assert named == ["Demo Park, Main, the jump at 100 m", "Demo Park, Main, the box at 200 m", "Pipe"]
+    assert {k: v for k, v in files(env[1]).items() if k.startswith(("trees", "stands"))} == {
+        k: v for k, v in before.items() if k.startswith(("trees", "stands"))}
+
+
+def test_a_generated_park_with_a_line_of_its_own_is_cut_along_it():
+    lay = copy.deepcopy(LAYOUT)
+    lay["parks"][0]["line"] = [[501, 900, 1100], [501, 500, 1000]]
+    ground = park_trees.lanes({"runs": [{"osmId": 1, "points": [[101, 900, 1100], [101, 500, 1000]]}]}, lay)
+    assert ground.contains(shapely.Point(501, 780)) and not ground.intersects(shapely.Point(101, 780))

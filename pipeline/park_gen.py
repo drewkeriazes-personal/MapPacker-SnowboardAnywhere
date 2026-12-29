@@ -36,8 +36,6 @@ PARKS = {"park-city-mountain": ("3 Kings",), "keystone": ("A51", "Freda's Incuba
 
 JUMP_PITCH_DEG = 5                        # no jump is asked for where the ground falls less over 40 m: the game builds none
 MAX_ASIDE = 1                             # nor where the hill above it falls more to a side than down the line (Ground.aside)
-# the longest of each size in the hand layouts (44, 59 and 65 m): a line that has picked up more speed than that gets a rail
-LONGEST_JUMP_M = {"small": 45, "medium": 60, "large": 66}
 JIB_PITCH_DEG = 4                         # and no rail or box where a rider would stop (the hand layouts' mellowest is 6)
 WINDOW_M = 30                             # a jump's spots: every STEP_M, and this much further for a bigger one
 START_M = 60                              # and this much for one that fits but needs more hill above it, from a stand
@@ -190,7 +188,7 @@ class Walk:
         if not flows(answer):
             return None
         length = answer["jump"]["length"]
-        return length if (length <= LONGEST_JUMP_M[size] and at + length <= self.end and self.ground.fits(at, self.offset, length)
+        return length if (length <= parks.LONGEST_JUMP_M[size] and at + length <= self.end and self.ground.fits(at, self.offset, length)
                           and self.ground.aside(at, self.offset, first) <= MAX_ASIDE) else None
 
     def jib(self, at, what):

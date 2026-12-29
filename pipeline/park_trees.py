@@ -3,9 +3,10 @@
 A line is blocked from RUN_IN_M above its first feature to the end of its last one: LANE_CLEAR_M either side all the way down
 (the run-in and the way between features), and JUMP_CLEAR_M beside a jump bigger than a small, from its run-in to its run-out. A
 tree is a crown of trees/ or a 4 m cell of stands/ the game may grow a stem in; that cell is the smallest piece the pack
-holds, so one that only touches a line loses its stem too. Only a `"generated": true` layout cuts: a person who lays a line
-out looks at its trees. What came out is kept in meta.json `parkTrees` and put back before the next cut, so a pack is the same
-whether its layout changed or was always the last one; a build starts without it.
+holds, so one that only touches a line loses its stem too. Only a `"generated": true` layout cuts: in a person's layout the
+features with trees in their way are named (`standing`), for that person to move. What came out is kept in meta.json `parkTrees`
+and put back before the next cut, so a pack is the same whether its layout changed or was always the last one; a build starts
+without it.
 """
 import glob
 import os
@@ -29,7 +30,7 @@ def lanes(feats, layout, where="parks.json"):
     runs, out = {r["osmId"]: r for r in feats["runs"]}, []
     for p in layout["parks"]:
         run = runs[p["osm"]]
-        line = parks.Line(parks.centre_line(run["points"], run.get("area")))
+        line = parks.Line(parks.own_line(p, run, where))
         for ln in p["lines"]:
             down, end = [], max(0, ln["features"][0]["at"] - RUN_IN_M)
             for f in ln["features"]:
@@ -69,6 +70,18 @@ def blocking(pack_dir, meta, ground):
         if hit.any():
             chances[name] = np.column_stack([r[hit], c[hit], p[r[hit], c[hit]]]).tolist()
     return {k: v for k, v in (("trees", trees), ("stands", chances)) if v}
+
+
+def standing(pack_dir, meta, block):
+    """the features and pipes of a `parks` block with a tree in their way, as text"""
+    ways = [(f"{p['name']}, {ln['name']}, the {f['type']} at {f['at']} m",
+             parks.way_of(f).buffer(LANE_CLEAR_M if f.get("size", "small") == "small" else JUMP_CLEAR_M))
+            for p in block["parks"] for ln in p["lines"] for f in ln["features"]]
+    ways += [(p["name"] or "a pipe", shapely.LineString(p["line"]).buffer(p["width"] / 2 + parks.PIPE_DECK_M))
+             for p in block["pipes"] if p.get("width")]
+    if not blocking(pack_dir, meta, shapely.union_all([w for _, w in ways])):
+        return []                         # one reading of the forest, as nearly always
+    return [f"trees stand in the way of {what}" for what, w in ways if blocking(pack_dir, meta, w)]
 
 
 def cut(pack_dir, meta, ground):

@@ -366,7 +366,8 @@ def find(features, entries, research=None, layout=None):
     todo = {e["name"]: e for e in resort.parks}
     for e, claim in _claims(resort):
         del todo[e["name"]]
-        mine = next((i for i, f in enumerate(out) if set(f.runs) & set(claim.runs)), None)
+        mine = min((i for i, f in enumerate(out) if set(f.runs) & set(claim.runs)),      # two parks may share a run: its own first
+                   key=lambda i: name_key(out[i].name or "") != name_key(claim.name), default=None)
         if mine is None and not layout:
             out.append(claim)
             owner.update(dict.fromkeys(claim.runs, claim.name))
