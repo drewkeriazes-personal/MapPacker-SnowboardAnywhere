@@ -20,8 +20,8 @@ def clean(name):
 
 
 def one_spelling(runs):
-    """Give the pieces of one run one spelling, in place: the one with the fewest slips of the shift key, then the most metres.
-    Returns [(old, new)]."""
+    """Give the pieces of one run one spelling, in place: the one that kept its accents, then the fewest slips of the shift key,
+    then the most metres.    Returns [(old, new)]."""
     kin = {}
     for r in runs:
         if r["name"]:
@@ -34,7 +34,7 @@ def one_spelling(runs):
             metres = {}
             for r, line in group:
                 metres[r["name"]] = metres.get(r["name"], 0) + line.length
-            best = min(metres, key=lambda n: (len(SLIP.findall(n)), -metres[n], n))
+            best = min(metres, key=lambda n: (-sum(c > "\x7f" for c in n), len(SLIP.findall(n)), -metres[n], n))
             for r, _ in group:
                 if r["name"] != best:
                     changed.add((r["name"], best))

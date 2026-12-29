@@ -29,8 +29,9 @@ def test_run_names_are_clean():
     assert osm_filter.run_names({"name": "Aspen  Meadows", "piste:name": "Aspen Meadows"}) == ("Aspen Meadows", None)
 
 
-@pytest.mark.parametrize("wrong, right", [("Upper MAinline", "Upper Mainline"), ("wombat chutes", "Wombat Chutes")])
-def test_a_slip_of_the_shift_key_loses_to_a_shorter_piece(wrong, right):
+@pytest.mark.parametrize("wrong, right", [("Upper MAinline", "Upper Mainline"), ("wombat chutes", "Wombat Chutes"),
+                                          ("Pylones", "Pylônes"), ("Evettes", "Évettes")])      # Chamonix
+def test_a_typing_slip_loses_to_a_shorter_piece(wrong, right):
     runs = [run(wrong, 0, 600), run(right, 600, 700)]
     assert one_spelling(runs) == [(wrong, right)]
     assert names(runs) == [right, right]
