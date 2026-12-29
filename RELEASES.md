@@ -183,7 +183,7 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Park City Mountain
 
-- [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/park-city-mountain/v8) (latest) 251 MB, 2026-12-28
+- [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/park-city-mountain/v8) (latest) 251 MB, 2026-12-29
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/park-city-mountain/v7) 252 MB, 2026-12-21
 - [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/park-city-mountain/v6) 252 MB, 2026-12-20
 - [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/park-city-mountain/v5) 252 MB, 2026-12-15
@@ -194,7 +194,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Snowbird
 
-- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v10) (latest) 125 MB, 2026-12-21
+- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v11) (latest) 132 MB, 2026-12-28
+- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v10) 125 MB, 2026-12-21
 - [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v9) 125 MB, 2026-12-20
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v8) 125 MB, 2026-12-15
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v7) 125 MB, 2026-12-14
