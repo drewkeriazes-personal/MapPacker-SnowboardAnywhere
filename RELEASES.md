@@ -75,7 +75,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Chamonix Mont-Blanc
 
-- [v1](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/chamonix-mont-blanc/v1) (latest) 478 MB, 2026-12-27
+- [v2](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/chamonix-mont-blanc/v2) (latest) 474 MB, 2026-12-29
+- [v1](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/chamonix-mont-blanc/v1) 478 MB, 2026-12-27
 
 ## Copper Mountain
 
