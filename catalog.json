@@ -373,15 +373,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 5,
+    "version": 6,
     "formatVersion": 1,
-    "build": "20261221T172849Z-44c88e",
-    "built": "2026-12-21",
-    "pipeline": "82e6b55",
-    "bytes": 41532390,
-    "sha256": "b3a05d806f58c77f0ed0095cccb2d2f12ad43c70643a73f242ad63394de36972",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/ohio-hills/v5/ohio-hills.zip",
-    "content": "bbebe1e754e8cccd"
+    "build": "20261229T020220Z-ad1a07",
+    "built": "2026-12-29",
+    "pipeline": "0fd93ca",
+    "bytes": 41536796,
+    "sha256": "d03b2627c78f8fd4454c8fec81cd7c71c41327daf366fcdf551bd7f71e7c91a7",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/ohio-hills/v6/ohio-hills.zip",
+    "content": "e482435452db4bb2"
    },
    "report": "reports/ohio-hills.md"
   },
