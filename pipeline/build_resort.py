@@ -118,7 +118,7 @@ NOT_BUILD = ("pipeline/tests", "pipeline/resorts", "pipeline/manifests", "pipeli
              "pipeline/resort.py", "pipeline/publish_pack.py", "pipeline/pack_report.py", "pipeline/contract.py",
              "pipeline/prep_textures.py", "pipeline/gen_content.py", "pipeline/published.py",
              "pipeline/pack_content.py", "pipeline/park_find.py", "pipeline/park_research.py", "pipeline/park_gen.py", "pipeline/park_ground.py",
-             "pipeline/park_blind.py", "pipeline/park_check.py", "pipeline/park_invent.py", "pipeline/park_lights.py",
+             "pipeline/park_slope.py", "pipeline/park_blind.py", "pipeline/park_check.py", "pipeline/park_invent.py", "pipeline/park_lights.py",
              "pipeline/park_trees.py", "pipeline/structures.py", "pipeline/naip_dates.py", "pipeline/flat_runs.py",
               "contract/consumers.json")
 # FEAT-175 step 4: gen_content.py is its own stage (content) after the build, with its own fingerprint; FEAT-243:
@@ -650,7 +650,10 @@ def parks_present(r):
 
 def parks_run(r, ctx):
     import park_gen           # FEAT-824
-    return park_gen.make(r.out, r.slug, r.resorts, log=lambda s: print("  " + s))
+    try:
+        return park_gen.make(r.out, r.slug, r.resorts, log=lambda s: print("  " + s))
+    except park_gen.Failed as e:
+        raise Failed(str(e))
 
 
 def content_inputs(r):

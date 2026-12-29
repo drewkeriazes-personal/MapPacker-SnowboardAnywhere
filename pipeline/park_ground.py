@@ -1,4 +1,4 @@
-"""FEAT-890: the ground a terrain park has: its pitch and evenness, how wide the cut through the trees is, and what stands in it.
+"""FEAT-890: the ground a terrain park has: its pitch and evenness, how wide the snow between the trees is, and what stands in it.
 
 Measured from the pack and never looked up by difficulty, which gives every intermediate run 36 m (canopy_spots.py). The
 forest's edge sets how many lines fit side by side, stretch by stretch (`stretches`); a tower, a building, a road, another
@@ -12,6 +12,7 @@ from dataclasses import dataclass
 import numpy as np
 import shapely
 
+import parks
 from pack_geom import Heights
 from pack_report import sample
 from piste_dir import read_mask_channel
@@ -26,7 +27,12 @@ STEP_M = 10                               # and how often down it
 LINES_APART_M = 16
 EDGE_M = 10                               # from a line's middle to the forest: half a Large's landing, and room beside it
 MIN_STRETCH_M = 60
-GROOM_M = 30                              # groomed this far either side of the middle at most: both lines and room to ride past
+GROOM_M = 30                              # groomed this far either side of a run's middle at most: both lines and room to ride past
+# a park on a line of its own (park_slope.py): the snow is looked at this far to each side of it, and it gets a third lane where
+# the lanes leave RIDE_PAST_M of open snow, so from 90 m, and a fourth from 106 m, each for as long as a section of five rails.
+# FITTED TO TWO PARKS: Golden Peak, 92 m wide at the least, has 3 lanes abreast by hand, and Freeway, 68 m, has 2
+OWN_ACROSS = np.arange(-80, 81, 2)
+RIDE_PAST_M, SECTION_M = 38, 190
 TOWER_M, BUILDING_M, ROAD_M = 6, 6, 4     # what a feature and its run-out keep from each (taste calls)
 # under the snow in winter, as the game has it (RoadNetwork.cs SUMMER): a hiking path or a dirt road down a run is no road
 SUMMER = {"path", "footway", "cycleway", "steps", "bridleway", "track"}
@@ -43,34 +49,36 @@ class Stretch:
     offsets: tuple
 
 
-def _band(open_):
+def _band(open_, across):
     """(left, right) of the open ground round the line's middle, or the nearest there is within a line's width; (0, 0): none"""
-    mid = len(ACROSS) // 2
-    near = [i for i in range(len(ACROSS)) if open_[i] and abs(ACROSS[i]) <= LINES_APART_M]
+    mid = len(across) // 2
+    near = [i for i in range(len(across)) if open_[i] and abs(across[i]) <= LINES_APART_M]
     if not near:
         return 0, 0
     a = b = min(near, key=lambda i: (abs(i - mid), i))
     while a > 0 and open_[a - 1]:
         a -= 1
-    while b < len(ACROSS) - 1 and open_[b + 1]:
+    while b < len(across) - 1 and open_[b + 1]:
         b += 1
-    return int(ACROSS[a]), int(ACROSS[b])
+    return int(across[a]), int(across[b])
 
 
-def bands(line, canopy):
+def bands(line, canopy, across=ACROSS):
     """`_band` every STEP_M down `line`; `canopy(x, y)`: the forest's share at arrays of places"""
     out = []
     for d in range(0, math.ceil(line.length), STEP_M):
-        p = np.array([line.point(d, o)[:2] for o in ACROSS])
-        out.append(_band(canopy(p[:, 0], p[:, 1]) <= CANOPY))
+        p = np.array([line.point(d, o)[:2] for o in across])
+        out.append(_band(canopy(p[:, 0], p[:, 1]) <= CANOPY, across))
     return out
 
 
-def groomed(line, canopy):
-    """the ground of a generated park the build grooms: strips down the run as lines of (x, y), 2 m apart from edge to edge of
-    the cut. From the run and the forest alone, never the lineup: moving a feature must not move the ground it was fitted to"""
-    got, out = bands(line, canopy), []
-    for o in ACROSS[np.abs(ACROSS) <= GROOM_M]:
+def groomed(line, canopy, out_m=GROOM_M):
+    """the ground of a generated park the build grooms: strips down its line as lines of (x, y), 2 m apart from edge to edge of
+    the cut, `out_m` to each side at most. From the line and the forest alone, never the lineup: moving a feature must not move
+    the ground it was fitted to"""
+    across = np.arange(-(out_m // 2) * 2, out_m + 1, 2)
+    got, out = bands(line, canopy, across), []
+    for o in across:
         strip = []
         for i, (left, right) in enumerate([*got, (0, 0)]):
             if left < right and left <= o <= right:
@@ -81,15 +89,49 @@ def groomed(line, canopy):
     return out
 
 
+def groomed_parks(layout, runs, canopy):
+    """`groomed` for each park of a generated layout: one on a line of its own along that and out to its width, which its farthest
+    lane sets (park_gen.lay), any other along its run, once however many parks are on it. A person's layout: none (parks.lanes)"""
+    if not (layout or {}).get("generated"):
+        return []
+    by_id, out, done = {r["osmId"]: r for r in runs}, [], set()
+    for p in layout.get("parks") or []:
+        run = by_id.get(p.get("osm"))
+        if run is None or not p.get("lines") or ("line" not in p and run["osmId"] in done):
+            continue
+        if "line" not in p:
+            done.add(run["osmId"])
+        out += groomed(parks.Line(parks.own_line(p, run, "parks.json")), canopy, math.ceil(p["width"] / 2) if "line" in p else GROOM_M)
+    return out
+
+
+def own_stretches(bands, small=-1, most=4):
+    """`stretches` of a park on a line of its own: up to `most` lanes, each stretch's as near the line as the trees allow, from the
+    side away from `small` (-1: the rider's left), where the smallest goes"""
+    def fit(left, right, n):
+        half = (n - 1) * LINES_APART_M / 2 + EDGE_M
+        if right - left < 2 * half + (RIDE_PAST_M if n > 2 else 0):
+            return None
+        mid = round(min(max(0, left + half), right - half))
+        return tuple(int(mid - small * ((n - 1) / 2 - i) * LINES_APART_M) for i in range(n))
+    return stretches(bands, most, fit=fit, least=lambda n: SECTION_M if n > 2 else MIN_STRETCH_M)
+
+
 def _offsets(lines, left, right):
     """the main line, the small one and the rails across a band: the main one in the middle of three, on the right of two"""
     mid, half = round((left + right) / 2), LINES_APART_M // 2
     return tuple(mid + o for o in {1: (0,), 2: (half, -half), 3: (0, -LINES_APART_M, LINES_APART_M)}[lines])
 
 
-def stretches(bands, most=2, step=STEP_M):
+def _fit(left, right, n):
+    """the offsets of `n` lines across a band, or None where it is too narrow for them"""
+    return None if right - left < (n - 1) * LINES_APART_M + 2 * EDGE_M else _offsets(n, left, right)
+
+
+def stretches(bands, most=2, step=STEP_M, fit=_fit, least=lambda n: MIN_STRETCH_M):
     """the run cut where the trees close in or open up: from the top, each piece the one that holds the most line, so a
-    narrow place ends a stretch and not the park. `bands`: (left, right) every `step` m; `most`: lines side by side"""
+    narrow place ends a stretch and not the park. `bands`: (left, right) every `step` m; `most`: lines side by side, each
+    number of them for `least` m or more"""
     out, i = [], 0
     while i < len(bands):
         best = None
@@ -97,15 +139,20 @@ def stretches(bands, most=2, step=STEP_M):
             left, right, j = -math.inf, math.inf, i
             while j < len(bands):
                 a, b = max(left, bands[j][0]), min(right, bands[j][1])
-                if b - a < (n - 1) * LINES_APART_M + 2 * EDGE_M:
+                if not fit(a, b, n):
                     break
                 left, right, j = a, b, j + 1
-            if (j - i) * step >= MIN_STRETCH_M and (best is None or n * (j - i) > best[0]):
-                best = n * (j - i), j, _offsets(n, left, right)
+            if (j - i) * step >= least(n) and (best is None or n * (j - i) > best[0]):
+                best = n * (j - i), j, fit(left, right, n)
         if best:
             out.append(Stretch(i * step, best[1] * step, best[2]))
         i = best[1] if best else i + 1
     return out
+
+
+def run_stretches(bands, most=2):
+    """`stretches` of a park that follows its run: no lane past what the build grooms, however wide the cut is"""
+    return stretches([(max(a, -GROOM_M), min(b, GROOM_M)) for a, b in bands], most)
 
 
 def in_the_way(feats, run, pipes=()):
@@ -131,14 +178,14 @@ class Ground:
         shapely.prepare(self.blocked)
 
     @classmethod
-    def of(cls, pack_dir, meta, line, blocked=None):
+    def of(cls, pack_dir, meta, line, blocked=None, across=ACROSS):
         heights, moguls = Heights(pack_dir, meta), None
         if meta.get("moguls"):
             moguls = read_mask_channel(pack_dir, meta, 0, "moguls")
         canopy = read_mask_channel(pack_dir, meta, 3)
         return cls(line, lambda x, y: float(heights.window(x - 0.5, y + 0.5, 1, 1, 1)[0, 0]),
                    lambda x, y: 0 if moguls is None else sample(moguls, meta["moguls"], x, y),
-                   bands(line, lambda x, y: sample(canopy, meta["mask"], x, y)), blocked)
+                   bands(line, lambda x, y: sample(canopy, meta["mask"], x, y), across), blocked)
 
     def ahead(self, at, offset, length):
         """[x, y] every metre straight on from a feature's uphill end"""

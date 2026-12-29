@@ -2,12 +2,12 @@
 
 Generate and test (pipeline-toolbox): this proposes a spot and a size, and the game's own check (park_check.py) says what it
 builds there and whether a rider lands it, so no jump's length or speed is written here. The rules here are about the line
-(FEAT-890, from the hand layouts of Golden Peak, Freeway and Eldorado): a main line and a small one beside it where the cut
-is wide enough (park_ground.py measures it), each a run of sections, jumps then rails and boxes, down to the end of the
-run, with open snow between one section and the next; the main line's jumps a size smaller each section, so the way down
-gets easier; room to set up between features; and nothing bigger than the park's level. Trees are not looked at one by one: one in the park stays, and
-one in a line's way is taken out of the pack (park_trees.py, FEAT-838). Nothing is random: the same pack and the same
-check give the same file.
+(FEAT-890, from the hand layouts of Golden Peak, Freeway and Eldorado): the park goes on the open slope park_slope.py finds
+round the mapped run, with a main line and smaller ones beside it, as many as its width holds (park_ground.py), each a run of
+sections, jumps then rails and boxes, down to the end of the slope, with open snow between one section and the next; the main
+line's jumps a size smaller each section, so the way down gets easier; room to set up between features; and nothing bigger than
+the park's level. Trees are not looked at one by one: one in the park stays, and one in a line's way is taken out of the pack
+(park_trees.py, FEAT-838). Nothing is random: the same pack and the same check give the same file.
 
 build_resort.py's `parks` stage runs it. A file without `"generated": true` is a person's and is never written.
 """
@@ -24,19 +24,19 @@ import pack_content
 import park_check
 import park_find
 import park_research
+import park_slope
 import parks
 import paths
 import published
 from canopy_spots import run_half_width
-from park_ground import EDGE_M, STEP_M, Ground, in_the_way, read, stretches
+from park_ground import EDGE_M, OWN_ACROSS, SECTION_M, STEP_M, Ground, Stretch, in_the_way, own_stretches, read, run_stretches
+from park_slope import MAX_ASIDE, RAIL_DEG as JIB_PITCH_DEG, SIDEWAYS
 
 # the parks to make a lineup for, and () where the resort has none and park_invent.py makes one: Drew rides these before any
 # other resort gets one (MapPacker#558)
 PARKS = {"park-city-mountain": ("3 Kings",), "keystone": ("A51", "Freda's Incubator"), "deer-valley": ()}
 
 JUMP_PITCH_DEG = 5                        # no jump is asked for where the ground falls less over 40 m: the game builds none
-MAX_ASIDE = 1                             # nor where the hill above it falls more to a side than down the line (Ground.aside)
-JIB_PITCH_DEG = 4                         # and no rail or box where a rider would stop (the hand layouts' mellowest is 6)
 WINDOW_M = 30                             # a jump's spots: every STEP_M, and this much further for a bigger one
 START_M = 60                              # and this much for one that fits but needs more hill above it, from a stand
 JOIN_M = 120                              # the game carries a rider's speed this far to the next jump; past it a new line starts
@@ -44,9 +44,15 @@ JIB_WINDOW_M = 10                         # a rail or box may move this far for 
 MAX_UNEVEN_M = 0.15                       # the ground off the straight line under a rail or box
 WAY_OUT_M = 25                            # nothing on the last of the run
 REST_M = 130                              # open snow after a section: past JOIN_M, so the next starts from a stand
-SIDEWAYS = 4                              # metres down the run for each one across, where the cut's middle moves (taste call)
 LONGEST_M = 1550                          # no park goes on for longer: Golden Peak's, the longest laid out by hand, is on a run of 1,547
 SHORT_M = 300                             # a run this short is a beginner's place: room for a third line when it is easy
+STAGGER_M = 20                            # each line of an easy park starts this much below the last, half of a small rail and its gap
+LIFT_M = 100                              # the small lines go on the side of a lift this near, as at Golden Peak (taste call)
+LOWER = " - Lower"                        # the name of a park's second slope
+
+
+class Failed(Exception):
+    """a park that had a lineup got none this time: the old one stays, and somebody has to look"""
 
 
 @dataclass(frozen=True)
@@ -69,6 +75,8 @@ MAIN = Level("Main", (("large", "medium", "small"), ("medium", "small"), ("small
 SIDE = Level("Small", (("small",),), 30, "JRRJJRR", (
     jib("box", "flat", 4.5, width=0.9), jib("box", "flat-down", 6, width=0.7), jib("rail", "flat", 6, shape="double"),
     jib("box", "down", 7.3), jib("rail", "flat-down", 7.3)))
+# beside the main line where there is room for a third: Golden Peak's medium jumps with rails and boxes below them
+MID = Level("Medium", (("medium", "small"), ("small",)), 20, "JJRRR", MAIN.jibs[2:] + MAIN.jibs[:2])
 RAILS = Level("Rails", ((),), 30, "RRRRR", (
     jib("rail", "flat", 6, shape="flat-bar"), jib("box", "rainbow", 6), jib("rail", "down-flat-down", 7.3),
     jib("box", "down", 7), jib("rail", "flat-down", 7, shape="double")))
@@ -79,14 +87,15 @@ NAMED = ((re.compile(r"beginner|progression|learn|first|little|kids|family", re.
          (re.compile(r"intermediate", re.I), "intermediate"), (re.compile(r"expert|advanced", re.I), "advanced"))
 
 
-def levels(level, short=False):
-    """the lines of a park of this level (`level_of`), across the run; a third only on an easy, `short` one, as at Eldorado"""
+def levels(level, short=False, lanes=2):
+    """the lines of a park of this level (`level_of`), the biggest first; a third on an easy, `short` one, as at Eldorado, and
+    on any other where its slope has room for `lanes`"""
     if level == EASY:
         # as Eldorado's hand layout: a line of a jump and a box by turns, and lines with no jump beside it
         return (replace(SIDE, name=MAIN.name, section="JRJR"), RAILS, replace(RAILS, name="Boxes", jibs=SIDE.jibs))[:3 if short else 2]
     top = parks.SIZES.index(BIGGEST.get(level, parks.SIZES[-1]))
     return tuple(replace(ln, sizes=tuple(tuple(s for s in row if parks.SIZES.index(s) <= top) for row in ln.sizes))
-                 for ln in (MAIN, SIDE))
+                 for ln in ((MAIN, SIDE) if lanes < 3 else (MAIN, MID, SIDE, RAILS)[:lanes]))
 
 
 def flows(answer):
@@ -99,10 +108,11 @@ def flows(answer):
 class Walk:
     """one line, laid from the top down: a jump's speed comes from the jump above it"""
 
-    def __init__(self, ground, ask, level, pieces, seed=0):
+    def __init__(self, ground, ask, level, pieces, seed=0, top=0, rests=True):
         """`pieces`: (start, end, the line's offset) of each stretch it runs through; `seed`: where its rails and boxes start in
-        the level's list, so two runs of a park are not the same"""
-        self.ground, self.ask, self.level, self.pieces, self.seed = ground, ask, level, pieces, seed
+        the level's list, so two runs of a park are not the same; `top`: nothing stands above this; `rests`: False on an open slope
+        of its own, which ends where the slope does, so it is no place to leave open snow with no room for a section below it"""
+        self.ground, self.ask, self.level, self.pieces, self.seed, self.top, self.rests = ground, ask, level, pieces, seed, top, rests
         self.features, self.free = [], 0
 
     def section(self, n):
@@ -113,7 +123,7 @@ class Walk:
 
     def down(self):
         section, todo, offset = 0, self.section(0), None
-        at, stand = 0, 0      # where a rider starts with no speed for the check: the top, or below a rail, which it leaves out
+        at, stand = self.top, 0      # where a rider starts with no speed for the check: the top, or below a rail, which it leaves out
         for start, end, self.offset in self.pieces:
             if offset not in (None, self.offset) and self.features:
                 at = max(at, STEP_M * math.ceil((self.free + SIDEWAYS * abs(self.offset - offset)) / STEP_M))
@@ -141,7 +151,8 @@ class Walk:
                 at = self.free + self.level.gap
                 if all(what == "J" for what in todo):
                     section, todo = section + 1, self.section(section + 1)
-                    at = self.free + REST_M
+                    if self.rests or self.pieces[-1][1] - self.free >= REST_M + SECTION_M:
+                        at = self.free + REST_M
         return self.features
 
     def jump(self, at, stand, sizes):
@@ -223,16 +234,33 @@ def whole(lines):
     return [ln for ln in lines if len(ln["features"]) > 1] or lines
 
 
-def lineup(ground, ask, level=None, log=print, seed=0):
-    """-> (lines, what the whole list's check took out, with why); no lines when nothing fits"""
-    across = levels(level, ground.line.length < SHORT_M)
-    pieces = stretches(ground.bands, len(across))
+def jumped(features):
+    """how much jumping a line has: a Large counts three Smalls"""
+    return sum(1 + parks.SIZES.index(f["size"]) for f in features if f["type"] == "jump")
+
+
+def lineup(ground, ask, level=None, log=print, seed=0, pieces=None):
+    """-> (lines, what the whole list's check took out, with why); no lines when nothing fits. `pieces`: the stretches of a park on
+    a line of its own; any other's are its run's"""
+    own = pieces is not None
+    across = levels(level, ground.line.length < SHORT_M, max((len(s.offsets) for s in pieces or ()), default=2))
+    if pieces is None:
+        pieces = run_stretches(ground.bands, len(across))
     bottom = pieces[0].start + LONGEST_M if pieces else 0
-    walks = [Walk(ground, ask, lv, [(s.start, min(s.end, bottom), s.offsets[i]) for s in pieces
-                                   if i < len(s.offsets) and s.start < bottom], seed)
-             for i, lv in enumerate(across)]
-    with ThreadPoolExecutor(len(walks)) as ex:          # no line's jumps are asked about beside another's, so the order is free
-        lines = [part for w, fs in zip(walks, ex.map(Walk.down, walks)) for part in split(w.level.name, fs)]
+    lanes = [[(s.start, min(s.end, bottom), s.offsets[i]) for s in pieces if i < len(s.offsets) and s.start < bottom]
+             for i in range(len(across))]
+
+    easy, first = level == EASY, []
+
+    def down(level, lane, i=0):
+        return Walk(ground, ask, level, lane, seed, STAGGER_M * i if easy else 0, not own).down()
+    with ThreadPoolExecutor(len(across)) as ex:         # no line's jumps are asked about beside another's, so the order is free
+        if own and not easy:                            # a pipe or a side slope takes from some: the main line gets the best
+            tried = list(ex.map(lambda lane: down(across[0], lane), lanes))
+            best = max(range(len(lanes)), key=lambda i: (jumped(tried[i]), -i))
+            first, lanes, across = [(across[0], tried[best])], lanes[:best] + lanes[best + 1:], across[1:]
+        rest = ex.map(down, across, lanes, range(len(across)))
+        lines = [part for lv, fs in [*first, *zip(across, rest)] for part in split(lv.name, fs)]
     lines = whole(lines)
     for ln in lines:
         log(f"{ln['name']}: " + ", ".join(f"{f.get('size') or f['kind']} {f['type']} at {f['at']} m" for f in ln["features"]))
@@ -325,43 +353,129 @@ def level_of(name, run, research):
     return EASY if parks.Line(parks.centre_line(run["points"], run.get("area"))).length < SHORT_M else UNKNOWN
 
 
-def lay(pack_dir, feats, meta, park, run, level, blocked, pipes=(), log=print):
-    """-> (the park with its lines, size and width, or None when nothing fits; its Ground). `pipes` stand beside it, in a
-    layout's shape"""
-    line = parks.Line(parks.centre_line(run["points"], run.get("area")))
-    ground = Ground.of(pack_dir, meta, line, blocked)
-    wide = 2 * max([run_half_width(run)] + [abs(o) + EDGE_M for s in stretches(ground.bands, 3) + stretches(ground.bands) for o in s.offsets])
-    park = {**park, "osm": run["osmId"], "top": [round(float(v), 1) for v in line.p[0, :2]], "size": "small", "width": wide}
+def small_side(feats, line):
+    """the side of a park's line its small lines go on: -1 the rider's left, 1 his right, where a lift is"""
+    x, y, h = line.point(line.length / 2)
+    lifts = [shapely.LineString([p[:2] for p in sorted([*l["stations"], *l["towers"]], key=lambda p: -p[2])])
+             for l in feats.get("lifts") or [] if len([*l["stations"], *l["towers"]]) > 1]
+    near = min(lifts, key=lambda l: l.distance(shapely.Point(x, y)), default=None)
+    if near is None or near.distance(shapely.Point(x, y)) > LIFT_M:
+        return -1
+    p = near.interpolate(near.project(shapely.Point(x, y)))
+    return 1 if (p.x - x) * math.cos(h) - (p.y - y) * math.sin(h) > 0 else -1
+
+
+def open_lanes(ground, pieces):
+    """`pieces` without the lanes where a pipe, a tower or another run is in the way over half of a stretch"""
+    out = []
+    for s in pieces:
+        d = range(s.start, min(s.end, math.ceil(ground.line.length)), STEP_M)
+        kept = tuple(o for o in s.offsets
+                     if 2 * sum(ground.blocked.intersects(shapely.Point(ground.line.point(v, o)[:2])) for v in d) <= len(d))
+        out += [Stretch(s.start, s.end, kept)] if kept else []
+    return out
+
+
+def lay(pack_dir, feats, meta, park, run, level, blocked, pipes=(), log=print, keep=None):
+    """-> ([(a park with its lines, size and width, its Ground)], None), the park on the best slope round `run` and maybe one on
+    the next slope below it; or ([], why there is none). `pipes` stand beside it, in a layout's shape; `keep`: the line an
+    earlier lineup had"""
+    line, search = parks.Line(parks.centre_line(run["points"], run.get("area"))), blocked
+    if pipes:
+        block = parks.build(feats, {"season": "a try", "sources": ["a try"], "pipes": list(pipes),
+                                    "parks": [{**park, "osm": run["osmId"], "size": "small", "lines": []}]})
+        # the game leaves out what touches a pipe's snow, so no lane goes within half a Large of it; the search adds a cell itself
+        snow = shapely.union_all([parks.pipe_snow(p) for p in block["pipes"] if p.get("width") and p.get("wall")])
+        search = blocked.union(snow.buffer(parks.HALF_WIDTH_M["large"] - park_slope.CELL_M))
+    field = park_slope.Field.of(pack_dir, meta, feats, run, line, search)
+    whys = []
+    with park_check.loaded(pack_dir):
+        for slope in park_slope.choose(field, keep):
+            log(f"  {'a line of its own' if slope.own else 'the mapped line'}, {parks.Line(slope.line).length:.0f} m, score {slope.score:.0f}")
+            got, ground, why = _on(pack_dir, feats, meta, park, run, level, blocked, pipes, log, field, slope)
+            if got:
+                break
+            whys.append(("its own line" if slope.own else "the mapped line") + f": {why}")
+            log("  " + whys[-1])
+        else:
+            return [], "; ".join(whys)
+        out = [(got, ground)]
+        below = park_slope.lower(field, slope, _foot(got)) if slope.own and level != EASY else None
+        if below:
+            name = park["name"] + LOWER
+            log(f"{name}, {parks.Line(below.line).length:.0f} m, score {below.score:.0f}:")
+            off = blocked.union(ground.keep_off(f for ln in got["lines"] for f in ln["features"]))
+            low, ground, why = _on(pack_dir, feats, meta, {**park, "name": name}, run, EASY, off, (), log, field, below)
+            if low:
+                out.append((low, ground))
+            else:
+                log(f"  no lower park: {why}")
+    return out, None
+
+
+def _foot(park):
+    """how far down its line a park's last way out ends"""
+    return max(f["at"] + f["length"] for ln in park["lines"] for f in ln["features"]) + WAY_OUT_M
+
+
+def _on(pack_dir, feats, meta, park, run, level, blocked, pipes, log, field, slope):
+    """-> (the park laid on `slope`, its Ground, None), or (None, its Ground, why)"""
+    line = parks.Line(slope.line)
+    ground = Ground.of(pack_dir, meta, line, blocked, *([OWN_ACROSS] if slope.own else []))
+    if slope.own:
+        pieces = open_lanes(ground, own_stretches(ground.bands, small_side(feats, line), len(levels(level, line.length < SHORT_M, 4))))
+        wide = 2 * max([abs(o) + EDGE_M for s in pieces for o in s.offsets], default=EDGE_M)
+        where = {"line": slope.line}
+    else:
+        pieces = None
+        wide = 2 * max([run_half_width(run)] + [
+            abs(o) + EDGE_M for s in run_stretches(ground.bands, 3) + run_stretches(ground.bands) for o in s.offsets])
+        where = {"top": [round(float(v), 1) for v in line.p[0, :2]]}
+    park = {**park, "osm": run["osmId"], **where, "size": "small", "width": wide}
 
     def ask(lines):
         block = parks.build(feats, {"season": "a try", "sources": ["a try"], "parks": [{**park, "lines": lines}], "pipes": list(pipes)})
         return park_check.ask(pack_dir, {"parks": block["parks"][:1], "pipes": block["pipes"]})["parks"][0]["lines"]
-
-    with park_check.loaded(pack_dir):
-        lines, dropped = lineup(ground, ask, level, lambda s: log("  " + s), run["osmId"])
+    lines, dropped = lineup(ground, ask, level, lambda s: log("  " + s), run["osmId"], pieces)
     if not lines:
-        return None, ground
+        return None, ground, "no jump, rail or box fits"
     fs = [f for ln in lines for f in ln["features"]]
-    return {**park, "size": max((f["size"] for f in fs if f["type"] == "jump"), key=parks.SIZES.index, default="small"),
-            "width": 2 * max(run_half_width(run), *(abs(f["offset"]) + EDGE_M for f in fs)), "lines": lines,
-            **({"dropped": dropped} if dropped else {})}, ground
+    # a park on its own line is groomed to its width, so its lanes set that and never what stands in them
+    park.update(size=max((f["size"] for f in fs if f["type"] == "jump"), key=parks.SIZES.index, default="small"), lines=lines,
+                width=wide if slope.own else 2 * max(run_half_width(run), *(abs(f["offset"]) + EDGE_M for f in fs)),
+                **({"dropped": dropped} if dropped else {}))
+    why = field.way(line, _foot(park))
+    return (None if why else park), ground, why
 
 
-def invented(pack_dir, feats, meta, research, out, log):
-    """a park of our own in the layout `out`, or its `none`: why no run here takes one"""
+def invented(pack_dir, feats, meta, research, out, log, old=()):
+    """parks of our own in the layout `out`, or its `none`: why no run here takes one"""
     import park_invent                    # here: it builds on this module
-    park, why = park_invent.invent(pack_dir, feats, meta, research, log)
+    made, why = park_invent.invent(pack_dir, feats, meta, research, log, old)
     out["sources"].append((research.get("noPark") or {}).get("source") or "no source names a terrain park here")
-    if park:
-        out["parks"].append(park)
+    if made:
+        out["parks"] += made
         out["note"] += " The resort has no such park: this one is invented."
     else:
         out["none"] = why
         log(f"no park: {why}")
 
 
+def kept(old, name, feats):
+    """a park's entries in the earlier lineup `old`, its lower one too, that still place on these runs"""
+    out = []
+    for p in (p for p in old if p["name"] in (name, name + LOWER)):
+        try:
+            parks.build(feats, {"season": "a try", "sources": ["a try"], "parks": [p]})
+            out.append(p)
+        except SystemExit:
+            continue
+    return out
+
+
 def make(pack_dir, slug, resorts=None, log=print):
-    """write resorts/<slug>/parks.json; -> False when a park of PARKS got no lineup (the reason is logged)"""
+    """write resorts/<slug>/parks.json; -> False when a park of PARKS got no lineup (the reason is logged). A park that had one and
+    gets none now keeps it, and that raises Failed once the file is written"""
     have = pack_content.read_parks(slug, resorts)
     if have is not None and not have.get("generated"):
         log(f"resorts/{slug}/parks.json is hand-written: left alone")
@@ -369,7 +483,8 @@ def make(pack_dir, slug, resorts=None, log=print):
     if slug not in PARKS:
         log("no park here gets a generated lineup yet (park_gen.py PARKS)")
         return True
-    feats, meta = read(pack_dir, "features.json"), read(pack_dir, "meta.json")
+    feats, meta, old = read(pack_dir, "features.json"), read(pack_dir, "meta.json"), (have or {}).get("parks") or []
+    lines = {(p["name"], p["osm"]): p["line"] for p in old if "line" in p}
     trails = (published.load(slug, resorts) or {}).get("trails")
     research = park_research.read(slug, resorts)
     found = {p.name: p for p in park_find.find(feats, published.trail_entries(trails), research)[0] if p.runs and p.kind == "park"}
@@ -378,24 +493,29 @@ def make(pack_dir, slug, resorts=None, log=print):
            "note": "Made by pipeline/park_gen.py (FEAT-824), not the resort's own lineup: the jumps the game's park check (Unity "
                    "commit `check`) builds and lands, with rails and boxes. To take it over, edit it and remove `generated`.",
            "parks": []}
-    missing, laid = [name for name in PARKS[slug] if name not in found], shapely.Polygon()
+    missing, failed, laid = [name for name in PARKS[slug] if name not in found], [], shapely.Polygon()
     try:
         park_check.tool()                 # once, before several ask at the same time
         if not PARKS[slug]:
-            invented(pack_dir, feats, meta, research, out, log)
+            invented(pack_dir, feats, meta, research, out, log, old)
+            if "none" in out and kept(old, park_name(old), feats):
+                failed.append(f"{park_name(old)}: {out.pop('none')}")
+                out["parks"] = kept(old, park_name(old), feats)
         for p in (found[name] for name in PARKS[slug] if name in found):
             got = 0
             for name, run in pieces_of(p, feats, research):
                 log(f"{name}, {p.outcome}:")
-                blocked = in_the_way(feats, run).union(laid)
-                park, ground = lay(pack_dir, feats, meta, {"name": name, "found": p.outcome}, run,
-                                   level_of(p.name, run, research), blocked, log=log)
-                if not park:
-                    log(f"  {name}: no jump, rail or box fits")
-                    continue
-                got += 1
-                out["parks"].append(park)
-                laid = laid.union(ground.keep_off(f for ln in park["lines"] for f in ln["features"]))
+                made, why = lay(pack_dir, feats, meta, {"name": name, "found": p.outcome}, run, level_of(p.name, run, research),
+                                in_the_way(feats, run).union(laid), log=log, keep=lines.get((name, run["osmId"])))
+                if not made:
+                    log(f"  {name}: {why}")
+                    if stays := kept(old, name, feats):
+                        failed.append(f"{name}: {why}")
+                        made = [(q, Ground(parks.Line(parks.own_line(q, run, slug)), None, None)) for q in stays]
+                for park, ground in made:
+                    got += 1
+                    out["parks"].append(park)
+                    laid = laid.union(ground.keep_off(f for ln in park["lines"] for f in ln["features"]))
             if not got:
                 missing.append(p.name)
                 continue
@@ -413,4 +533,11 @@ def make(pack_dir, slug, resorts=None, log=print):
     elif have and (why := places(pack_dir, slug, resorts)):
         os.remove(path)
         log(f"took out the old lineup: {why}")
+    if failed:
+        raise Failed("NO NEW PARK, the old lineup stays: " + "; ".join(failed))
     return not missing
+
+
+def park_name(old):
+    """the first park's name in an earlier lineup, or None"""
+    return old[0]["name"] if old else None

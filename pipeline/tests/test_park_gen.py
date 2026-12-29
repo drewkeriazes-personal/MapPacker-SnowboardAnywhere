@@ -25,7 +25,7 @@ TOP, STEEP_TO, FOOT = 0, 300, 500         # the run: north, 10 deg to 300 m, the
 
 
 def height(x, y):
-    return 1000 - math.tan(math.radians(10)) * min(y, STEEP_TO) - math.tan(math.radians(4)) * max(0, y - STEEP_TO)
+    return 1000 - math.tan(math.radians(10)) * np.minimum(y, STEEP_TO) - math.tan(math.radians(4)) * np.maximum(0, y - STEEP_TO)
 
 
 def ground(mogul=lambda x, y: 0 * x, height=height, line=((0, 0, 1000), (0, FOOT, 940)), wide=(-40, 40), blocked=None):
@@ -318,7 +318,9 @@ def resort(tmp_path, monkeypatch):
     write(pack / "features.json", {"lifts": [], "runs": [
         {"name": "Demo Kings", "difficulty": "intermediate", "osmId": 1, "area": False, "points": [[0, 0, 1000], [0, FOOT, 940]]}]})
     monkeypatch.setattr(G, "PARKS", {"demo": ("Demo Kings",)})
-    monkeypatch.setattr(G.Ground, "of", classmethod(lambda cls, pack_dir, meta, line, blocked=None: ground()))
+    monkeypatch.setattr(G.Ground, "of", classmethod(lambda cls, pack_dir, meta, line, blocked=None: ground(blocked=blocked)))
+    monkeypatch.setattr(G.park_slope.Field, "of", classmethod(      # one even open hill: the mapped line is as good as any
+        lambda cls, pack_dir, meta, feats, run, line, blocked=None: cls(line, height, lambda x, y: 0 * x, blocked)))
     r = B.Resort("demo", str(raw), str(pack), str(res), str(tmp_path / "manifests"))
     r.file = res / "demo" / "parks.json"
     r.asked = []
@@ -459,7 +461,7 @@ def invents(monkeypatch, got):
 def test_a_resort_with_no_park_gets_one_that_says_it_is_invented(resort, monkeypatch):
     park = {"name": "Our Park", "osm": 1, "size": "small", "found": "invented", "lines": [{"name": "Main", "features": [
         {"type": "jump", "size": "small", "at": 100, "offset": 0}]}]}
-    invents(monkeypatch, (park, None))
+    invents(monkeypatch, ([park], None))
     stage(resort)
     got = json.loads(resort.file.read_text(encoding="utf-8"))
     assert got["parks"] == [park] and "invented" in got["note"] and got["sources"]
@@ -468,7 +470,7 @@ def test_a_resort_with_no_park_gets_one_that_says_it_is_invented(resort, monkeyp
 
 
 def test_a_resort_no_park_fits_says_why_and_is_asked_again_only_when_the_game_changes(resort, monkeypatch):
-    invents(monkeypatch, (None, "every run is a cliff"))
+    invents(monkeypatch, ([], "every run is a cliff"))
     stage(resort)
     got = json.loads(resort.file.read_text(encoding="utf-8"))
     assert got["none"] == "every run is a cliff" and got["parks"] == []
