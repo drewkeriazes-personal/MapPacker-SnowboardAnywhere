@@ -21,8 +21,8 @@ LAYOUT = {"generated": True, "season": "2025-26", "sources": ["a test"], "parks"
     {"name": "Demo Park", "osm": 1, "size": "large", "lines": [{"name": "Main", "features": [
         {"type": "jump", "size": "large", "at": 100, "offset": 0, "length": 40},
         {"type": "box", "kind": "flat", "length": 10, "at": 200, "offset": 0}]}]}]}
-BLOCKING = [(104, 850), (98.5, 750), (102, 702), (108, 790)]             # run-in, gap, box, 7 m off the landing
-STAYING = [(104, 890), (106, 850), (106, 740), (110, 790), (109, 700), (102, 680), (102, 600), (300, 300)]
+BLOCKING = [(104, 850), (98.5, 750), (102, 702), (108, 790), (102, 660)]             # run-in, gap, box, 7 m off the landing, run-out
+STAYING = [(104, 890), (106, 850), (106, 740), (110, 790), (109, 700), (102, 640), (102, 600), (300, 300)]
 MIXED = [*BLOCKING[:2], *STAYING[:3], *BLOCKING[2:], *STAYING[3:]]        # a file holds them in any order
 CELL = 1000
 
@@ -81,7 +81,7 @@ def test_no_stem_can_grow_where_a_stand_cell_touches_a_line(env):
     row = lambda y: int((CELL - y) // 4)  # noqa: E731
     gone = lambda y: np.flatnonzero(after[row(y), :, 0] == 0).tolist()  # noqa: E731
     assert gone(750) == [24, 25, 26] and gone(780) == [23, 24, 25, 26, 27]        # touched, their middles in or out
-    assert gone(680) == gone(910) == []                                           # below the last feature, above the run
+    assert gone(660) == [24, 25, 26] and gone(640) == gone(910) == []              # below the run-out, above the run
     changed = before != after
     assert not changed[250:].any() and not changed[..., 1:].any()                 # height, species and ground stay
     assert stems - meta["stands"]["stems"] == round((before[..., 0] - after[..., 0]).sum() / 255) > 0

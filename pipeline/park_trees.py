@@ -1,6 +1,6 @@
 """FEAT-838: the trees that block a generated park's lines, taken out of the pack. Every other tree in the park stays.
 
-A line is blocked from RUN_IN_M above its first feature to the end of its last one: LANE_CLEAR_M either side all the way down
+A line is blocked from RUN_IN_M above its first feature to RUN_OUT_M straight below its last one: LANE_CLEAR_M either side all the way down
 (the run-in and the way between features), and JUMP_CLEAR_M beside a jump bigger than a small, from its run-in to its run-out. A
 tree is a crown of trees/ or a 4 m cell of stands/ the game may grow a stem in; that cell is the smallest piece the pack
 holds, so one that only touches a line loses its stem too. Only a `"generated": true` layout cuts: in a person's layout the
@@ -20,6 +20,7 @@ import parks
 KEY = "parkTrees"
 LANE_CLEAR_M = 4
 RUN_IN_M = 70                             # where the park check starts a rider from a stand above a Large (Unity docs/dev/park.md)
+RUN_OUT_M = 40                            # how far a rider goes in the 4 s after a rail (Unity ParkFlowTests.Slide)
 JUMP_CLEAR_M = 8
 
 
@@ -41,6 +42,8 @@ def lanes(feats, layout, where="parks.json"):
                 if f.get("size", "small") != "small":
                     x, y, h = line.point(f["at"], offset)
                     out.append(shapely.LineString([(x, y), (x + np.sin(h) * f["length"], y + np.cos(h) * f["length"])]).buffer(JUMP_CLEAR_M))
+            x, y, h = line.point(end, offset)
+            down.append((x + np.sin(h) * RUN_OUT_M, y + np.cos(h) * RUN_OUT_M))
             out.append(shapely.LineString(down).buffer(LANE_CLEAR_M))
     return shapely.union_all(out)
 
