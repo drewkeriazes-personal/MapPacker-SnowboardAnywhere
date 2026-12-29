@@ -31,8 +31,9 @@ import published
 from canopy_spots import run_half_width
 from park_ground import EDGE_M, STEP_M, Ground, in_the_way, read, stretches
 
-# the parks to make a lineup for: Drew rides these before any other resort's gets one (MapPacker#558)
-PARKS = {"park-city-mountain": ("3 Kings",), "keystone": ("A51", "Freda's Incubator")}
+# the parks to make a lineup for, and () where the resort has none and park_invent.py makes one: Drew rides these before any
+# other resort gets one (MapPacker#558)
+PARKS = {"park-city-mountain": ("3 Kings",), "keystone": ("A51", "Freda's Incubator"), "deer-valley": ()}
 
 JUMP_PITCH_DEG = 5                        # no jump is asked for where the ground falls less over 40 m: the game builds none
 JIB_PITCH_DEG = 4                         # and no rail or box where a rider would stop (the hand layouts' mellowest is 6)
@@ -274,6 +275,8 @@ def done(pack_dir, slug, resorts=None):
     have = pack_content.read_parks(slug, resorts)
     if have is None:
         return slug not in PARKS
+    if have.get("generated") and not have.get("parks"):
+        return have.get("check") == park_check.UNITY_REF     # `none`: asked again when the game's jumps change
     return not have.get("generated") or (places(pack_dir, slug, resorts) is None and fails(pack_dir, slug, resorts) is None)
 
 
@@ -325,6 +328,19 @@ def lay(pack_dir, feats, meta, park, run, level, blocked, pipes=(), log=print):
             **({"dropped": dropped} if dropped else {})}, ground
 
 
+def invented(pack_dir, feats, meta, research, out, log):
+    """a park of our own in the layout `out`, or its `none`: why no run here takes one"""
+    import park_invent                    # here: it builds on this module
+    park, why = park_invent.invent(pack_dir, feats, meta, research, log)
+    out["sources"].append((research.get("noPark") or {}).get("source") or "no source names a terrain park here")
+    if park:
+        out["parks"].append(park)
+        out["note"] += " The resort has no such park: this one is invented."
+    else:
+        out["none"] = why
+        log(f"no park: {why}")
+
+
 def make(pack_dir, slug, resorts=None, log=print):
     """write resorts/<slug>/parks.json; -> False when a park of PARKS got no lineup (the reason is logged)"""
     have = pack_content.read_parks(slug, resorts)
@@ -346,6 +362,8 @@ def make(pack_dir, slug, resorts=None, log=print):
     missing, laid = [name for name in PARKS[slug] if name not in found], shapely.Polygon()
     try:
         park_check.tool()                 # once, before several ask at the same time
+        if not PARKS[slug]:
+            invented(pack_dir, feats, meta, research, out, log)
         for p in (found[name] for name in PARKS[slug] if name in found):
             got = 0
             for name, run in pieces_of(p, feats, research):
@@ -369,7 +387,7 @@ def make(pack_dir, slug, resorts=None, log=print):
     if missing:
         log(f"no lineup for {', '.join(missing)}")
     path = paths.parks_path(slug, resorts)
-    if out["parks"]:
+    if out["parks"] or "none" in out:
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(text(out) + "\n")
         log(f"wrote {path}")

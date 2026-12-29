@@ -660,6 +660,7 @@ A hand start off every run in `features.json` (the test `pack_report.py` line 10
   "boundary":  [{ "name", "points": [[x,y],...] }],        // FEAT-313, optional (below)
   "halfpipes": [{ "osmId", "name", "points": [[x,y,z],...], "area", "width", "height" }],   // DATA-018, optional (below)
   "parks":     { "season", "parks": [...], "pipes": [...] },  // DATA-018, optional (below)
+  "lights":    { "runs": [...], "poles": [...] },             // FEAT-890, optional (below)
   "roads":     [{ "name", "kind", "points": [[x,y,z],...], "width" }],
   "water":     [{ "name", "points": [[x,y],...], "z" }],
   "peaks":     [{ "name", "x", "y", "z" }],                 // OSM peaks, plus USGS GNIS summits OSM lacks (FEAT-235; z: the highest ground near it)
@@ -798,7 +799,8 @@ hand layout `resorts/<slug>/parks.json`, the pack's own `runs` and `halfpipes`:
 { "season": "2025-26",                       // the layout's season (absent without a layout)
   "sources": ["..."],                        // what the layout follows (absent without a layout)
   "parks": [{ "name", "osmId", "size": "small|medium|large", "width",
-              "found"?: "placed|estimated",  // a generated lineup only: how sure its place is (park_find.py)
+              "found"?: "placed|estimated|invented",  // a generated lineup only: how sure its place is (park_find.py);
+                                             // invented: the resort has no such park (park_invent.py)
               "line": [[x,y,z],...],         // the park's run from its higher end (a way drawn uphill is flipped; an
                                              // area's long axis), which `at` counts along
               "outline": [[x,y],...],        // the park's ground, an open ring: an area run's own, else `line` `width` m wide
@@ -834,11 +836,26 @@ type, size or kind stops the content stage, and `publish_pack.py` refuses a pack
 layout makes.
 
 A layout `pipeline/park_gen.py` made (FEAT-824, the `parks` stage) has the same shape plus `"generated": true`, `check` (the
-Unity commit whose park check passed it), and per park `found` (`placed` or `estimated`, `park_find.py`) and, when the
+Unity commit whose park check passed it), and per park `found` (`placed`, `estimated` or `invented`) and, when the
 check took something out, `dropped`. Each of its jumps has the `length` the check gave it, run-in to run-out. Only `found`
 reaches the pack. The build leaves the file as it is, unless its run
 moved or went or the park check fails a feature on the new build; `--force parks` makes it again. To take a park over, edit the file and remove `generated`: no tool writes
 it after that. `publish_pack.py` puts a generated file in the publish PR, and never a hand-written one.
+
+Where the resort has no park and none of its runs takes one, `parks` is empty and `none` says why; the pack then has no
+`parks`, and `publish_pack.py` prints the reason.
+
+`lights` is written by the content stage too (`pipeline/park_lights.py`), from the `night` rows of the resort's
+`park-research.json`. Absent where no source names a lit run the pack has:
+
+```
+{ "sources": ["..."],                        // who says these runs are lit
+  "until"?: "HH:MM",                         // when they go off, where a source says so
+  "runs": [osmId, ...],                      // the lit runs
+  "poles": [{ "x", "y", "height",            // metres; `height` is above the snow, and a game samples its own ground
+              "aim": [x, y],                 // the place on the snow the lamp looks at
+              "found": "estimated" }] }      // no source gives the poles
+```
 
 A tree in a generated park stays, unless it blocks a line (FEAT-838, `pipeline/park_trees.py`): within 4 m of the line from
 70 m above its first feature to the end of its last, or within 8 m of a medium or large jump, run-in to run-out. The content

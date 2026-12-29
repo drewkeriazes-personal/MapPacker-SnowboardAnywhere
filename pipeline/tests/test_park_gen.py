@@ -383,6 +383,35 @@ def test_a_resort_with_no_park_to_make_is_done(resort, monkeypatch):
     assert not resort.file.exists() and not resort.asked
 
 
+def invents(monkeypatch, got):
+    import park_invent
+    monkeypatch.setattr(G, "PARKS", {"demo": ()})
+    monkeypatch.setattr(park_invent, "invent", lambda *a: got)
+    monkeypatch.setattr(park_check, "tool", lambda: None)
+
+
+def test_a_resort_with_no_park_gets_one_that_says_it_is_invented(resort, monkeypatch):
+    park = {"name": "Our Park", "osm": 1, "size": "small", "found": "invented", "lines": [{"name": "Main", "features": [
+        {"type": "jump", "size": "small", "at": 100, "offset": 0}]}]}
+    invents(monkeypatch, (park, None))
+    stage(resort)
+    got = json.loads(resort.file.read_text(encoding="utf-8"))
+    assert got["parks"] == [park] and "invented" in got["note"] and got["sources"]
+    block = parks.build(json.load(open(os.path.join(resort.out, "features.json"))), got)
+    assert block["parks"][0]["found"] == "invented"
+
+
+def test_a_resort_no_park_fits_says_why_and_is_asked_again_only_when_the_game_changes(resort, monkeypatch):
+    invents(monkeypatch, (None, "every run is a cliff"))
+    stage(resort)
+    got = json.loads(resort.file.read_text(encoding="utf-8"))
+    assert got["none"] == "every run is a cliff" and got["parks"] == []
+    assert G.places(resort.out, "demo", resort.resorts) is None
+    assert G.done(resort.out, "demo", resort.resorts)
+    monkeypatch.setattr(park_check, "UNITY_REF", "a later commit")
+    assert not G.done(resort.out, "demo", resort.resorts)
+
+
 def test_the_generator_is_not_build_code():
     """a change to it must not build every pack again"""
     assert {"pipeline/park_gen.py", "pipeline/park_check.py", "pipeline/park_trees.py"} <= set(B.NOT_BUILD)
