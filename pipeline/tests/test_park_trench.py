@@ -59,9 +59,10 @@ def test_an_area_run_is_read_down_its_long_axis(find):
     {"shape": lambda d, o: -3 * np.exp(-((o - 7) / 8) ** 2)},      # a gully has no rims
     {"shape": pipe(), "down": 0.15, "across": 0.3},                # a road cut across the hill
     {"shape": pipe(), "down": 0.05},                               # a ditch on the flat
+    {"shape": pipe(), "down": 0.7},                                # a couloir
     {"shape": pipe(foot=140)},                                     # 40 m of it
     {"shape": pipe(middle=60)},                                    # beside the run, not on it
-], ids=["plain", "gully", "across", "flat", "short", "beside"])
+], ids=["plain", "gully", "across", "flat", "couloir", "short", "beside"])
 def test_what_is_not_a_pipe(find, ground):
     assert find(**ground) == {}
 

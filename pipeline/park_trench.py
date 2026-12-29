@@ -3,10 +3,11 @@
 `trenches(pack_dir, meta, features)` -> {osmId: Trench} for every run with one within `REACH` m of its line. Each run is
 read as a swath profile (heights along the line by offset from it), the hill's own cross slope taken out. A trench is
 where both rims stand over the floor and over the hill outside them for `LENGTH` m on end (morphological opening).
-A road cut into a side hill has the same trench but runs across the slope, and a gully has no rims.
+A road cut into a side hill has the same trench but runs across the slope, a couloir is far steeper than a pipe, and a
+gully mostly has no rims.
 
-Only a hit says something. Most parks are built of snow alone and leave no dirt: at Vail, Breckenridge and Park City
-this finds Freeway's pipe and nothing else, neither another park nor another run (the numbers are on #486).
+Only a hit says something. Most parks are built of snow alone and leave no dirt: over 15 resorts this finds Freeway's
+pipe, no other park, and one false alarm, an unnamed way at Chamonix (the numbers are on #486).
 
     python pipeline/park_trench.py <pack_dir>      the runs with the highest rims, below MIN_HEIGHT too
 """
@@ -21,13 +22,13 @@ from scipy import ndimage
 from pack_geom import Heights
 from parks import Line, centre_line
 
-MIN_HEIGHT = 2.0           # m; a guess from one known pipe: Freeway 3.97, the next best run of the three resorts 1.57
+MIN_HEIGHT = 2.0           # m; a guess from one known pipe: Freeway 3.97, the next best run at 14 US and Canadian resorts 1.76
 LENGTH = 60                # m it holds for: the dirt is shorter than the 150 m of snow built on it
 GAP = 16                   # m of it that may be missing: a road crosses Freeway's
 HALF = range(11, 19)       # m from the middle to a rim's crest; the snow pipe between them is about 20 m wide
 SHOULDER = 12              # m from a crest out to the hill beside it
 REACH = 30                 # m from the run's line to the trench's middle: a line is drawn by hand
-MIN_GRADE = 0.10           # rise over run down the trench (a competition pipe has 0.32)
+GRADE = 0.10, 0.45         # rise over run down the trench: a competition pipe has 0.32 (18 degrees), a couloir 0.7 and up
 MAX_CROSS = 0.5            # the hill's cross slope as a share of that: over it the trench runs across the hill
 STEP = 4                   # m between the profiles compared
 SIDE = REACH + HALF[-1] + SHOULDER
@@ -89,7 +90,7 @@ def measure(z, known):
         rims = np.minimum(beside(crest, -half) + cross * half, beside(crest, half) - cross * half)
         grade = -np.gradient(ndimage.uniform_filter1d(hill, 7, axis=0), STEP, axis=0)
         height = np.minimum(rims - floor, 2 * (rims - hill))
-        height[(grade < MIN_GRADE) | (np.abs(cross) > MAX_CROSS * grade) | ~known[:, None]] = MISSING
+        height[(grade < GRADE[0]) | (grade > GRADE[1]) | (np.abs(cross) > MAX_CROSS * grade) | ~known[:, None]] = MISSING
         held = _held(height)
         i, j = np.unravel_index(held.argmax(), held.shape)
         if held[i, j] > (best.height if best else 0):
