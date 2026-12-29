@@ -397,15 +397,15 @@
    "tier": "silver",
    "status": "playable",
    "pack": {
-    "version": 7,
+    "version": 8,
     "formatVersion": 1,
-    "build": "20261221T174248Z-06cc5d",
-    "built": "2026-12-21",
-    "pipeline": "bb56f38",
-    "bytes": 252410792,
-    "sha256": "5cc8f738241182aa4e7883d666ec1bf8f6471cd92c29b7adef542cd594256562",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/park-city-mountain/v7/park-city-mountain.zip",
-    "content": "7564ab15c45c6945"
+    "build": "20261228T215826Z-46d7c0",
+    "built": "2026-12-28",
+    "pipeline": "1486bf1",
+    "bytes": 251410818,
+    "sha256": "0b00f2a106bce26218722b513c0c56b6a60f2fea7ce2bd826535ad357887abb0",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/park-city-mountain/v8/park-city-mountain.zip",
+    "content": "41417b5943170108"
    },
    "report": "reports/park-city-mountain.md"
   },
