@@ -38,6 +38,7 @@ def resort(tmp_path, monkeypatch):
     (pack / "features.json").write_text(json.dumps(MOUNTAIN))
     monkeypatch.delenv(S.LOCAL_ENV, raising=False)
     monkeypatch.setattr(S, "UNITY_REF", "ref1")
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)                    # there warn() prints a marker instead
     monkeypatch.setattr(unity_tool, "pinned", lambda *a: "SignPlan.dll")
     r = B.Resort("demo", str(tmp_path / "raw" / "demo"), str(pack), str(tmp_path / "resorts"), str(tmp_path / "manifests"))
     r.asked, r.says = [], answer()
@@ -198,7 +199,7 @@ def test_a_bad_fix_stops_before_the_old_signs_are_touched(resort, bad):
 
 def test_vails_fixes_can_be_read():
     fixes = S.read_fixes("vail")
-    assert len(fixes) == 2 and all(set(f) == {"x", "y", "heading"} for f in fixes.values())
+    assert set(fixes) == {"top Compromise"} and all(set(f) == {"x", "y", "heading"} for f in fixes.values())
 
 
 # ------------------------------------------------------------------------------------------------ the stage
