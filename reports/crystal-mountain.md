@@ -1,6 +1,6 @@
 # Pack report: Crystal Mountain (`crystal-mountain`)
 
-Build `20261221T151943Z-055334`, pipeline `e036c84`, format 1. Report 2026-12-21T15:19:52Z by `pipeline/pack_report.py`.
+Build `20261229T015057Z-d10c22`, pipeline `6d081ae`, format 1. Report 2026-12-29T01:51:07Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -31,30 +31,24 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 63 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 9 lines |
-| 14 | Validated | ⚠️ | 2 advanced+ runs never over 15 deg; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | 1 advanced+ runs never over 15 deg that nothing explains; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
 | 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 7% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM) |
 | 16 | Place names | ✅ | GNIS OR, WA; 1097 peaks, 226 town labels |
-| 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them) |
+| 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them), no Unity picture (a build on Drew's PC takes it) |
 | 18 | Landmark | ❌ | none (optional: resorts/crystal-mountain/landmarks.json) |
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/crystal-mountain/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
-| 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 1850 m measured; canopy.grow_ndvi 0.15; canopy.leaf_ndvi 0.3575; canopy.veg_ndvi 0.3; rock.bare_ndvi 0.3; rock.dark 70.6667; rock.grey_sat 0.0811; rock.ndvi 0.1878; treeline 1850 |
+| 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 1850 m measured; canopy.grow_ndvi 0.15; canopy.leaf_ndvi 0.3575; canopy.veg_ndvi 0.3; rock.bare_ndvi 0.3; rock.dark 70.6667; rock.grey_sat 0.0811; rock.ndvi 0.1879; treeline 1850 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Crystal Mountain (Washington); table below) |
-
-Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
-
-- `osm/ski.json` from 2026-12-12, the OpenStreetMap change check failed
-- `osm/built.json` from 2026-12-12, the OpenStreetMap change check failed
-- `osm/natural.json` from 2026-12-12, the OpenStreetMap change check failed
-- `osm/peaks_far.json` from 2026-12-12, the OpenStreetMap change check failed
-- `osm/pistes_wide.json` from 2026-12-12, the OpenStreetMap change check failed
+| 22 | Terrain parks | ✅ | none on the resort's trail list or in OpenStreetMap |
+| 23 | Groomed ground | ✅ | 8.1 ha smoothed, median 3 cm, 99% under 29 cm; 15 places (60 m2) moved over 50 cm, the largest by run: Green Valley +0.69 m at -202, 602; Jeremy's Road +0.67 m at -952, 1002 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 40.0 |  |
-| Trees (crowns + stems) per km2 | 4,844 | 39,201 |
+| Trees (crowns + stems) per km2 | 4,841 | 39,201 |
 | Rock share | 6.9% | 1.1% |
 | Canopy share | 13% | 66% |
 | Canopy on run centre lines | 0.9% | 3.7% |
@@ -65,10 +59,12 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 | Runs groomed in OSM | 3% |  |
 | Green and blue run length groomed | 7% |  |
 | Groomed mask on groomed run centre lines | 100% |  |
-| Far ring crowns | 472,156 |  |
+| Far ring crowns | 471,967 |  |
 | Mean mogulScore by difficulty | advanced 0.42, easy 0.0, expert 0.44, extreme 0.29, freeride 0.45, intermediate 0.24, none 0.0 | |
 
-**Advanced or harder runs never over 15 deg:** 13-F (advanced, 11 deg), Upper Boondoggle. (advanced, 15 deg)
+**Advanced or harder runs never over 15 deg, to check on the trail map and fix in OpenStreetMap:** Upper Boondoggle. (advanced, 15 deg; nothing explains it; [way 1357545511](https://www.openstreetmap.org/way/1357545511))
+
+**Advanced or harder runs never over 15 deg, for a reason:** 13-F (advanced, 11 deg; a traverse across 23 deg ground; [way 388926563](https://www.openstreetmap.org/way/388926563))
 
 ## Published figures (gathered 2026-11-13 by published.py)
 
@@ -87,14 +83,14 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 |---|---:|---:|---:|---:|
 | 1100 | 0.66 | 0 | 0 | 0 |
 | 1200 | 1.88 | 0 | 0 | 0 |
-| 1300 | 2.99 | 876 | 5,947 | 2,283 |
-| 1400 | 3.98 | 3,284 | 21,394 | 6,196 |
-| 1500 | 4.75 | 4,494 | 21,450 | 5,461 |
-| 1600 | 6.36 | 7,005 | 43,386 | 7,923 |
-| 1700 | 6.95 | 7,445 | 46,964 | 7,832 |
-| 1800 | 6.47 | 5,002 | 19,753 | 3,825 |
-| 1900 | 4.31 | 1,791 | 3,969 | 1,336 |
-| 2000 | 1.36 | 233 | 570 | 589 |
+| 1300 | 2.99 | 876 | 5,915 | 2,272 |
+| 1400 | 3.98 | 3,284 | 21,433 | 6,205 |
+| 1500 | 4.75 | 4,494 | 21,340 | 5,438 |
+| 1600 | 6.36 | 7,004 | 43,369 | 7,921 |
+| 1700 | 6.95 | 7,453 | 46,846 | 7,817 |
+| 1800 | 6.47 | 5,001 | 19,796 | 3,832 |
+| 1900 | 4.31 | 1,791 | 4,020 | 1,348 |
+| 2000 | 1.36 | 232 | 609 | 616 |
 
 ## Compare spots: trees per hectare within 100 m
 
@@ -115,16 +111,17 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 165 | 45.7 | 2026-12-21 |
-| mid heights | yes | 25 | 12.2 | 2026-12-21 |
-| far heights | yes | 16 | 2.6 | 2026-12-21 |
-| mask | yes | 48 | 3.0 | 2026-12-21 |
-| AO | yes | 48 | 2.7 | 2026-12-21 |
-| piste directions | yes | 48 | 0.0 | 2026-12-21 |
-| moguls | yes | 48 | 0.6 | 2026-12-21 |
-| cover | yes | 4 | 8.6 | 2026-12-21 |
-| trees (crowns) | yes | 20 | 0.7 | 2026-12-21 |
-| stands (stems) | yes | 20 | 1.4 | 2026-12-21 |
-| far tree ring | yes | 131 | 11.3 | 2026-12-21 |
-| shrubs | yes | 46 | 0.2 | 2026-12-21 |
-| rocks | yes | 48 | 1.0 | 2026-12-21 |
+| fine heights | yes | 165 | 45.7 | 2026-12-29 |
+| mid heights | yes | 25 | 12.2 | 2026-12-29 |
+| far heights | yes | 16 | 2.6 | 2026-12-29 |
+| mask | yes | 48 | 3.0 | 2026-12-29 |
+| AO | yes | 48 | 2.7 | 2026-12-29 |
+| piste directions | yes | 48 | 0.0 | 2026-12-29 |
+| moguls | yes | 48 | 0.5 | 2026-12-29 |
+| afternoon bumps | yes | 12 | 0.0 | 2026-12-29 |
+| cover | yes | 4 | 8.7 | 2026-12-29 |
+| trees (crowns) | yes | 20 | 0.7 | 2026-12-29 |
+| stands (stems) | yes | 20 | 1.4 | 2026-12-29 |
+| far tree ring | yes | 131 | 11.3 | 2026-12-29 |
+| shrubs | yes | 46 | 0.2 | 2026-12-29 |
+| rocks | yes | 48 | 1.0 | 2026-12-29 |
