@@ -35,6 +35,8 @@
 #            from its draft release `raw/<folder>`, and `save` after it uploads a folder whose data changed
 #            (tools/ci/raw_cache.py), so a rebuild downloads only what the manifest now wants made differently
 #            (pipeline/fetch_index.py). fresh_data skips the restore. Neither step fails the build.
+#            FEAT-708, on both runners: `eth mirror` then uploads the ETH canopy tiles the mirror release lacks
+#            (tools/ci/eth_mirror.py upload); it never fails the build either.
 #   retries  FEAT-314, in layers: the probe and the fetch first retry a flaky call inline (pipeline/retry.json: no
 #            answer, 429, 5xx; never a 4xx), each with its own caps, and log the tries per host to SBA_RETRY_LOG
 #            (an artifact per job, read by the outcome job); only a host down for minutes fails the job.
@@ -48,7 +50,7 @@
 # line (pipeline/tests/test_workflows.py checks), and build_pack_ci.py inputs refuses any outside their shapes
 # first. The LANDFIRE email is a secret in the env of the fetch step only (BUG-111: never an argument). The App
 # token is minted just before the step that uses it (it lasts an hour; builds take longer) and only that step
-# holds it: publish, on the free runner the raw cache's restore and save, and in the probe job the raw cache's
+# holds it: publish, eth mirror, on the free runner the raw cache's restore and save, and in the probe job the raw cache's
 # coverage check (contents: write only: a draft release is visible only with push access).
 # BUG-113: only the probe and build jobs name the environment `publish` that holds those secrets, and the
 # environment lets only main use it, so a run dispatched on any other branch is refused at the probe job, before
@@ -423,6 +425,23 @@ jobs:
           GH_TOKEN: ${{ steps.save_token.outputs.token }}
           GH_REPO: ${{ github.repository }}
         run: python tools/ci/raw_cache.py save
+      # FEAT-708: the ETH canopy tiles this fetch got from libdrive go to the mirror release, on both runners (and after
+      # a failed fetch: a .tif there is a whole download). A tile missed here goes with the resort's next build
+      - id: mirror_token
+        if: "!cancelled() && contains(fromJSON('[\"success\", \"failure\"]'), steps.fetch.outcome)"
+        continue-on-error: true
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.PUBLISH_APP_ID }}
+          private-key: ${{ secrets.PUBLISH_APP_KEY }}
+          permission-contents: write
+      - name: eth mirror
+        if: "!cancelled() && contains(fromJSON('[\"success\", \"failure\"]'), steps.fetch.outcome)"
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          GH_TOKEN: ${{ steps.mirror_token.outputs.token }}
+        run: python tools/ci/eth_mirror.py upload
       - name: build
         run: python tools/ci/build_pack_ci.py build
       - name: report

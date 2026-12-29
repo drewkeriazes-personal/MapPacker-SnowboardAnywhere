@@ -1,15 +1,15 @@
-"""The build's own checks on a pack's traced tree lines (tree_lines.py, FEAT-334): trunks inside a corridor, stall
+"""The build's own checks on a pack's traced tree lines (tree_lines.py, FEAT-334): trunks and rocks inside a corridor, stall
 stretches, the spacing between neighbouring lines. Kept in meta `treeLines.checks`; the game does not read them."""
 import math
 import numpy as np
 
-from tree_lines import RES, SPACING_BAND, STALL_M, STALL_TAN, STEP, seg_dist
+from tree_lines import RES, SPACING_BAND, STALL_M, STALL_TAN
 
 
 def validate(lines, planner):
-    """trunks inside a corridor (0 is the rule), stall stretches, spacing between neighbouring lines"""
+    """trunks and rocks inside a corridor (0 is the rule), stall stretches, spacing between neighbouring lines"""
     from scipy.spatial import cKDTree
-    inside, stalls, km = 0, 0, 0.0
+    inside, stalls, km = [0, 0], 0, 0.0   # inside: trunks, rocks
     pts, owner = [], []
     for li, ln in enumerate(lines):
         p = np.asarray(ln["p"], np.float64).reshape(-1, 4)
@@ -17,9 +17,8 @@ def validate(lines, planner):
         for i in range(len(p) - 1):
             if p[i, 3] < 0.15:
                 continue
-            for t in planner.kd.query_ball_point(0.5 * (p[i, :2] + p[i + 1, :2]), p[i, 2] + STEP):
-                if seg_dist(planner.trunks[t], p[i, :2], p[i + 1, :2]) < p[i, 2]:
-                    inside += 1
+            for k, o in enumerate(planner.standing):
+                inside[k] += sum(1 for _ in o.gaps(p[i, :2], p[i + 1, :2], p[i, 2]))
         # stall: the ground along the line flatter than STALL_TAN for over STALL_M m
         x0, x1 = p[:, 0].min() - 4, p[:, 0].max() + 4
         y0, y1 = p[:, 1].min() - 4, p[:, 1].max() + 4
@@ -49,4 +48,4 @@ def validate(lines, planner):
         if f.any():
             lo, hi = SPACING_BAND
             spacing = {"median": round(float(np.median(near[f])), 1), "inBand": round(float(np.mean((near[f] >= lo) & (near[f] <= hi))), 3)}
-    return {"km": round(km, 1), "trunksInCorridor": inside, "stalls": stalls, "spacing": spacing}
+    return {"km": round(km, 1), "trunksInCorridor": inside[0], "rocksInCorridor": inside[1], "stalls": stalls, "spacing": spacing}

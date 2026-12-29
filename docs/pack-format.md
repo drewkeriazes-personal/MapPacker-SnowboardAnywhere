@@ -248,7 +248,7 @@ detected trunks (no lidar) the lines go round the lead stems of its stands inste
 
 ```
 "treeLines": { "file": "treeLines.json", "lines": 2383, "km": 319.3,
-               "checks": { "km": 319.3, "trunksInCorridor": 0, "stalls": 169, "spacing": { "median": 10.7, "inBand": 0.4 },
+               "checks": { "km": 319.3, "trunksInCorridor": 0, "rocksInCorridor": 0, "stalls": 169, "spacing": { "median": 10.7, "inBand": 0.4 },
                            "straightness": { "sinuosity30": 1.074, ... } } }
 ```
 
@@ -263,7 +263,7 @@ holds the line's turn there (below). Packs from before FEAT-768 leave it out, an
 differs from the points as absent. It is additive: `version` stays 1, since both games drop a file of any other version
 (Unity `BakedTreeLines.cs` `Parse`, TS `game/src/pack/Pack.ts`). `open` (optional) is
 how many metres from the line's start the game's forest gate does not apply (an entrance leaving the cat track). `lines`
-and `km` are for the log; `checks` is the build's own validation (`trunksInCorridor` is 0 by construction; `stalls`
+and `km` are for the log; `checks` is the build's own validation (`trunksInCorridor` and `rocksInCorridor` are 0 by construction; `stalls`
 counts stretches flatter than 9 degrees for over 30 m; `spacing` is the distance from a line to its nearest neighbour,
 median and share in 3 to 10 m; `speed`, FEAT-768: `overShare`, the share of the length where a point's `v` is over the
 board's limit for its turn, 0 by construction, with `overShareMax` and `linesOver`, the `median` and `p90` speed, `cut`,
@@ -271,7 +271,7 @@ the share the export lowered below the speed the ride carried, and `wide`, the s
 planned because it was too fast), which the game does not read. `pack_report.py` copies `speed` into the report's
 numbers as `treeLineSpeed`. FEAT-690: the build then reads the lines as the game
 does and fails on a broken rule (`pipeline/tree_line_rules.py`, also `python pipeline/tree_line_rules.py packs/<slug>`
-on any built pack): no detected trunk in a corridor or in a trench wall, and a resort's own spots in
+on any built pack): no detected trunk in a corridor or in a trench wall, no solid rock in a corridor (BUG-331), and a resort's own spots in
 `resorts/<slug>/tree-line-rules.json` (Vail: Steep and Deep's 3 or 4 bobsled runs, its drop-ins from the cat track,
 the trees14 powder spot off the lines). The key and the file are optional and additive (no
 `formatVersion` bump): a pack without them gets the game's plan from the runs, and a game from before FEAT-334 ignores both.
@@ -325,6 +325,13 @@ median (43 m before), 41 m p90 (84 m).
 `pipeline/straightness.py`. A measure with nothing to measure is `null`: `sinuosity90` or `drift60` when no line is that
 long (Aspen Snowmass, whose lines are cut short by its sparse trunks), a band nobody rode, and `straightInTrees` as a
 whole when no line is in the trees.
+
+**Rocks** (BUG-331, `pipeline/tree_line_rocks.py`). The lines go round the rocks the games make solid as they do a trunk: an
+outcrop or boulder over 0.9 m, and talus of that size on ground over 38 degrees (on gentler ground it lies under the snow).
+A rock counts as the disc its showing part fills, 0.5 (outcrop), 0.25 (boulder) or 0.6 (talus) of its size down the fall line
+from its record, with a radius of 1.0, 0.5 or 0.6 of its size. Where the rocks stand too close to pass, there is no line. Rocks are
+not forest: only trees decide where lines are kept. A pack built before this has lines over rocks, and fails the rule when
+checked by hand.
 
 **With no lidar** (BUG-250: Whistler Blackcomb, Mont Tremblant, Chamonix) a pack has no detected trunk, and every tree is a
 stem the game grows from `stands/`. `pipeline/stand_stems.py` grows the same stems with the game's own hash, and the lines
@@ -652,7 +659,7 @@ A hand start off every run in `features.json` (the test `pack_report.py` line 10
                  "cable": [[x,y,z],...], "capacity", "towersSpaced" }],  // towers: the way's OSM pylons; a chair or gondola with none gets one every 140 m between the end stations (14 m gondola, 11 m chair, the game's own fallback rule) and towersSpaced: true (BUG-102, optional, not read by the game)
   "runs":      [{ "name", "difficulty": "easy|intermediate|advanced|expert|freeride",
                  "groomed": bool, "gladed": bool, "points": [[x,y,z],...], "osmId",
-                 "groomNights", "mogulScore", "altName", "pisteType" }],  // groomed: OSM or a report says so, or the run has a park lineup (BUG-304); groomNights: nights the resort's reports groomed it (absent when never); mogulScore: 0..1 from pipeline/moguls.py (absent in packs before FEAT-059); altName (FEAT-296, optional, not read by the game): the way's OSM `name` when `piste:name` differs and is the run's name; pisteType (BUG-108, optional, not read by the game): the way's `piste:type` when it is not `downhill` (nordic, skitour, sled, snow_park), so the pipeline's default start leaves those trails out; absent means downhill
+                 "groomNights", "mogulScore", "altName", "pisteType" }],  // groomed: OSM or a report says so, or the run has a park lineup (BUG-304); groomNights: nights the resort's reports groomed it (absent when never); mogulScore: 0..1 from pipeline/moguls.py (absent in packs before FEAT-059); altName (FEAT-296, optional, not read by the game): the way's OSM `name` when `piste:name` differs and is the run's name; pisteType (BUG-108, optional): the way's `piste:type` when it is not `downhill` (nordic, skitour, sled, snow_park), so the pipeline's default start leaves those trails out, and the Unity game puts no trail sign on a nordic, skitour or sled one (FEAT-863; the TS game does not read it); absent means downhill
   "buildings": [{ "name", "points": [[x,y],...], "zBase", "zMax", "height", "heightDefault", "roofHeight"?, "kind", "id"?, "source"?, "estimated"? }],  // zMax: highest ground under the footprint, absent in packs before BUG-024; heightDefault: true when OSM had no height or levels and the pipeline used its 5.5 / 9 m fallback (absent in older packs, where the client guesses from those values); terminal footprints are not here (FEAT-519), see `terminals`; roofHeight, id, source, estimated: FEAT-884, optional (below)
   "patios":    [{ "id", "name", "points": [[x,y],...], "zBase", "zMax", "z"?, "source", "estimated": true }],  // FEAT-884, optional (below)
   "terminals": [{ "osmId", "end", "station", "class", "roof", "centre": [x,y], "length", "width", "yaw", "zBase", "zMax",
@@ -768,6 +775,7 @@ A members-only neighbour whose lifts the build dropped, or a Nordic centre, is l
                                                            // the areas moved next to the rest (FEAT-249, relocate.py), UTM metres;
                                                            // "source": "<slug>" on one cut from another place's raw data (FEAT-268)
   "tier": "bronze",                                       // optional (FEAT-225): the weakest layer's tier, gold / silver / bronze
+  "grading": "north_america",                             // optional (FEAT-896): how the resort's country marks its runs (below)
   "sources": { "terrain": { "source": "Mapterhorn z16, 0.8 m", "tier": "silver" },   // optional (FEAT-225): what built each
                "trees": {...}, "surface": {...} },     // layer and its tier (pipeline/tiers.py); a log, the client ignores both
   "sun": { "azimuth": 160, "elevation": 32 },             // degrees, default lighting
@@ -782,6 +790,22 @@ treeline: the box is forest from the bottom to the top (Boston Mills, 192 to 311
 the game draws no snow-ghost band and its procedural forest opens by slope and land cover only, not by elevation.
 Absent means an older pack, or a box with no forest belt to measure; the game uses Colorado's 3,480 m. A game from
 before FEAT-234 reads `null` as absent (`meta.treeline ?? 3480`), so `null` needed no format bump.
+
+`grading` (FEAT-896, `osm_filter.grading`, from the config's `country`) says what a run's `difficulty` looks like on a sign there:
+
+| `grading` | novice | easy | intermediate | advanced, expert | freeride, extreme |
+| --- | --- | --- | --- | --- | --- |
+| `north_america` (Oceania, China and Korea too) | green circle | green circle | blue square | black diamond, two for expert | orange |
+| `europe` | green | blue | red | black | orange |
+| `japan` | green | green | red | black | orange |
+
+The words and colours are OpenSkiData's (`RunDifficultyConvention` in openskidata-format); the shapes are the
+[OSM wiki's](https://wiki.openstreetmap.org/wiki/Key:piste:difficulty). Absent (older packs) means `north_america`. No game reads
+it yet: signs at Chamonix need it (SnowboardAnywhere_Unity#993).
+
+A run's `name` is cleaned for the signs (FEAT-896, `run_names.py`): single spaces, no text pasted in from a map site, no "(closed
+...)" note. Pieces within 100 m of each other whose names differ only in spaces, case, accents or punctuation get one spelling,
+since the Unity game joins a run's pieces by name; further apart they are two runs (Park City's Snow Dancer and Snowdancer).
 
 ### Terrain parks
 

@@ -38,7 +38,8 @@
 #   publish-check     the changed catalog entry's draft zip: size, sha256,            PRs, catalog.json changed
 #                     pack_lint.py; scripts from main. FEAT-264: a big change from
 #                     the previous version fails it until a maintainer adds the
-#                     accept-change label and re-runs the job
+#                     accept-change label, which re-runs the job (FEAT-698,
+#                     accept-change.yml)
 #   repo-rules        no em dashes in added Markdown, plain commit messages,          always (PRs)
 #                     docs-travel warning
 #   public-guards     no .env files, no packs, raw data or data files in git, files   always

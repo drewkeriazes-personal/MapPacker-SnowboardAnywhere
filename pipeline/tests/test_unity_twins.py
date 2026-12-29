@@ -80,6 +80,13 @@ def test_the_game_reads_only_crown_widths_keys_the_pipeline_writes(unity_file):
     assert reads and reads <= wrote, f"CrownWidthsMeta reads keys meta_block does not write: {reads - wrote}"
 
 
+def test_the_solid_rock_size_is_the_games(unity_file):
+    """BUG-331: the tree lines go round the rocks the game gives a collider"""
+    import tree_line_rocks
+    m = found(r"SolidOver = " + NUM, source(unity_file, *GENERATION, "RockPlacer.cs"), "RockPlacer.SolidOver")
+    assert float(m[1]) == tree_line_rocks.SOLID_OVER
+
+
 SIM_RUNTIME = ("unity", "Packages", "com.snowboardanywhere.sim", "Runtime")
 
 
