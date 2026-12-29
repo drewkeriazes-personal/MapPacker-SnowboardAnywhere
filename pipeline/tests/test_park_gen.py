@@ -33,9 +33,9 @@ def ground(mogul=lambda x, y: 0 * x, height=height, line=((0, 0, 1000), (0, FOOT
     return PG.Ground(line, height, mogul, [wide] * math.ceil(line.length / PG.STEP_M), blocked)
 
 
-def answer(size, at, slow=False, mark=True, ok=True):
+def answer(size, at, slow=False, mark=True, ok=True, length=None):
     return {"ok": ok, "built": True, **({} if ok else {"reason": "doesNotLand"}),
-            "jump": {"length": LENGTH[size], **({"speedMark": MARK[size]} if mark else {}),
+            "jump": {"length": length or LENGTH[size], **({"speedMark": MARK[size]} if mark else {}),
                      "sign": {"speed": 10}, "pointed": {"speed": 9.5 if slow else 11}}}
 
 
@@ -234,6 +234,11 @@ def test_a_flat_top_on_a_side_slope_stops_only_a_rider_from_a_stand():
     g = ground(height=bench)
     assert g.aside(60, 0) < G.MAX_ASIDE < g.aside(60, 0, stand=True)
     assert jumps(line_of(ground(), asker()))[0] == ("large", 60) != jumps(line_of(g, asker()))[0]
+
+
+def test_a_line_too_fast_for_a_jump_of_a_hand_layouts_length_gets_a_rail():
+    features = line_of(ground(), asker(lambda size, at, offset: {"length": 57} if at > 100 else {}), G.SIDE)
+    assert [f["at"] for f in features if f["type"] == "jump"] == [20] and len(features) > 3
 
 
 @pytest.mark.parametrize("say", [{"ok": False}, {"slow": True}])
