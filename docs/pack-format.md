@@ -791,7 +791,7 @@ manifest version 6), its points on the 1 m DEM, `area` when the way is closed, a
 metres when it has them.
 
 `parks` is written by `pack_content.py` (the content stage, so an edit to a hand layout needs no rebuild;
-a run's first lineup, or a generated one that moved, builds again, since its ground is groomed: BUG-304) from the resort's
+a run's first lineup builds again, since its ground is groomed: BUG-304) from the resort's
 hand layout `resorts/<slug>/parks.json`, the pack's own `runs` and `halfpipes`:
 
 ```
@@ -837,11 +837,11 @@ A layout `pipeline/park_gen.py` made (FEAT-824, the `parks` stage) has the same 
 Unity commit whose park check passed it), and per park `found` (`placed` or `estimated`, `park_find.py`) and, when the
 check took something out, `dropped`. Each of its jumps has the `length` the check gave it, run-in to run-out. Only `found`
 reaches the pack. The build leaves the file as it is, unless its run
-moved or went; `--force parks` makes it again. To take a park over, edit the file and remove `generated`: no tool writes
+moved or went or the park check fails a feature on the new build; `--force parks` makes it again. To take a park over, edit the file and remove `generated`: no tool writes
 it after that. `publish_pack.py` puts a generated file in the publish PR, and never a hand-written one.
 
 A tree in a generated park stays, unless it blocks a line (FEAT-838, `pipeline/park_trees.py`): within 4 m of the line from
-the top of the run to the end of its last feature, or within 8 m of a medium or large jump, run-in to run-out. The content
+70 m above its first feature to the end of its last, or within 8 m of a medium or large jump, run-in to run-out. The content
 stage takes those out of `trees/` and sets the stem chance to 0 in each 4 m cell of `stands/` that touches that ground, with
 their counts. A hand-written layout takes out nothing. What came out is kept in `meta.json` `parkTrees`: `trees`, per cell
 `[place in the file, the record's 6 numbers]`, and `stands`, per cell `[row, column, chance byte]`. The next content stage

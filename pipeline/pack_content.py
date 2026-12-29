@@ -48,6 +48,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import afternoon_bumps  # noqa: E402
 import attract_engines  # noqa: E402
 import gen_content  # noqa: E402
+import park_research  # noqa: E402
 import park_trees  # noqa: E402
 import parks  # noqa: E402
 import paths  # noqa: E402
@@ -132,7 +133,8 @@ def parks_for(pack_dir, slug, resorts=None):
     if not os.path.isfile(fp):
         return None, None
     feats = _load(fp)
-    return feats, parks.build(feats, read_parks(slug, resorts), f"resorts/{slug}/parks.json")
+    not_parks = {n.get("run") for n in park_research.read(slug, resorts).get("notParks") or []}
+    return feats, parks.build(feats, read_parks(slug, resorts), f"resorts/{slug}/parks.json", not_parks)
 
 
 def park_ground(slug, resorts, feats):

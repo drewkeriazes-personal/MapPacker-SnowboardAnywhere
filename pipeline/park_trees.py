@@ -1,7 +1,7 @@
 """FEAT-838: the trees that block a generated park's lines, taken out of the pack. Every other tree in the park stays.
 
-A line is blocked from the top of its run to the end of its last feature: LANE_CLEAR_M either side all the way down (the
-run-in and the way between features), and JUMP_CLEAR_M beside a jump bigger than a small, from its run-in to its run-out. A
+A line is blocked from RUN_IN_M above its first feature to the end of its last one: LANE_CLEAR_M either side all the way down
+(the run-in and the way between features), and JUMP_CLEAR_M beside a jump bigger than a small, from its run-in to its run-out. A
 tree is a crown of trees/ or a 4 m cell of stands/ the game may grow a stem in; that cell is the smallest piece the pack
 holds, so one that only touches a line loses its stem too. Only a `"generated": true` layout cuts: a person who lays a line
 out looks at its trees. What came out is kept in meta.json `parkTrees` and put back before the next cut, so a pack is the same
@@ -18,6 +18,7 @@ import parks
 
 KEY = "parkTrees"
 LANE_CLEAR_M = 4
+RUN_IN_M = 70                             # where the park check starts a rider from a stand above a Large (Unity docs/dev/park.md)
 JUMP_CLEAR_M = 8
 
 
@@ -30,15 +31,15 @@ def lanes(feats, layout, where="parks.json"):
         run = runs[p["osm"]]
         line = parks.Line(parks.centre_line(run["points"], run.get("area")))
         for ln in p["lines"]:
-            end, offset = 0, 0
+            down, end = [], max(0, ln["features"][0]["at"] - RUN_IN_M)
             for f in ln["features"]:
                 if "length" not in f:
                     raise SystemExit(f"{where}: {p['name']}, the jump at {f['at']} m has no length: --force parks makes the park again")
-                end, offset = f["at"] + f["length"], f["offset"]
+                start, end, offset = end, f["at"] + f["length"], f["offset"]
+                down += [line.point(d, offset)[:2] for d in np.append(np.arange(start, end), end)]
                 if f.get("size", "small") != "small":
                     x, y, h = line.point(f["at"], offset)
                     out.append(shapely.LineString([(x, y), (x + np.sin(h) * f["length"], y + np.cos(h) * f["length"])]).buffer(JUMP_CLEAR_M))
-            down = [line.point(d, offset)[:2] for d in np.append(np.arange(0, end), end)]
             out.append(shapely.LineString(down).buffer(LANE_CLEAR_M))
     return shapely.union_all(out)
 
