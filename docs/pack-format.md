@@ -248,7 +248,7 @@ detected trunks (no lidar) the lines go round the lead stems of its stands inste
 
 ```
 "treeLines": { "file": "treeLines.json", "lines": 2383, "km": 319.3,
-               "checks": { "km": 319.3, "trunksInCorridor": 0, "stalls": 169, "spacing": { "median": 10.7, "inBand": 0.4 },
+               "checks": { "km": 319.3, "trunksInCorridor": 0, "rocksInCorridor": 0, "stalls": 169, "spacing": { "median": 10.7, "inBand": 0.4 },
                            "straightness": { "sinuosity30": 1.074, ... } } }
 ```
 
@@ -263,7 +263,7 @@ holds the line's turn there (below). Packs from before FEAT-768 leave it out, an
 differs from the points as absent. It is additive: `version` stays 1, since both games drop a file of any other version
 (Unity `BakedTreeLines.cs` `Parse`, TS `game/src/pack/Pack.ts`). `open` (optional) is
 how many metres from the line's start the game's forest gate does not apply (an entrance leaving the cat track). `lines`
-and `km` are for the log; `checks` is the build's own validation (`trunksInCorridor` is 0 by construction; `stalls`
+and `km` are for the log; `checks` is the build's own validation (`trunksInCorridor` and `rocksInCorridor` are 0 by construction; `stalls`
 counts stretches flatter than 9 degrees for over 30 m; `spacing` is the distance from a line to its nearest neighbour,
 median and share in 3 to 10 m; `speed`, FEAT-768: `overShare`, the share of the length where a point's `v` is over the
 board's limit for its turn, 0 by construction, with `overShareMax` and `linesOver`, the `median` and `p90` speed, `cut`,
@@ -271,7 +271,7 @@ the share the export lowered below the speed the ride carried, and `wide`, the s
 planned because it was too fast), which the game does not read. `pack_report.py` copies `speed` into the report's
 numbers as `treeLineSpeed`. FEAT-690: the build then reads the lines as the game
 does and fails on a broken rule (`pipeline/tree_line_rules.py`, also `python pipeline/tree_line_rules.py packs/<slug>`
-on any built pack): no detected trunk in a corridor or in a trench wall, and a resort's own spots in
+on any built pack): no detected trunk in a corridor or in a trench wall, no solid rock in a corridor (BUG-331), and a resort's own spots in
 `resorts/<slug>/tree-line-rules.json` (Vail: Steep and Deep's 3 or 4 bobsled runs, its drop-ins from the cat track,
 the trees14 powder spot off the lines). The key and the file are optional and additive (no
 `formatVersion` bump): a pack without them gets the game's plan from the runs, and a game from before FEAT-334 ignores both.
@@ -325,6 +325,13 @@ median (43 m before), 41 m p90 (84 m).
 `pipeline/straightness.py`. A measure with nothing to measure is `null`: `sinuosity90` or `drift60` when no line is that
 long (Aspen Snowmass, whose lines are cut short by its sparse trunks), a band nobody rode, and `straightInTrees` as a
 whole when no line is in the trees.
+
+**Rocks** (BUG-331, `pipeline/tree_line_rocks.py`). The lines go round the rocks the games make solid as they do a trunk: an
+outcrop or boulder over 0.9 m, and talus of that size on ground over 38 degrees (on gentler ground it lies under the snow).
+A rock counts as the disc its showing part fills, 0.5 (outcrop), 0.25 (boulder) or 0.6 (talus) of its size down the fall line
+from its record, with a radius of 1.0, 0.5 or 0.6 of its size. Where the rocks stand too close to pass, there is no line. Rocks are
+not forest: only trees decide where lines are kept. A pack built before this has lines over rocks, and fails the rule when
+checked by hand.
 
 **With no lidar** (BUG-250: Whistler Blackcomb, Mont Tremblant, Chamonix) a pack has no detected trunk, and every tree is a
 stem the game grows from `stands/`. `pipeline/stand_stems.py` grows the same stems with the game's own hash, and the lines

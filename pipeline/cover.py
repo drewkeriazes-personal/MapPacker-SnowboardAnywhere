@@ -160,10 +160,10 @@ def burn_runs(runs, w, h, res, min_x, max_y, k=1.0, to_px=None):
 
 def tree_records(pack_dir, meta, kind="trees"):
     """the pack's tree instances, one (n, 6) float32 array per cell: x, y, z, height, crown radius, species;
-    kind "farTrees" gives the far tree ring's (BUG-081)"""
+    kind "farTrees" gives the far tree ring's (BUG-081), "rocks" the rocks: x, y, z, size, yaw, type (BUG-331)"""
     inst = meta.get("instances") or {}
     d = os.path.join(pack_dir, kind)
-    listed = inst.get("treeCells" if kind == "trees" else "farTreeCells")
+    listed = inst.get({"trees": "treeCells", "farTrees": "farTreeCells", "rocks": "rockCells"}[kind])
     names = listed or ([f[:-4] for f in os.listdir(d) if f.endswith(".bin")] if os.path.isdir(d) else [])
     for nm in names:
         p = os.path.join(d, f"{nm}.bin")
