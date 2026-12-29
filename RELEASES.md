@@ -183,7 +183,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Park City Mountain
 
-- [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/park-city-mountain/v7) (latest) 252 MB, 2026-12-21
+- [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/park-city-mountain/v8) (latest) 251 MB, 2026-12-28
+- [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/park-city-mountain/v7) 252 MB, 2026-12-21
 - [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/park-city-mountain/v6) 252 MB, 2026-12-20
 - [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/park-city-mountain/v5) 252 MB, 2026-12-15
 - [v4](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/park-city-mountain/v4) 251 MB, 2026-11-25
