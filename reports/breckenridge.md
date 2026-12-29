@@ -1,6 +1,6 @@
 # Pack report: Breckenridge (`breckenridge`)
 
-Build `20261228T220044Z-35594f`, pipeline `1486bf1`, format 1. Report 2026-12-28T22:01:14Z by `pipeline/pack_report.py`.
+Build `20261229T222141Z-536433`, pipeline `c1d8e47`, format 1. Report 2026-12-29T22:22:11Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -26,7 +26,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 7 | Trees and shrubs with species | ✅ | 0.32 M crowns + 2.50 M stems = 26.6 k per km2 (68% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 1.01 M crowns in 332 cells |
-| 9 | features.json | ✅ | 37 lifts, 47 terminals, 2 boundary, 411 runs, 5450 buildings, 2534 roads, 163 water, 1341 peaks, 168 labels |
+| 9 | features.json | ✅ | 37 lifts, 47 terminals, 2 boundary, 411 runs, 5450 buildings, 2535 roads, 163 water, 1341 peaks, 168 labels |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | Starts at the top of Imperial Bowl (placed, resorts/breckenridge/start.json), on Imperial Bowl |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 157 runs of 300 m and 60 m drop or more |
@@ -101,7 +101,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
 | 2800 | 3.69 | 7,633 | 38,060 | 12,382 |
-| 2900 | 14.57 | 42,834 | 322,274 | 25,067 |
+| 2900 | 14.57 | 42,834 | 322,271 | 25,067 |
 | 3000 | 17.84 | 67,732 | 599,078 | 37,369 |
 | 3100 | 12.27 | 56,938 | 498,925 | 45,311 |
 | 3200 | 9.58 | 48,065 | 404,262 | 47,220 |
@@ -134,17 +134,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 420 | 109.0 | 2026-12-28 |
-| mid heights | yes | 25 | 11.6 | 2026-12-28 |
-| far heights | yes | 16 | 2.7 | 2026-12-28 |
-| mask | yes | 110 | 10.5 | 2026-12-28 |
-| AO | yes | 110 | 7.7 | 2026-12-28 |
-| piste directions | yes | 110 | 0.4 | 2026-12-28 |
-| moguls | yes | 110 | 0.7 | 2026-12-28 |
-| afternoon bumps | yes | 30 | 0.0 | 2026-12-28 |
-| cover | yes | 4 | 17.9 | 2026-12-28 |
-| trees (crowns) | yes | 120 | 7.6 | 2026-12-28 |
-| stands (stems) | yes | 111 | 12.5 | 2026-12-28 |
-| far tree ring | yes | 332 | 24.3 | 2026-12-28 |
-| shrubs | yes | 120 | 0.6 | 2026-12-28 |
-| rocks | yes | 109 | 1.5 | 2026-12-28 |
+| fine heights | yes | 420 | 109.0 | 2026-12-29 |
+| mid heights | yes | 25 | 11.6 | 2026-12-29 |
+| far heights | yes | 16 | 2.7 | 2026-12-29 |
+| mask | yes | 110 | 10.5 | 2026-12-29 |
+| AO | yes | 110 | 7.7 | 2026-12-29 |
+| piste directions | yes | 110 | 0.4 | 2026-12-29 |
+| moguls | yes | 110 | 0.7 | 2026-12-29 |
+| afternoon bumps | yes | 30 | 0.0 | 2026-12-29 |
+| cover | yes | 4 | 17.9 | 2026-12-29 |
+| trees (crowns) | yes | 120 | 7.6 | 2026-12-29 |
+| stands (stems) | yes | 111 | 12.5 | 2026-12-29 |
+| far tree ring | yes | 332 | 24.3 | 2026-12-29 |
+| shrubs | yes | 120 | 0.6 | 2026-12-29 |
+| rocks | yes | 109 | 1.5 | 2026-12-29 |
