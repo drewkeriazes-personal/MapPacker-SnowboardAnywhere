@@ -55,15 +55,16 @@ def test_a_resort_with_no_groomed_tag_still_gets_a_park_and_the_tag_breaks_a_tie
 @pytest.fixture
 def lay(monkeypatch):
     """park_gen.lay with an answer by run: the types of its features, or none"""
-    asked, says = [], {}
+    asked, says, slopes = [], {}, {}
 
-    def fake(pack_dir, feats, meta, park, r, level, blocked, pipes=(), log=print):
+    def fake(pack_dir, feats, meta, park, r, level, blocked, pipes=(), log=print, keep=None):
         asked.append((r["osmId"], level))
         fs = [{"type": t} for t in says.get(r["osmId"], ())]
-        return ({**park, "osm": r["osmId"], "lines": [{"name": "Main", "features": fs}]} if fs else None), None
+        return ([({**park, "osm": r["osmId"], "lines": [{"name": "Main", "features": fs}]}, None)], None) if fs else ([], "nothing fits")
     monkeypatch.setattr(I.park_gen, "lay", fake)
+    monkeypatch.setattr(I, "slope_score", lambda pack_dir, feats, meta, run: slopes.get(run["osmId"], 0))
     monkeypatch.setattr(I, "read_mask_channel", lambda *a: np.zeros((512, 512), np.float32))
-    return asked, says
+    return asked, says, slopes
 
 
 def invent(*runs):
@@ -72,17 +73,24 @@ def invent(*runs):
 
 def test_a_park_with_a_jump_beats_one_with_more_rails_and_is_labelled_invented(lay):
     lay[1].update({1: ["rail"] * 5, 2: ["jump", "box"]})
-    park, why = invent(run(1), run(2, 300, difficulty="easy"))
+    (park,), why = invent(run(1), run(2, 300, difficulty="easy"))
     assert why is None and (park["osm"], park["found"], park["name"]) == (2, "invented", I.NAME)
     assert sorted(lay[0]) == [(1, "intermediate"), (2, "easy")]
 
 
 def test_rails_alone_are_still_a_park(lay):
     lay[1][1] = ["rail", "box"]
-    assert invent(run(1))[0]["osm"] == 1
+    assert invent(run(1))[0][0]["osm"] == 1
+
+
+def test_the_run_with_the_best_open_slope_that_takes_a_jump_wins_however_few_features_it_holds(lay):
+    lay[1].update({1: ["jump"] * 9, 2: ["jump"] * 9, 3: ["jump"] * 9, 4: ["rail"], 5: ["jump"]})
+    lay[2].update({4: 300, 5: 200})
+    assert invent(*(run(i, 300 * i) for i in range(1, 6)))[0][0]["osm"] == 5
+    assert [way for way, _ in lay[0]] == [4, 5]
 
 
 def test_no_park_comes_with_the_reason(lay):
-    assert invent(run(1, pitch=30)) == (None, "no easy or intermediate run of 250 m is open and steady enough for a park")
+    assert invent(run(1, pitch=30)) == ([], "no easy or intermediate run of 250 m is open and steady enough for a park")
     assert invent(*(run(i, 200 * i) for i in range(1, 5)))[1].startswith("no jump, rail or box fits on Run 1, ")
     assert len(lay[0]) == I.TRIES
