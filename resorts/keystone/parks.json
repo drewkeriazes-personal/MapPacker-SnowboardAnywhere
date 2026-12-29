@@ -121,9 +121,7 @@
      "name": "Medium",
      "features": [
       {"type": "jump", "size": "medium", "at": 40, "offset": 24, "length": 27.3},
-      {"type": "jump", "size": "medium", "at": 88, "offset": 24, "length": 32.8},
-      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 142, "offset": 24},
-      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 250, "offset": 6}
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 88, "offset": 24}
      ]
     },
     {

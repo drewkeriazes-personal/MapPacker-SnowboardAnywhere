@@ -133,6 +133,12 @@ def test_the_next_line_is_tried_when_nothing_fits_the_first(monkeypatch):
     assert len(first) >= 2 and made and made[0][0].get("line") != first[0].p.tolist()
 
 
+def test_the_next_park_keeps_as_far_off_a_feature_as_a_lane_does():
+    g = ground(line=((0, 0, 1000), (0, LONG, 940)))
+    beside = ground(line=((0, 0, 1000), (0, LONG, 940)), blocked=g.keep_off([{"at": 100, "offset": 0, "length": 10}]))
+    assert not beside.fits(100, PG.LINES_APART_M - 1, 10) and beside.fits(100, PG.LINES_APART_M + 1, 10)
+
+
 # ------------------------------------------------------------------------------------------------ the snow the build grooms
 
 def on_strips(strips, x, y):

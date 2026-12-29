@@ -226,8 +226,8 @@ class Ground:
                 and not self.blocked.intersects(shapely.LineString(self.ahead(at, offset, length + RUN_OUT_M))))
 
     def keep_off(self, features):
-        """the ground of a park already laid out, for the next one beside it"""
-        return shapely.union_all([shapely.LineString(self.ahead(f["at"], f["offset"], f["length"])).buffer(EDGE_M) for f in features])
+        """the ground of a park already laid out, for the next one beside it: as far off as one lane is from the next"""
+        return shapely.union_all([shapely.LineString(self.ahead(f["at"], f["offset"], f["length"])).buffer(LINES_APART_M) for f in features])
 
 
 def read(pack_dir, name):
