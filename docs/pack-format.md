@@ -652,7 +652,7 @@ A hand start off every run in `features.json` (the test `pack_report.py` line 10
                  "cable": [[x,y,z],...], "capacity", "towersSpaced" }],  // towers: the way's OSM pylons; a chair or gondola with none gets one every 140 m between the end stations (14 m gondola, 11 m chair, the game's own fallback rule) and towersSpaced: true (BUG-102, optional, not read by the game)
   "runs":      [{ "name", "difficulty": "easy|intermediate|advanced|expert|freeride",
                  "groomed": bool, "gladed": bool, "points": [[x,y,z],...], "osmId",
-                 "groomNights", "mogulScore", "altName", "pisteType" }],  // groomed: OSM or a report says so, or the run has a park lineup (BUG-304); groomNights: nights the resort's reports groomed it (absent when never); mogulScore: 0..1 from pipeline/moguls.py (absent in packs before FEAT-059); altName (FEAT-296, optional, not read by the game): the way's OSM `name` when `piste:name` differs and is the run's name; pisteType (BUG-108, optional, not read by the game): the way's `piste:type` when it is not `downhill` (nordic, skitour, sled, snow_park), so the pipeline's default start leaves those trails out; absent means downhill
+                 "groomNights", "mogulScore", "altName", "pisteType" }],  // groomed: OSM or a report says so, or the run has a park lineup (BUG-304); groomNights: nights the resort's reports groomed it (absent when never); mogulScore: 0..1 from pipeline/moguls.py (absent in packs before FEAT-059); altName (FEAT-296, optional, not read by the game): the way's OSM `name` when `piste:name` differs and is the run's name; pisteType (BUG-108, optional): the way's `piste:type` when it is not `downhill` (nordic, skitour, sled, snow_park), so the pipeline's default start leaves those trails out, and the Unity game puts no trail sign on a nordic, skitour or sled one (FEAT-863; the TS game does not read it); absent means downhill
   "buildings": [{ "name", "points": [[x,y],...], "zBase", "zMax", "height", "heightDefault", "roofHeight"?, "kind", "id"?, "source"?, "estimated"? }],  // zMax: highest ground under the footprint, absent in packs before BUG-024; heightDefault: true when OSM had no height or levels and the pipeline used its 5.5 / 9 m fallback (absent in older packs, where the client guesses from those values); terminal footprints are not here (FEAT-519), see `terminals`; roofHeight, id, source, estimated: FEAT-884, optional (below)
   "patios":    [{ "id", "name", "points": [[x,y],...], "zBase", "zMax", "z"?, "source", "estimated": true }],  // FEAT-884, optional (below)
   "terminals": [{ "osmId", "end", "station", "class", "roof", "centre": [x,y], "length", "width", "yaw", "zBase", "zMax",
@@ -767,6 +767,7 @@ A members-only neighbour whose lifts the build dropped, or a Nordic centre, is l
                                                            // the areas moved next to the rest (FEAT-249, relocate.py), UTM metres;
                                                            // "source": "<slug>" on one cut from another place's raw data (FEAT-268)
   "tier": "bronze",                                       // optional (FEAT-225): the weakest layer's tier, gold / silver / bronze
+  "grading": "north_america",                             // optional (FEAT-896): how the resort's country marks its runs (below)
   "sources": { "terrain": { "source": "Mapterhorn z16, 0.8 m", "tier": "silver" },   // optional (FEAT-225): what built each
                "trees": {...}, "surface": {...} },     // layer and its tier (pipeline/tiers.py); a log, the client ignores both
   "sun": { "azimuth": 160, "elevation": 32 },             // degrees, default lighting
@@ -781,6 +782,22 @@ treeline: the box is forest from the bottom to the top (Boston Mills, 192 to 311
 the game draws no snow-ghost band and its procedural forest opens by slope and land cover only, not by elevation.
 Absent means an older pack, or a box with no forest belt to measure; the game uses Colorado's 3,480 m. A game from
 before FEAT-234 reads `null` as absent (`meta.treeline ?? 3480`), so `null` needed no format bump.
+
+`grading` (FEAT-896, `osm_filter.grading`, from the config's `country`) says what a run's `difficulty` looks like on a sign there:
+
+| `grading` | novice | easy | intermediate | advanced, expert | freeride, extreme |
+| --- | --- | --- | --- | --- | --- |
+| `north_america` (Oceania, China and Korea too) | green circle | green circle | blue square | black diamond, two for expert | orange |
+| `europe` | green | blue | red | black | orange |
+| `japan` | green | green | red | black | orange |
+
+The words and colours are OpenSkiData's (`RunDifficultyConvention` in openskidata-format); the shapes are the
+[OSM wiki's](https://wiki.openstreetmap.org/wiki/Key:piste:difficulty). Absent (older packs) means `north_america`. No game reads
+it yet: signs at Chamonix need it (SnowboardAnywhere_Unity#993).
+
+A run's `name` is cleaned for the signs (FEAT-896, `run_names.py`): single spaces, no text pasted in from a map site, no "(closed
+...)" note. Pieces within 100 m of each other whose names differ only in spaces, case, accents or punctuation get one spelling,
+since the Unity game joins a run's pieces by name; further apart they are two runs (Park City's Snow Dancer and Snowdancer).
 
 ### Terrain parks
 
