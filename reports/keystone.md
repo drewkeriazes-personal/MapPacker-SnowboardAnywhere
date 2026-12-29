@@ -1,6 +1,6 @@
 # Pack report: Keystone (`keystone`)
 
-Build `20261221T171958Z-945a4f`, pipeline `82e6b55`, format 1. Report 2026-12-21T17:20:12Z by `pipeline/pack_report.py`.
+Build `20261229T020421Z-5dc952`, pipeline `a6289ca`, format 1. Report 2026-12-29T02:04:38Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -23,54 +23,50 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 4 | Raw: LANDFIRE | ✅ | EVT, EVC and EVH; 0.0% of the forest in EVT classes the species rules don't name (west rules) |
 | 5 | Heights fine, mid, far | ✅ | 2804 to 3845 m, void 0.00% inside the bounds |
 | 6 | Surface: mask, AO, directions, moguls, rocks | ✅ | rock 0.9% (reference 1.1%), canopy 67% |
-| 7 | Trees and shrubs with species | ✅ | 0.30 M crowns + 2.43 M stems = 38.0 k per km2 (97% of the reference) |
+| 7 | Trees and shrubs with species | ✅ | 0.30 M crowns + 2.42 M stems = 38.0 k per km2 (97% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.93 M crowns in 280 cells |
-| 9 | features.json | ✅ | 20 lifts, 27 terminals, 1 boundary, 202 runs, 518 buildings, 647 roads, 38 water, 1326 peaks, 202 labels (1 lifts with towers spaced by the pipeline, no OSM pylons) |
+| 9 | features.json | ✅ | 20 lifts, 27 terminals, 1 boundary, 207 runs, 518 buildings, 653 roads, 38 water, 1326 peaks, 202 labels (1 lifts with towers spaced by the pipeline, no OSM pylons) |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on Ten Mile, top of Bergman Express |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
-| 12 | Time trial courses | ✅ | 125 runs of 300 m and 60 m drop or more |
+| 12 | Time trial courses | ✅ | 127 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 9 lines |
-| 14 | Validated | ⚠️ | 8 advanced+ runs never over 15 deg; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | 5 advanced+ runs never over 15 deg that nothing explains; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
-| 15 | Grooming history | ✅ | 38% of runs with a grooming record, 24 reports in raw; 87% of the green and blue run length groomed |
+| 15 | Grooming history | ✅ | 37% of runs with a grooming record, 24 reports in raw; 86% of the green and blue run length groomed |
 | 16 | Place names | ✅ | GNIS CO; 1326 peaks, 202 town labels |
-| 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them) |
+| 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them), no Unity picture (a build on Drew's PC takes it) |
 | 18 | Landmark | ❌ | none (optional: resorts/keystone/landmarks.json) |
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/keystone/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 3575 m measured; canopy.grow_ndvi 0.1067; canopy.leaf_ndvi 0.3659; canopy.veg_ndvi 0.2582; rock.bare_ndvi 0.2582; rock.dark 60.0; rock.grey_sat 0.2; rock.ndvi 0.1315; treeline 3575 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Keystone Resort; table below) |
-
-Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
-
-- `osm/ski.json` from 2026-12-15, the OpenStreetMap change check failed
-- `osm/built.json` from 2026-12-13, the OpenStreetMap change check failed
-- `osm/natural.json` from 2026-11-22, the OpenStreetMap change check failed
-- `osm/peaks_far.json` from 2026-11-22, the OpenStreetMap change check failed
-- `osm/pistes_wide.json` from 2026-12-20, the OpenStreetMap change check failed
+| 22 | Terrain parks | ✅ | none on the resort's trail list or in OpenStreetMap |
+| 23 | Groomed ground | ✅ | 244.2 ha smoothed, median 4 cm, 99% under 32 cm; 311 places (1504 m2) moved over 50 cm, the largest by run: Richter +1.33 m at -2120, 2742; Jaybird +0.87 m at -1250, 3090; Park Lane +0.85 m at -2022, 2056; Schoolmarm +0.84 m at -1230, 3340; unnamed +0.82 m at -704, 3638; Last Chance +0.82 m at -1228, 2840; Ina's Way +0.79 m at -1026, 3466; Jacques St. James +0.78 m at -554, 2798; Scout +0.78 m at -924, 504; Anticipation +0.78 m at -40, -2256 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 71.5 |  |
-| Trees (crowns + stems) per km2 | 38,036 | 39,201 |
+| Trees (crowns + stems) per km2 | 38,014 | 39,201 |
 | Rock share | 0.9% | 1.1% |
 | Canopy share | 67% | 66% |
-| Canopy on run centre lines | 5.4% | 3.7% |
+| Canopy on run centre lines | 5.2% | 3.7% |
 | Groomed share | 2.9% |  |
-| Crowns per km within 5 m of lift lines | 7.0 |  |
+| Crowns per km within 5 m of lift lines | 6.9 |  |
 | Stems per km within 5 m of lift lines | 0.0 |  |
-| Runs with a grooming record | 38% |  |
-| Runs groomed in OSM | 48% |  |
-| Green and blue run length groomed | 87% |  |
+| Runs with a grooming record | 37% |  |
+| Runs groomed in OSM | 47% |  |
+| Green and blue run length groomed | 86% |  |
 | Groomed mask on groomed run centre lines | 98% |  |
-| Far ring crowns | 934,958 |  |
-| Mean mogulScore by difficulty | advanced 0.53, easy 0.0, extreme 0.17, intermediate 0.1, novice 0.0 | |
+| Far ring crowns | 934,844 |  |
+| Mean mogulScore by difficulty | advanced 0.56, easy 0.0, extreme 0.21, intermediate 0.28, novice 0.0 | |
 
-**Advanced or harder runs never over 15 deg:** unnamed (advanced, 4 deg), sampler (advanced, 7 deg), To Diamond Back (advanced, 7 deg), Coyote Caper (advanced, 10 deg), to lower go devil (advanced, 11 deg), Richter (advanced, 11 deg), Coyote Caper (advanced, 12 deg), Park Lane (advanced, 15 deg)
+**Advanced or harder runs never over 15 deg, to check on the trail map and fix in OpenStreetMap:** unnamed (advanced, 4 deg; nothing explains it, and it is joined by Elk Run (intermediate); [way 1563006850](https://www.openstreetmap.org/way/1563006850)), To Diamond Back (advanced, 7 deg; nothing explains it, and it is joined by Mozart (intermediate); [way 1583728784](https://www.openstreetmap.org/way/1583728784)), Coyote Caper (advanced, 10 deg; nothing explains it, and it is joined by Anticipation (intermediate); [way 185576798](https://www.openstreetmap.org/way/185576798)), Coyote Caper (advanced, 13 deg; nothing explains it; [way 1494452629](https://www.openstreetmap.org/way/1494452629)), Park Lane (advanced, 15 deg; nothing explains it; [way 889064120](https://www.openstreetmap.org/way/889064120))
 
-**Lifts with the most crowns on the line:** River Run Gondola (35), Outpost Gondola (31), Summit Express (23), Wayback (16), Santiago Express (10)
+**Advanced or harder runs never over 15 deg, for a reason:** sampler (advanced, 7 deg; a traverse across 20 deg ground; [way 1383601248](https://www.openstreetmap.org/way/1383601248)), to lower go devil (advanced, 11 deg; a traverse across 18 deg ground; [way 1538446015](https://www.openstreetmap.org/way/1538446015)), Richter (advanced, 11 deg; a piece of a run that reaches 20 deg; [way 1343207539](https://www.openstreetmap.org/way/1343207539))
+
+**Lifts with the most crowns on the line:** River Run Gondola (32), Outpost Gondola (30), Summit Express (25), Wayback (16), Santiago Express (9)
 
 ## Published figures (gathered 2026-11-13 by published.py)
 
@@ -80,53 +76,54 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 | Base | 2,829 m (9,281 ft) | Wikipedia: Keystone Resort | 2,829 m (9,281 ft) | ✅ | lowest of the lift stations, +0 m |
 | Vertical | 953 m (3,127 ft) | Wikipedia: Keystone Resort | 913 m (2,995 ft) | ✅ | -40 m (-4%) |
 | Lifts | 21 | Wikipedia: Keystone Resort | 20 | ✅ | every lift (13 chairs and gondolas) |
-| Runs | 135 | Wikipedia: Keystone Resort | 150 | ✅ | 150 run names over 202 segments, 36 unnamed; 111% of the published count |
-| Skiable area | 12.7 km2 (3,148 acres) | Wikipedia: Keystone Resort | 10.2 km2 (2,525 acres) | ✅ | run lines widened 50 m each side, plus the area runs, 0.80 times the published |
+| Runs | 135 | Wikipedia: Keystone Resort | 156 | ✅ | 156 run names over 207 segments, 36 unnamed; 116% of the published count |
+| Skiable area | 12.7 km2 (3,148 acres) | Wikipedia: Keystone Resort | 10.3 km2 (2,543 acres) | ✅ | run lines widened 50 m each side, plus the area runs, 0.81 times the published |
 
 ## Trees by elevation band
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
-| 2800 | 5.04 | 13,110 | 93,853 | 21,213 |
-| 2900 | 6.29 | 28,747 | 247,410 | 43,910 |
-| 3000 | 7.95 | 37,739 | 326,938 | 45,878 |
-| 3100 | 7.95 | 40,698 | 355,287 | 49,797 |
-| 3200 | 9.98 | 52,501 | 438,362 | 49,164 |
-| 3300 | 10.52 | 56,936 | 465,166 | 49,617 |
-| 3400 | 8.26 | 41,094 | 329,522 | 44,895 |
-| 3500 | 7.12 | 23,039 | 164,058 | 26,280 |
-| 3600 | 5.49 | 1,487 | 5,078 | 1,197 |
-| 3700 | 2.76 | 38 | 3 | 15 |
+| 2800 | 5.04 | 13,109 | 93,756 | 21,194 |
+| 2900 | 6.29 | 28,745 | 246,500 | 43,766 |
+| 3000 | 7.95 | 37,737 | 327,022 | 45,889 |
+| 3100 | 7.95 | 40,693 | 355,629 | 49,840 |
+| 3200 | 9.98 | 52,474 | 437,549 | 49,079 |
+| 3300 | 10.52 | 56,948 | 465,041 | 49,605 |
+| 3400 | 8.25 | 40,969 | 329,773 | 44,911 |
+| 3500 | 7.12 | 22,878 | 164,050 | 26,255 |
+| 3600 | 5.49 | 1,477 | 5,114 | 1,201 |
+| 3700 | 2.76 | 35 | 3 | 14 |
 
 ## Compare spots: trees per hectare within 100 m
 
 | Spot | Trees per ha |
 |---|---:|
-| base-of-peru-express | 63 |
+| base-of-peru-express | 65 |
 | base-of-river-run-gondola | 94 |
-| base-of-santiago-express | 126 |
+| base-of-santiago-express | 119 |
 | bear-mountain | 1 |
 | independence-mountain | 0 |
 | top-of-a-51 | 79 |
 | top-of-bergman-express | 0 |
-| top-of-outback-express | 45 |
-| top-of-river-run-gondola | 40 |
-| top-of-wayback | 256 |
+| top-of-outback-express | 46 |
+| top-of-river-run-gondola | 41 |
+| top-of-wayback | 265 |
 
 ## Layers
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 300 | 75.6 | 2026-12-21 |
-| mid heights | yes | 25 | 11.7 | 2026-12-21 |
-| far heights | yes | 16 | 2.7 | 2026-12-21 |
-| mask | yes | 80 | 5.3 | 2026-12-21 |
-| AO | yes | 80 | 4.8 | 2026-12-21 |
-| piste directions | yes | 80 | 0.2 | 2026-12-21 |
-| moguls | yes | 80 | 0.4 | 2026-12-21 |
-| cover | yes | 4 | 15.6 | 2026-12-21 |
-| trees (crowns) | yes | 80 | 7.1 | 2026-12-21 |
-| stands (stems) | yes | 78 | 10.4 | 2026-12-21 |
-| far tree ring | yes | 280 | 22.4 | 2026-12-21 |
-| shrubs | yes | 79 | 0.3 | 2026-12-21 |
-| rocks | yes | 77 | 0.3 | 2026-12-21 |
+| fine heights | yes | 300 | 75.9 | 2026-12-29 |
+| mid heights | yes | 25 | 11.7 | 2026-12-29 |
+| far heights | yes | 16 | 2.7 | 2026-12-29 |
+| mask | yes | 80 | 5.3 | 2026-12-29 |
+| AO | yes | 80 | 4.8 | 2026-12-29 |
+| piste directions | yes | 80 | 0.2 | 2026-12-29 |
+| moguls | yes | 80 | 0.4 | 2026-12-29 |
+| afternoon bumps | yes | 20 | 0.0 | 2026-12-29 |
+| cover | yes | 4 | 15.6 | 2026-12-29 |
+| trees (crowns) | yes | 80 | 7.1 | 2026-12-29 |
+| stands (stems) | yes | 78 | 10.4 | 2026-12-29 |
+| far tree ring | yes | 280 | 22.4 | 2026-12-29 |
+| shrubs | yes | 79 | 0.3 | 2026-12-29 |
+| rocks | yes | 77 | 0.3 | 2026-12-29 |
