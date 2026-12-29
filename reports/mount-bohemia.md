@@ -1,6 +1,6 @@
 # Pack report: Mount Bohemia (`mount-bohemia`)
 
-Build `20261221T172329Z-3c6291`, pipeline `82e6b55`, format 1. Report 2026-12-21T17:23:33Z by `pipeline/pack_report.py`.
+Build `20261229T020243Z-73ff9a`, pipeline `0fd93ca`, format 1. Report 2026-12-29T02:02:49Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -31,23 +31,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 26 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 9 lines |
-| 14 | Validated | ⚠️ | canopy 25% on run centre lines (trail cuts missing?); 27 advanced+ runs never over 15 deg; 3 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | canopy 25% on run centre lines (trail cuts missing?); 22 advanced+ runs never over 15 deg that nothing explains; 3 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
 | 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 0% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM) |
 | 16 | Place names | ✅ | GNIS MI, WI; 53 peaks, 41 town labels |
-| 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 1 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them) |
+| 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 1 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them), no Unity picture (a build on Drew's PC takes it) |
 | 18 | Landmark | ❌ | none (optional: resorts/mount-bohemia/landmarks.json) |
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/mount-bohemia/compare, 3 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | no treeline: forested to the top of the box (measured); canopy.grow_ndvi 0.2422; canopy.leaf_ndvi 0.45; canopy.veg_ndvi 0.3571; rock.bare_ndvi 0.3571; rock.dark 63.0; rock.grey_sat 0.0938; rock.ndvi 0.25 |
 | 21 | Published figures | ✅ | 4 figures match (Wikipedia: Mount Bohemia; table below) |
-
-Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
-
-- `osm/ski.json` from 2026-11-22, the OpenStreetMap change check failed
-- `osm/built.json` from 2026-11-22, the OpenStreetMap change check failed
-- `osm/natural.json` from 2026-12-13, the OpenStreetMap change check failed
-- `osm/peaks_far.json` from 2026-11-22, the OpenStreetMap change check failed
-- `osm/pistes_wide.json` from 2026-11-22, the OpenStreetMap change check failed
+| 22 | Terrain parks | ✅ | none on the resort's trail list or in OpenStreetMap |
+| 23 | Groomed ground | ✅ | 0 ha smoothed, median 0 cm, 99% under 0 cm; 0 places (0 m2) moved over 50 cm |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -67,7 +61,9 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 | Far ring crowns | 600,199 |  |
 | Mean mogulScore by difficulty | advanced 0.9, expert 0.02, freeride 0.02, intermediate 0.57 | |
 
-**Advanced or harder runs never over 15 deg:** unnamed (advanced, 3 deg), Medicine Man (expert, 6 deg), unnamed (expert, 7 deg), Celestrial Earth (expert, 7 deg), Big Bad Wolf (expert, 8 deg), unnamed (advanced, 8 deg), Plank (advanced, 8 deg), Monkey King (expert, 9 deg), and 19 more
+**Advanced or harder runs never over 15 deg, to check on the trail map and fix in OpenStreetMap:** unnamed (advanced, 3 deg; nothing explains it; [way 517748940](https://www.openstreetmap.org/way/517748940)), Medicine Man (expert, 6 deg; nothing explains it; [way 1363965584](https://www.openstreetmap.org/way/1363965584)), Celestrial Earth (expert, 7 deg; nothing explains it; [way 1442258837](https://www.openstreetmap.org/way/1442258837)), Big Bad Wolf (expert, 8 deg; nothing explains it; [way 1299152773](https://www.openstreetmap.org/way/1299152773)), Plank (advanced, 8 deg; nothing explains it, and it is joined by Ghost Trail (intermediate); [way 518022406](https://www.openstreetmap.org/way/518022406)), Monkey King (expert, 9 deg; nothing explains it; [way 1442258839](https://www.openstreetmap.org/way/1442258839)), Silk Road (expert, 11 deg; nothing explains it; [way 1442258836](https://www.openstreetmap.org/way/1442258836)), Pica Pau (expert, 11 deg; nothing explains it, and it is joined by Ghost Trail (intermediate); [way 564168196](https://www.openstreetmap.org/way/564168196)), and 14 more
+
+**Advanced or harder runs never over 15 deg, for a reason:** unnamed (expert, 7 deg; a traverse across 18 deg ground; [way 1299145032](https://www.openstreetmap.org/way/1299145032)), unnamed (advanced, 8 deg; the foot of Mordor; [way 564158173](https://www.openstreetmap.org/way/564158173)), Shooting Star (advanced, 10 deg; a traverse across 16 deg ground; [way 518022426](https://www.openstreetmap.org/way/518022426)), Mars (expert, 10 deg; a piece of a run that reaches 22 deg; [way 564158182](https://www.openstreetmap.org/way/564158182)), unnamed (expert, 13 deg; the foot of The Bad Seed; [way 1299152776](https://www.openstreetmap.org/way/1299152776))
 
 **Lifts with the most crowns on the line:** Honey Pot Hoist (6), Mountain Dew Hoist (1)
 
@@ -100,16 +96,17 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 48 | 9.7 | 2026-12-21 |
-| mid heights | yes | 25 | 4.1 | 2026-12-21 |
-| far heights | yes | 16 | 0.5 | 2026-12-21 |
-| mask | yes | 12 | 0.7 | 2026-12-21 |
-| AO | yes | 12 | 0.8 | 2026-12-21 |
-| piste directions | yes | 12 | 0.0 | 2026-12-21 |
-| moguls | yes | 12 | 0.0 | 2026-12-21 |
-| cover | yes | 4 | 2.4 | 2026-12-21 |
-| trees (crowns) | yes | 12 | 1.1 | 2026-12-21 |
-| stands (stems) | yes | 12 | 1.8 | 2026-12-21 |
-| far tree ring | yes | 161 | 14.4 | 2026-12-21 |
-| shrubs | yes | 10 | 0.0 | 2026-12-21 |
-| rocks | yes | 9 | 0.0 | 2026-12-21 |
+| fine heights | yes | 48 | 9.7 | 2026-12-29 |
+| mid heights | yes | 25 | 4.1 | 2026-12-29 |
+| far heights | yes | 16 | 0.5 | 2026-12-29 |
+| mask | yes | 12 | 0.7 | 2026-12-29 |
+| AO | yes | 12 | 0.8 | 2026-12-29 |
+| piste directions | yes | 12 | 0.0 | 2026-12-29 |
+| moguls | yes | 12 | 0.0 | 2026-12-29 |
+| afternoon bumps | no | 0 | 0.0 |  |
+| cover | yes | 4 | 2.4 | 2026-12-29 |
+| trees (crowns) | yes | 12 | 1.1 | 2026-12-29 |
+| stands (stems) | yes | 12 | 1.8 | 2026-12-29 |
+| far tree ring | yes | 161 | 14.4 | 2026-12-29 |
+| shrubs | yes | 10 | 0.0 | 2026-12-29 |
+| rocks | yes | 9 | 0.0 | 2026-12-29 |
