@@ -252,6 +252,18 @@ def test_no_trail_list_or_no_park_of_that_name_writes_nothing(resort, capsys):
     assert not resort.file.exists() and "no lineup for Demo Kings" in capsys.readouterr().out
 
 
+def test_a_resort_with_no_trail_list_takes_its_park_and_season_from_what_was_read(resort):
+    """17 of 22 resorts have no list (FEAT-890): a layout without a season stops the content stage"""
+    os.remove(os.path.join(resort.resorts, "demo", "demo-published.json"))
+    with open(os.path.join(resort.resorts, "demo", "park-research.json"), "w") as f:
+        json.dump({"season": "2026-27", "parks": {"Demo Kings": [{"run": 1, "name": "Demo Kings", "source": "a guide"}]}}, f)
+    stage(resort)
+    got = json.loads(resort.file.read_text())
+    assert got["season"] == "2026-27" and got["sources"] == ["a guide", "OpenStreetMap way 1"]
+    block = parks.build(json.load(open(os.path.join(resort.out, "features.json"))), got)
+    assert block["parks"][0]["found"] == "placed" and block["sources"] == got["sources"]
+
+
 def test_a_resort_with_no_park_to_make_is_done(resort, monkeypatch):
     monkeypatch.setattr(G, "PARKS", {"other": ("X",)})
     assert stage(resort) == ["[parks] skip: already on disk (adopted)"]

@@ -47,6 +47,7 @@ import naip_dates  # noqa: E402
 from packwriter import FORMAT_VERSION, decode_terrarium  # noqa: E402
 from species import COLORADO_TREELINE, UNKNOWN_WARN  # noqa: E402
 import park_find  # noqa: E402
+import park_research  # noqa: E402
 import paths  # noqa: E402
 import published  # noqa: E402
 import tiers  # noqa: E402
@@ -890,10 +891,12 @@ class Report:
             return SKIP, "no features.json"
         layout = paths.parks_path(self.slug, self.resorts)
         layout = load_json(layout) if os.path.isfile(layout) else None
+        research = park_research.read(self.slug, self.resorts)
         self.parks, self.park_problems = park_find.find(
             self.features, published.trail_entries((published.load(self.slug, self.resorts) or {}).get("trails")),
-            (self.cfg or {}).get("park_facts"), layout)
-        ok, detail = park_find.summary(self.parks, self.park_problems)
+            research, layout)
+        self.park_problems = park_research.problems(research) + self.park_problems
+        ok, detail = park_find.summary(self.parks, self.park_problems, research.get("noPark"))
         if (layout or {}).get("generated"):
             detail += f"; generated lineup: {', '.join(p['name'] for p in layout['parks'])}"
         return PASS if ok else WARN, detail

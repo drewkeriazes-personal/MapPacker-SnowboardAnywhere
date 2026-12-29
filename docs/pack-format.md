@@ -796,7 +796,9 @@ hand layout `resorts/<slug>/parks.json`, the pack's own `runs` and `halfpipes`:
 
 ```
 { "season": "2025-26",                       // the layout's season (absent without a layout)
+  "sources": ["..."],                        // what the layout follows (absent without a layout)
   "parks": [{ "name", "osmId", "size": "small|medium|large", "width",
+              "found"?: "placed|estimated",  // a generated lineup only: how sure its place is (park_find.py)
               "line": [[x,y,z],...],         // the park's run from its higher end (a way drawn uphill is flipped; an
                                              // area's long axis), which `at` counts along
               "outline": [[x,y],...],        // the park's ground, an open ring: an area run's own, else `line` `width` m wide
@@ -819,7 +821,7 @@ may say how wide its top is (`width`, metres, 0.05 to 3) and a rail its make (`s
 usual rail and box, and one that does not know them, or the `up-` kinds, builds the usual size or leaves the feature
 out, so neither needs a format bump. A pipe placed
 in a park runs `length` m down its line from `at`; one from OSM is the way's line, and a layout entry with `osm`
-claims it and gives it sizes. `wall` is the wall height in metres. An OSM `snow_park` run no layout describes is a
+claims it and gives it sizes. `wall` is the wall height in metres. An OSM `snow_park` run no layout describes, and whose name is not a race course's, is a
 park with no `size` and no `lines`; a pipe's `park` is the park its middle is in when the layout does not say.
 
 The layout (`resorts/<slug>/parks.json`) is `{"season", "sources": [...], "note", "parks": [{"name", "osm", "size",
@@ -833,8 +835,8 @@ layout makes.
 
 A layout `pipeline/park_gen.py` made (FEAT-824, the `parks` stage) has the same shape plus `"generated": true`, `check` (the
 Unity commit whose park check passed it), and per park `found` (`placed` or `estimated`, `park_find.py`) and, when the
-check took something out, `dropped`. Each of its jumps has the `length` the check gave it, run-in to run-out. None of these
-reach the pack. The build leaves the file as it is, unless its run
+check took something out, `dropped`. Each of its jumps has the `length` the check gave it, run-in to run-out. Only `found`
+reaches the pack. The build leaves the file as it is, unless its run
 moved or went; `--force parks` makes it again. To take a park over, edit the file and remove `generated`: no tool writes
 it after that. `publish_pack.py` puts a generated file in the publish PR, and never a hand-written one.
 

@@ -20,6 +20,7 @@ import numpy as np
 import pack_content
 import park_check
 import park_find
+import park_research
 import parks
 import paths
 import published
@@ -236,7 +237,7 @@ def done(pack_dir, slug, resorts=None):
     return not have.get("generated") or places(pack_dir, slug, resorts) is None
 
 
-def make(pack_dir, slug, cfg, resorts=None, log=print):
+def make(pack_dir, slug, resorts=None, log=print):
     """write resorts/<slug>/parks.json; -> False when a park of PARKS got no lineup (the reason is logged)"""
     have = pack_content.read_parks(slug, resorts)
     if have is not None and not have.get("generated"):
@@ -250,8 +251,9 @@ def make(pack_dir, slug, cfg, resorts=None, log=print):
     with open(os.path.join(pack_dir, "meta.json"), encoding="utf-8") as f:
         meta = json.load(f)
     trails = (published.load(slug, resorts) or {}).get("trails")
-    found = {p.name: p for p in park_find.find(feats, published.trail_entries(trails), cfg.get("park_facts"))[0] if p.runs}
-    out = {"generated": True, "check": park_check.UNITY_REF, "season": trails and season(trails), "sources": [trails["source"]] if trails else [],
+    research = park_research.read(slug, resorts)
+    found = {p.name: p for p in park_find.find(feats, published.trail_entries(trails), research)[0] if p.runs}
+    out = {"generated": True, "check": park_check.UNITY_REF, "season": season(trails) if trails else research.get("season"), "sources": [trails["source"]] if trails else [],
            "note": "Made by pipeline/park_gen.py (FEAT-824), not the resort's own lineup: the biggest jumps the game's park "
                    "check (Unity commit `check`) builds and lands, then rails and boxes. To take it over, edit it and remove "
                    "`generated`.", "parks": []}

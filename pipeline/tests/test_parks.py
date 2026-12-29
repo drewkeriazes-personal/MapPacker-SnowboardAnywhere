@@ -278,3 +278,9 @@ def test_the_build_depends_on_which_runs_are_parks_and_on_a_generated_lineup():
     assert parks.build_key(None) is None and parks.build_key({"parks": []}) is None
     assert parks.build_key(LAYOUT) == parks.build_key(moved) == [1]
     assert parks.build_key({**LAYOUT, "generated": True}) != parks.build_key({**moved, "generated": True})
+
+
+def test_a_race_course_osm_tags_a_snow_park_is_not_a_park():
+    course = {**RUN, "name": "Stade Géant", "pisteType": "snow_park"}
+    assert parks.build(feats(course), None) is None
+    assert parks.build(feats({**course, "name": "Snowpark"}), None)["parks"][0]["name"] == "Snowpark"

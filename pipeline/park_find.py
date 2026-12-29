@@ -1,7 +1,7 @@
 """FEAT-822: which runs of a resort are its terrain parks, from combined evidence.
 
-`find(features, entries, facts, layout)` is pure: no files, no network. It is record linkage (pipeline-toolbox): the
-resort's trail list on one side, OpenStreetMap's runs on the other, and the evidence in one table, `SIGNALS`. A strong
+`find(features, entries, research, layout)` is pure: no files, no network. It is record linkage (pipeline-toolbox): the
+resort's trail list on one side (what a person read, where it has none), OpenStreetMap's runs on the other, and the evidence in one table, `SIGNALS`. A strong
 signal is enough alone: the park is `placed`. Supporting ones add up: a listed park is `estimated` on a run when
 `MIN_SIGNALS` of them agree and the run leads the next one by `MIN_LEAD`, else it is `unplaced` and `why` says what was
 missing. An estimate is a guess and is always called one. The resort's hand layout (`parks.json`) is final.
@@ -21,14 +21,13 @@ from scipy.spatial import cKDTree
 from shapely.geometry import Polygon
 
 from moguls import NO_MOGUL_NAME, TERRAIN_PARK
-from parks import TOP_MOVED, Line, centre_line
+from parks import RACE_NAME, TOP_MOVED, Line, centre_line
 from published import FEED_DIFFICULTY, match_trails, name_key, osm_edit_link
 
 LISTED = FEED_DIFFICULTY[5]               # "terrain park" on the resort's trail list
 PARK_WORDS = {"terrain", "snow", "fun", "park", "and", "half", "super", "pipe", "halfpipe", "superpipe"}
 PARK_NOUN = re.compile(r"park\b|pipe\b", re.I)                   # the name itself says it is one
 PIPE_NAME = re.compile(r"\b(half|super|mini) ?pipe\b", re.I)
-RACE_NAME = re.compile(r"\b(slalom|nastar|race)\b|\b(ski|snow|board|boarder) ?cross\b", re.I)
 NOT_A_PARK = re.compile(r"\b(natural|exit|access)\b", re.I)      # Harbor's Natural Halfpipe, Blackcomb Terrain Park Exit
 
 MIN_SIGNALS, MIN_LEAD = 3, 2
@@ -38,7 +37,7 @@ LIFT_NEAR_M = 150                         # as build_pack.py's "starts at a lift
 PARK_LENGTH_M, PARK_PITCH_DEG = (200, 1800), (4, 18)
 FACT_OFF = 0.25                           # how far a published length or vertical may be from the mapped run's
 LEVELS = {"novice": "easy", "freeride": "expert", "extreme": "expert"}     # OSM difficulties a trail map draws as one
-FACT_TYPES = {"run": int, "lift": str, "level": str, "length_m": (int, float), "vertical_m": (int, float)}
+FACT_TYPES = {"run": int, "name": str, "lift": str, "level": str, "length_m": (int, float), "vertical_m": (int, float)}
 
 
 @dataclass(frozen=True)
@@ -88,10 +87,14 @@ def _usable(run):
 
 
 class Resort:
-    """what the signals read: the pack's runs and lifts, the trail list, and the config's facts that hold up"""
+    """what the signals read: the pack's runs and lifts, the trail list, and the facts that hold up"""
 
-    def __init__(self, features, entries, facts=None):
-        self.runs = sorted((r for r in features.get("runs") or [] if _usable(r)), key=lambda r: r["osmId"])
+    def __init__(self, features, entries, research=None):
+        research = research or {}
+        facts, no = research.get("parks") or {}, {n.get("run") for n in research.get("notParks") or []}
+        # a resort with no trail list has the parks somebody read about; a list that leaves one out has dropped it
+        entries = entries or [{"name": n, "area": None, "difficulty": LISTED, "read": True} for n in facts]
+        self.runs = sorted((r for r in features.get("runs") or [] if _usable(r) and r["osmId"] not in no), key=lambda r: r["osmId"])
         self.lines = {r["osmId"]: Line(centre_line(r["points"], r.get("area"))) for r in self.runs}
         self.lifts = {l["name"]: max(l["stations"], key=lambda s: s[2]) for l in features.get("lifts") or []
                       if l.get("name") and l.get("stations")}
@@ -104,7 +107,7 @@ class Resort:
         self.areas = self._areas()
         self._off = {}
         self.problems = []
-        self.facts = {name: self._facts(name, rows) for name, rows in (facts or {}).items()}
+        self.facts = {name: self._facts(name, rows) for name, rows in facts.items()}
 
     @staticmethod
     def _same_kind_of_name(listed, osm):
@@ -134,7 +137,7 @@ class Resort:
     def _facts(self, name, rows):
         """a park's usable facts; what nothing can be made of goes to `problems` and does not count"""
         if name not in {e["name"] for e in self.parks}:
-            self.problems.append(f"park_facts names {name}, which is not a park on the resort's list")
+            self.problems.append(f"park-research.json names {name}, which is not a park on the resort's list")
         good = []
         for f in rows:
             values = {k: v for k, v in f.items() if k not in ("source", "top")}
@@ -149,7 +152,7 @@ class Resort:
             elif "run" in f and (moved := self.moved(f["run"], f.get("top"))):
                 why = f"the evidence moved: {moved}"
             if why:
-                self.problems.append(f"park_facts, {name}: {why} (not counted)")
+                self.problems.append(f"park-research.json, {name}: {why} (not counted)")
             else:
                 good.append(f)
         return good
@@ -168,6 +171,17 @@ class Resort:
             spots = self.spots(run)
             off = self._off[run["osmId"]] = {a: float(t.query(spots)[0].mean()) for a, t in self.areas.items()}
         return off[area] <= max(AREA_NEAR_M, min(off.values()))
+
+    def named(self, entry, run):
+        """a source names the run itself, and OSM calls that way so: I-70 is OSM's I-70 Cross Course"""
+        return any(f.get("run") == run["osmId"] and f.get("name")
+                   and any(set(name_key(f["name"]).split()) <= set(name_key(n).split()) for n in _names(run))
+                   for f in self.facts.get(entry["name"], []))
+
+    def sources(self, entry):
+        """where the entry itself comes from, and its facts"""
+        read = dict.fromkeys(f["source"] for f in self.facts.get(entry["name"], []))
+        return (*(() if entry.get("read") else ("the resort's trail list",)), *read)
 
     def fact(self, entry, key):
         return [f[key] for f in self.facts.get(entry["name"], []) if key in f]
@@ -220,6 +234,7 @@ class Signal:
 
 
 SIGNALS = (
+    Signal("a source names its runs", 10, lambda r, e, run: r.named(e, run), strong=True),
     Signal("the same name", 10, lambda r, e, run: r.same.get(e["name"]) in _names(run), strong=True),
     Signal("the same name but for the park words, in the listed area", 9, _loose_name, strong=True),
     # Breckenridge lists both Eldorado and Eldorado Terrain Park: a hint, and less than MIN_LEAD over an unlisted run
@@ -236,11 +251,11 @@ SIGNALS = (
 )
 
 
-def _placed(resort, runs, name, signal, source, score=10, entry=None):
+def _placed(resort, runs, name, signal, sources, score=10, entry=None):
     """a park on `runs`, the longest line first (an area only when it has no line)"""
     runs = sorted(runs, key=lambda r: (bool(r.get("area")), -resort.lines[r["osmId"]].length))
     return Found(name, kind_of(name), "placed", tuple(r["osmId"] for r in runs), (entry["name"],) if entry else (),
-                 entry and entry.get("area"), (signal,), (source, f"OpenStreetMap way {runs[0]['osmId']}"),
+                 entry and entry.get("area"), (signal,), (*sources, f"OpenStreetMap way {runs[0]['osmId']}"),
                  score=score, at=resort.top(runs[0]))
 
 
@@ -260,7 +275,7 @@ def _hand(resort, layout):
         if moved:
             resort.problems.append(f"parks.json, {p.get('name')}: the evidence moved: {moved}")
         if p.get("osm") in by_id:
-            yield _placed(resort, [by_id[p["osm"]]], p.get("name"), "the hand layout", "parks.json")
+            yield _placed(resort, [by_id[p["osm"]]], p.get("name"), "the hand layout", ("parks.json",))
     for p in layout.get("pipes") or []:
         yield Found(p.get("name"), "pipe", "placed", (p["osm"],) if "osm" in p else (), signals=("the hand layout",),
                     sources=("parks.json",), score=10, why=f"in {p['park']}" if p.get("park") else "")
@@ -273,7 +288,7 @@ def _claims(resort):
         for s in (s for s in SIGNALS if s.strong and kind_of(e["name"]) != "race"):
             runs = [r for r in resort.runs if s.test(resort, e, r)]
             if runs:
-                out.append((e, _placed(resort, runs, e["name"], s.name, "the resort's trail list", s.value, e)))
+                out.append((e, _placed(resort, runs, e["name"], s.name, resort.sources(e), s.value, e)))
                 break
     return sorted(out, key=lambda c: -c[1].score)
 
@@ -292,7 +307,7 @@ def _mapped(resort, owner):
     for runs in groups.values():
         tagged = any(r.get("pisteType") == "snow_park" for r in runs)
         yield _placed(resort, runs, runs[0].get("name"), "tagged piste:type=snow_park" if tagged else "its name says so",
-                      "OpenStreetMap")
+                      ("OpenStreetMap",))
 
 
 def rank(resort, entry, runs):
@@ -321,9 +336,8 @@ def _estimate(resort, entry, runs, owner):
         return _unplaced(resort, entry, why, run)
     if run["osmId"] in owner:
         return _unplaced(resort, entry, f"{why}, but that is {owner[run['osmId']]}", run)
-    sources = dict.fromkeys(f["source"] for f in resort.facts.get(entry["name"], []))
     return Found(entry["name"], "park", "estimated", (run["osmId"],), (entry["name"],), entry.get("area"), names,
-                 ("the resort's trail list", *sources), score=score, at=resort.top(run))
+                 resort.sources(entry), score=score, at=resort.top(run))
 
 
 def _contested(guesses):
@@ -340,12 +354,12 @@ def _contested(guesses):
         yield g
 
 
-def find(features, entries, facts=None, layout=None):
+def find(features, entries, research=None, layout=None):
     """-> ([Found], [problem]): the parks, pipes and race courses the resort lists or OSM maps. `entries` is the trail
-    list (published.trail_entries); `facts` the config's `park_facts`, {park: [{"source": where it says so, and one or
-    more of "run" (with its "top" [x, y]), "lift", "level", "length_m", "vertical_m"}]}; `layout` the resort's
-    parks.json, or None"""
-    resort = Resort(features, entries, facts)
+    list (published.trail_entries); `research` the resort's park-research.json (park_research.py), whose `parks` are {park:
+    [{"source": where it says so, and one or more of "run" (with its "top" [x, y], and its "name" when the source gives
+    it), "lift", "level", "length_m", "vertical_m"}]}; `layout` the resort's parks.json, or None"""
+    resort = Resort(features, entries, research)
     layout = None if (layout or {}).get("generated") else layout
     out = list(_hand(resort, layout)) if layout else []
     owner = {i: f.name for f in out for i in f.runs}
@@ -379,10 +393,11 @@ def find(features, entries, facts=None, layout=None):
     return out + list(_contested(guesses)), resort.problems
 
 
-def summary(found, problems):
-    """(nothing to look at, the scorecard line's text)"""
+def summary(found, problems, no_park=None):
+    """(nothing to look at, the scorecard line's text); `no_park` the research's word that the resort has none"""
     n = Counter(f.outcome for f in found)
     text = (f"{n['placed']} placed, {n['estimated']} estimated (a guess), {n['unplaced']} not placed" if found else
+            f"the resort has none ({no_park['source']})" if no_park else
             "none on the resort's trail list or in OpenStreetMap")
     return not (n["estimated"] or n["unplaced"] or problems), text + (f"; {len(problems)} to fix" if problems else "")
 

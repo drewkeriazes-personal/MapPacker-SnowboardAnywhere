@@ -11,6 +11,7 @@ rider's right facing down it, so it survives small OSM edits; the pack also gets
 `heading` (degrees clockwise from north), so a game never walks the line itself.
 """
 import math
+import re
 
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon
@@ -27,6 +28,8 @@ TOP_MOVED = 15                            # metres a run's top may move before t
 # m: the ground a cat grooms round each feature of a lineup. The game's widest lane is about 13 m a side, its lead at most 60 m
 # and its longest jump 64 m with 15 m of lane past it (SnowboardAnywhere_Unity JumpShape.cs, docs/dev/park.md)
 LANE_SIDE, LANE_UP, LANE_DOWN = 14, 60, 80
+# a race course OSM tags snow_park (Chamonix's Stade Géant and Piste de vitesse), by its name: not a terrain park
+RACE_NAME = re.compile(r"\b(slalom|nastar|race|stade|vitesse|g[ée]ant)\b|\b(ski|snow|board|boarder) ?cross\b", re.I)
 HALFPIPE = "piste:halfpipe"               # OSM man_made=piste:halfpipe: a way down the pipe, or its area
 
 
@@ -165,6 +168,8 @@ def _park(p, runs, where):
              for ln in p.get("lines") or []]
     park = {"name": p.get("name") or run.get("name"), "osmId": run["osmId"], "size": p["size"], "width": width,
             "line": _rounded(pts), "outline": outline(run, pts, width), "lines": lines}
+    if p.get("found"):
+        park["found"] = p["found"]
     return park, line
 
 
@@ -230,7 +235,8 @@ def build(features, layout, where="parks.json"):
         parks.append(park)
         lines[park["name"]] = (line, park["width"] / 2)
     claimed = {p["osmId"] for p in parks}
-    parks += [_osm_park(r) for r in runs.values() if r.get("pisteType") == "snow_park" and r["osmId"] not in claimed]
+    parks += [_osm_park(r) for r in runs.values() if r.get("pisteType") == "snow_park" and r["osmId"] not in claimed
+              and not RACE_NAME.search(r.get("name") or "")]
     pipes = [_layout_pipe(p, halfpipes, lines, f"{where}: pipe {p.get('name') or i + 1}")
              for i, p in enumerate(layout.get("pipes") or [])]
     used = {p.get("osmId") for p in pipes}
@@ -244,8 +250,9 @@ def build(features, layout, where="parks.json"):
     if not parks and not pipes:
         return None
     out = {"parks": parks, "pipes": pipes}
-    if layout.get("season"):
-        out["season"] = layout["season"]
+    for k in ("season", "sources"):
+        if layout.get(k):
+            out[k] = layout[k]
     return out
 
 

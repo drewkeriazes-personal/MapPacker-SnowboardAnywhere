@@ -12,6 +12,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import park_find as F  # noqa: E402
+import park_research  # noqa: E402
 import paths  # noqa: E402
 
 with open(os.path.join(os.path.dirname(__file__), "park_find_runs.json"), encoding="utf-8") as _f:
@@ -33,8 +34,9 @@ def listed(name, area="Front"):
     return entry(name, F.LISTED, area)
 
 
-def find(runs, entries=(), facts=None, layout=None, lifts=(LIFT,), **features):
-    return F.find({"runs": runs, "lifts": list(lifts), **features}, list(entries), facts, layout)
+def find(runs, entries=(), facts=None, layout=None, lifts=(LIFT,), not_parks=(), **features):
+    return F.find({"runs": runs, "lifts": list(lifts), **features}, list(entries),
+                  {"parks": facts or {}, "notParks": list(not_parks)}, layout)
 
 
 @functools.lru_cache
@@ -228,9 +230,57 @@ def test_a_fact_for_a_park_the_list_dropped_is_reported():
 
 
 def test_the_committed_facts_have_a_source_and_known_keys():
-    configs = [json.load(open(paths.config_path(s), encoding="utf-8")) for s in os.listdir(paths.RESORTS)]
-    facts = [f for c in configs for rows in c.get("park_facts", {}).values() for f in rows]
+    read = {s: park_research.read(s) for s in os.listdir(paths.RESORTS)}
+    assert [p for r in read.values() for p in park_research.problems(r)] == []
+    facts = [f for r in read.values() for rows in r.get("parks", {}).values() for f in rows]
     assert facts and all(f["source"] and set(f) <= {*F.FACT_TYPES, "source", "top"} for f in facts)
+
+
+# ------------------------------------------------------------------------------------------------ no trail list
+
+def test_a_park_somebody_read_about_counts_where_the_resort_has_no_list():
+    """Keystone's A51: three runs its sources name, one of them longer in OSM, and a fourth nobody names"""
+    runs = [run(1, "Park Lane"), run(2, "I-70 Cross Course", x=60, length=800), run(3, "Schoolmarm", x=120), run(4, "Lane", x=180)]
+    facts = {"A51": [{"run": 1, "name": "Park Lane", "source": "a guide"}, {"run": 2, "name": "I-70", "source": "a guide"}]}
+    found, problems = find(runs, facts=facts)
+    assert not problems and [(f.name, f.kind, f.outcome, f.runs) for f in found] == [("A51", "park", "placed", (2, 1))]
+    assert found[0].sources == ("a guide", "OpenStreetMap way 2")
+    also = one(find(runs, LIST, facts)[0], "Zoom Room")                 # a list that has no A51 has dropped it
+    assert also and "A51, which is not a park" in find(runs, LIST, facts)[1][0]
+
+
+def test_a_name_osm_does_not_have_is_a_guess_at_most():
+    facts = {"Freda's Incubator": [{"run": 3, "name": "Freda's Incubator", "source": "a map"}, {"level": "easy", "source": "a paper"}]}
+    got = one(find([run(3, "Freda's"), run(4, "Alpha", x=60, difficulty="advanced")], facts=facts)[0], "Freda's Incubator")
+    assert (got.outcome, got.runs, got.sources) == ("estimated", (3,), ("a map", "a paper"))
+
+
+def test_a_run_osm_wrongly_tags_a_park():
+    kids = run(1, "Kids", pisteType="snow_park")
+    assert find([kids])[0] and find([kids], not_parks=[{"run": 1, "why": "closed"}]) == ([], [])
+
+
+@pytest.mark.parametrize("name", ["Piste de vitesse", "Stade Géant", "Stade de slalom", "Boardercross"])
+def test_a_french_race_course_is_no_terrain_park(name):
+    assert find([run(1, name, pisteType="snow_park")])[0][0].kind == "race"
+
+
+def test_a_resort_that_says_it_has_no_park():
+    assert F.summary([], [], {"source": "a guide"}) == (True, "the resort has none (a guide)")
+
+
+@pytest.mark.parametrize("research, says", [
+    ({"parks": {}}, "no `season`"), ({"season": "2026-27", "park": {}}, "park is not a key"),
+    ({"season": "2026-27", "noPark": {}}, "noPark has no source"),
+    ({"season": "2026-27", "noPark": {"source": "x"}, "parks": {"A": []}}, "both noPark and parks"),
+    ({"season": "2026-27", "notParks": [{"run": 1}]}, "way 1: needs `run` and `why`"),
+    ({"season": "2026-27", "night": [{"open": True}]}, "night: needs a source"),
+    ({"season": "2026-27", "night": [{"source": "x", "until": 19}]}, "night: needs a source"),
+])
+def test_research_nothing_can_use_is_reported(research, says):
+    got = park_research.problems(research)
+    assert len(got) == 1 and says in got[0]
+    assert park_research.problems({}) == []
 
 
 LAYOUT = {"parks": [{"name": "Zoom Room", "osm": 1, "top": [0, 0]}], "pipes": [{"name": "Pipe", "park": "Zoom Room"}]}
