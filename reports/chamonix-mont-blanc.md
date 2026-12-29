@@ -1,6 +1,6 @@
 # Pack report: Chamonix Mont-Blanc (`chamonix-mont-blanc`)
 
-Build `20261227T013534Z-3460a8`, pipeline `dfc4e2e`, format 1. Report 2026-12-27T01:43:00Z by `pipeline/pack_report.py`.
+Build `20261229T015750Z-d152e1`, pipeline `6d081ae`, format 1. Report 2026-12-29T01:58:41Z by `pipeline/pack_report.py`.
 
 **Tier: bronze** (the weakest layer's)
 
@@ -28,14 +28,14 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.34 M crowns in 256 cells generated on the ETH canopy height and WorldCover tree cover, not lidar |
 | 9 | features.json | ✅ | 39 lifts, 50 terminals, 4 boundary, 281 runs, 11009 buildings, 4899 roads, 114 water, 6549 peaks, 0 labels (2 lifts with towers spaced by the pipeline, no OSM pylons) |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | Starts at the top of the Vallée Blanche (placed, resorts/chamonix-mont-blanc/start.json), on Vallée Blanche classique |
-| 11 | In the resort picker | ✅ | in packs/index.json |
+| 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 63 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 5 lines |
-| 14 | Validated | ⚠️ | 5 advanced+ runs never over 15 deg; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
 | 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 70% of the green and blue run length groomed |
 | 16 | Place names | ❌ | no GNIS file in raw/names; 6549 peaks, 0 town labels |
-| 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, a still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them) |
+| 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them), no Unity picture (a build on Drew's PC takes it) |
 | 18 | Landmark | ❌ | none (optional: resorts/chamonix-mont-blanc/landmarks.json) |
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/chamonix-mont-blanc/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ❌ | treeline 1800 m measured; treeline 1800; rock and canopy thresholds are Vail's |
@@ -60,7 +60,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | Far ring crowns | 344,810 |  |
 | Mean mogulScore by difficulty | advanced 0.43, easy 0.0, expert 0.56, extreme 0.34, freeride 0.41, intermediate 0.09, none 0.0, novice 0.0 | |
 
-**Advanced or harder runs never over 15 deg:** Les Praz (advanced, 14 deg), Retour Stade (freeride, 14 deg), Chamois (advanced, 14 deg), Les Praz (advanced, 15 deg), La Trapette (advanced, 15 deg)
+**Advanced or harder runs never over 15 deg, for a reason:** Les Praz (advanced, 14 deg; a piece of a run that reaches 25 deg; [way 434880923](https://www.openstreetmap.org/way/434880923)), Retour Stade (freeride, 14 deg; a piece of a run that reaches 32 deg; [way 243803148](https://www.openstreetmap.org/way/243803148)), Chamois (advanced, 14 deg; a piece of a run that reaches 30 deg; [way 231687462](https://www.openstreetmap.org/way/231687462)), Les Praz (advanced, 15 deg; a piece of a run that reaches 25 deg; [way 434880930](https://www.openstreetmap.org/way/434880930))
 
 ## Terrain parks (park_find.py)
 
@@ -134,17 +134,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 900 | 326.9 | 2026-12-27 |
-| mid heights | yes | 25 | 12.7 | 2026-12-27 |
-| far heights | yes | 16 | 2.9 | 2026-12-27 |
-| mask | yes | 234 | 15.0 | 2026-12-27 |
-| AO | yes | 234 | 24.6 | 2026-12-27 |
-| piste directions | yes | 234 | 0.4 | 2026-12-27 |
-| moguls | yes | 234 | 0.8 | 2026-12-27 |
-| afternoon bumps | yes | 63 | 0.1 | 2026-12-27 |
-| cover | yes | 4 | 13.2 | 2026-12-27 |
+| fine heights | yes | 900 | 326.9 | 2026-12-29 |
+| mid heights | yes | 25 | 12.7 | 2026-12-29 |
+| far heights | yes | 16 | 2.9 | 2026-12-29 |
+| mask | yes | 234 | 15.4 | 2026-12-29 |
+| AO | yes | 234 | 24.6 | 2026-12-29 |
+| piste directions | yes | 234 | 0.4 | 2026-12-29 |
+| moguls | yes | 234 | 0.7 | 2026-12-29 |
+| afternoon bumps | yes | 63 | 0.1 | 2026-12-29 |
+| cover | yes | 4 | 13.6 | 2026-12-29 |
 | trees (crowns) | no | 0 | 0.0 |  |
-| stands (stems) | yes | 128 | 8.8 | 2026-12-27 |
-| far tree ring | yes | 256 | 8.3 | 2026-12-27 |
-| shrubs | yes | 127 | 0.6 | 2026-12-27 |
-| rocks | yes | 241 | 20.6 | 2026-12-27 |
+| stands (stems) | yes | 128 | 8.9 | 2026-12-29 |
+| far tree ring | yes | 256 | 8.3 | 2026-12-29 |
+| shrubs | yes | 127 | 0.6 | 2026-12-29 |
+| rocks | yes | 239 | 20.6 | 2026-12-29 |
