@@ -35,6 +35,7 @@ HALF_WIDTH_M = {"small": 3.5, "medium": 5.5, "large": 7.5}      # half a jump's 
 JIB_HALF_M = 3.2                          # and half a rail's or box's groomed lane (Unity docs/dev/park.md)
 # a pipe's snow (Unity PipeSnow.cs): the deck past each lip, the grade of its banks, and how much of an end's bank is not rounded off
 PIPE_DECK_M, PIPE_BANK, PIPE_END = 8, 0.9, 0.75
+OUTLINE_ROOM_M = 1                        # past a pipe's deck, inside its park's outline
 # a race course OSM tags snow_park (Chamonix's Stade Géant and Piste de vitesse), by its name: not a terrain park
 RACE_NAME = re.compile(r"\b(slalom|nastar|race|stade|vitesse|g[ée]ant)\b|\b(ski|snow|board|boarder) ?cross\b", re.I)
 HALFPIPE = "piste:halfpipe"               # OSM man_made=piste:halfpipe: a way down the pipe, or its area
@@ -104,6 +105,17 @@ def outline(run, line, width):
         return ring[:-1] if ring[0] == ring[-1] else ring
     poly = LineString([(p[0], p[1]) for p in line]).buffer(width / 2, cap_style="flat")
     return [[round(x, 2), round(y, 2)] for x, y in list(poly.exterior.coords)[:-1]]
+
+
+def with_pipe(ring, pipe):
+    """a park's ring grown by the pipe's snow from deck to deck, and OUTLINE_ROOM_M past it"""
+    (ax, ay), (bx, by) = pipe["line"]
+    more = OUTLINE_ROOM_M / math.dist((ax, ay), (bx, by))
+    dx, dy = (bx - ax) * more, (by - ay) * more
+    ground = LineString([(ax - dx, ay - dy), (bx + dx, by + dy)]).buffer(
+        pipe["width"] / 2 + PIPE_DECK_M + OUTLINE_ROOM_M, cap_style="flat")
+    both = Polygon(ring).union(ground)
+    return [[round(x, 2), round(y, 2)] for x, y in list(both.exterior.coords)[:-1]] if both.geom_type == "Polygon" else ring
 
 
 def _fail(where, what):
@@ -273,6 +285,10 @@ def build(features, layout, where="parks.json", not_parks=()):
               and r["osmId"] not in not_parks and not RACE_NAME.search(r.get("name") or "")]
     pipes = [_layout_pipe(p, halfpipes, lines, f"{where}: pipe {p.get('name') or i + 1}")
              for i, p in enumerate(layout.get("pipes") or [])]
+    for p, pipe in zip(layout.get("pipes") or [], pipes):
+        if "line" in p and pipe.get("width"):       # turned out of the park's lanes, so the park's width does not hold it
+            park = next(q for q in parks if q["name"] == p["park"])
+            park["outline"] = with_pipe(park["outline"], pipe)
     used = {p.get("osmId") for p in pipes}
     pipes += [_osm_pipe(hp) for hp in halfpipes.values() if hp["osmId"] not in used]
     for pipe in pipes:

@@ -804,7 +804,8 @@ hand layout `resorts/<slug>/parks.json`, the pack's own `runs` and `halfpipes`:
               "line": [[x,y,z],...],         // what `at` counts along, from its higher end: the layout's own line, else the
                                              // park's run (a way drawn uphill is flipped; an area's long axis)
               "outline": [[x,y],...],        // the park's ground, an open ring: `line` `width` m wide, or the ring of an area
-                                             // run where the layout gives no line
+                                             // run where the layout gives no line; grown round a pipe whose layout
+                                             // gives it a line, decks and 1 m past them
               "lines": [{ "name", "features": [
                 { "type": "jump", "size": "small|medium|large", "at", "offset", "x", "y", "heading" },
                 { "type": "rail|box", "kind": "flat|down|flat-down|down-flat-down|rainbow|kinked|up-down|up-flat-down",

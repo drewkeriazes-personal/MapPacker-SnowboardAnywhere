@@ -1,5 +1,6 @@
 """DATA-018: terrain parks from a resort's layout, its pack's runs and the OSM halfpipes (parks.py, pack_content.py)."""
 import json
+import math
 import os
 import sys
 
@@ -9,6 +10,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pack_content as P  # noqa: E402
+import park_gen  # noqa: E402
 import park_ground as G  # noqa: E402
 import park_trees  # noqa: E402
 import parks  # noqa: E402
@@ -424,3 +426,56 @@ def test_golden_peak_stands_clear_of_the_trees_the_lift_the_other_runs_and_the_p
         f.update(was)
     lay["parks"][0].pop("line")                                 # along the mapped run, as it was, it goes into the aspens
     assert _blocked(lay)
+
+
+def _pipe_ground(pipe, past=0):
+    return LineString(pipe["line"]).buffer(pipe["width"] / 2 + parks.PIPE_DECK_M + past, cap_style="flat")
+
+
+def test_a_pipe_with_a_line_of_its_own_is_inside_its_parks_outline_and_no_other():
+    lay = two_parks("Kids", width=30)
+    lay["pipes"] = [{"name": "Superpipe", "park": "Demo Park", "wall": 6.7, "width": 19, "line": [[10, 100], [30, 200]]}]
+    block = parks.build(feats(RUN), lay)
+    demo, kids = (Polygon(p["outline"]) for p in block["parks"])
+    assert demo.is_valid and demo.contains(_pipe_ground(block["pipes"][0], 0.9))
+    assert demo.contains(Point(-17, 5)) and not demo.contains(Point(30, 20))             # still the park's own, and no more
+    assert kids.equals(box(35, 20, 65, 220))
+    lay["pipes"][0].update(line=[[200, 100], [200, 200]])       # away from its park there is no one ring round both
+    assert Polygon(parks.build(feats(RUN), lay)["parks"][0]["outline"]).equals(
+        Polygon(parks.build(feats(RUN), two_parks())["parks"][0]["outline"]))
+
+
+def test_golden_peaks_outline_holds_its_pipe_and_not_the_race_run_or_the_aspens_past_it():
+    lay = P.read_parks("vail")
+    block = parks.build(feats(*PARK_RUNS["vail"]), lay)
+    pipe, = block["pipes"]
+    main, small = (Polygon(p["outline"]) for p in block["parks"])
+    assert main.contains(_pipe_ground(pipe))
+    by_name = {r["name"]: LineString(r["points"]) for r in GOLDEN_PEAK["runs"] if r["name"]}
+    for name in ("Slalom Alley", "Golden Peak Race", "Ruder's Run"):
+        assert not main.intersects(by_name[name]) and not small.intersects(by_name[name]), name
+    size = GOLDEN_PEAK["cell"]
+    grown = _pipe_ground(pipe, parks.OUTLINE_ROOM_M)
+    assert not any(box(x, y - size, x + size, y).intersects(grown) for x, y in GOLDEN_PEAK["cells"])
+
+
+def _uneven(lay):
+    """Golden Peak's rails and boxes on ground further off straight than the generator allows"""
+    out = []
+    for p in parks.build(feats(*PARK_RUNS["vail"]), lay)["parks"]:
+        line, lanes = parks.Line(p["line"]), GOLDEN_PEAK["heights"][p["name"]]
+        for f in (f for ln in p["lines"] for f in ln["features"] if f["type"] != "jump"):
+            start, heights = lanes[str(f["offset"])]            # KeyError: a lane moved, so record its ground from the pack
+            top = line.point(start, f["offset"])[:2]
+            ground = G.Ground(line, lambda x, y: heights[round(math.dist(top, (x, y)))], None)
+            if ground.uneven(f["at"], f["offset"], f["length"]) > park_gen.MAX_UNEVEN_M:
+                out.append(f["at"])
+    return out
+
+
+def test_golden_peaks_rails_and_boxes_stand_on_ground_as_even_as_a_generated_parks():
+    lay = P.read_parks("vail")
+    assert _uneven(lay) == []
+    small, right = (lay["parks"][0]["lines"][i]["features"] for i in (3, 4))
+    small[3]["at"], right[0]["at"] = 236, 349                   # where they first stood
+    assert _uneven(lay) == [236, 349]
