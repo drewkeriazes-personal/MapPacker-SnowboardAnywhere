@@ -1,0 +1,94 @@
+{
+ "season": "2026-27",
+ "read": "2026-12-29",
+ "parks": {
+  "Swifty": [
+   {
+    "run": 1366620826,
+    "name": "Swifty Park",
+    "top": [
+     -752.4010384388384,
+     -624.1928542936221
+    ],
+    "source": "skiresort.com, Big Sky Resort snow park test (a guide, undated, read 2026-12-29): 'Swifty Park (L)'; the resort's Mountain Info page calls it 'Swifty, our largest park'; neither names a trail, so matching it to the pack's run Swifty Park is our reading"
+   },
+   {
+    "lift": "Swift Current 6",
+    "source": "skiresort.com, Big Sky Resort snow park test (a guide, undated, read 2026-12-29): 'At the 6-seater chairlift Swift Current Express and the 10-seater gondola Explorer', with Swifty Park, The Cache, Explorer Park and Wolf Pup named together"
+   },
+   {
+    "lift": "Swift Current 6",
+    "source": "spokesman.com, Montana's Big Sky and Moonlight Basin ski resorts (2010-11-20, old, read 2026-12-29): Swifty Terrain Park's 'Best spectator seats are aboard the Swift Current high-speed quad lift'; the quad's place is now the pack's Swift Current 6, our reading"
+   }
+  ],
+  "The Cache": [
+   {
+    "lift": "Swift Current 6",
+    "source": "explorebigsky.com, New terrain parks, ski runs at Big Sky Resort (2015-12-09, old, read 2026-12-29): 'a new advanced natural-style park is stashed in the trees skier's left of the Swift Current chairlift': a natural-feature line in the trees, not a built jump line"
+   },
+   {
+    "level": "advanced",
+    "source": "explorebigsky.com, New terrain parks, ski runs at Big Sky Resort (2015-12-09, old, read 2026-12-29): 'The Cache, a new advanced natural-style park'"
+   },
+   {
+    "level": "advanced",
+    "source": "sgbonline.com, on Big Sky's parks (2015-10-05, old, read 2026-12-29): 'The Cache (advanced)'"
+   },
+   {
+    "level": "intermediate",
+    "source": "bigskyresort.com, Mountain Info (the resort's own page, undated, read 2026-12-29): 'Move to The Cache and Plain Jane for more challenges', between the warm-up parks and Swifty; reading that as intermediate is ours"
+   }
+  ],
+  "Plain Jane": [
+   {
+    "level": "intermediate",
+    "source": "bigskyresort.com, Mountain Info (the resort's own page, undated, read 2026-12-29): 'Move to The Cache and Plain Jane for more challenges', between the warm-up parks and Swifty; reading that as intermediate is ours. No source we opened says where it is"
+   }
+  ],
+  "Explorer": [
+   {
+    "run": 1366368873,
+    "name": "White Wing",
+    "top": [
+     -1751.9952403861098,
+     -528.8958342866972
+    ],
+    "source": "spokesman.com, Montana's Big Sky and Moonlight Basin ski resorts (2010-11-20, old, read 2026-12-29): 'the Explorer Park for beginners' 'on White Wing run off of the Explorer lift'; the longer of the pack's two White Wing ways is our reading"
+   },
+   {
+    "level": "easy",
+    "source": "sgbonline.com, on Big Sky's parks (2015-10-05, old, read 2026-12-29): 'Explorer (beginner)'"
+   },
+   {
+    "level": "easy",
+    "source": "bigskyresort.com, Mountain Info (the resort's own page, undated, read 2026-12-29): 'Start at Wolf Pup, Cowpoke, and the Explorer parks to warm up or build skills'; reading that as easy is ours"
+   }
+  ],
+  "Cowpoke": [
+   {
+    "lift": "Derringer 4",
+    "source": "skiresort.com, Big Sky Resort snow park test (a guide, undated, read 2026-12-29): 'located at the Madison Base Area and is accessed by the Derringer quad chairlift'"
+   },
+   {
+    "level": "easy",
+    "source": "skiresort.com, Big Sky Resort snow park test (a guide, undated, read 2026-12-29): 'The park is ideal for beginners and families'"
+   },
+   {
+    "level": "easy",
+    "source": "sgbonline.com, on Big Sky's parks (2015-10-05, old, read 2026-12-29): 'Cowpoke (beginner)'"
+   }
+  ],
+  "Wolf Pup": [
+   {
+    "level": "easy",
+    "source": "bigskyresort.com, Mountain Info (the resort's own page, undated, read 2026-12-29): 'Start at Wolf Pup, Cowpoke, and the Explorer parks to warm up or build skills'; reading that as easy is ours. No source we opened says which run it is on"
+   }
+  ]
+ },
+ "night": [
+  {
+   "open": false,
+   "source": "explorebigsky.com, Opinion: Big Sky Resort's most unique skiing experience, night skiing (2022-12-28, read 2026-12-29): a guide 'secured headlamps onto our helmets', 'A private session with one guide accommodates up to seven people', off Ramcharger 8 on Andesite: a guided headlamp tour, so reading it as no lit public night skiing is ours"
+  }
+ ]
+}
