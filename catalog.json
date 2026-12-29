@@ -109,15 +109,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 16,
+    "version": 17,
     "formatVersion": 1,
-    "build": "20261228T220044Z-35594f",
-    "built": "2026-12-28",
-    "pipeline": "1486bf1",
-    "bytes": 228295409,
-    "sha256": "54cf82c90b65d5ecd0d0a5f9e47f66378d51614c38799e2bb23dce8513f10c35",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/breckenridge/v16/breckenridge.zip",
-    "content": "23e6e4fdd487aab2"
+    "build": "20261229T222141Z-536433",
+    "built": "2026-12-29",
+    "pipeline": "c1d8e47",
+    "bytes": 228281275,
+    "sha256": "b2518c65f33c4bc12202bf306547f7adc630e2ebbaf5f42fdfa5ea716c2b9158",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/breckenridge/v17/breckenridge.zip",
+    "content": "1629c464eef9ae45"
    },
    "report": "reports/breckenridge.md"
   },
