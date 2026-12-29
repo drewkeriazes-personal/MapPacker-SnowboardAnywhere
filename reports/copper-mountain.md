@@ -1,6 +1,6 @@
 # Pack report: Copper Mountain (`copper-mountain`)
 
-Build `20261221T151855Z-7ba3b5`, pipeline `e036c84`, format 1. Report 2026-12-21T15:19:13Z by `pipeline/pack_report.py`.
+Build `20261229T015136Z-9687a0`, pipeline `6d081ae`, format 1. Report 2026-12-29T01:52:03Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -23,54 +23,48 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 4 | Raw: LANDFIRE | ✅ | EVT, EVC and EVH; 0.0% of the forest in EVT classes the species rules don't name (west rules) |
 | 5 | Heights fine, mid, far | ✅ | 2948 to 4026 m, void 0.00% inside the bounds |
 | 6 | Surface: mask, AO, directions, moguls, rocks | ✅ | rock 1.2% (reference 1.1%), canopy 56% |
-| 7 | Trees and shrubs with species | ✅ | 0.18 M crowns + 1.52 M stems = 31.2 k per km2 (80% of the reference) |
+| 7 | Trees and shrubs with species | ✅ | 0.18 M crowns + 1.51 M stems = 31.2 k per km2 (80% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
-| 8b | Far tree ring (crowns round the resort) | ✅ | 0.66 M crowns in 258 cells |
+| 8b | Far tree ring (crowns round the resort) | ✅ | 0.66 M crowns in 257 cells |
 | 9 | features.json | ✅ | 23 lifts, 32 terminals, 1 boundary, 156 runs, 217 buildings, 320 roads, 34 water, 1331 peaks, 154 labels |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on Ram's Run, top of Three Bears |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 115 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 9 lines |
-| 14 | Validated | ⚠️ | 1 advanced+ runs never over 15 deg; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | 1 advanced+ runs never over 15 deg that nothing explains; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
 | 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 4% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM) |
 | 16 | Place names | ✅ | GNIS CO; 1331 peaks, 154 town labels |
-| 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them) |
+| 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them), no Unity picture (a build on Drew's PC takes it) |
 | 18 | Landmark | ❌ | none (optional: resorts/copper-mountain/landmarks.json) |
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/copper-mountain/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 3550 m measured; canopy.grow_ndvi 0.155; canopy.leaf_ndvi 0.4074; canopy.veg_ndvi 0.3; rock.bare_ndvi 0.3; rock.dark 53.6667; rock.grey_sat 0.2; rock.ndvi 0.1939; treeline 3550 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Copper Mountain (Colorado); table below) |
-
-Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
-
-- `osm/ski.json` from 2026-12-12, the OpenStreetMap change check failed
-- `osm/built.json` from 2026-11-22, the OpenStreetMap change check failed
-- `osm/natural.json` from 2026-11-22, the OpenStreetMap change check failed
-- `osm/peaks_far.json` from 2026-11-22, the OpenStreetMap change check failed
-- `osm/pistes_wide.json` from 2026-12-13, the OpenStreetMap change check failed
+| 22 | Terrain parks | ✅ | 1 placed, 0 estimated (a guess), 0 not placed |
+| 23 | Groomed ground | ✅ | 17 ha smoothed, median 5 cm, 99% under 29 cm; 13 places (59 m2) moved over 50 cm, the largest by run: Bouncer +0.95 m at 672, 2430; Ptarmigan +0.69 m at 634, 956; Treble Cliff +0.57 m at 1328, 1998; Black Bear Glade +0.52 m at 1350, 1684 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 54.4 |  |
-| Trees (crowns + stems) per km2 | 31,224 | 39,201 |
+| Trees (crowns + stems) per km2 | 31,212 | 39,201 |
 | Rock share | 1.2% | 1.1% |
 | Canopy share | 56% | 66% |
 | Canopy on run centre lines | 4.8% | 3.7% |
 | Groomed share | 0.3% |  |
-| Crowns per km within 5 m of lift lines | 6.2 |  |
+| Crowns per km within 5 m of lift lines | 6.0 |  |
 | Stems per km within 5 m of lift lines | 0.0 |  |
 | Runs with a grooming record | 0% |  |
 | Runs groomed in OSM | 3% |  |
 | Green and blue run length groomed | 4% |  |
 | Groomed mask on groomed run centre lines | 100% |  |
-| Far ring crowns | 661,825 |  |
+| Far ring crowns | 661,787 |  |
 | Mean mogulScore by difficulty | advanced 0.49, easy 0.0, expert 0.54, intermediate 0.26, none 0.0 | |
 
-**Advanced or harder runs never over 15 deg:** Boardwalk (advanced, 14 deg)
+**Advanced or harder runs never over 15 deg, to check on the trail map and fix in OpenStreetMap:** Boardwalk (advanced, 14 deg; nothing explains it; [way 87104962](https://www.openstreetmap.org/way/87104962))
 
-**Lifts with the most crowns on the line:** Timberline Express (30), Excelerator (16), Super Bee (15), Woodward Express (14), Kokomo Express (11)
+**Lifts with the most crowns on the line:** Timberline Express (30), Excelerator (16), Woodward Express (14), Super Bee (14), American Flyer (11)
 
 ## Published figures (gathered 2026-11-13 by published.py)
 
@@ -83,19 +77,25 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 | Runs | 140 | Wikipedia: Copper Mountain (Colorado) | 147 | ✅ | 147 run names over 156 segments, 1 unnamed; 105% of the published count |
 | Skiable area | 10.0 km2 (2,466 acres) | Wikipedia: Copper Mountain (Colorado) | 10.1 km2 (2,498 acres) | ✅ | run lines widened 50 m each side, plus the area runs, 1.01 times the published |
 
+## Terrain parks (park_find.py)
+
+| Park | Kind | Outcome | OpenStreetMap | Evidence |
+|---|---|---|---|---|
+| Main Vein Superpipe | pipe | placed | [87104254](https://www.openstreetmap.org/way/87104254) | mapped as a halfpipe |
+
 ## Trees by elevation band
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
-| 2900 | 2.59 | 3,519 | 24,894 | 10,979 |
-| 3000 | 5.55 | 18,928 | 179,230 | 35,730 |
-| 3100 | 9.46 | 38,780 | 351,788 | 41,306 |
-| 3200 | 8.42 | 39,068 | 333,184 | 44,225 |
-| 3300 | 6.92 | 34,006 | 281,550 | 45,609 |
-| 3400 | 6.79 | 29,451 | 229,916 | 38,196 |
-| 3500 | 6.43 | 17,202 | 109,300 | 19,663 |
-| 3600 | 4.86 | 2,170 | 5,547 | 1,588 |
-| 3700 | 2.45 | 61 | 2 | 26 |
+| 2900 | 2.59 | 3,519 | 24,683 | 10,897 |
+| 3000 | 5.55 | 18,928 | 179,335 | 35,749 |
+| 3100 | 9.46 | 38,774 | 351,550 | 41,280 |
+| 3200 | 8.42 | 39,067 | 332,864 | 44,187 |
+| 3300 | 6.92 | 34,004 | 281,711 | 45,633 |
+| 3400 | 6.79 | 29,450 | 229,829 | 38,183 |
+| 3500 | 6.43 | 17,202 | 109,153 | 19,640 |
+| 3600 | 4.86 | 2,170 | 5,639 | 1,607 |
+| 3700 | 2.45 | 61 | 1 | 25 |
 | 3800 | 0.68 | 0 | 0 | 0 |
 | 3900 | 0.25 | 6 | 0 | 24 |
 
@@ -103,12 +103,12 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 | Spot | Trees per ha |
 |---|---:|
-| base-of-american-flyer | 14 |
-| base-of-pitchfork | 82 |
-| base-of-woodward-express | 205 |
+| base-of-american-flyer | 12 |
+| base-of-pitchfork | 80 |
+| base-of-woodward-express | 212 |
 | copper-mountain | 0 |
 | jacque-peak | 1 |
-| top-of-blackjack | 1 |
+| top-of-blackjack | 2 |
 | top-of-excelerator | 3 |
 | top-of-mountain-chief | 0 |
 | top-of-storm-king | 0 |
@@ -118,16 +118,17 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 224 | 56.7 | 2026-12-21 |
-| mid heights | yes | 25 | 11.6 | 2026-12-21 |
-| far heights | yes | 16 | 2.8 | 2026-12-21 |
-| mask | yes | 56 | 3.7 | 2026-12-21 |
-| AO | yes | 56 | 3.9 | 2026-12-21 |
-| piste directions | yes | 56 | 0.0 | 2026-12-21 |
-| moguls | yes | 56 | 0.5 | 2026-12-21 |
-| cover | yes | 4 | 13.0 | 2026-12-21 |
-| trees (crowns) | yes | 56 | 4.4 | 2026-12-21 |
-| stands (stems) | yes | 55 | 7.0 | 2026-12-21 |
-| far tree ring | yes | 258 | 15.9 | 2026-12-21 |
-| shrubs | yes | 56 | 0.5 | 2026-12-21 |
-| rocks | yes | 55 | 0.3 | 2026-12-21 |
+| fine heights | yes | 224 | 56.7 | 2026-12-29 |
+| mid heights | yes | 25 | 11.6 | 2026-12-29 |
+| far heights | yes | 16 | 2.8 | 2026-12-29 |
+| mask | yes | 56 | 3.7 | 2026-12-29 |
+| AO | yes | 56 | 3.9 | 2026-12-29 |
+| piste directions | yes | 56 | 0.0 | 2026-12-29 |
+| moguls | yes | 56 | 0.5 | 2026-12-29 |
+| afternoon bumps | yes | 16 | 0.0 | 2026-12-29 |
+| cover | yes | 4 | 13.0 | 2026-12-29 |
+| trees (crowns) | yes | 56 | 4.4 | 2026-12-29 |
+| stands (stems) | yes | 55 | 7.0 | 2026-12-29 |
+| far tree ring | yes | 257 | 15.9 | 2026-12-29 |
+| shrubs | yes | 56 | 0.5 | 2026-12-29 |
+| rocks | yes | 55 | 0.3 | 2026-12-29 |
