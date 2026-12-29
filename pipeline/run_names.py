@@ -21,7 +21,7 @@ def clean(name):
 
 def one_spelling(runs):
     """Give the pieces of one run one spelling, in place: the one that kept its accents, then the fewest slips of the shift key,
-    then the most metres.    Returns [(old, new)]."""
+    then the most metres. Returns [(old, new)]."""
     kin = {}
     for r in runs:
         if r["name"]:
