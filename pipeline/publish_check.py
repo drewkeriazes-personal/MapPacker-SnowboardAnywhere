@@ -8,7 +8,7 @@ release url for it, downloads release `<slug>/v<version>`'s `<slug>.zip` (drafts
 checks its size and sha256 against the entry, then lints it (pack_lint.py). FEAT-264: a resort's new version is
 compared with the one base names (big_change.py, the table goes in the log and the job summary); a big change is a
 problem unless a maintainer added the `accept-change` label to PR `--pr` (read when the job runs, so a re-run after
-the label passes). Prints the problems per slug, exit 1 if there are any. CI runs this from main's copy of pipeline/."""
+the label passes; FEAT-698: accept-change.yml starts that re-run, for a job with the annotation written here). Prints the problems per slug, exit 1 if there are any. CI runs this from main's copy of pipeline/."""
 import argparse
 import hashlib
 import json
@@ -93,8 +93,10 @@ def change_problems(old: dict, new: dict, zip_path: str, repo: str, accepted, pr
     if accepted():
         summary(f"Accepted with the `{big_change.ACCEPT}` label: {', '.join(big)}.")
         return []
-    return [f"big change since v{version} ({', '.join(big)}): if it is intended, a maintainer adds the "
-            f"`{big_change.ACCEPT}` label, then re-runs this job"]
+    problem = (f"big change since v{version} ({', '.join(big)}): if it is intended, a maintainer adds the "
+               f"`{big_change.ACCEPT}` label, which re-runs this job")
+    print(f"::error title={big_change.TITLE}::{new['slug']}: {problem}")
+    return [problem]
 
 
 def check(base: dict, head: dict, repo: str, fetch=download, accepted=lambda: False,
