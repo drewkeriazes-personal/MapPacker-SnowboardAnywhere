@@ -47,9 +47,9 @@ def poles(line, cut, blocked, taken=()):
     out, taken = [], list(taken)
     for i, at in enumerate(np.arange(POLE_STEP_M / 2, line.length, POLE_STEP_M)):
         left, right = cut[min(int(at // STEP_M), len(cut) - 1)]
-        side = 1 if i % 2 else -1
-        edge = max(IN_M, min(OUT_M, right if side > 0 else -left))
-        for out_m, move in ((o, m) for o in MORE_OUT_M for m in MOVE_M):
+        own = 1 if i % 2 else -1          # the other side where nothing on its own is clear, or the run is dark there
+        for side, out_m, move in ((s, o, m) for s in (own, -own) for o in MORE_OUT_M for m in MOVE_M):
+            edge = max(IN_M, min(OUT_M, right if side > 0 else -left))
             d = at + move
             if not 0 <= d <= line.length:
                 continue

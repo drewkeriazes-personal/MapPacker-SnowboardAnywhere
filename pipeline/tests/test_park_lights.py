@@ -50,11 +50,12 @@ def test_a_pole_never_stands_on_a_narrow_runs_riding_line():
     assert {abs(p["x"]) for p in poles(half=2)} == {L.IN_M}
 
 
-def test_a_pole_moves_off_what_is_in_its_way_and_is_left_out_with_no_clear_place():
+def test_a_pole_moves_off_what_is_in_its_way_and_stands_on_the_other_side_or_nowhere_with_no_clear_place():
     tower = shapely.Point(-20, 17.5).buffer(6)
     moved = poles(blocked=tower)
     assert len(moved) == 10 and not tower.intersects(shapely.Point(moved[0]["x"], moved[0]["y"]))
-    assert len(poles(blocked=shapely.box(-40, 0, 0, 40))) == 9
+    assert [p["x"] for p in poles(blocked=shapely.box(-40, 0, 0, 40))[:2]] == [20, 20]
+    assert len(poles(blocked=shapely.box(-40, 0, 40, 40))) == 9
 
 
 def test_a_pole_of_a_run_beside_it_does_for_both():
