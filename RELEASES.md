@@ -254,7 +254,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Steamboat
 
-- [v4](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/steamboat/v4) (latest) 139 MB, 2026-12-29
+- [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/steamboat/v5) (latest) 139 MB, 2026-12-30
+- [v4](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/steamboat/v4) 139 MB, 2026-12-29
 - [v3](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/steamboat/v3) 139 MB, 2026-12-21
 - [v2](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/steamboat/v2) 139 MB, 2026-12-20
 - [v1](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/steamboat/v1) 139 MB, 2026-12-20
