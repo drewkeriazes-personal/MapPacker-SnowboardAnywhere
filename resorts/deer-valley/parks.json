@@ -10,44 +10,50 @@
   {
    "name": "Snowboard Anywhere Park",
    "found": "invented",
-   "osm": 1317321437,
+   "osm": 1383474501,
    "line": [
-    [3075.9, 1002.7, 2023.1],
-    [3340.6, 1044.7, 1991.9]
+    [-386.7, -1146.6, 2847.5],
+    [-373.5, -1398.2, 2781.1]
    ],
-   "size": "small",
-   "width": 64,
+   "size": "medium",
+   "width": 68,
    "lines": [
     {
      "name": "Main",
      "features": [
-      {"type": "jump", "size": "small", "at": 40, "offset": 10, "length": 14.0},
-      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 85, "offset": 10},
-      {"type": "box", "kind": "down", "length": 7.3, "at": 122, "offset": 10},
-      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 160, "offset": 10},
-      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 200, "offset": 10},
-      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 235, "offset": 10}
+      {"type": "jump", "size": "medium", "at": 40, "offset": -8, "length": 35.2},
+      {"type": "jump", "size": "medium", "at": 96, "offset": -8, "length": 44.1},
+      {"type": "jump", "size": "medium", "at": 161, "offset": -8, "length": 46.9}
+     ]
+    },
+    {
+     "name": "Medium",
+     "features": [
+      {"type": "rail", "kind": "kinked", "length": 12, "at": 17, "offset": 24},
+      {"type": "jump", "size": "medium", "at": 89, "offset": 24, "length": 32.8},
+      {"type": "jump", "size": "medium", "at": 142, "offset": 24, "length": 39.9},
+      {"type": "rail", "kind": "rainbow", "length": 9, "shape": "tube", "at": 205, "offset": 24}
+     ]
+    },
+    {
+     "name": "Small",
+     "features": [
+      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 3, "offset": 8},
+      {"type": "jump", "size": "small", "at": 49, "offset": 8, "length": 23.6},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 103, "offset": 8},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 145, "offset": 8},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 203, "offset": 8}
      ]
     },
     {
      "name": "Rails",
      "features": [
-      {"type": "rail", "kind": "down-flat-down", "length": 7.3, "at": 20, "offset": -6},
-      {"type": "box", "kind": "down", "length": 7, "at": 59, "offset": -6},
-      {"type": "rail", "kind": "flat-down", "length": 7, "shape": "double", "at": 106, "offset": -6},
-      {"type": "rail", "kind": "flat", "length": 6, "shape": "flat-bar", "at": 147, "offset": -6},
-      {"type": "box", "kind": "rainbow", "length": 6, "at": 185, "offset": -6},
-      {"type": "rail", "kind": "down-flat-down", "length": 7.3, "at": 230, "offset": -6}
-     ]
-    },
-    {
-     "name": "Boxes",
-     "features": [
-      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 40, "offset": -22},
-      {"type": "box", "kind": "down", "length": 7.3, "at": 78, "offset": -22},
-      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 123, "offset": -22},
-      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 166, "offset": -22},
-      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 205, "offset": -22}
+      {"type": "box", "kind": "rainbow", "length": 6, "at": 2, "offset": -24},
+      {"type": "rail", "kind": "down-flat-down", "length": 7.3, "at": 43, "offset": -24},
+      {"type": "box", "kind": "down", "length": 7, "at": 91, "offset": -24},
+      {"type": "rail", "kind": "flat-down", "length": 7, "shape": "double", "at": 131, "offset": -24},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "flat-bar", "at": 168, "offset": -24},
+      {"type": "box", "kind": "rainbow", "length": 6, "at": 212, "offset": -24}
      ]
     }
    ]
