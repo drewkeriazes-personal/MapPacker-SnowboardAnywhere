@@ -136,12 +136,12 @@ class Field:
         q, ok = self.worth(self.clear, p[:, :1] + offsets * uy, p[:, 1:2] - offsets * ux, ux, uy)
         return np.where(bent[:, None] & (d[:, None] + BEND_OVER_M <= self.line.length), 0, q), ok
 
-    def way(self, line, to=None):
-        """None when a rider gets from the top of `line` to `to` metres down it clear of the forest and never uphill, moving
-        across no faster than SIDEWAYS; else (how far he gets, why no further)"""
+    def way(self, line):
+        """None when a rider gets from the top of `line` to its end clear of the forest and never uphill, moving across
+        no faster than SIDEWAYS; else (how far he gets, why no further)"""
         across = np.arange(-FAR_M, FAR_M + 0.1, STEP_M / SIDEWAYS)
         reached = above = None
-        for d in np.arange(0, line.length if to is None else min(to, line.length), STEP_M):
+        for d in np.arange(0, line.length, STEP_M):
             p = np.array([line.point(d, o)[:2] for o in across])
             clear = (self.at(self.trees, p[:, 0], p[:, 1]) >= TREES_M) & (self.at(self.known, p[:, 0], p[:, 1]) > 0.5)
             z = self.at(self.z, p[:, 0], p[:, 1])

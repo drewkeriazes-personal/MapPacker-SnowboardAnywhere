@@ -165,7 +165,6 @@ def test_a_way_through_is_clear_round_an_island_and_shut_by_a_belt_of_trees():
     belt = field(trees=lambda x, y: np.abs(y - 300) < 10)
     far, why = belt.way(DOWN)
     assert 270 <= far <= 300 and why == f"forest across the way through at {far:.0f} m"
-    assert belt.way(DOWN, to=250) is None                     # nothing below the last feature's way out counts
 
 
 def test_nothing_past_the_ends_of_a_part_of_a_run_is_its_park():
