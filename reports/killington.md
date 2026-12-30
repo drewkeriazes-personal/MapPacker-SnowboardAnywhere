@@ -1,6 +1,6 @@
 # Pack report: Killington (`killington`)
 
-Build `20261229T015922Z-69b767`, pipeline `fcb737b`, format 1. Report 2026-12-29T01:59:39Z by `pipeline/pack_report.py`.
+Build `20261230T115252Z-0ed5ce`, pipeline `e3b90f4`, format 1. Report 2026-12-30T11:53:26Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -40,8 +40,9 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/killington/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 1200 m measured; canopy.grow_ndvi 0.08; canopy.leaf_ndvi 0.3; canopy.veg_ndvi 0.2185; rock.bare_ndvi 0.2185; rock.dark 88.0; rock.grey_sat 0.2; rock.ndvi 0.0927; treeline 1200 |
 | 21 | Published figures | ✅ | 5 figures match (Wikipedia: Killington Ski Resort; table below) |
-| 22 | Terrain parks | ✅ | 1 placed, 0 estimated (a guess), 0 not placed |
+| 22 | Terrain parks | ✅ | 5 placed, 0 estimated (a guess), 0 not placed |
 | 23 | Groomed ground | ✅ | 205.3 ha smoothed, median 5 cm, 99% under 38 cm; 801 places (5498 m2) moved over 50 cm, the largest by run: Sundog +1.37 m at 52, -1650; Home Stretch - Upper +1.29 m at 1084, 244; Great Eastern +1.19 m at 1562, 100; Great Northern +1.15 m at -2534, -804; Touch Down +1.12 m at 2268, 350; Caper +1.07 m at -2506, 1314; Launch Pad +1.02 m at -1398, -272; Snowshed Crossover +1.02 m at -712, -586; Great Northern - Lower +1.01 m at -1704, 852; Sassafras +0.99 m at -1804, -1264 |
+| 24 | Trail signs | ✅ | 136 stand, 5 have no place (2 offMap, 2 trees, 1 gate); 158 of 163 named downhill runs are on one (96%); the rest: 4 noPlace, 1 flat; rule c880a468 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -68,6 +69,8 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 **Lifts with the most crowns on the line:** Snowshed Double (38), Snowshed Express Quad (34), Canyon Quad (33), Superstar Express Six (20), K-1 Express Gondola (20)
 
+**Named downhill runs on no trail sign:** Chop Chop, Juanita, Upper Giant Killer, Upper Pike Glade, Upper Pike Glades
+
 ## Published figures (gathered 2026-11-14 by published.py)
 
 | Figure | Published | Source | This pack | | Note |
@@ -82,7 +85,11 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Park | Kind | Outcome | OpenStreetMap | Evidence |
 |---|---|---|---|---|
-| Superpipe | pipe | placed | [204851358](https://www.openstreetmap.org/way/204851358) | its name says so |
+| Timberline | park | placed | [203956143](https://www.openstreetmap.org/way/203956143) | the same name |
+| Dream Maker | park | placed | [204851365](https://www.openstreetmap.org/way/204851365) | the same name |
+| Lil' Stash | park | placed | [203956140](https://www.openstreetmap.org/way/203956140) | the same name |
+| The Stash | park | placed | [204851362](https://www.openstreetmap.org/way/204851362), [1509279995](https://www.openstreetmap.org/way/1509279995) | the same name |
+| Superpipe | pipe | placed | [204851358](https://www.openstreetmap.org/way/204851358) | the same name |
 
 ## Trees by elevation band
 
@@ -118,17 +125,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 224 | 58.4 | 2026-12-29 |
-| mid heights | yes | 25 | 11.1 | 2026-12-29 |
-| far heights | yes | 16 | 2.4 | 2026-12-29 |
-| mask | yes | 56 | 4.0 | 2026-12-29 |
-| AO | yes | 56 | 4.1 | 2026-12-29 |
-| piste directions | yes | 56 | 0.3 | 2026-12-29 |
-| moguls | yes | 56 | 0.2 | 2026-12-29 |
-| afternoon bumps | yes | 16 | 0.0 | 2026-12-29 |
-| cover | yes | 4 | 10.8 | 2026-12-29 |
-| trees (crowns) | yes | 56 | 4.9 | 2026-12-29 |
-| stands (stems) | yes | 56 | 9.0 | 2026-12-29 |
-| far tree ring | yes | 199 | 17.4 | 2026-12-29 |
-| shrubs | yes | 50 | 0.0 | 2026-12-29 |
-| rocks | yes | 45 | 0.0 | 2026-12-29 |
+| fine heights | yes | 224 | 58.4 | 2026-12-30 |
+| mid heights | yes | 25 | 11.1 | 2026-12-30 |
+| far heights | yes | 16 | 2.4 | 2026-12-30 |
+| mask | yes | 56 | 4.0 | 2026-12-30 |
+| AO | yes | 56 | 4.1 | 2026-12-30 |
+| piste directions | yes | 56 | 0.3 | 2026-12-30 |
+| moguls | yes | 56 | 0.2 | 2026-12-30 |
+| afternoon bumps | yes | 16 | 0.0 | 2026-12-30 |
+| cover | yes | 4 | 10.8 | 2026-12-30 |
+| trees (crowns) | yes | 56 | 4.9 | 2026-12-30 |
+| stands (stems) | yes | 56 | 9.0 | 2026-12-30 |
+| far tree ring | yes | 199 | 17.4 | 2026-12-30 |
+| shrubs | yes | 50 | 0.0 | 2026-12-30 |
+| rocks | yes | 45 | 0.0 | 2026-12-30 |
