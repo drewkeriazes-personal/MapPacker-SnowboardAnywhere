@@ -1,6 +1,6 @@
 # Pack report: Breckenridge (`breckenridge`)
 
-Build `20261230T110941Z-b0f56b`, pipeline `79389bd`, format 1. Report 2026-12-30T11:10:38Z by `pipeline/pack_report.py`.
+Build `20261230T192713Z-cb6bca`, pipeline `273df5a`, format 1. Report 2026-12-30T19:28:10Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -42,7 +42,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Breckenridge Ski Resort; breckenridge.com terrain status, 2026-04-01; table below) |
 | 22 | Terrain parks | ⚠️ | 3 placed, 0 estimated (a guess), 1 not placed |
 | 23 | Groomed ground | ✅ | 404 ha smoothed, median 4 cm, 99% under 33 cm; 617 places (3286 m2) moved over 50 cm, the largest by run: Gondola Ski Back +1.43 m at 2818, 952; Lower Sawmill +1.42 m at 2594, -240; unnamed +1.16 m at 2276, -496; Get Away +1.09 m at 2654, 1688; Upper Lehman +1.00 m at 1286, -1730; Columbine +0.99 m at -240, -78; Lower Sundown +0.99 m at 1786, -662; Pioneer +0.97 m at -1002, 734; Sawmill +0.96 m at 990, -200; Snowflake +0.94 m at 2216, -74 |
-| 24 | Trail signs | ✅ | 183 stand, 9 have no place (7 offMap, 1 lift, 1 trees); 194 of 225 named downhill runs are on one (86%); the rest: 21 area, 10 noPlace; rule c880a468 |
+| 24 | Trail signs | ✅ | 183 stand, 9 have no place (7 offMap, 1 lift, 1 trees); 206 of 225 named downhill runs are on one (91%); the rest: 11 noPlace, 5 climb, 3 far; rule 588abb4c |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -69,7 +69,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 **Lifts with the most crowns on the line:** BreckConnect Gondola (51), Snowflake (36), Peak 8 SuperConnect Lower (17), Freedom Superchair (14), Horseshoe Bowl T-Bar (10)
 
-**Named downhill runs on no trail sign:** Art's Bowl, Black Bear Glade, Boneyard, Cabin Chute, Contest Bowl, Cucumber Bowl, Elysian Fields, Far East, and 23 more
+**Named downhill runs on no trail sign:** Black Bear Glade, Boneyard, Cabin Chute, Far East, Formidable, Highline, Hodson's Cut, Needles Eye, and 11 more
 
 ## Published figures (gathered 2026-11-13 by published.py)
 
