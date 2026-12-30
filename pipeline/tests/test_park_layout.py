@@ -270,6 +270,7 @@ def test_the_ground_is_built_again_when_a_generated_parks_width_changes():
     p = {"osm": 1, "line": [[0, 0, 9], [0, 9, 8]], "width": 60, "lines": [{"features": [1]}]}
     key = lambda generated, **over: parks.build_key({"generated": generated, "parks": [{**p, **over}]})  # noqa: E731
     assert key(True) != key(True, width=80) and key(False) == key(False, width=80)
+    assert key(True) == key(True, line=[[0, 0, 9.1], [0, 9, 8]]) != key(True, line=[[0, 0, 9], [1, 9, 8]])      # a second fit's heights
 
 
 # ------------------------------------------------------------------------------------------------ lights
