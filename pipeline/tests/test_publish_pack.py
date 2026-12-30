@@ -37,6 +37,7 @@ def fake_gh_and_git(monkeypatch, maintainer=True, catalog=None, fail=None):
     calls = []
     catalog = catalog or {"formatVersion": FORMAT_VERSION, "resorts": []}
     monkeypatch.delenv("GITHUB_TRIGGERING_ACTOR", raising=False)   # set on a GitHub runner
+    monkeypatch.setattr(publish_pack, "park_refusal", lambda *a: None)     # the demo has no park; its own tests are below
 
     def run(cmd, cwd=None, capture=True):
         calls.append(list(cmd))
