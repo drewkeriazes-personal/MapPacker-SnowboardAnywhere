@@ -1,7 +1,8 @@
 """FEAT-838: the trees that block a generated park's lines, taken out of the pack. Every other tree in the park stays.
 
-A line is blocked from RUN_IN_M above its first feature to RUN_OUT_M straight below its last one: LANE_CLEAR_M either side all the way down
-(the run-in and the way between features), and JUMP_CLEAR_M beside a jump bigger than a small, from its run-in to its run-out. A
+A line is blocked from RUN_IN_M above its first feature to RUN_OUT_M straight below its last one: LANE_CLEAR_M either side all the way
+down (the run-in and the way between features), and JUMP_CLEAR_M beside a jump bigger than a small, from its run-in to its run-out.
+Past a rail or box so is the way a rider glides who does not steer (`glide`), which on a side slope is not down the line. A
 tree is a crown of trees/ or a 4 m cell of stands/ the game may grow a stem in; that cell is the smallest piece the pack
 holds, so one that only touches a line loses its stem too. Only a `"generated": true` layout cuts: in a person's layout the
 features with trees in their way are named (`standing`), for that person to move. What came out is kept in meta.json `parkTrees`
@@ -9,6 +10,7 @@ and put back before the next cut, so a pack is the same whether its layout chang
 without it.
 """
 import glob
+import math
 import os
 
 import numpy as np
@@ -16,16 +18,38 @@ import shapely
 from PIL import Image
 
 import parks
+from park_slope import RUN_IN_M
 
 KEY = "parkTrees"
 LANE_CLEAR_M = 4
-RUN_IN_M = 70                             # where the park check starts a rider from a stand above a Large (Unity docs/dev/park.md)
 RUN_OUT_M = 40                            # how far a rider goes in the 4 s after a rail (Unity ParkFlowTests.Slide)
+# that ride: from so far above a rail, at so many m/s, for so many seconds. And what slows him, a steady part and one by the square
+# of his speed: over 206 rides past the rails of five parks the game's rider ends 0 m to a side of `glide` on average, and 4 m
+# either way (one sd), so it is cleared LANE_CLEAR_M wide at the top and that much more at its end
+GLIDE_ABOVE_M, GLIDE_MS, GLIDE_S = 15, 8, 6
+SNOW_DRAG, AIR_DRAG = 0.5, 0.004
 JUMP_CLEAR_M = 8
 
 
-def lanes(feats, layout, where="parks.json"):
-    """the ground a generated layout's lines need clear, as one shape; empty for a person's layout or none"""
+def glide(height, x, y, h):
+    """the ground a rider takes with no steering, (x, y) every tenth of a second: he comes to a rail at (x, y) down its heading `h`,
+    and the hill takes him to the side it falls to. `height`: at a place"""
+    vx, vy, step = GLIDE_MS * math.sin(h), GLIDE_MS * math.cos(h), 0.1
+    x, y, out = x - GLIDE_ABOVE_M * math.sin(h), y - GLIDE_ABOVE_M * math.cos(h), []
+    for _ in range(round(GLIDE_S / step)):
+        out.append((x, y))
+        gx, gy = (height(x + 2, y) - height(x - 2, y)) / 4, (height(x, y + 2) - height(x, y - 2)) / 4
+        speed, level = math.hypot(vx, vy), 1 + gx * gx + gy * gy
+        if not (math.isfinite(level) and speed > 0.1):      # off the pack's ground, or stopped
+            break
+        slow = (SNOW_DRAG + AIR_DRAG * speed * speed) / speed
+        vx, vy = vx - (9.81 * gx / level + slow * vx) * step, vy - (9.81 * gy / level + slow * vy) * step
+        x, y = x + vx * step, y + vy * step
+    return out
+
+
+def lanes(feats, layout, height, where="parks.json"):
+    """the ground a generated layout's lines need clear, as one shape; empty for a person's layout or none. `height`: at a place"""
     if not (layout or {}).get("generated"):
         return shapely.Polygon()
     runs, out = {r["osmId"]: r for r in feats["runs"]}, []
@@ -39,8 +63,11 @@ def lanes(feats, layout, where="parks.json"):
                     raise SystemExit(f"{where}: {p['name']}, the jump at {f['at']} m has no length: --force parks makes the park again")
                 start, end, offset = end, f["at"] + f["length"], f["offset"]
                 down += [line.point(d, offset)[:2] for d in np.append(np.arange(start, end), end)]
-                if f.get("size", "small") != "small":
-                    x, y, h = line.point(f["at"], offset)
+                x, y, h = line.point(f["at"], offset)
+                if f["type"] != "jump":
+                    way = glide(height, x, y, h)
+                    out += [shapely.LineString(way[i:i + 6]).buffer(LANE_CLEAR_M * (1 + i / len(way))) for i in range(0, len(way) - 1, 5)]
+                elif f["size"] != "small":
                     out.append(shapely.LineString([(x, y), (x + np.sin(h) * f["length"], y + np.cos(h) * f["length"])]).buffer(JUMP_CLEAR_M))
             x, y, h = line.point(end, offset)
             down.append((x + np.sin(h) * RUN_OUT_M, y + np.cos(h) * RUN_OUT_M))

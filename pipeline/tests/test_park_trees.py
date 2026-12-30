@@ -49,6 +49,7 @@ def env(tmp_path):
     trees[-1:].tofile(f"{pack}/trees/1_0.bin")
     p = np.full((250, 250), 0.6, np.float32)
     meta = {"slug": "demo", "formatVersion": 1, "build": "b1",
+            "terrain": {"coarse": {"res": 1, "tileSize": 512, "minX": 0, "minY": 0, "tilesX": 1, "tilesY": 1}},      # no tile: height unknown
             "instances": {"cellSize": CELL, "minX": 0, "minY": 0, "cellsX": 2, "cellsY": 1, "treeCount": len(trees) + 1}}
     meta["stands"] = stands.write(pack, p, p * 20, np.full_like(p, 3), p + 1000, CELL, 0, 0, 1, 1, 990.0)
     put(f"{pack}/meta.json", meta)
@@ -180,5 +181,18 @@ def test_a_tree_in_a_persons_line_is_named_and_stays(env):
 def test_a_generated_park_with_a_line_of_its_own_is_cut_along_it():
     lay = copy.deepcopy(LAYOUT)
     lay["parks"][0]["line"] = [[501, 900, 1100], [501, 500, 1000]]
-    ground = park_trees.lanes({"runs": [{"osmId": 1, "points": [[101, 900, 1100], [101, 500, 1000]]}]}, lay)
+    ground = park_trees.lanes({"runs": [{"osmId": 1, "points": [[101, 900, 1100], [101, 500, 1000]]}]}, lay, lambda x, y: y / 10)
     assert ground.contains(shapely.Point(501, 780)) and not ground.intersects(shapely.Point(101, 780))
+
+
+def test_the_way_a_rider_glides_past_a_rail_on_a_side_slope_is_clear_and_he_is_not_looked_for_on_an_even_one():
+    """10 degrees down the line and 8 to the rider's left (east, going south), as below the last box of Keystone's Freda's"""
+    lay = copy.deepcopy(LAYOUT)
+    del lay["parks"][0]["lines"][0]["features"][0]
+    run = {"runs": [{"osmId": 1, "points": [[101, 900, 1100], [101, 500, 1000]]}]}
+    even, aside = (park_trees.lanes(run, lay, lambda x, y: 0.176 * y - fall * x) for fall in (0, 0.14))
+    path = park_trees.glide(lambda x, y: 0.176 * y - 0.14 * x, 101, 700, np.pi)
+    x, y = path[-1]
+    assert path[0] == pytest.approx((101, 715)) and 15 < x - 101 < 40 and 630 < y < 660
+    assert aside.contains(shapely.Point(x, y)) and not even.intersects(shapely.Point(x, y))
+    assert aside.contains(shapely.Point(101, 655)) and even.contains(shapely.Point(101, 655))      # and straight on, still

@@ -85,7 +85,9 @@ def lights(pack_dir, meta, feats, research):
     if not rows:
         return None
     lit = sorted({w for n in rows for w in n["runs"] if w in by_id})
-    canopy, lines = read_mask_channel(pack_dir, meta, 3), park_lines(feats)
+    # no pole stands inside a park, the one beside its own too
+    lines = shapely.union_all([park_lines(feats), *(g for run in by_id.values() for *_, g in own_lines(feats, run))])
+    canopy = read_mask_channel(pack_dir, meta, 3)
     pipes, out = (feats.get("parks") or {}).get("pipes", []), []
     for way in lit:
         run = by_id[way]

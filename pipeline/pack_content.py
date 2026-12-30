@@ -44,6 +44,8 @@ import os
 import shutil
 import sys
 
+import numpy as np
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import afternoon_bumps  # noqa: E402
 import attract_engines  # noqa: E402
@@ -55,6 +57,7 @@ import parks  # noqa: E402
 import paths  # noqa: E402
 import release_zip  # noqa: E402
 import structures  # noqa: E402
+from pack_geom import Heights  # noqa: E402
 from pack_report import nearest_run  # noqa: E402
 from packwriter import write_features, write_meta  # noqa: E402
 
@@ -147,9 +150,11 @@ def lights_for(pack_dir, slug, resorts, meta, feats, block):
     return park_lights.lights(pack_dir, meta, {**feats, "parks": block}, park_research.read(slug, resorts))
 
 
-def park_ground(slug, resorts, feats):
+def park_ground(pack_dir, meta, slug, resorts, feats):
     """the ground the resort's generated lines need clear of trees (park_trees.lanes)"""
-    return park_trees.lanes(feats, read_parks(slug, resorts), f"resorts/{slug}/parks.json")
+    layout = read_parks(slug, resorts)
+    heights = Heights(pack_dir, meta) if (layout or {}).get("generated") else None
+    return park_trees.lanes(feats, layout, lambda x, y: float(heights.at(np.array([x]), np.array([y]))[0]), f"resorts/{slug}/parks.json")
 
 
 def apply_parks(pack_dir, slug, resorts, meta, log=print):
@@ -168,7 +173,7 @@ def apply_parks(pack_dir, slug, resorts, meta, log=print):
         write_features(pack_dir, feats)
     if want["lights"]:
         log(f"  lit at night: {len(want['lights']['runs'])} runs, {len(want['lights']['poles'])} poles")
-    crowns, cells = park_trees.cut(pack_dir, meta, park_ground(slug, resorts, feats))
+    crowns, cells = park_trees.cut(pack_dir, meta, park_ground(pack_dir, meta, slug, resorts, feats))
     if crowns or cells:
         log(f"  out of the generated park's lines: {crowns} trees, {cells} stand cells")
     if not block:
@@ -337,7 +342,7 @@ def missing(meta, slug=None, resorts=None, pack_dir=None):
             return f"{slug}'s features.json parks are not what resorts/{slug}/parks.json makes"
         if feats is not None and feats.get("lights") != lights_for(pack_dir, slug, resorts, meta, feats, block):
             return f"{slug}'s features.json lights are not what resorts/{slug}/park-research.json makes"
-        if feats is not None and park_trees.blocking(pack_dir, meta, park_ground(slug, resorts, feats)):
+        if feats is not None and park_trees.blocking(pack_dir, meta, park_ground(pack_dir, meta, slug, resorts, feats)):
             return f"{slug}'s pack has trees in the lines of its generated park"
     return None
 

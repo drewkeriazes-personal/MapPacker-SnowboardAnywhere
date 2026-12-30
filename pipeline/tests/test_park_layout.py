@@ -70,6 +70,44 @@ def test_the_main_line_takes_the_lane_that_gives_it_the_most_jumps():
     assert {f["offset"] for f in got["Main"]} == {-24} and any(f.get("size") == "large" for f in got["Main"])
 
 
+def test_the_main_line_has_two_of_the_biggest_jumps_then_smaller_ones_where_that_is_more_jumping():
+    """here the line brings him too fast for anything after a third Large"""
+    def ride(lines):
+        rows = []
+        for ln in lines:
+            big = [f.get("size") == "large" for f in ln["features"]]
+            rows.append(["too fast" if "size" in f and sum(big[:i]) >= 3 else None for i, f in enumerate(ln["features"])])
+        return rows
+    pieces, g = [PG.Stretch(0, LONG, (0,))], ground(height=plane(), line=((0, 0, 2000), (0, LONG, 1930)))
+    lines, dropped = G.lineup(g, asker(), log=lambda s: None, pieces=pieces, ride=ride)
+    sizes = [f["size"] for f in lines[0]["features"] if "size" in f]
+    assert not dropped and sizes[:4] == ["large", "large", "medium", "medium"]
+
+
+def test_a_jump_the_line_brings_him_too_fast_for_gets_more_room_and_is_taken_out_when_none_is_enough():
+    def ride(room):
+        def rows(lines):
+            return [[("too fast" if f.get("size") and any("size" in a and f["at"] - a["at"] - 20 < room for a in ln["features"][:i]) else None)
+                     for i, f in enumerate(ln["features"])] for ln in lines]
+        return rows
+    g = ground(height=plane(), line=((0, 0, 2000), (0, LONG, 1930)))
+    near, far = (G.Walk(g, asker(), G.SIDE, [(0, LONG, 0)], ride=ride(room)).down() for room in (0, 75))
+    jumps = lambda fs: [f["at"] for f in fs if "size" in f]  # noqa: E731
+    assert len(jumps(near)) > 1 and all(b - a - 20 >= 75 for a, b in zip(jumps(far), jumps(far)[1:]))
+    assert any("size" in a and "size" in b for a, b in zip(far, far[1:]))      # the next jump, only further down
+    lines, dropped = G.lineup(g, asker(), log=lambda s: None, ride=lambda lines: [
+        ["too fast" if "size" in f and len(ln["features"]) > 3 else None for f in ln["features"]] for ln in lines])
+    assert dropped and all("too fast" in d for d in dropped)
+
+
+def test_a_section_with_open_snow_above_it_has_its_first_jump_at_the_top():
+    g = ground(height=plane(), line=((0, 0, 2000), (0, LONG, 1930)))
+    first = lambda: G.Walk(g, asker(), G.MAIN, [(0, LONG, 0)]).down()[0]["at"]  # noqa: E731
+    from_a_stand = first()
+    g.above = 60
+    assert first() == 0 < from_a_stand
+
+
 def test_an_easy_park_starts_each_line_below_the_last():
     got = own(ground(height=plane(), line=((0, 0, 2000), (0, 260, 1954))), level="easy", offsets=(16, 0, -16))
     tops = {name: fs[0]["at"] for name, fs in got.items()}
@@ -95,6 +133,8 @@ def lay(monkeypatch, f, points, level=None, **more):
     def check(pack_dir, block):
         return {"parks": [{"name": p["name"], "lines": asker()(p["lines"])} for p in block["parks"]]}
     monkeypatch.setattr(park_check, "ask", check)
+    monkeypatch.setattr(park_check, "ride", lambda pack_dir, block: [[[None] * len(ln["features"]) for ln in p["lines"]]
+                                                                     for p in block["parks"]])
     monkeypatch.setattr(park_check, "tool", lambda: None)
     return G.lay("", {"runs": [run], "lifts": []}, {}, {"name": "P", "found": "placed"}, run, level, shapely.Polygon(), log=lambda s: None, **more)
 
@@ -107,16 +147,18 @@ def test_a_park_on_its_own_line_says_so_and_its_lanes_set_its_width(monkeypatch)
     assert len({f["offset"] for ln in park["lines"] for f in ln["features"]}) == S.MOST
 
 
-def test_a_second_open_slope_below_becomes_an_easy_park_of_its_own_and_never_one_below_an_easy_park(monkeypatch):
-    points = [[0, 0], [50, 150], [-50, 300], [50, 450], [-50, 600], [0, 1180]]
-    bench = field(points, height=steps((400, 10), (900, 2), (1180, 10), (1400, 2)))
+def test_a_park_goes_on_in_a_section_on_each_open_slope_below_at_its_own_level_a_size_smaller(monkeypatch):
+    points = [[0, 0], [50, 150], [-50, 300], [50, 450], [-50, 600], [0, 1700]]
+    bench = field(points, height=steps((400, 10), (800, 2), (1000, 10), (1400, 2), (1600, 10), (1900, 2)))
     made, _ = lay(monkeypatch, bench, points)
-    assert [p["name"] for p, _ in made] == ["P", "P" + G.LOWER]
-    upper, lower = (p for p, _ in made)
-    assert lower["size"] == "small" and lower["line"][0][2] < upper["line"][-1][2] + 1
-    foot = parks.Line(upper["line"]).point(G._foot(upper))[1]
-    assert lower["line"][0][1] >= foot - 1
-    assert [p["name"] for p, _ in lay(monkeypatch, bench, points, "easy")[0]] == ["P"]
+    names = [p["name"] for p, _ in made]
+    assert names[:3] == ["P", "P" + G.LOWER, "P" + G.LOWER + " 2"]
+    assert [p["size"] for p, _ in made][:3] == ["large", "medium", "small"]
+    for (a, _), (b, _) in zip(made, made[1:]):
+        foot = parks.Line(a["line"]).point(G._last(a) + G.WAY_OUT_M)[1]
+        assert b["line"][0][1] >= foot - 1
+    easy = lay(monkeypatch, bench, points, "easy")[0]
+    assert len(easy) > 1 and {p["size"] for p, _ in easy} == {"small"}
 
 
 def test_a_park_nobody_rides_all_the_way_through_fails_with_where(monkeypatch):
@@ -213,6 +255,17 @@ def test_a_park_on_its_own_line_has_poles_at_its_own_edges_and_the_run_none_insi
     assert any(p["y"] > 420 for p in got)                          # the run below it is still lit
 
 
+def test_no_pole_of_a_park_stands_inside_the_one_beside_it(monkeypatch):
+    monkeypatch.setattr(L, "read_mask_channel", lambda *a: np.zeros((512, 512), np.float32))
+    meta = {"mask": {"res": 2, "tileSize": 512, "minX": -300, "minY": -100, "tilesX": 1, "tilesY": 1}}
+    side_by_side = [{"osmId": way, "line": [[x, 100, 1000], [x, 400, 950]], "width": 60, "lines": [{"features": [{"at": 100, "offset": 0}]}],
+                     "outline": [[x - 30, 100], [x + 30, 100], [x + 30, 400], [x - 30, 400]]} for way, x in ((1, 0), (2, 61))]
+    feats = {"runs": [{"osmId": way, "points": [[x, 0, 1010], [x + 20, 250, 980], [x, 600, 920]]} for way, x in ((1, 0), (2, 61))],
+             "lifts": [], "parks": {"pipes": [], "parks": side_by_side}}
+    got = L.lights("", meta, feats, {"night": [{"source": "s", "runs": [1, 2]}]})["poles"]
+    assert got and not [p for p in got if 100 < p["y"] < 400 and (abs(p["x"]) < 30 or abs(p["x"] - 61) < 30)]
+
+
 # ------------------------------------------------------------------------------------------------ when there is no new park
 
 def test_a_park_that_gets_no_new_lineup_keeps_the_old_one_and_the_stage_fails_with_its_name_and_why(resort, monkeypatch):
@@ -224,3 +277,26 @@ def test_a_park_that_gets_no_new_lineup_keeps_the_old_one_and_the_stage_fails_wi
     assert json.loads(resort.file.read_text(encoding="utf-8"))["parks"] == before
     resort.file.unlink()
     assert "[parks] not done, the build goes on" in stage(resort)           # with no old lineup it is only not done
+
+
+def test_of_two_lines_with_as_much_jumping_the_one_with_more_larges_is_first():
+    fs = lambda *sizes: [{"type": "jump", "size": s} for s in sizes]  # noqa: E731
+    assert G.jumped(fs("medium", "medium", "large", "large")) > G.jumped(fs("small", "large", "medium", "medium", "medium"))
+    assert G.jumped(fs("large", "large")) > G.jumped(fs("large", "medium"))
+
+
+def test_the_next_park_is_laid_off_all_the_ground_the_last_one_grooms(resort, monkeypatch):
+    asked = []
+    line = parks.Line([[500, 100, 1000], [500, 400, 950]])
+
+    def fake(pack_dir, feats, meta, park, run, level, blocked, **more):
+        asked.append(blocked)
+        fs = [{"type": "box", "kind": "flat", "length": 6, "at": 50, "offset": 0}]
+        return [({**park, "osm": run["osmId"], "size": "small", "width": 60, "line": line.p.tolist(),
+                  "lines": [{"name": "Main", "features": fs}]}, PG.Ground(line, None, None))], None
+    monkeypatch.setattr(G, "lay", fake)
+    real = G.pieces_of
+    monkeypatch.setattr(G, "pieces_of", lambda *a: [(name, run) for _, run in real(*a) for name in ("one", "two")])
+    stage(resort)
+    beside = [shapely.Point(500 + d, 300) for d in (39, 41)]          # half its width and the room a lane keeps to its edge
+    assert not asked[0].intersects(beside[0]) and [asked[1].intersects(p) for p in beside] == [True, False]
