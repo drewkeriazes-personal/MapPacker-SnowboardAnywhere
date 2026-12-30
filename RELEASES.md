@@ -291,7 +291,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Whistler Blackcomb
 
-- [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/whistler-blackcomb/v7) (latest) 223 MB, 2026-12-28
+- [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/whistler-blackcomb/v8) (latest) 223 MB, 2026-12-30
+- [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/whistler-blackcomb/v7) 223 MB, 2026-12-28
 - [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/whistler-blackcomb/v6) 225 MB, 2026-12-21
 - [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/whistler-blackcomb/v5) 225 MB, 2026-12-20
 - [v4](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/whistler-blackcomb/v4) 225 MB, 2026-12-15
