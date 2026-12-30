@@ -1,6 +1,6 @@
 # Pack report: Jackson Hole Mountain (`jackson-hole-mountain`)
 
-Build `20261229T015753Z-b89656`, pipeline `fcb737b`, format 1. Report 2026-12-29T01:58:07Z by `pipeline/pack_report.py`.
+Build `20261230T114300Z-f33f7d`, pipeline `60722fa`, format 1. Report 2026-12-30T11:43:52Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -40,8 +40,9 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/jackson-hole-mountain/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 2525 m measured; canopy.grow_ndvi 0.1205; canopy.leaf_ndvi 0.3889; canopy.veg_ndvi 0.3; rock.bare_ndvi 0.3; rock.dark 65.3333; rock.grey_sat 0.1375; rock.ndvi 0.18; treeline 2525 |
 | 21 | Published figures | ➖ | no English Wikipedia article with an Infobox ski area for Jackson Hole Mountain Resort |
-| 22 | Terrain parks | ✅ | none on the resort's trail list or in OpenStreetMap |
+| 22 | Terrain parks | ⚠️ | 3 placed, 0 estimated (a guess), 4 not placed |
 | 23 | Groomed ground | ✅ | 37.3 ha smoothed, median 6 cm, 99% under 29 cm; 26 places (113 m2) moved over 50 cm, the largest by run: Perimeter Loop +0.98 m at 1904, -1958; Inner Loop +0.70 m at 1724, -2138 |
+| 24 | Trail signs | ✅ | 113 stand, 3 have no place (3 offMap); 140 of 143 named downhill runs are on one (97%); the rest: 3 noPlace; rule c880a468 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -67,6 +68,20 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 **Advanced or harder runs never over 15 deg, for a reason:** Expert Chutes (expert, 11 deg; a piece of a run that reaches 39 deg; [way 1289771247](https://www.openstreetmap.org/way/1289771247)), unnamed (freeride, 12 deg; a traverse across 25 deg ground; [way 1305149292](https://www.openstreetmap.org/way/1305149292)), Secret Slope (advanced, 13 deg; a traverse across 30 deg ground; [way 445002229](https://www.openstreetmap.org/way/445002229))
 
 **Lifts with the most crowns on the line:** Bridger Gondola (84), Teton Lift (31), Apres Vous High Speed Quad (25), Aerial Tram (16), Sweetwater Gondola Upper (15)
+
+**Named downhill runs on no trail sign:** Four Shadows, No Shadows, Pucker Face
+
+## Terrain parks (park_find.py)
+
+| Park | Kind | Outcome | OpenStreetMap | Evidence |
+|---|---|---|---|---|
+| Antelope Flats | park | placed | [1293308175](https://www.openstreetmap.org/way/1293308175), [318672235](https://www.openstreetmap.org/way/318672235) | the same name |
+| Eagle's Rest | park | placed | [318672158](https://www.openstreetmap.org/way/318672158) | the same name |
+| Stashley Ridge | park | placed | [129586594](https://www.openstreetmap.org/way/129586594), [129586592](https://www.openstreetmap.org/way/129586592) | the same name |
+| Bronco Park | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/43.59612/-110.82962) | best guess Bronco, way 318672225 (a run of the park's name; not on the list as another trail; a park's length and pitch; starts at the park's lift), 1 ahead of the next |
+| Little Stash | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/43.59640/-110.82722) | 10 runs fit it equally well (not on the list as another trail; a park's length and pitch; the park's level) |
+| Deer Flat Stash | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/43.60891/-110.83125) | 3 runs fit it equally well (not on the list as another trail; a park's length and pitch; starts at the park's lift; the park's level) |
+| Campground Stash | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/43.60360/-110.84524) | 2 runs fit it equally well (not on the list as another trail; a park's length and pitch; starts at the park's lift) |
 
 ## Trees by elevation band
 
@@ -105,17 +120,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 156 | 40.5 | 2026-12-29 |
-| mid heights | yes | 25 | 11.1 | 2026-12-29 |
-| far heights | yes | 16 | 2.5 | 2026-12-29 |
-| mask | yes | 42 | 6.2 | 2026-12-29 |
-| AO | yes | 42 | 3.0 | 2026-12-29 |
-| piste directions | yes | 42 | 0.1 | 2026-12-29 |
-| moguls | yes | 42 | 0.5 | 2026-12-29 |
+| fine heights | yes | 156 | 40.5 | 2026-12-30 |
+| mid heights | yes | 25 | 11.1 | 2026-12-30 |
+| far heights | yes | 16 | 2.5 | 2026-12-30 |
+| mask | yes | 42 | 6.2 | 2026-12-30 |
+| AO | yes | 42 | 3.0 | 2026-12-30 |
+| piste directions | yes | 42 | 0.1 | 2026-12-30 |
+| moguls | yes | 42 | 0.5 | 2026-12-30 |
 | afternoon bumps | no | 0 | 0.0 |  |
-| cover | yes | 4 | 9.9 | 2026-12-29 |
-| trees (crowns) | yes | 42 | 1.8 | 2026-12-29 |
-| stands (stems) | yes | 41 | 3.6 | 2026-12-29 |
-| far tree ring | yes | 121 | 5.2 | 2026-12-29 |
-| shrubs | yes | 42 | 0.5 | 2026-12-29 |
-| rocks | yes | 39 | 1.6 | 2026-12-29 |
+| cover | yes | 4 | 9.9 | 2026-12-30 |
+| trees (crowns) | yes | 42 | 1.8 | 2026-12-30 |
+| stands (stems) | yes | 41 | 3.6 | 2026-12-30 |
+| far tree ring | yes | 121 | 5.2 | 2026-12-30 |
+| shrubs | yes | 42 | 0.5 | 2026-12-30 |
+| rocks | yes | 39 | 1.6 | 2026-12-30 |
