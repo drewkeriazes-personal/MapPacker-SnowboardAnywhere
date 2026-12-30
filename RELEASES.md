@@ -47,7 +47,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Boston Mills / Brandywine
 
-- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/boston-mills/v11) (latest) 39 MB, 2026-12-30
+- [v12](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/boston-mills/v12) (latest) 39 MB, 2026-12-30
+- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/boston-mills/v11) 39 MB, 2026-12-30
 - [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/boston-mills/v10) 39 MB, 2026-12-29
 - [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/boston-mills/v9) 39 MB, 2026-12-21
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/boston-mills/v8) 39 MB, 2026-12-20
