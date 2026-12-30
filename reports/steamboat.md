@@ -1,6 +1,6 @@
 # Pack report: Steamboat (`steamboat`)
 
-Build `20261229T020408Z-9c2fb7`, pipeline `3ce176b`, format 1. Report 2026-12-29T02:04:25Z by `pipeline/pack_report.py`.
+Build `20261230T194813Z-ae882b`, pipeline `f6e369d`, format 1. Report 2026-12-30T19:49:32Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -26,7 +26,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 7 | Trees and shrubs with species | ⚠️ | 0.12 M crowns + 0.92 M stems = 16.5 k per km2 (42% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.50 M crowns in 143 cells |
-| 9 | features.json | ✅ | 24 lifts, 38 terminals, 1 boundary, 213 runs, 2687 buildings, 1566 roads, 46 water, 835 peaks, 54 labels (1 lifts with towers spaced by the pipeline, no OSM pylons) |
+| 9 | features.json | ✅ | 24 lifts, 38 terminals, 1 boundary, 213 runs, 2687 buildings, 1569 roads, 46 water, 835 peaks, 54 labels (1 lifts with towers spaced by the pipeline, no OSM pylons) |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on Over Easy, top of Morningside Lift |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 127 runs of 300 m and 60 m drop or more |
@@ -40,8 +40,9 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/steamboat/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | no treeline: forested to the top of the box (measured); canopy.grow_ndvi 0.1024; canopy.leaf_ndvi 0.3; canopy.veg_ndvi 0.2; rock.bare_ndvi 0.2; rock.dark 68.3333; rock.grey_sat 0.2621; rock.ndvi 0.1185 |
 | 21 | Published figures | ➖ | no English Wikipedia article with an Infobox ski area for Steamboat Ski Resort |
-| 22 | Terrain parks | ✅ | 3 placed, 0 estimated (a guess), 0 not placed |
-| 23 | Groomed ground | ✅ | 3.7 ha smoothed, median 6 cm, 99% under 40 cm; 12 places (59 m2) moved over 50 cm, the largest by run: Rabbit Ears Terrain Park +1.01 m at -1376, 520; Calf Roper +0.74 m at 1524, -52 |
+| 22 | Terrain parks | ✅ | 4 placed, 0 estimated (a guess), 0 not placed; generated lineup: Mavericks Terrain Park, Rabbit Ears Terrain Park, Lil' Rodeo |
+| 23 | Groomed ground | ✅ | 9.9 ha smoothed, median 5 cm, 99% under 37 cm; 28 places (102 m2) moved over 50 cm, the largest by run: Rabbit Ears Terrain Park +1.01 m at -1376, 520; Maverick's Terrain Park +0.79 m at -1482, 562; Calf Roper +0.74 m at 1524, -52; Lil' Rodeo Park +0.55 m at -2764, 310; Bear Claw +0.52 m at -1402, 534 |
+| 24 | Trail signs | ✅ | 132 stand; 187 of 190 named downhill runs are on one (98%); the rest: 3 far; rule 588abb4c |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -56,7 +57,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | Crowns per km within 5 m of lift lines | 3.9 |  |
 | Stems per km within 5 m of lift lines | 0.0 |  |
 | Runs with a grooming record | 0% |  |
-| Runs groomed in OSM | 1% |  |
+| Runs groomed in OSM | 2% |  |
 | Green and blue run length groomed | 2% |  |
 | Groomed mask on groomed run centre lines | 100% |  |
 | Far ring crowns | 495,977 |  |
@@ -66,13 +67,16 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 **Lifts with the most crowns on the line:** Wild Blue Gondola II (40), Mahogany Ridge Express (36), Bar UE (9), Sunshine Express (4), Burgess Creek (4)
 
+**Named downhill runs on no trail sign:** Bird's Beak, Boulder Field, Nostrils
+
 ## Terrain parks (park_find.py)
 
 | Park | Kind | Outcome | OpenStreetMap | Evidence |
 |---|---|---|---|---|
-| Maverick's Half Pipe | pipe | placed | [697652160](https://www.openstreetmap.org/way/697652160) | its name says so |
-| Rabbit Ears Terrain Park | park | placed | [697652161](https://www.openstreetmap.org/way/697652161) | its name says so |
-| Maverick's Terrain Park | park | placed | [1571126932](https://www.openstreetmap.org/way/1571126932) | tagged piste:type=snow_park |
+| Mavericks Terrain Park | park | placed | [1571126932](https://www.openstreetmap.org/way/1571126932) | a source names its runs |
+| Mavericks Halfpipe | pipe | placed | [697652160](https://www.openstreetmap.org/way/697652160) | a source names its runs |
+| Rabbit Ears Terrain Park | park | placed | [697652161](https://www.openstreetmap.org/way/697652161) | a source names its runs |
+| Lil' Rodeo | park | placed | [144866024](https://www.openstreetmap.org/way/144866024) | a source names its runs |
 
 ## Trees by elevation band
 
@@ -110,17 +114,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 256 | 66.0 | 2026-12-29 |
-| mid heights | yes | 25 | 11.1 | 2026-12-29 |
-| far heights | yes | 16 | 2.6 | 2026-12-29 |
-| mask | yes | 64 | 6.0 | 2026-12-29 |
-| AO | yes | 64 | 4.5 | 2026-12-29 |
-| piste directions | yes | 64 | 0.0 | 2026-12-29 |
-| moguls | yes | 64 | 0.6 | 2026-12-29 |
-| afternoon bumps | yes | 16 | 0.0 | 2026-12-29 |
-| cover | yes | 4 | 12.2 | 2026-12-29 |
-| trees (crowns) | yes | 42 | 2.9 | 2026-12-29 |
-| stands (stems) | yes | 42 | 6.6 | 2026-12-29 |
-| far tree ring | yes | 143 | 11.9 | 2026-12-29 |
-| shrubs | yes | 64 | 0.3 | 2026-12-29 |
-| rocks | yes | 64 | 0.3 | 2026-12-29 |
+| fine heights | yes | 256 | 66.0 | 2026-12-30 |
+| mid heights | yes | 25 | 11.1 | 2026-12-30 |
+| far heights | yes | 16 | 2.6 | 2026-12-30 |
+| mask | yes | 64 | 6.0 | 2026-12-30 |
+| AO | yes | 64 | 4.5 | 2026-12-30 |
+| piste directions | yes | 64 | 0.0 | 2026-12-30 |
+| moguls | yes | 64 | 0.6 | 2026-12-30 |
+| afternoon bumps | yes | 16 | 0.0 | 2026-12-30 |
+| cover | yes | 4 | 12.2 | 2026-12-30 |
+| trees (crowns) | yes | 42 | 2.9 | 2026-12-30 |
+| stands (stems) | yes | 42 | 6.6 | 2026-12-30 |
+| far tree ring | yes | 143 | 11.9 | 2026-12-30 |
+| shrubs | yes | 64 | 0.3 | 2026-12-30 |
+| rocks | yes | 64 | 0.3 | 2026-12-30 |
