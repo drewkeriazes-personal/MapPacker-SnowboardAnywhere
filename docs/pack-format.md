@@ -890,7 +890,8 @@ Where the resort has no park and none of its runs takes one, `parks` is empty an
 ```
 
 A tree in a generated park stays, unless it blocks a line (FEAT-838, `pipeline/park_trees.py`): within 4 m of the line from
-70 m above its first feature to 40 m below its last, or within 8 m of a medium or large jump, run-in to run-out. The content
+70 m above its first feature to 40 m below its last, or within 8 m of a medium or large jump, run-in to run-out; and past a rail or box along the way a rider
+glides who does not steer, 6 s from 15 m above it, 4 m wide at the top and 8 m at the end. The content
 stage takes those out of `trees/` and sets the stem chance to 0 in each 4 m cell of `stands/` that touches that ground, with
 their counts. A hand-written layout takes out nothing: the stage prints a `WARNING` for each feature or pipe with trees in its way
 (4 m beside it, 8 m for a medium or large jump, a pipe's decks), so the person who wrote it can move it. What came out is kept in `meta.json` `parkTrees`: `trees`, per cell
