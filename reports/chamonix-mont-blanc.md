@@ -1,6 +1,6 @@
 # Pack report: Chamonix Mont-Blanc (`chamonix-mont-blanc`)
 
-Build `20261230T111241Z-207866`, pipeline `79389bd`, format 1. Report 2026-12-30T11:14:13Z by `pipeline/pack_report.py`.
+Build `20261230T193540Z-fa6b99`, pipeline `273df5a`, format 1. Report 2026-12-30T19:37:47Z by `pipeline/pack_report.py`.
 
 **Tier: bronze** (the weakest layer's)
 
@@ -26,7 +26,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 7 | Trees and shrubs with species | ⚠️ | 0.00 M crowns + 2.33 M stems = 10.1 k per km2 (26% of the reference) (no lidar: every tree is a stand stem, from the ETH canopy height) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.34 M crowns in 256 cells generated on the ETH canopy height and WorldCover tree cover, not lidar |
-| 9 | features.json | ✅ | 39 lifts, 50 terminals, 4 boundary, 281 runs, 11009 buildings, 4899 roads, 114 water, 6549 peaks, 0 labels (2 lifts with towers spaced by the pipeline, no OSM pylons) |
+| 9 | features.json | ✅ | 39 lifts, 50 terminals, 4 boundary, 281 runs, 11009 buildings, 4899 roads, 114 water, 6548 peaks, 0 labels (2 lifts with towers spaced by the pipeline, no OSM pylons) |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | Starts at the top of the Vallée Blanche (placed, resorts/chamonix-mont-blanc/start.json), on Vallée Blanche classique |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 63 runs of 300 m and 60 m drop or more |
@@ -34,19 +34,15 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 14 | Validated | ⚠️ | 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
 | 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 70% of the green and blue run length groomed |
-| 16 | Place names | ❌ | no GNIS file in raw/names; 6549 peaks, 0 town labels |
+| 16 | Place names | ❌ | no GNIS file in raw/names; 6548 peaks, 0 town labels |
 | 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them), no Unity picture (a build on Drew's PC takes it) |
 | 18 | Landmark | ❌ | none (optional: resorts/chamonix-mont-blanc/landmarks.json) |
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/chamonix-mont-blanc/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ❌ | treeline 1800 m measured; treeline 1800; rock and canopy thresholds are Vail's |
 | 21 | Published figures | ➖ | no English Wikipedia article with an Infobox ski area for Aiguille du Midi (Chamonix), Brévent/Flégère (Chamonix), Les Grands Montets, Les Planards (Chamonix), Les Chosalets (Chamonix) |
-| 22 | Terrain parks | ⚠️ | 1 placed, 0 estimated (a guess), 1 not placed; 1 to fix |
-| 23 | Groomed ground | ✅ | 229.8 ha smoothed, median 6 cm, 99% under 40 cm; 878 places (4816 m2) moved over 50 cm, the largest by run: Point de vue (sometimes groomed) +1.43 m at 4960, 4250; Point de vue +1.25 m at 4782, 3816; Liaison Plan Joran +1.13 m at 3144, 5942; Marmottons +1.10 m at 3230, 5420; Nants +1.03 m at -2462, 2920; Blanchots +1.02 m at -3462, 3416; Trappe +0.98 m at -654, 5750; Pierre à Ric +0.93 m at 2318, 7296; Évettes +0.92 m at -884, 5276; Chamois +0.90 m at 3256, 3988 |
-| 24 | Trail signs | ✅ | 74 stand, 4 have no place (2 sight, 1 building, 1 gate); 79 of 84 named downhill runs are on one (94%); the rest: 3 area, 2 noPlace; rule c880a468 |
-
-Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
-
-- `osm/peaks_far.json` from 2026-12-29, the fetch failed
+| 22 | Terrain parks | ✅ | 1 placed, 0 estimated (a guess), 0 not placed; generated lineup: Grands Montets Snowpark |
+| 23 | Groomed ground | ✅ | 230.9 ha smoothed, median 6 cm, 99% under 40 cm; 879 places (4817 m2) moved over 50 cm, the largest by run: Point de vue (sometimes groomed) +1.43 m at 4960, 4250; Point de vue +1.25 m at 4782, 3816; Liaison Plan Joran +1.13 m at 3144, 5942; Marmottons +1.10 m at 3230, 5420; Nants +1.03 m at -2462, 2920; Blanchots +1.02 m at -3462, 3416; Trappe +0.98 m at -654, 5750; Pierre à Ric +0.93 m at 2318, 7296; Évettes +0.92 m at -884, 5276; Chamois +0.90 m at 3256, 3988 |
+| 24 | Trail signs | ✅ | 74 stand, 4 have no place (2 sight, 1 building, 1 gate); 81 of 84 named downhill runs are on one (96%); the rest: 2 noPlace, 1 lesson; rule 588abb4c |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -59,7 +55,7 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 | Canopy on run centre lines | 7.7% | 3.7% |
 | Groomed share | 0.9% |  |
 | Runs with a grooming record | 0% |  |
-| Runs groomed in OSM | 53% |  |
+| Runs groomed in OSM | 54% |  |
 | Green and blue run length groomed | 70% |  |
 | Groomed mask on groomed run centre lines | 100% |  |
 | Far ring crowns | 344,810 |  |
@@ -67,16 +63,13 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 **Advanced or harder runs never over 15 deg, for a reason:** Les Praz (advanced, 14 deg; a piece of a run that reaches 25 deg; [way 434880923](https://www.openstreetmap.org/way/434880923)), Retour Stade (freeride, 14 deg; a piece of a run that reaches 32 deg; [way 243803148](https://www.openstreetmap.org/way/243803148)), Chamois (advanced, 14 deg; a piece of a run that reaches 30 deg; [way 231687462](https://www.openstreetmap.org/way/231687462)), Les Praz (advanced, 15 deg; a piece of a run that reaches 25 deg; [way 434880930](https://www.openstreetmap.org/way/434880930))
 
-**Named downhill runs on no trail sign:** Grand Envers du Plan, Liaison Plan Joran, Snowpark, Stade Slalom filmé chronométré, Vioz
+**Named downhill runs on no trail sign:** Grand Envers du Plan, Liaison Plan Joran, Stade Slalom filmé chronométré
 
 ## Terrain parks (park_find.py)
 
 | Park | Kind | Outcome | OpenStreetMap | Evidence |
 |---|---|---|---|---|
-| Snowpark | park | placed | [217812984](https://www.openstreetmap.org/way/217812984) | tagged piste:type=snow_park |
-| Grands Montets Snowpark | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/45.96517/6.94204) | 3 runs fit it equally well (not on the list as another trail; a park's length and pitch; starts at the park's lift; the park's level) |
-
-- park-research.json, Grands Montets Snowpark: the evidence moved: way 217812984 now starts at 3300, 5775, not [3267.3639835661743, 5789.504008807242] (not counted)
+| Grands Montets Snowpark | park | placed | [217812984](https://www.openstreetmap.org/way/217812984) | a source names its runs |
 
 ## Trees by elevation band
 
