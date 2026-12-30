@@ -2,7 +2,7 @@
 
 Written by `tools/ci/build_failures.py record` on every Build pack attempt; the rows are in `build-failures.jsonl`.
 
-396 attempts logged, 187 failed, 52 passed on a last good copy. Recovered inline: 400 calls; job re-runs: 91 (the PC's free retry: 1); real failures: 58. Retried runs: 51, of them passed in the end: 4 (7%).
+397 attempts logged, 188 failed, 52 passed on a last good copy. Recovered inline: 400 calls; job re-runs: 92 (the PC's free retry: 1); real failures: 58. Retried runs: 52, of them passed in the end: 4 (7%).
 
 **Inline retries by host** (a host that needs more and more of them is getting worse)
 
@@ -29,14 +29,14 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 
 | host | failures |
 |---|---|
-| (none) | 186 |
+| (none) | 187 |
 | download.geofabrik.de | 1 |
 
 **By reason**
 
 | reason | failures |
 |---|---|
-| log-unreadable (transient) | 127 |
+| log-unreadable (transient) | 128 |
 | unknown (real) | 29 |
 | cancelled (real) | 28 |
 | connect (transient) | 1 |
@@ -50,7 +50,7 @@ Written by `tools/ci/build_failures.py record` on every Build pack attempt; the 
 | probe / data hosts | 61 |
 | build / build | 52 |
 | build / fetch | 40 |
-| queue / wait for the builds started before this one | 23 |
+| queue / wait for the builds started before this one | 24 |
 | build /  | 3 |
 | build / pc setup | 2 |
 | probe / wait for my data-host lane | 2 |
