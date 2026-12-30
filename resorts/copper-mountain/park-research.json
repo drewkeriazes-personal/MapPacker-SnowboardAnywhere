@@ -1,6 +1,6 @@
 {
  "season": "2026-27",
- "read": "2026-12-29",
+ "read": "2026-12-30",
  "parks": {
   "Central Park": [
    {
@@ -11,15 +11,6 @@
      1573.47066602204
     ],
     "source": "coppercolorado.com, Woodward Mountain Parks, Peace Park (the resort's own page, undated, read 2026-12-29): 'Access Woodward Central Park from the Woodward Express Quad out of West Village'; the page names no trail, so matching it to the pack's run Central Park is our reading"
-   },
-   {
-    "run": 146991638,
-    "name": "Loverly",
-    "top": [
-     103.13322565617273,
-     2207.958219062537
-    ],
-    "source": "api.coppercolorado.com, agent-friendly trails list (the resort's own status feed, undated, read 2026-12-29): 'Central Park on Loverly'; in the pack Loverly starts where the run Central Park ends"
    },
    {
     "lift": "Woodward Express",
@@ -60,13 +51,12 @@
   ],
   "Peace Park": [
    {
-    "run": 146976143,
-    "name": "American Flyer",
+    "run": 146991645,
     "top": [
-     -533.4599657496437,
-     358.3179696975276
+     -285.287,
+     1851.739
     ],
-    "source": "api.coppercolorado.com, agent-friendly trails list (the resort's own status feed, undated, read 2026-12-29): 'Peace Park on American Flyer Trail'"
+    "source": "coppercolorado.com, FY27 Woodward Mountain Parks map (2026-11, read 2026-12-30): draws Peace Park under the Woodward Express, from below its top to about 70% of the way down; the map names no run, Scooter is our reading; the resort's status feed says 'Peace Park on American Flyer Trail'"
    },
    {
     "lift": "Woodward Express",
@@ -114,6 +104,10 @@
    {
     "lift": "Woodward Express",
     "source": "coppercolorado.com, Woodward Mountain Parks, Pipe Dream (the resort's own page, undated, 'open for skiing & riding for the 26/27 season', read 2026-12-29): 'Access Pipe Dream from the Woodward Express Quad out of West Village'"
+   },
+   {
+    "style": "pipe",
+    "source": "coppercolorado.com, Woodward Mountain Parks, Pipe Dream (undated, read 2026-12-30): 'a 13' intro half pipe'"
    }
   ],
   "Koko's Progression Park": [
@@ -124,7 +118,11 @@
      -1575.9537877808907,
      672.8876144457608
     ],
-    "source": "api.coppercolorado.com, agent-friendly trails list (the resort's own status feed, undated, read 2026-12-29): 'Koko's Progression Park on Roundabout'"
+    "source": "api.coppercolorado.com, agent-friendly trails list (the resort's own status feed, undated, read 2026-12-29): 'Koko's Progression Park on Roundabout'; both park maps (read 2026-12-30) draw it by the upper Kokomo lift, about 2,030 to 2,500 m down Roundabout",
+    "part": [
+     2030,
+     2500
+    ]
    },
    {
     "lift": "Kokomo Express",
@@ -152,13 +150,13 @@
   ],
   "Green Acres Progression Park": [
    {
-    "run": 1268061598,
+    "run": 87103620,
     "name": "Green Acres",
     "top": [
-     1086.0808129744837,
-     2550.052707842551
+     1020.529,
+     2574.057
     ],
-    "source": "coppercolorado.com, Woodward Mountain Parks, Progression Parks (the resort's own page, undated, 'open for skiing & riding for the 26/27 season', read 2026-12-29): 'In Green Acres in Center Village, via a short walk from Eagles Landing'; four ways in the pack carry the name and the page does not say which. The pack has four ways of this name and the source does not say which: the longest is our reading"
+    "source": "coppercolorado.com, FY27 Woodward Mountain Parks map (2026-11, read 2026-12-30): draws it around the Gem carpet; which of the four Green Acres ways is our reading"
    },
    {
     "level": "easy",

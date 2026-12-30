@@ -1,6 +1,6 @@
 {
  "season": "2026-27",
- "read": "2026-12-29",
+ "read": "2026-12-30",
  "parks": {
   "Lowdown Park": [
    {
@@ -40,9 +40,8 @@
     "source": "aspensnowmass.com, Snowmass Parks & Pipes (the resort's own page, undated, season dates November 26, 2026 to April 11, 2027, read 2026-12-29): 'Lower Blue Grouse trail along Village Express Lift'"
    },
    {
-    "lift": "Elk Camp Gondola",
-    "level": "easy",
-    "source": "skiresort.com, Snowmass snow park test (a guide, undated, read 2026-12-29): 'The easy park at the Elk Camp Gondola is ideal for your first attempts in the snowpark'; it disagrees with the resort's own page, which puts Makaha on lower Blue Grouse"
+    "level": "intermediate",
+    "source": "aspensnowmass.com, Snowmass Parks & Pipes (read 2026-12-30): 'a logical next step up the progression ladder with features ranging in size from medium to large'; the 2026-27 trail map marks it M/L; reading that as intermediate is ours"
    }
   ],
   "Snowmass Park": [
@@ -72,6 +71,15 @@
      825.26210217271
     ],
     "source": "aspensnowmass.com, Snowmass Parks & Pipes (the resort's own page, undated, season dates November 26, 2026 to April 11, 2027, read 2026-12-29): 'The Snowmass Park flows down and between approximately 40 features', 'Below the Coney Express Lift', with 'A 22' Zaugg cut modified superpipe'; the page names no trail, so matching it to the pack's run of the same name is our reading"
+   },
+   {
+    "run": 556749560,
+    "name": "Cabin",
+    "top": [
+     -1103.731700895063,
+     903.7751487838104
+    ],
+    "source": "Snowmass trail map 2026-27 (the resort's PDF, read 2026-12-30): the freestyle area, M/L then M/L/XL, goes on beside Cabin below the Coney Express top; OpenStreetMap maps that way as a snow park and it starts where the Snowmass Park ways end; matching the two is our reading"
    },
    {
     "lift": "Coney Express",

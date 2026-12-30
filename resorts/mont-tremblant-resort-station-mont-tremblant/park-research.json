@@ -1,6 +1,6 @@
 {
  "season": "2026-27",
- "read": "2026-12-29",
+ "read": "2026-12-30",
  "parks": {
   "Adrénaline Park": [
    {
@@ -32,6 +32,15 @@
    {
     "length_m": 1000,
     "source": "skiresort.com, Snow parks Tremblant (undated, read 2026-12-29): 'you can use the jumps and obstacles over almost a kilometer'"
+   },
+   {
+    "run": 1278031536,
+    "name": "Adrénaline",
+    "top": [
+     -1387.511631467873,
+     -396.9155713468383
+    ],
+    "source": "OpenStreetMap way 1278031536, a snow park outline named Adrénaline: 92% of Curé-Deslauriers and 88% of Promenade lie inside it (measured 2026-12-30)"
    }
   ],
   "Progression Park": [
@@ -51,6 +60,15 @@
    {
     "level": "intermediate",
     "source": "skiresort.com, Snow parks Tremblant (undated, read 2026-12-29): 'mostly of medium difficulty and are very well suited for intermediate freestyle skiers and snowboarders'"
+   },
+   {
+    "run": 1278031537,
+    "name": "Progression",
+    "top": [
+     -821.9225108232097,
+     -164.71670995465902
+    ],
+    "source": "OpenStreetMap way 1278031537, a snow park outline named Progression: 86% of Alpine lies inside it (measured 2026-12-30)"
    }
   ],
   "Mitik Park": [
@@ -70,6 +88,15 @@
    {
     "length_m": 1700,
     "source": "skiresort.com, Snow parks Tremblant (undated, read 2026-12-29): 'It is situated on the Sissy Schuss slope and stretches over 1.7 km in length'"
+   },
+   {
+    "run": 1278031538,
+    "name": "Mitik",
+    "top": [
+     1169.0504991716584,
+     243.67948315236754
+    ],
+    "source": "OpenStreetMap way 1278031538, a snow park outline named Mitik: 95% of Sissy Schuss lies inside it (measured 2026-12-30)"
    }
   ],
   "Le P'tit Parc": [
@@ -85,6 +112,15 @@
    {
     "level": "easy",
     "source": "onthesnow.com, Tremblant (undated, shows the 2026-27 season dates, read 2026-12-29): 'Le P'tit Parc is designed for beginners, with small modules and a gentle incline'"
+   },
+   {
+    "run": 1472777398,
+    "name": "Le P'tit Parc",
+    "top": [
+     -1283.7542524142782,
+     -1106.8206908683487
+    ],
+    "source": "OpenStreetMap way 1472777398, a snow park outline named Le P'tit Parc: 73% of Dernier Cri lies inside it (measured 2026-12-30)"
    }
   ]
  },
@@ -92,6 +128,12 @@
   {
    "open": false,
    "source": "hipcamp.com, Mont-Tremblant Resort (a travel listing, not the resort; undated, copyright 2026, read 2026-12-29): 'there are no specific night skiing areas'; skiresort.com lists 'Opening times: 08:30 - 16:00'"
+  }
+ ],
+ "notParks": [
+  {
+   "run": 1428886872,
+   "why": "an unnamed 125 m connector inside OpenStreetMap's Adrénaline outline, touching Promenade: part of Adrénaline Park, not its own (measured 2026-12-30)"
   }
  ]
 }

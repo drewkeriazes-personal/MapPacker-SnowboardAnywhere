@@ -1,6 +1,6 @@
 {
- "season": "2025-26",
- "read": "2026-12-22",
+ "season": "2026-27",
+ "read": "2026-12-30",
  "parks": {
   "Little Kings": [
    {
@@ -20,7 +20,7 @@
     "source": "skiutah.com, Utah terrain parks (2023-04-22, read 2026-12-29): 'the Pick Axe terrain park located off the King Con lift', its jumps 'bigger and a little less forgiving' than Little Kings'"
    }
   ],
-  "Transitions": [
+  "Transitions Terrain Park": [
    {
     "lift": "Sun Peak Express",
     "level": "intermediate",
@@ -32,6 +32,22 @@
     "lift": "3 Kings Lift",
     "level": "advanced",
     "source": "skiutah.com, Utah terrain parks (2023-04-22, read 2026-12-29): 'Three Kings has its own lift to access the park', 'the high-level intermediate to expert park-rider zone'"
+   },
+   {
+    "level": "intermediate",
+    "source": "Park City Mountain 2026-27 trail map (the resort's PDF, 2026-11-30, read 2026-12-30): 3 Kings is marked M, Pick 'N Shovel and the halfpipe L; reading M as intermediate is ours"
+   }
+  ],
+  "Pick 'N Shovel": [
+   {
+    "run": 770890708,
+    "name": "Pick'n Shovel",
+    "level": "advanced",
+    "top": [
+     2954.889,
+     -620.161
+    ],
+    "source": "Park City Mountain 2026-27 trail map (the resort's PDF, 2026-11-30, read 2026-12-30): PICK 'N SHOVEL, size L, beside the 3 Kings lift; advanced is our reading"
    }
   ]
  }

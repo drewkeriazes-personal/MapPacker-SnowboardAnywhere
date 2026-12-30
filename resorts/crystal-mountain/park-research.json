@@ -1,35 +1,45 @@
 {
  "season": "2026-27",
- "read": "2026-12-29",
+ "read": "2026-12-30",
  "parks": {
-  "Lower Arwine's jump line": [
+  "Arwine's Park": [
    {
     "run": 127126797,
     "name": "Lower Arwine's",
-    "source": "worldsnowboardguide.com, Crystal Mountain riding guide (undated, copyright 2026 but likely older, read 2026-12-29): 'there are two small parks; a jump line on Lower Arwines and a rail line on Quicksilver, both best accessed by the speedy Chinook Express from the base of the mountain'; it gives the parks no names, so the name here is ours",
+    "part": [
+     0,
+     230
+    ],
     "top": [
      277.15809172799345,
      -616.5254858946428
-    ]
+    ],
+    "source": "Crystal Mountain trail map 2026-27 (skimap.org 49278, read 2026-12-30; the same on the 2024 map): Arwine's Park, along the rider's right of the top of Lower Arwine's, above Lumpy Lane; about the first 230 m, scaled off the drawing"
    },
    {
     "lift": "Chinook Express",
     "source": "worldsnowboardguide.com, Crystal Mountain riding guide (undated, copyright 2026 but likely older, read 2026-12-29): 'there are two small parks; a jump line on Lower Arwines and a rail line on Quicksilver, both best accessed by the speedy Chinook Express from the base of the mountain'; it gives the parks no names, so the name here is ours"
    }
   ],
-  "Quicksilver rail line": [
+  "Sudden Drop Park": [
    {
-    "run": 127128767,
-    "name": "Quicksilver",
-    "source": "worldsnowboardguide.com, Crystal Mountain riding guide (undated, copyright 2026 but likely older, read 2026-12-29): 'there are two small parks; a jump line on Lower Arwines and a rail line on Quicksilver, both best accessed by the speedy Chinook Express from the base of the mountain'; it gives the parks no names, so the name here is ours",
+    "run": 1171734302,
+    "name": "Sudden Drop",
     "top": [
-     430.94314701785333,
-     -1070.1127894418314
-    ]
-   },
+     545.6200792827876,
+     -411.6245749341324
+    ],
+    "source": "Crystal Mountain trail map 2026-27 (skimap.org 49278, read 2026-12-30; the same on the 2024 map): Sudden Drop Park, beside the lower middle of Lower Arwine's; OpenStreetMap's run Sudden Drop meets it there, matching the two is our reading"
+   }
+  ],
+  "Disco Park": [
    {
-    "lift": "Chinook Express",
-    "source": "worldsnowboardguide.com, Crystal Mountain riding guide (undated, copyright 2026 but likely older, read 2026-12-29): 'there are two small parks; a jump line on Lower Arwines and a rail line on Quicksilver, both best accessed by the speedy Chinook Express from the base of the mountain'; it gives the parks no names, so the name here is ours"
+    "run": 127128466,
+    "top": [
+     1016.4125817378517,
+     -201.67775873932987
+    ],
+    "source": "Crystal Mountain trail map 2026-27 (skimap.org 49278, read 2026-12-30; the same on the 2024 map): Disco Park, beside Discovery Meadow and the Discovery chair"
    }
   ]
  },
