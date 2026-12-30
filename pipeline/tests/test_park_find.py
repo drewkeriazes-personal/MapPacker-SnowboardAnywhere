@@ -274,6 +274,7 @@ def test_a_resort_that_says_it_has_no_park():
     ({"season": "2026-27", "noPark": {}}, "noPark has no source"),
     ({"season": "2026-27", "noPark": {"source": "x"}, "parks": {"A": []}}, "both noPark and parks"),
     ({"season": "2026-27", "notParks": [{"run": 1}]}, "way 1: needs `run` and `why`"),
+    ({"season": "2026-27", "inventOn": {"run": 1}}, "inventOn, way 1: needs `run` and `why`"),
     ({"season": "2026-27", "night": [{"open": True}]}, "night: needs a source"),
     ({"season": "2026-27", "night": [{"source": "x", "until": 19}]}, "night: needs a source"),
 ])

@@ -3,5 +3,15 @@
  "read": "2026-12-29",
  "noPark": {
   "source": "skiresort.com, Deer Valley snow park test (undated, read 2026-12-29): 'Deer Valley does not offer a snow park. Additionally, snowboarding is prohibited!'"
+ },
+ "notParks": [
+  {
+   "run": 1317321437,
+   "why": "not on this run: the aerial photo (USGS NAIP Plus, imagery.nationalmap.gov, tile m_4011129_nw_12_060_20210924, flown 2021-09-24, looked at 2026-12-29) shows forest, a narrow road through it and construction ground at its foot where OpenStreetMap maps Green Monster: no cleared piste wide enough for a park in the photo. The run is newer than the photo, so a later photo may change this"
+  }
+ ],
+ "inventOn": {
+  "run": 1383474501,
+  "why": "chosen by eye from the map and the same photo (2026-12-29): Redemption's top is open grass there. Homeward Bound has the higher slope score (266 to 89), but it is an easy road that zigzags, and its best line crosses the road and leaves the run"
  }
 }

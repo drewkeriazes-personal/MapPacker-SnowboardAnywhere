@@ -5,7 +5,8 @@ Its own file and not the config: a config edit builds the whole pack again, and 
     {"season": "2026-27", "read": "2026-12-29",
      "parks": {"<park>": [{"source": "<where it says so>", and one or more of park_find.FACT_TYPES, "top", "name"}]},
      "noPark": {"source"},                                  the resort has none
-     "notParks": [{"run", "why"}],                          OSM tags it snow_park and it is not one
+     "notParks": [{"run", "why"}],                          OSM tags it snow_park and it is not one, or no park is invented on it
+     "inventOn": {"run", "why"},                            the run a person chose for an invented park
      "night": [{"source", "open"?, "until"?: "19:00", "runs"?: [<OSM way>]}]}
 
 Every row keeps its own source, so two that disagree both stand. `season` is the winter the parks are read for: a lineup's
@@ -17,7 +18,7 @@ import re
 
 import paths
 
-KEYS = {"season": str, "read": str, "parks": dict, "noPark": dict, "notParks": list, "night": list}
+KEYS = {"season": str, "read": str, "parks": dict, "noPark": dict, "notParks": list, "inventOn": dict, "night": list}
 NIGHT = {"open": bool, "until": str, "runs": list}
 
 
@@ -40,7 +41,8 @@ def problems(research):
         out.append("noPark has no source")
     if "noPark" in research and research.get("parks"):
         out.append("it says both noPark and parks")
-    out += [f"notParks, way {n.get('run')}: needs `run` and `why`" for n in research.get("notParks", [])
+    out += [f"{k}, way {n.get('run')}: needs `run` and `why`" for k in ("notParks", "inventOn")
+            for n in (research.get(k) or [] if k == "notParks" else filter(None, [research.get(k)]))
             if not (isinstance(n.get("run"), int) and n.get("why"))]
     for n in research.get("night", []):
         said = {k: v for k, v in n.items() if k != "source"}

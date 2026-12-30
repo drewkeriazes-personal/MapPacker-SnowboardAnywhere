@@ -81,6 +81,10 @@ def invent(pack_dir, feats, meta, research, log=print, old=()):
     traffic = {} if ridden is None else {"traffic": lambda x, y: sample(ridden, meta["traffic"], x, y)}
     found = places(feats, lambda x, y: sample(canopy, meta["mask"], x, y),
                    not_parks={n.get("run") for n in research.get("notParks") or []}, **traffic)
+    if chosen := research.get("inventOn"):
+        found = [p for p in found if p.run["osmId"] == chosen["run"]]
+        if not found:
+            return [], f"the run chosen for the park (inventOn, way {chosen['run']}) is not open and steady enough for one"
     if not found:
         return [], f"no easy or intermediate run of {MIN_M} m is open and steady enough for a park"
     best, lines = None, {p["osm"]: p["line"] for p in old if "line" in p and p["name"] == NAME}

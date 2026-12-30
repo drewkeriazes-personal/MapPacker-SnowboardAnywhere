@@ -67,8 +67,8 @@ def lay(monkeypatch):
     return asked, says, slopes
 
 
-def invent(*runs):
-    return I.invent("", {"runs": list(runs), "lifts": []}, META, {}, log=lambda s: None)
+def invent(*runs, **research):
+    return I.invent("", {"runs": list(runs), "lifts": []}, META, research, log=lambda s: None)
 
 
 def test_a_park_with_a_jump_beats_one_with_more_rails_and_is_labelled_invented(lay):
@@ -94,3 +94,13 @@ def test_no_park_comes_with_the_reason(lay):
     assert invent(run(1, pitch=30)) == ([], "no easy or intermediate run of 250 m is open and steady enough for a park")
     assert invent(*(run(i, 200 * i) for i in range(1, 5)))[1].startswith("no jump, rail or box fits on Run 1, ")
     assert len(lay[0]) == I.TRIES
+
+
+def test_a_run_a_person_chose_wins_and_one_ruled_out_is_never_tried(lay):
+    lay[1].update({1: ["jump"], 2: ["jump"], 3: ["jump"]})
+    lay[2].update({1: 300, 2: 200, 3: 100})
+    runs = [run(i, 300 * i) for i in (1, 2, 3)]
+    out = [{"run": 1, "why": "forest in the photo"}]
+    assert invent(*runs, notParks=out)[0][0]["osm"] == 2
+    assert invent(*runs, notParks=out, inventOn={"run": 3, "why": "by eye"})[0][0]["osm"] == 3
+    assert "inventOn, way 9" in invent(*runs, inventOn={"run": 9, "why": "gone"})[1]
