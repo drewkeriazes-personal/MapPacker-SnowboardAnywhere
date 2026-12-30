@@ -173,7 +173,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Killington
 
-- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/killington/v10) (latest) 133 MB, 2026-12-30
+- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/killington/v11) (latest) 133 MB, 2026-12-30
+- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/killington/v10) 133 MB, 2026-12-30
 - [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/killington/v9) 133 MB, 2026-12-29
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/killington/v8) 132 MB, 2026-12-21
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/killington/v7) 132 MB, 2026-12-20
