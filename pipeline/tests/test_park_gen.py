@@ -6,15 +6,18 @@ import os
 import subprocess
 import sys
 import types
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pytest
+import shapely
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import build_resort as B  # noqa: E402
 import park_check  # noqa: E402
 import unity_tool  # noqa: E402
 import park_gen as G  # noqa: E402
+import park_ground as PG  # noqa: E402
 import parks  # noqa: E402
 
 LENGTH = {"small": 20.4, "medium": 30, "large": 40}
@@ -23,16 +26,17 @@ TOP, STEEP_TO, FOOT = 0, 300, 500         # the run: north, 10 deg to 300 m, the
 
 
 def height(x, y):
-    return 1000 - math.tan(math.radians(10)) * min(y, STEEP_TO) - math.tan(math.radians(4)) * max(0, y - STEEP_TO)
+    return 1000 - math.tan(math.radians(10)) * np.minimum(y, STEEP_TO) - math.tan(math.radians(4)) * np.maximum(0, y - STEEP_TO)
 
 
-def ground(mogul=lambda x, y: 0 * x, height=height, line=((0, 0, 1000), (0, FOOT, 940))):
-    return G.Ground(parks.Line(line), height, mogul)
+def ground(mogul=lambda x, y: 0 * x, height=height, line=((0, 0, 1000), (0, FOOT, 940)), wide=(-40, 40), blocked=None):
+    line = parks.Line(line)
+    return PG.Ground(line, height, mogul, [wide] * math.ceil(line.length / PG.STEP_M), blocked)
 
 
-def answer(size, at, slow=False, mark=True, ok=True):
+def answer(size, at, slow=False, mark=True, ok=True, length=None):
     return {"ok": ok, "built": True, **({} if ok else {"reason": "doesNotLand"}),
-            "jump": {"length": LENGTH[size], **({"speedMark": MARK[size]} if mark else {}),
+            "jump": {"length": length or LENGTH[size], **({"speedMark": MARK[size]} if mark else {}),
                      "sign": {"speed": 10}, "pointed": {"speed": 9.5 if slow else 11}}}
 
 
@@ -47,23 +51,41 @@ def asker(say=lambda size, at, offset: {}, whole=lambda f: {}):
 
 
 def line_of(ground, ask, level=G.MAIN, offset=0):
-    return G.Walk(ground, ask, level, offset, lambda s: None).down()
+    return G.Walk(ground, ask, level, [(0, FOOT, offset)]).down()
+
+
+def quiet(ground, ask, level=None):
+    return G.lineup(ground, ask, level, log=lambda s: None)
 
 
 def jumps(features):
     return [(f["size"], f["at"]) for f in features if f["type"] == "jump"]
 
 
-def test_a_wide_park_gets_a_big_line_and_a_small_one_jumps_above_rails_below():
-    lines, dropped = G.lineup(ground(), asker(), 36, log=lambda s: None)
-    main, side = (ln["features"] for ln in lines)
-    assert not dropped and {f["offset"] for f in main} == {8} and {f["offset"] for f in side} == {-8}
-    assert {s for s, _ in jumps(main)} == {"large"} and {s for s, _ in jumps(side)} == {"small"}
+def test_a_wide_park_gets_a_big_line_and_a_small_one_side_by_side_and_never_a_third():
+    lines, dropped = quiet(ground(), asker())
+    assert not dropped and {ln["name"].split()[0] for ln in lines} == {"Main", "Small"}
+    main, side = ([f for ln in lines if ln["name"].split()[0] == name for f in ln["features"]] for name in ("Main", "Small"))
+    assert [{f["offset"] for f in fs} for fs in (main, side)] == [{8}, {-8}]
+    assert jumps(main)[0][0] == "large" and {s for s, _ in jumps(side)} == {"small"}
     for features, gap in ((main, 20), (side, 30)):
-        kinds = [f["type"] == "jump" for f in features]
-        assert kinds == sorted(kinds, reverse=True) and 0 < sum(kinds) <= G.MAX_JUMPS and not all(kinds)
         ends = [f["at"] + (LENGTH[f["size"]] if f["type"] == "jump" else f["length"]) for f in features]
         assert all(b["at"] - end >= gap for end, b in zip(ends, features[1:])) and ends[-1] <= FOOT - G.WAY_OUT_M
+
+
+def test_a_park_on_a_very_long_run_ends_where_the_longest_hand_one_does():
+    far = ground(height=lambda x, y: 1000 - 0.17 * y, line=((0, 0, 1000), (0, 3000, 490)))
+    lines, _ = quiet(far, asker())
+    last = max(f["at"] for ln in lines for f in ln["features"])
+    assert G.LONGEST_M - 300 < last < G.LONGEST_M
+
+
+def test_a_long_run_steps_down_a_size_each_section():
+    long = ground(height=lambda x, y: 1000 - 0.17 * y, line=((0, 0, 1000), (0, 1500, 745)))
+    features = G.Walk(long, asker(), G.MAIN, [(0, 1500, 0)]).down()
+    sizes = [s for s, _ in jumps(features)]
+    assert sizes == sorted(sizes, key=parks.SIZES.index, reverse=True) and set(sizes) == set(parks.SIZES)
+    assert max(sizes.count(s) for s in ("large", "medium")) <= G.MAIN.section.count("J") and features[-1]["at"] > 1350
 
 
 def test_nothing_stands_on_the_way_out():
@@ -74,9 +96,93 @@ def test_nothing_stands_on_the_way_out():
 
 
 def test_a_narrow_park_gets_one_line_and_a_mellow_one_no_jumps():
-    lines, _ = G.lineup(ground(), asker(), 28, log=lambda s: None)
+    lines, _ = quiet(ground(wide=(-14, 14)), asker())
     assert [ln["name"] for ln in lines] == ["Main"] and lines[0]["features"][0]["offset"] == 0
-    assert not jumps(line_of(ground(height=lambda x, y: -0.07 * y), asker()))
+    assert not jumps(line_of(ground(height=lambda x, y: -0.08 * y), asker()))
+
+
+def test_a_short_easy_park_gets_a_third_line_and_mostly_rails_and_boxes():
+    short = ground(line=((0, 0, 1000), (0, 250, 956)))
+    lines, _ = quiet(short, asker(), "easy")
+    fs = [f for ln in lines for f in ln["features"]]
+    assert [ln["name"] for ln in lines] == ["Main", "Rails", "Boxes"] and {s for s, _ in jumps(fs)} == {"small"}
+    assert len(jumps(fs)) <= len(fs) / 2 and not any(jumps(ln["features"]) for ln in lines[1:])
+
+
+def test_after_a_section_the_snow_is_open_and_the_next_starts_from_a_stand():
+    long = ground(height=lambda x, y: 1000 - 0.17 * y, line=((0, 0, 1000), (0, 1500, 745)))
+    lines, _ = quiet(long, asker())
+    main = [ln["features"] for ln in lines if ln["name"].split()[0] == "Main"]
+    assert len(main) > 1
+    for above, below in zip(main, main[1:]):
+        assert below[0]["at"] - above[-1]["at"] - above[-1]["length"] > G.JOIN_M
+
+
+def test_two_runs_of_a_park_get_their_rails_in_another_order():
+    kinds = [[f["kind"] for f in G.Walk(ground(), asker(), G.RAILS, [(0, FOOT, 0)], seed).down()] for seed in (0, 1)]
+    assert kinds[0] != kinds[1] and kinds[0][1:3] == kinds[1][:2]
+
+
+def test_a_line_moves_across_no_faster_than_a_rider_can_follow():
+    fs = G.Walk(ground(), asker(), G.RAILS, [(0, 200, 0), (200, FOOT, 30)]).down()
+    i = next(i for i, f in enumerate(fs) if f["offset"] == 30)
+    assert fs[i]["at"] - fs[i - 1]["at"] - fs[i - 1]["length"] >= 30 * G.SIDEWAYS
+
+
+def test_the_build_grooms_the_cut_and_no_wider_where_it_narrows():
+    line = parks.Line(((0, 0, 1000), (0, 200, 965)))
+    strips = PG.groomed(line, lambda x, y: np.where(np.abs(x) > np.where((y >= 80) & (y < 120), 10, 25), 1, 0))
+    at = lambda x, y: any(abs(s[0][0] - x) < 1 and s[0][1] <= y <= s[-1][1] for s in strips)  # noqa: E731
+    assert at(24, 40) and at(24, 160) and at(8, 100) and not at(24, 100) and not at(28, 40)
+
+
+@pytest.mark.parametrize("name, difficulty, length, facts, want", [
+    ("A Park", "intermediate", 900, [], None), ("A Park", "easy", 900, [], "easy"), ("A Park", None, 250, [], "easy"),
+    ("A Park", None, 900, [], "unknown"), ("Beginner Park", "advanced", 900, [], "easy"),
+    ("Expert Zone", "easy", 900, [], "advanced"), ("A Park", "easy", 900, [{"level": "intermediate"}], "intermediate")])
+def test_a_parks_level_and_what_is_not_known_is_not_any_size(name, difficulty, length, facts, want):
+    run = {"difficulty": difficulty, "points": [[0, 0, 1000], [0, length, 900]]}
+    assert G.level_of(name, run, {"parks": {name: facts}}) == want
+    assert "large" not in {s for ln in G.levels("unknown") for row in ln.sizes for s in row}
+
+
+@pytest.mark.parametrize("bands, most, want", [
+    ([(-40, 40)] * 20, 3, [(0, 200, 3)]),
+    ([(-40, 40)] * 20, 2, [(0, 200, 2)]),
+    ([(-20, 20)] * 20, 3, [(0, 200, 2)]),
+    ([(-40, 40)] * 10 + [(0, 0)] * 3 + [(-12, 12)] * 10, 2, [(0, 100, 2), (130, 230, 1)]),
+    ([(-40, 40)] * 5, 2, []),
+])
+def test_the_run_is_cut_where_the_trees_close_in(bands, most, want):
+    got = PG.stretches(bands, most)
+    assert [(s.start, s.end, len(s.offsets)) for s in got] == want
+    for s in got:
+        for left, right in bands[s.start // 10:s.end // 10]:
+            assert all(left + PG.EDGE_M <= o <= right - PG.EDGE_M for o in s.offsets)
+
+
+def test_a_feature_keeps_off_a_tower_and_the_line_goes_on_below_it():
+    tower = shapely.Point(0, 200).buffer(PG.TOWER_M)
+    features = line_of(ground(blocked=tower), asker())
+    for f in features:
+        end = f["at"] + (LENGTH[f["size"]] if f["type"] == "jump" else f["length"])
+        assert end + PG.RUN_OUT_M < 194 or f["at"] > 206
+    assert features[-1]["at"] > 206
+
+
+def test_what_is_in_the_way():
+    feats = {"lifts": [{"towers": [[0, 0, 9]], "stations": []}], "buildings": [{"points": [[50, 0], [60, 0], [60, 9], [50, 0]]}],
+             "roads": [{"points": [[100, -50], [100, 50]], "width": 6, "kind": "service"},
+                       {"points": [[7, -50], [7, 50]], "width": 3, "kind": "track"}],    # under the snow
+             "runs": [{"osmId": 1, "points": [[0, 0, 0], [0, 9, 0]]}, {"osmId": 2, "points": [[150, -50, 0], [150, 50, 0]]}]}
+    way = PG.in_the_way(feats, feats["runs"][0], [{"line": [[200, -50], [200, 50]], "width": 20}])
+    hit = lambda x: way.contains(shapely.Point(x, 1))  # noqa: E731
+    assert [hit(x) for x in (5, 7, 45, 94, 92, 143, 141, 185, 183)] == [True, False, True, True, False, True, False, True, False]
+
+
+def test_past_the_reach_of_a_riders_speed_a_new_line_starts():
+    fs = [{"at": 0, "length": 20}, {"at": 140, "length": 20}, {"at": 281, "length": 5}]
+    assert [(ln["name"], len(ln["features"])) for ln in G.split("Main", fs)] == [("Main", 2), ("Main 2", 1)]
 
 
 def test_the_first_jump_has_its_speed_mark_on_the_run():
@@ -95,6 +201,47 @@ def test_a_jump_below_a_rail_starts_from_a_stand_again():
     assert features[after]["at"] - (above["at"] + above["length"]) >= MARK["small"]
 
 
+def gaps(line):
+    """metres from each jump's end to the next jump of the line"""
+    js = [f for f in line["features"] if f["type"] == "jump"]
+    return [b["at"] - a["at"] - a["length"] for a, b in zip(js, js[1:])]
+
+
+def test_no_jump_stands_past_the_reach_of_the_last_with_only_rails_between():
+    """the game would build it for a rider from a stand, and he comes at speed"""
+    steps = lambda x, y: 1000 - 0.18 * y + 0.14 * min(max(y - 60, 0), 110)          # noqa: E731  a bench too mellow for a jump
+    for part in G.split("", line_of(ground(height=steps), asker(), G.SIDE)):
+        assert all(gap <= 120 for gap in gaps(part))
+
+
+def test_a_jump_the_whole_list_leaves_too_far_below_the_last_goes_too(monkeypatch):
+    """in a line of three jumps the middle one fails: what is below it is over 120 m from the first"""
+    three = [{"type": "jump", "size": "small", "at": at, "length": 20, "offset": 0} for at in (30, 110, 190)]
+    monkeypatch.setattr(G.Walk, "down", lambda self: [dict(f) for f in three])
+    lines, dropped = quiet(ground(wide=(-10, 10)), asker(whole=lambda f: {"ok": f["at"] != 110}))
+    assert [f["at"] for ln in lines for f in ln["features"]] == [30] and "too far below" in dropped[-1]
+
+
+@pytest.mark.parametrize("side, stands", [(0.1, True), (0.17, True), (0.19, False), (-0.19, False)])
+def test_no_jump_where_the_hill_falls_more_to_a_side_than_down_the_line(side, stands):
+    slant = lambda x, y: 1000 - 0.18 * y - side * x                                 # noqa: E731
+    assert ground(height=slant).aside(60, 0) == pytest.approx(abs(side) / 0.18)
+    features = line_of(ground(height=slant), asker())
+    assert bool(jumps(features)) == stands and features
+
+
+def test_a_flat_top_on_a_side_slope_stops_only_a_rider_from_a_stand():
+    bench = lambda x, y: 1000 - 0.18 * y + 0.18 * min(max(y - 20, 0), 15) - 0.1 * x      # noqa: E731  flat from 20 to 35 m
+    g = ground(height=bench)
+    assert g.aside(60, 0) < G.MAX_ASIDE < g.aside(60, 0, stand=True)
+    assert jumps(line_of(ground(), asker()))[0] == ("large", 60) != jumps(line_of(g, asker()))[0]
+
+
+def test_a_line_too_fast_for_a_jump_of_a_hand_layouts_length_gets_a_rail():
+    features = line_of(ground(), asker(lambda size, at, offset: {"length": 57} if at > 100 else {}), G.SIDE)
+    assert [f["at"] for f in features if f["type"] == "jump"] == [20] and len(features) > 3
+
+
 @pytest.mark.parametrize("say", [{"ok": False}, {"slow": True}])
 def test_a_size_that_does_not_land_or_is_slower_than_its_sign_moves_then_steps_down(say):
     moved = asker(lambda s, at, o: say if s == "large" and 100 < at < 135 else {})
@@ -104,19 +251,23 @@ def test_a_size_that_does_not_land_or_is_slower_than_its_sign_moves_then_steps_d
     assert not jumps(line_of(ground(), asker(lambda s, at, o: say)))
 
 
-@pytest.mark.parametrize("easy, sizes, longest", [(True, {"small"}, 7.3), (False, {"large"}, 12)])
-def test_an_easy_park_gets_small_jumps_and_small_rails_on_both_lines(easy, sizes, longest):
-    lines, _ = G.lineup(ground(), asker(), 36, easy, log=lambda s: None)
-    assert [ln["name"] for ln in lines] == ["Main", "Small"]
-    main = lines[0]["features"]
-    assert {s for s, _ in jumps(main)} == sizes and max(f["length"] for f in main if f["type"] != "jump") == longest
+@pytest.mark.parametrize("level, sizes", [("easy", {"small"}), ("intermediate", {"medium", "small"}), ("advanced", set(parks.SIZES)), (None, set(parks.SIZES))])
+def test_no_jump_is_bigger_than_the_parks_level(level, sizes):
+    long = ground(height=lambda x, y: 1000 - 0.17 * y, line=((0, 0, 1000), (0, 1500, 745)))
+    lines, _ = quiet(long, asker(), level)
+    assert {s for ln in lines for s, _ in jumps(ln["features"])} == sizes
+    if level == "easy":
+        assert max(f["length"] for ln in lines for f in ln["features"] if f["type"] != "jump") == 7.3
 
 
-def test_a_line_that_fits_nowhere_beside_the_middle_falls_back_to_it():
-    bumps = ground(mogul=lambda x, y: np.where(np.abs(x) > 4, 0.5, 0))
-    lines, _ = G.lineup(bumps, asker(), 36, log=lambda s: None)
-    assert [ln["name"] for ln in lines] == ["Main"] and {f["offset"] for f in lines[0]["features"]} == {0}
-    assert G.lineup(ground(mogul=lambda x, y: 0 * x + 0.5), asker(), 36, log=lambda s: None) == ([], [])
+def test_a_feature_that_stands_alone_is_left_out_unless_it_is_all_there_is():
+    line = lambda *at: {"name": "Main", "features": [{"at": a} for a in at]}  # noqa: E731
+    assert G.whole([line(30), line(), line(200, 260)]) == [line(200, 260)]
+    assert G.whole([line(30), line()]) == [line(30)]
+
+
+def test_moguls_everywhere_leave_nothing():
+    assert quiet(ground(mogul=lambda x, y: 0 * x + 0.5), asker()) == ([], [])
 
 
 def test_nothing_on_moguls_or_across_a_bend():
@@ -129,17 +280,20 @@ def test_nothing_on_moguls_or_across_a_bend():
 
 
 def test_a_rail_moves_to_even_ground_or_is_left_out():
-    hump = ground(height=lambda x, y: -0.07 * y + (0.6 if 12 <= y <= 14 else 0))
-    walk = G.Walk(hump, asker(), G.MAIN, 0, lambda s: None)
-    assert walk.jib(6, G.jib("rail", "flat", 6))["at"] == 15
-    rough = ground(height=lambda x, y: -0.07 * y + 0.5 * (round(y) % 4 == 1))
-    assert G.Walk(rough, asker(), G.MAIN, 0, lambda s: None).jib(8, G.jib("rail", "flat", 6)) is None
+    hump = ground(height=lambda x, y: -0.08 * y + (0.6 if 12 <= y <= 14 else 0))
+    def walk(ground):
+        w = G.Walk(ground, asker(), G.MAIN, [])
+        w.offset, w.end = 0, FOOT
+        return w
+    assert walk(hump).jib(6, G.jib("rail", "flat", 6))["at"] == 15
+    rough = ground(height=lambda x, y: -0.08 * y + 0.5 * (round(y) % 4 == 1))
+    assert walk(rough).jib(8, G.jib("rail", "flat", 6)) is None
 
 
 def test_what_the_whole_list_fails_is_taken_out_with_why_and_asked_again():
     said = []
     ask = asker(whole=lambda f: {"ok": False} if f["at"] == 60 else {"ok": False, "reason": "hill"} if f.get("kind") == "down" else {})
-    lines, dropped = G.lineup(ground(), ask, 28, log=said.append)
+    lines, dropped = G.lineup(ground(wide=(-14, 14)), ask, log=said.append)
     assert dropped[0] == "Main, large jump at 60 m: doesNotLand" and "down rail" in dropped[1] and dropped[1].endswith("hill")
     assert "left out " + dropped[0] in said
     assert all(f["at"] != 60 and f.get("kind") != "down" for f in lines[0]["features"])
@@ -165,16 +319,22 @@ def resort(tmp_path, monkeypatch):
     write(pack / "features.json", {"lifts": [], "runs": [
         {"name": "Demo Kings", "difficulty": "intermediate", "osmId": 1, "area": False, "points": [[0, 0, 1000], [0, FOOT, 940]]}]})
     monkeypatch.setattr(G, "PARKS", {"demo": ("Demo Kings",)})
-    monkeypatch.setattr(G.Ground, "of", classmethod(lambda cls, pack_dir, meta, line: ground()))
+    monkeypatch.setattr(G.Ground, "of", classmethod(lambda cls, pack_dir, meta, line, blocked=None: ground(blocked=blocked)))
+    monkeypatch.setattr(G.park_slope.Field, "of", classmethod(      # one even open hill: the mapped line is as good as any
+        lambda cls, pack_dir, meta, feats, run, line, blocked=None: cls(line, height, lambda x, y: 0 * x, blocked)))
     r = B.Resort("demo", str(raw), str(pack), str(res), str(tmp_path / "manifests"))
     r.file = res / "demo" / "parks.json"
     r.asked = []
 
     def check(pack_dir, block):
         r.asked.append(block)
-        return {"parks": [{"lines": asker()(p["lines"])} for p in block["parks"]]}
+        return {"parks": [{"name": p["name"], "lines": [
+            {**said, "features": [{"type": f["type"], "at": f["at"], **a} for f, a in zip(ln["features"], said["features"])]}
+            for ln, said in zip(p["lines"], asker()(p["lines"]))]} for p in block["parks"]]}
     r.check = check
     monkeypatch.setattr(park_check, "ask", lambda *a: r.check(*a))
+    monkeypatch.setattr(park_check, "ride", lambda pack_dir, block: [[[None] * len(ln["features"]) for ln in p["lines"]]
+                                                                     for p in block["parks"]])
     return r
 
 
@@ -194,7 +354,7 @@ def test_the_stage_writes_a_park_the_pack_takes_and_then_leaves_it(resort):
     assert (park["osm"], park["top"], park["size"], park["found"]) == (1, [0, 0], "large", "placed")
     feats = json.load(open(os.path.join(resort.out, "features.json")))
     placed = parks.build(feats, got)["parks"][0]["lines"]
-    assert all("x" in f for ln in placed for f in ln["features"]) and len(placed) == 2
+    assert all("x" in f for ln in placed for f in ln["features"]) and len(placed) >= 2
     assert all("x" in f for ln in resort.asked[0]["parks"][0]["lines"] for f in ln["features"])     # asked as the pack has it
     assert stage(resort) == ["[parks] skip: inputs unchanged"]
     assert all(f["length"] == LENGTH[f["size"]] for ln in park["lines"] for f in ln["features"] if f["type"] == "jump")
@@ -209,6 +369,20 @@ def test_an_easy_run_makes_a_small_park(resort, level):
     json.dump(feats, open(path, "w"))
     stage(resort)
     assert json.loads(resort.file.read_text())["parks"][0]["size"] == "small"
+
+
+def test_a_lineup_that_fails_on_a_later_build_is_made_again(resort):
+    stage(resort)
+    fine, r = resort.check, resort
+
+    def broken(pack_dir, block):
+        got = fine(pack_dir, block)
+        if len(block["parks"][0]["lines"]) > 1 and not r.asked[:-1]:
+            got["parks"][0]["lines"][0]["features"][0].update(ok=False, reason="doesNotLand")
+        return got
+    r.asked.clear()
+    r.check = broken
+    assert stage(resort)[0] == "[parks] run: output missing" and len(r.asked) > 1
 
 
 def test_a_hand_written_file_is_never_touched(resort):
@@ -253,11 +427,60 @@ def test_no_trail_list_or_no_park_of_that_name_writes_nothing(resort, capsys):
     assert not resort.file.exists() and "no lineup for Demo Kings" in capsys.readouterr().out
 
 
+def test_a_resort_with_no_trail_list_takes_its_park_and_season_from_what_was_read(resort):
+    """17 of 22 resorts have no list (FEAT-890): a layout without a season stops the content stage"""
+    os.remove(os.path.join(resort.resorts, "demo", "demo-published.json"))
+    with open(os.path.join(resort.resorts, "demo", "park-research.json"), "w") as f:
+        json.dump({"season": "2026-27", "parks": {"Demo Kings": [{"run": 1, "name": "Demo Kings", "source": "a guide"}]}}, f)
+    stage(resort)
+    got = json.loads(resort.file.read_text())
+    assert got["season"] == "2026-27" and got["sources"] == ["a guide", "OpenStreetMap way 1"]
+    block = parks.build(json.load(open(os.path.join(resort.out, "features.json"))), got)
+    assert block["parks"][0]["found"] == "placed" and block["sources"] == got["sources"]
+
+
+def test_a_halfpipe_gets_no_jumps_and_rails(resort, monkeypatch):
+    monkeypatch.setattr(G, "PARKS", {"demo": ("Demo Superpipe",)})
+    with open(os.path.join(resort.resorts, "demo", "park-research.json"), "w") as f:
+        json.dump({"season": "2026-27", "parks": {"Demo Superpipe": [{"run": 1, "name": "Demo Kings", "source": "a guide"}]}}, f)
+    stage(resort)
+    assert not resort.file.exists() and not resort.asked
+
+
 def test_a_resort_with_no_park_to_make_is_done(resort, monkeypatch):
     monkeypatch.setattr(G, "PARKS", {"other": ("X",)})
     assert stage(resort) == ["[parks] skip: already on disk (adopted)"]
     stage(resort, "parks")
     assert not resort.file.exists() and not resort.asked
+
+
+def invents(monkeypatch, got):
+    import park_invent
+    monkeypatch.setattr(G, "PARKS", {"demo": ()})
+    monkeypatch.setattr(park_invent, "invent", lambda *a: got)
+    monkeypatch.setattr(park_check, "tool", lambda: None)
+
+
+def test_a_resort_with_no_park_gets_one_that_says_it_is_invented(resort, monkeypatch):
+    park = {"name": "Our Park", "osm": 1, "size": "small", "found": "invented", "lines": [{"name": "Main", "features": [
+        {"type": "jump", "size": "small", "at": 100, "offset": 0}]}]}
+    invents(monkeypatch, ([park], None))
+    stage(resort)
+    got = json.loads(resort.file.read_text(encoding="utf-8"))
+    assert got["parks"] == [park] and "invented" in got["note"] and got["sources"]
+    block = parks.build(json.load(open(os.path.join(resort.out, "features.json"))), got)
+    assert block["parks"][0]["found"] == "invented"
+
+
+def test_a_resort_no_park_fits_says_why_and_is_asked_again_only_when_the_game_changes(resort, monkeypatch):
+    invents(monkeypatch, ([], "every run is a cliff"))
+    stage(resort)
+    got = json.loads(resort.file.read_text(encoding="utf-8"))
+    assert got["none"] == "every run is a cliff" and got["parks"] == []
+    assert G.places(resort.out, "demo", resort.resorts) is None
+    assert G.done(resort.out, "demo", resort.resorts)
+    monkeypatch.setattr(park_check, "UNITY_REF", "a later commit")
+    assert not G.done(resort.out, "demo", resort.resorts)
 
 
 def test_the_generator_is_not_build_code():
@@ -308,3 +531,85 @@ def test_a_check_that_cannot_answer_says_why(ran, results, said):
 def test_a_list_that_is_not_ok_is_an_answer(ran):
     ran.results = {"dll": (1, '{"ok": false, "parks": []}', "")}
     assert park_check.ask("pack", {"parks": []}) == {"ok": False, "parks": []}
+
+
+ANSWERS = """
+import json, os, sys
+print("loading", file=sys.stderr)
+for line in sys.stdin:
+    q = json.loads(line)
+    if q.get("die"):
+        sys.exit("the pack is gone")
+    print(json.dumps({"error": q["bad"]} if "bad" in q else {"pid": os.getpid(), "q": q}), flush=True)
+"""
+
+
+@pytest.fixture
+def holds(monkeypatch):
+    """a stand-in for the check's --questions command: it answers with its process and the question"""
+    popen, started = subprocess.Popen, []
+    monkeypatch.setattr(park_check, "tool", lambda: "check.dll")
+
+    def start(cmd, **kw):
+        assert cmd == ["dotnet", "check.dll", "pack", "--questions"]
+        started.append(popen([sys.executable, "-c", ANSWERS], **kw))
+        return started[-1]
+    monkeypatch.setattr(park_check.subprocess, "Popen", start)
+    return started
+
+
+def test_questions_in_a_row_are_answered_by_one_check_that_is_closed_after(holds):
+    with park_check.loaded("pack"):
+        got = [park_check.ask("pack", {"n": n}) for n in range(5)]
+    assert [g["q"]["n"] for g in got] == list(range(5)) and len({g["pid"] for g in got}) == 1
+    assert len(holds) == 1 and holds[0].returncode == 0 and not park_check._loaded
+
+
+def test_questions_side_by_side_each_get_their_own_answer_from_a_few_checks(holds, monkeypatch):
+    monkeypatch.setattr(park_check, "AT_ONCE", 3)
+    with park_check.loaded("pack"), ThreadPoolExecutor(8) as ex:
+        got = list(ex.map(lambda n: park_check.ask("pack", {"n": n})["q"]["n"], range(40)))
+    assert got == list(range(40)) and 1 <= len(holds) <= 3
+
+
+def test_the_checks_stay_open_until_the_last_of_two_parks_is_done(holds):
+    first, second = park_check.loaded("pack"), park_check.loaded("pack")
+    first.__enter__(), second.__enter__()
+    pid = park_check.ask("pack", {"n": 1})["pid"]
+    first.__exit__(None, None, None)
+    assert park_check.ask("pack", {"n": 2})["pid"] == pid and holds[0].poll() is None
+    second.__exit__(None, None, None)
+    assert holds[0].returncode == 0 and not park_check._loaded
+
+
+def test_a_question_with_no_answer_says_why_and_the_next_is_answered(holds):
+    with park_check.loaded("pack"):
+        with pytest.raises(park_check.Unavailable, match="off the line"):
+            park_check.ask("pack", {"bad": "a place off the line"})
+        with pytest.raises(park_check.Unavailable, match="the pack is gone"):
+            park_check.ask("pack", {"die": True})
+        assert park_check.ask("pack", {"n": 1})["q"] == {"n": 1}
+
+
+@pytest.mark.parametrize("pointed, carved, says", [
+    ((10, 10.7, "Clean"), (10, 10.5, "Clean"), None),
+    ((10, 11, "Clean"), (10, 10.5, "Clean"), "built for 10.0 m/s, and the line brings 11.0"),
+    ((10, 10, "Sketchy"), (10, 10, "Clean"), "no clean landing pointed in a whole line"),
+    ((10, 10, "Clean"), None, "no clean landing with setup carves in a whole line")])
+def test_a_whole_ride_says_what_is_wrong_at_a_jump(monkeypatch, pointed, carved, says):
+    row = lambda r: r and dict(zip(("Built", "Lip", "Quality"), r))  # noqa: E731
+    answer = {"parks": [{"lines": [{"pointed": [None, row(pointed)], "carved": [None, row(carved)]}]}]}
+    asked = []
+    monkeypatch.setitem(park_check._loaded, "pack", types.SimpleNamespace(ask=lambda block: asked.append(block) or answer))
+    assert park_check.ride("pack", {"parks": []}) == [[[None, says]]] and asked == [{"parks": [], "ride": True}]
+
+
+def test_our_part_of_the_check_is_built_again_when_it_changes(ran, tmp_path, monkeypatch):
+    ours = tmp_path / "park_ride"
+    ours.mkdir()
+    for name in ("Program.cs", "ParkLaneRide.csproj"):
+        (ours / name).write_text("one")
+    monkeypatch.setattr(park_check, "RIDE", str(ours))
+    first = park_check.tool()
+    (ours / "Program.cs").write_text("two")
+    assert park_check.tool() != first

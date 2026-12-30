@@ -118,7 +118,8 @@ def file_sha(path) -> str | None:
 NOT_BUILD = ("pipeline/tests", "pipeline/resorts", "pipeline/manifests", "pipeline/build_resort.py",
              "pipeline/resort.py", "pipeline/publish_pack.py", "pipeline/pack_report.py", "pipeline/contract.py",
              "pipeline/prep_textures.py", "pipeline/gen_content.py", "pipeline/published.py",
-             "pipeline/pack_content.py", "pipeline/park_find.py", "pipeline/park_gen.py", "pipeline/park_check.py",
+             "pipeline/pack_content.py", "pipeline/park_find.py", "pipeline/park_research.py", "pipeline/park_gen.py", "pipeline/park_ground.py",
+             "pipeline/park_slope.py", "pipeline/park_blind.py", "pipeline/park_check.py", "pipeline/park_ride", "pipeline/park_invent.py", "pipeline/park_lights.py",
              "pipeline/park_trees.py", "pipeline/structures.py", "pipeline/naip_dates.py", "pipeline/flat_runs.py",
              "pipeline/sign_gen.py", "pipeline/sign_checks.py", "pipeline/unity_tool.py", "pipeline/stages.py",
              "pipeline/pack_lint.py", "pipeline/big_change.py", "contract/consumers.json")
@@ -634,7 +635,7 @@ def build_run(r, ctx):
 def hand_content(r):
     """FEAT-243: the resort's hand content (pack_content.py copies it into the pack): names and bytes"""
     files = [paths.landmarks_path(r.slug, r.resorts), paths.start_path(r.slug, r.resorts),
-             paths.parks_path(r.slug, r.resorts), paths.structures_path(r.slug, r.resorts)]
+             paths.parks_path(r.slug, r.resorts), paths.research_path(r.slug, r.resorts), paths.structures_path(r.slug, r.resorts)]
     d = paths.attract_dir(r.slug, r.resorts)
     files += sorted(glob.glob(os.path.join(d, "*")))
     return [(os.path.relpath(f, paths.resort_dir(r.slug, r.resorts)).replace(os.sep, "/"), file_sha(f))
@@ -652,14 +653,14 @@ def parks_present(r):
 
 def parks_run(r, ctx):
     import park_gen           # FEAT-824
-    return park_gen.make(r.out, r.slug, r.cfg, r.resorts, log=lambda s: print("  " + s))
+    return park_gen.make(r.out, r.slug, r.resorts, log=lambda s: print("  " + s))
 
 
 def content_inputs(r):
     m = meta(r) or {}
     return sha(m.get("build"), file_sha(os.path.join(HERE, "gen_content.py")), file_sha(r.cfg_path),
                file_sha(os.path.join(HERE, "pack_content.py")), file_sha(os.path.join(HERE, "parks.py")),
-               file_sha(os.path.join(HERE, "park_trees.py")), file_sha(os.path.join(HERE, "structures.py")),
+               *(file_sha(os.path.join(HERE, f)) for f in ("park_trees.py", "park_lights.py", "park_ground.py", "structures.py")),
                hand_content(r))
 
 
@@ -911,15 +912,16 @@ def decide(r, stage, ctx):
     if stage == "fetch" and present(r) and (again := osm_plan(r, ctx)):
         return True, f"OpenStreetMap to fetch again ({few(again)})"
     seen = r.state.get(stage)
-    if seen == fp and present(r):
+    here = seen is not None and present(r)    # once: the parks' runs the game's check
+    if seen == fp and here:
         return False, "inputs unchanged"
-    if stage == "build" and seen is not None and present(r) and built_before_move(r, seen):
+    if stage == "build" and here and built_before_move(r, seen):
         return False, MOVED_WHY
     if seen is None and ADOPT.get(stage, present)(r):
         return False, "already on disk (adopted)"
     if seen is None:
         return True, "not done yet"
-    return True, "inputs changed" if present(r) else "output missing"
+    return True, "inputs changed" if here else "output missing"
 
 
 def build(r, ctx, first=None, last=None, dry=False, out=print):

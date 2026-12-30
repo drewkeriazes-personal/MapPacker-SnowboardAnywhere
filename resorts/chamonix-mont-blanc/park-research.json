@@ -1,0 +1,70 @@
+{
+ "season": "2026-27",
+ "read": "2026-12-29",
+ "parks": {
+  "Grands Montets Snowpark": [
+   {
+    "run": 217812984,
+    "name": "Snow Park",
+    "source": "compagniedumontblanc.fr, Grands Montets winter piste map PDF (Plan_Hiver_AGM.pdf, file dated 2026-12-09, read 2026-12-29): the 'Snow Park' symbol on an orange strip beside the TK Marmotton, the only one on the map; matching it to OpenStreetMap's only Snowpark, beside the same lift, is our reading",
+    "top": [
+     3267.3639835661743,
+     5789.504008807242
+    ]
+   },
+   {
+    "lift": "Marmotton",
+    "source": "compagniedumontblanc.fr, Grands Montets winter piste map PDF (Plan_Hiver_AGM.pdf, file dated 2026-12-09, read 2026-12-29): the inset draws the snow park along the TK Marmotton; that the lift serves it is our reading"
+   },
+   {
+    "lift": "Bochard",
+    "source": "seechamonix.com, Snowparks (updated 2024-10-10, read 2026-12-29): 'Access to the snowpark is via the Marmattons chair or the Bochard gondola' (that chair is gone from this winter's map)"
+   },
+   {
+    "level": "easy",
+    "source": "seechamonix.com, Snowparks (updated 2024-10-10, read 2026-12-29): 'a few rollers and small jumps, boxes and rails to practise on'; easy is our reading"
+   },
+   {
+    "level": "intermediate",
+    "source": "chamonix.net, Snowpark (last updated 2016, read 2026-12-29; old): 'for all levels: green, blue, red and black'; the middle of that range is our reading"
+   }
+  ]
+ },
+ "notParks": [
+  {
+   "run": 383423370,
+   "why": "a speed-skiing track: compagniedumontblanc.fr, Brévent-Flégère winter piste map PDF (Plan_Hiver_BVT-FLG.pdf, file dated 2026-12-09, read 2026-12-29) draws a 'Piste de vitesse' beside the Chavanne run, and en.chamonix.com, Domaine skiable Brévent - Flégère (winter 2026-27) says 'Defy the stopwatch on the La Chavanne speed track'"
+  },
+  {
+   "run": 369383609,
+   "why": "a filmed boardercross course, not a park: compagniedumontblanc.fr, Grands Montets winter piste map PDF (Plan_Hiver_AGM.pdf, file dated 2026-12-09, read 2026-12-29) has 'Boarder cross filmé' above the Tabé chair with its own symbol, apart from 'Snow Park'"
+  },
+  {
+   "run": 741299331,
+   "why": "a boardercross course, not a park: compagniedumontblanc.fr, Brévent-Flégère winter piste map PDF (Plan_Hiver_BVT-FLG.pdf, file dated 2026-12-09, read 2026-12-29) labels it 'Boarder Cross' along the Trappe run and chair (its symbol is shared, 'Snowpark & Board-cross')"
+  },
+  {
+   "run": 441950149,
+   "why": "a giant slalom race stadium: compagniedumontblanc.fr, Brévent-Flégère winter piste map PDF (Plan_Hiver_BVT-FLG.pdf, file dated 2026-12-09, read 2026-12-29) puts a 'Stade de slalom' symbol on the strip by the run Géant, beside the Parsa chair"
+  },
+  {
+   "run": 441950150,
+   "why": "a slalom race stadium: compagniedumontblanc.fr, Brévent-Flégère winter piste map PDF (Plan_Hiver_BVT-FLG.pdf, file dated 2026-12-09, read 2026-12-29) puts 'Stade de slalom' beside the Parsa chair, and the lift company's Skimovie page (uam-mbnr-resort.vercel.app, 2026-12-29) has 'the filmed and timed slalom course near the PARSA chairlift'"
+  },
+  {
+   "run": 369384499,
+   "why": "a slalom race stadium by its OpenStreetMap name, at Planpraz where compagniedumontblanc.fr, Brévent-Flégère winter piste map PDF (Plan_Hiver_BVT-FLG.pdf, file dated 2026-12-09, read 2026-12-29) draws two 'Stade de slalom' areas; skiresort.com, slope offering (undated, read 2026-12-29): 'Public race course with time measurement' 'At the Stade platter lift above Plan Praz'"
+  },
+  {
+   "run": 251808668,
+   "why": "a slalom race stadium by its OpenStreetMap name, at Les Planards, where seechamonix.com, Night Slalom FIS (updated 2024-09-05, read 2026-12-29) has the races: 'the Planards ski slopes, near the Montenvers train station'. No page read has a park there"
+  }
+ ],
+ "night": [
+  {
+   "open": true,
+   "until": "20:00",
+   "source": "en.chamonix.com, Domaine skiable des Planards (winter 2026-27, read 2026-12-29): 'During the vacations, ski by night on Mondays and Tuesdays, until 8:00 pm!'; Les Planards only, and it does not say which runs are lit. No page read has night skiing at Brévent-Flégère or Grands Montets"
+  }
+ ]
+}

@@ -834,6 +834,7 @@ for el in ski["elements"]:
     runs.append(rec)
 respelled = one_spelling(runs)            # FEAT-896: before the grooming reports and the trail list look names up
 log(f"  runs {len(runs)}" + (f"; one spelling each: {', '.join(f'{a} -> {b}' for a, b in respelled)}" if respelled else ""))
+import park_ground  # noqa: E402
 import parks   # DATA-018: OSM halfpipes; pack_content.py folds them into the parks
 halfpipes = parks.osm_halfpipes(ski["elements"], way_points, ground)
 
@@ -896,7 +897,7 @@ for r in runs:
     if r["osmId"] in parks.laid_out(layout):
         r["groomed"] = True
 try:
-    park_lanes = parks.lanes({"runs": runs, "halfpipes": halfpipes}, layout)
+    park_lanes = [] if (layout or {}).get("generated") else parks.lanes({"runs": runs, "halfpipes": halfpipes}, layout)
 except SystemExit as e:      # the content stage stops on it; the build goes on, since --force parks needs a pack
     park_lanes = []
     log(f"  WARNING: park lanes not groomed: {e}")
@@ -1122,6 +1123,13 @@ def rasterize_corridor(target, pts, half_width, value=1.0):
             target[r0:r1, c0:c1] = np.maximum(target[r0:r1, c0:c1], np.where(d2 <= hw * hw, value, 0))
 
 
+def canopy_at(x, y):
+    """the forest at arrays of places in the pack's metres; none past the pack's edge"""
+    c, r = ((x + OX - X0) / R2).astype(int), ((Y1 - (y + OY)) / R2).astype(int)
+    on = (c >= 0) & (c < W2) & (r >= 0) & (r < H2)
+    return np.where(on, canopy[r.clip(0, H2 - 1), c.clip(0, W2 - 1)], False)
+
+
 def centerlines(run_list):
     """1-pixel-wide centre lines of the given runs on the 2 m grid"""
     m = np.zeros((H2, W2), bool)
@@ -1193,6 +1201,8 @@ if not LIDAR and not NAIP:
     log(f"  canopy cleared off groomed runs (no lidar or NAIP): {_n * R2 * R2 / 1e4:.1f} ha")
 for lane in park_lanes:      # after the canopy cuts above, so a lane takes no tree
     rasterize_corridor(groomed, lane, parks.LANE_SIDE)
+for strip in park_ground.groomed_parks(layout, runs, canopy_at):      # FEAT-890: a generated park, from edge to edge of its cut
+    rasterize_corridor(groomed, strip, R2)
 # built-up: roads and building footprints are grey in NAIP and were classified as rock (I-70, the villages)
 built_f = np.zeros((H2, W2), np.float32)
 for rd in roads:

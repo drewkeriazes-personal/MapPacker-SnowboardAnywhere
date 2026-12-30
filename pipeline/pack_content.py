@@ -44,15 +44,20 @@ import os
 import shutil
 import sys
 
+import numpy as np
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import afternoon_bumps  # noqa: E402
 import attract_engines  # noqa: E402
 import gen_content  # noqa: E402
+import park_lights  # noqa: E402
+import park_research  # noqa: E402
 import park_trees  # noqa: E402
 import parks  # noqa: E402
 import paths  # noqa: E402
 import release_zip  # noqa: E402
 import structures  # noqa: E402
+from pack_geom import Heights  # noqa: E402
 from pack_report import nearest_run  # noqa: E402
 from packwriter import write_features, write_meta  # noqa: E402
 
@@ -132,32 +137,51 @@ def parks_for(pack_dir, slug, resorts=None):
     if not os.path.isfile(fp):
         return None, None
     feats = _load(fp)
-    return feats, parks.build(feats, read_parks(slug, resorts), f"resorts/{slug}/parks.json")
+    not_parks = {n.get("run") for n in park_research.read(slug, resorts).get("notParks") or []}
+    where = f"resorts/{slug}/parks.json"
+    block = parks.build(feats, read_parks(slug, resorts), where, not_parks)
+    if block and (bad := parks.on_pipes(block)):
+        raise SystemExit(f"{where}: {'; '.join(bad)}")
+    return feats, block
 
 
-def park_ground(slug, resorts, feats):
+def lights_for(pack_dir, slug, resorts, meta, feats, block):
+    """the `lights` block (FEAT-890): the runs a source says are lit and their poles, off the park lines of `block`, or None"""
+    return park_lights.lights(pack_dir, meta, {**feats, "parks": block}, park_research.read(slug, resorts))
+
+
+def park_ground(pack_dir, meta, slug, resorts, feats):
     """the ground the resort's generated lines need clear of trees (park_trees.lanes)"""
-    return park_trees.lanes(feats, read_parks(slug, resorts), f"resorts/{slug}/parks.json")
+    layout = read_parks(slug, resorts)
+    heights = Heights(pack_dir, meta) if (layout or {}).get("generated") else None
+    return park_trees.lanes(feats, layout, lambda x, y: float(heights.at(np.array([x]), np.array([y]))[0]), f"resorts/{slug}/parks.json")
 
 
 def apply_parks(pack_dir, slug, resorts, meta, log=print):
-    """write the pack's `parks` (or take an old one out), and take the afternoon bumps and a generated park's blocking trees
+    """write the pack's `parks` and `lights` (or take old ones out), and take the afternoon bumps and a generated park's blocking trees
     off them (both in its `meta`); -> (parks, pipes, lineup features) counted"""
     feats, block = parks_for(pack_dir, slug, resorts)
     if feats is None:
         return 0, 0, 0
-    if feats.get("parks") != block:
-        if block:
-            feats["parks"] = block
-        else:
-            feats.pop("parks", None)
+    want = {"parks": block, "lights": lights_for(pack_dir, slug, resorts, meta, feats, block)}
+    if any(feats.get(k) != v for k, v in want.items()):
+        for k, v in want.items():
+            if v:
+                feats[k] = v
+            else:
+                feats.pop(k, None)
         write_features(pack_dir, feats)
-    crowns, cells = park_trees.cut(pack_dir, meta, park_ground(slug, resorts, feats))
+    if want["lights"]:
+        log(f"  lit at night: {len(want['lights']['runs'])} runs, {len(want['lights']['poles'])} poles")
+    crowns, cells = park_trees.cut(pack_dir, meta, park_ground(pack_dir, meta, slug, resorts, feats))
     if crowns or cells:
         log(f"  out of the generated park's lines: {crowns} trees, {cells} stand cells")
     if not block:
         return 0, 0, 0
     afternoon_bumps.clear_parks(pack_dir, meta, block)
+    layout = read_parks(slug, resorts)
+    for what in park_trees.standing(pack_dir, meta, block) if layout and not layout.get("generated") else []:
+        log(f"  WARNING: {what}")
     return (len(block["parks"]), len(block["pipes"]),
             sum(len(ln["features"]) for p in block["parks"] for ln in p["lines"]))
 
@@ -295,7 +319,7 @@ def missing(meta, slug=None, resorts=None, pack_dir=None):
     """BUG-156: why the pack (its meta.json) lacks the hand content its resort folder has, or None: the landmarks
     differ from resorts/<slug>/landmarks.json, the folder gives a hand start the pack does not use, or it has a
     hand-made menu (attract/index.json) the pack does not carry (FEAT-605); with `pack_dir`, its features.json
-    `parks` are not what resorts/<slug>/parks.json makes (DATA-018), its structures.json is not in it
+    `parks` or `lights` are not what the resort's files make (DATA-018, FEAT-890), its structures.json is not in it
     (FEAT-884), or a tree blocks a generated line (FEAT-838)"""
     slug = slug or meta.get("slug")
     want, have = read_landmarks(slug, resorts), meta.get("landmarks") or []
@@ -316,7 +340,9 @@ def missing(meta, slug=None, resorts=None, pack_dir=None):
         feats, block = parks_for(pack_dir, slug, resorts)
         if feats is not None and feats.get("parks") != block:
             return f"{slug}'s features.json parks are not what resorts/{slug}/parks.json makes"
-        if feats is not None and park_trees.blocking(pack_dir, meta, park_ground(slug, resorts, feats)):
+        if feats is not None and feats.get("lights") != lights_for(pack_dir, slug, resorts, meta, feats, block):
+            return f"{slug}'s features.json lights are not what resorts/{slug}/park-research.json makes"
+        if feats is not None and park_trees.blocking(pack_dir, meta, park_ground(pack_dir, meta, slug, resorts, feats)):
             return f"{slug}'s pack has trees in the lines of its generated park"
     return None
 

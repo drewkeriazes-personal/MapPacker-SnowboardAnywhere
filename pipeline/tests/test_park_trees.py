@@ -7,11 +7,13 @@ import sys
 
 import numpy as np
 import pytest
+import shapely
 from PIL import Image
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import build_resort as B  # noqa: E402
 import pack_content as P  # noqa: E402
+import park_trees  # noqa: E402
 import stands  # noqa: E402
 
 # a run 400 m due south from (101, 900): a line on its middle with a 40 m Large from y 800, and a box from y 700 to 690
@@ -19,8 +21,8 @@ LAYOUT = {"generated": True, "season": "2025-26", "sources": ["a test"], "parks"
     {"name": "Demo Park", "osm": 1, "size": "large", "lines": [{"name": "Main", "features": [
         {"type": "jump", "size": "large", "at": 100, "offset": 0, "length": 40},
         {"type": "box", "kind": "flat", "length": 10, "at": 200, "offset": 0}]}]}]}
-BLOCKING = [(104, 890), (98.5, 750), (102, 702), (108, 790)]             # run-in, gap, box, 7 m off the landing
-STAYING = [(106, 890), (106, 740), (110, 790), (109, 700), (102, 680), (102, 600), (300, 300)]
+BLOCKING = [(104, 850), (98.5, 750), (102, 702), (108, 790), (102, 660)]             # run-in, gap, box, 7 m off the landing, run-out
+STAYING = [(104, 890), (106, 850), (106, 740), (110, 790), (109, 700), (102, 640), (102, 600), (300, 300)]
 MIXED = [*BLOCKING[:2], *STAYING[:3], *BLOCKING[2:], *STAYING[3:]]        # a file holds them in any order
 CELL = 1000
 
@@ -47,6 +49,7 @@ def env(tmp_path):
     trees[-1:].tofile(f"{pack}/trees/1_0.bin")
     p = np.full((250, 250), 0.6, np.float32)
     meta = {"slug": "demo", "formatVersion": 1, "build": "b1",
+            "terrain": {"coarse": {"res": 1, "tileSize": 512, "minX": 0, "minY": 0, "tilesX": 1, "tilesY": 1}},      # no tile: height unknown
             "instances": {"cellSize": CELL, "minX": 0, "minY": 0, "cellsX": 2, "cellsY": 1, "treeCount": len(trees) + 1}}
     meta["stands"] = stands.write(pack, p, p * 20, np.full_like(p, 3), p + 1000, CELL, 0, 0, 1, 1, 990.0)
     put(f"{pack}/meta.json", meta)
@@ -79,7 +82,7 @@ def test_no_stem_can_grow_where_a_stand_cell_touches_a_line(env):
     row = lambda y: int((CELL - y) // 4)  # noqa: E731
     gone = lambda y: np.flatnonzero(after[row(y), :, 0] == 0).tolist()  # noqa: E731
     assert gone(750) == [24, 25, 26] and gone(780) == [23, 24, 25, 26, 27]        # touched, their middles in or out
-    assert gone(680) == gone(910) == []                                           # below the last feature, above the run
+    assert gone(660) == [24, 25, 26] and gone(640) == gone(910) == []              # below the run-out, above the run
     changed = before != after
     assert not changed[250:].any() and not changed[..., 1:].any()                 # height, species and ground stay
     assert stems - meta["stands"]["stems"] == round((before[..., 0] - after[..., 0]).sum() / 255) > 0
@@ -159,3 +162,37 @@ def test_a_change_to_the_cut_runs_the_content_stage_again(env, monkeypatch):
     before, real = B.content_inputs(r), B.file_sha
     monkeypatch.setattr(B, "file_sha", lambda p: "other" if p.endswith("park_trees.py") else real(p))
     assert B.content_inputs(r) != before
+
+
+def test_a_tree_in_a_persons_line_is_named_and_stays(env):
+    lay = copy.deepcopy(LAYOUT)
+    del lay["generated"]
+    del lay["parks"][0]["lines"][0]["features"][0]["length"]
+    lay["pipes"] = [{"name": "Pipe", "park": "Demo Park", "line": [[300, 330], [300, 290]], "wall": 6.7, "width": 19}]
+    path, before, said = f"{env[0]}/demo/parks.json", files(env[1]), []
+    put(path, lay)
+    P.apply(env[1], resorts=env[0], log=said.append)
+    named = [s.split("in the way of ")[1] for s in said if "WARNING" in s]
+    assert named == ["Demo Park, Main, the jump at 100 m", "Demo Park, Main, the box at 200 m", "Pipe"]
+    assert {k: v for k, v in files(env[1]).items() if k.startswith(("trees", "stands"))} == {
+        k: v for k, v in before.items() if k.startswith(("trees", "stands"))}
+
+
+def test_a_generated_park_with_a_line_of_its_own_is_cut_along_it():
+    lay = copy.deepcopy(LAYOUT)
+    lay["parks"][0]["line"] = [[501, 900, 1100], [501, 500, 1000]]
+    ground = park_trees.lanes({"runs": [{"osmId": 1, "points": [[101, 900, 1100], [101, 500, 1000]]}]}, lay, lambda x, y: y / 10)
+    assert ground.contains(shapely.Point(501, 780)) and not ground.intersects(shapely.Point(101, 780))
+
+
+def test_the_way_a_rider_glides_past_a_rail_on_a_side_slope_is_clear_and_he_is_not_looked_for_on_an_even_one():
+    """10 degrees down the line and 8 to the rider's left (east, going south), as below the last box of Keystone's Freda's"""
+    lay = copy.deepcopy(LAYOUT)
+    del lay["parks"][0]["lines"][0]["features"][0]
+    run = {"runs": [{"osmId": 1, "points": [[101, 900, 1100], [101, 500, 1000]]}]}
+    even, aside = (park_trees.lanes(run, lay, lambda x, y: 0.176 * y - fall * x) for fall in (0, 0.14))
+    path = park_trees.glide(lambda x, y: 0.176 * y - 0.14 * x, 101, 700, np.pi)
+    x, y = path[-1]
+    assert path[0] == pytest.approx((101, 715)) and 15 < x - 101 < 40 and 630 < y < 660
+    assert aside.contains(shapely.Point(x, y)) and not even.intersects(shapely.Point(x, y))
+    assert aside.contains(shapely.Point(101, 655)) and even.contains(shapely.Point(101, 655))      # and straight on, still

@@ -667,6 +667,7 @@ A hand start off every run in `features.json` (the test `pack_report.py` line 10
   "boundary":  [{ "name", "points": [[x,y],...] }],        // FEAT-313, optional (below)
   "halfpipes": [{ "osmId", "name", "points": [[x,y,z],...], "area", "width", "height" }],   // DATA-018, optional (below)
   "parks":     { "season", "parks": [...], "pipes": [...] },  // DATA-018, optional (below)
+  "lights":    { "runs": [...], "poles": [...] },             // FEAT-890, optional (below)
   "trailSigns": { "version", "estimated", "signs": [...], "left": [...] },  // FEAT-898, optional (below)
   "roads":     [{ "name", "kind", "points": [[x,y,z],...], "width" }],
   "water":     [{ "name", "points": [[x,y],...], "z" }],
@@ -816,15 +817,20 @@ manifest version 6), its points on the 1 m DEM, `area` when the way is closed, a
 metres when it has them.
 
 `parks` is written by `pack_content.py` (the content stage, so an edit to a hand layout needs no rebuild;
-a run's first lineup, or a generated one that moved, builds again, since its ground is groomed: BUG-304) from the resort's
+a run's first lineup builds again, since its ground is groomed: BUG-304) from the resort's
 hand layout `resorts/<slug>/parks.json`, the pack's own `runs` and `halfpipes`:
 
 ```
 { "season": "2025-26",                       // the layout's season (absent without a layout)
+  "sources": ["..."],                        // what the layout follows (absent without a layout)
   "parks": [{ "name", "osmId", "size": "small|medium|large", "width",
-              "line": [[x,y,z],...],         // the park's run from its higher end (a way drawn uphill is flipped; an
-                                             // area's long axis), which `at` counts along
-              "outline": [[x,y],...],        // the park's ground, an open ring: an area run's own, else `line` `width` m wide
+              "found"?: "placed|estimated|invented",  // a generated lineup only: how sure its place is (park_find.py);
+                                             // invented: the resort has no such park (park_invent.py)
+              "line": [[x,y,z],...],         // what `at` counts along, from its higher end: the layout's own line, else the
+                                             // park's run (a way drawn uphill is flipped; an area's long axis)
+              "outline": [[x,y],...],        // the park's ground, an open ring: `line` `width` m wide, or the ring of an area
+                                             // run where the layout gives no line; grown round a pipe whose layout
+                                             // gives it a line, decks and 1 m past them
               "lines": [{ "name", "features": [
                 { "type": "jump", "size": "small|medium|large", "at", "offset", "x", "y", "heading" },
                 { "type": "rail|box", "kind": "flat|down|flat-down|down-flat-down|rainbow|kinked|up-down|up-flat-down",
@@ -833,8 +839,10 @@ hand layout `resorts/<slug>/parks.json`, the pack's own `runs` and `halfpipes`:
   "pipes": [{ "name", "park", "line": [[x,y],...], "heading", "wall", "length", "width", "osmId"?, "at"?, "offset"? }] }
 ```
 
-A park is a run: `osmId` is the run in `runs` it follows (OSM maps most parks as `downhill` ways named after the
-park, so the run keeps its `pisteType`, its traffic and its place in the boundary). `width` defaults to the corridor
+A park is a run: `osmId` is the run in `runs` it belongs to, and follows unless its layout gives it a `line` of its own, as
+where the mapped way is not where the park is built. Two parks may name one run (Vail's Golden Peak and its Small Features),
+so `osmId` is no key of `parks`; `name` is one. (OSM maps most parks as `downhill` ways named after the
+park, so the run keeps its `pisteType`, its traffic and its place in the boundary.) `width` defaults to the corridor
 the build clears for the run (twice `canopy_spots.RUN_HALF_WIDTH` for its difficulty). Point in `outline` answers
 "am I in a park, which one". A feature's `at` is metres along `line`, `offset` metres to the rider's right facing
 down it, and `x`, `y`, `heading` (degrees clockwise from north, as the landmarks) are where that lands, so a game
@@ -844,29 +852,50 @@ may say how wide its top is (`width`, metres, 0.05 to 3) and a rail its make (`s
 usual rail and box, and one that does not know them, or the `up-` kinds, builds the usual size or leaves the feature
 out, so neither needs a format bump. A pipe placed
 in a park runs `length` m down its line from `at`; one from OSM is the way's line, and a layout entry with `osm`
-claims it and gives it sizes. `wall` is the wall height in metres. An OSM `snow_park` run no layout describes is a
+claims it and gives it sizes. A layout may also write the pipe's `line` itself, for one that is not parallel to its park. `wall` is the wall height in metres. An OSM `snow_park` run no layout describes, and whose name is not a race course's, is a
 park with no `size` and no `lines`; a pipe's `park` is the park its middle is in when the layout does not say.
 
 The layout (`resorts/<slug>/parks.json`) is `{"season", "sources": [...], "note", "parks": [{"name", "osm", "size",
-"top"?, "width"?, "lines": [{"name", "features": [{"type", "size" | "kind", "length", "width"?, "shape"?, "at", "offset"}]}]}], "pipes":
-[{"name", "park" and "at" | "osm", "length", "offset", "wall", "width"}]}`. `season` and `sources` are required: what
+"line"? | "top"?, "width"?, "lines": [{"name", "features": [{"type", "size" | "kind", "length", "width"?, "shape"?, "at", "offset"}]}]}], "pipes":
+[{"name", "park" and ("line" | "at", "length", "offset") | "osm", "wall", "width"}]}`. A park's `line` is `[[x, y, z], ...]`
+from its top; a pipe's is the `[x, y]` of its top and of its bottom. `season` and `sources` are required: what
 is in a park changes every season, so the file says which season and which lists, maps or photos it follows. A
 layout that names a run the pack lacks, whose run no longer starts within 15 m of `top` (its x, y: `at` counts from
 there, so an OSM redraw would slide every feature), puts a feature off its run or outside the park's width, or names an unknown
-type, size or kind stops the content stage, and `publish_pack.py` refuses a pack whose `parks` are not what its
+type, size or kind stops the content stage. So do two parks of one name, a `line` that is not written from the top or stands
+beside a `top`, and a feature on the snow of a pipe (its decks, its banks and about 10 m past each end), which the game would
+leave out. And `publish_pack.py` refuses a pack whose `parks` are not what its
 layout makes.
 
 A layout `pipeline/park_gen.py` made (FEAT-824, the `parks` stage) has the same shape plus `"generated": true`, `check` (the
-Unity commit whose park check passed it), and per park `found` (`placed` or `estimated`, `park_find.py`) and, when the
-check took something out, `dropped`. Each of its jumps has the `length` the check gave it, run-in to run-out. None of these
-reach the pack. The build leaves the file as it is, unless its run
-moved or went; `--force parks` makes it again. To take a park over, edit the file and remove `generated`: no tool writes
+Unity commit whose park check passed it), and per park `found` (`placed`, `estimated` or `invented`) and, when the
+check took something out, `dropped`. Each of its jumps has the `length` the check gave it, run-in to run-out. Only `found`
+reaches the pack. A park the generator
+puts on a slope of its own has a `line`, and its `width` is what the build grooms. The build leaves the file as it is, unless its run
+moved or went or the park check fails a feature on the new build; `--force parks` makes it again. A run is groomed from the first build that has its lineup, which moves the snow the jumps were fitted to, so after that build make the lineup once more with `--from parks --stop-after content --force parks`: Keystone's second large jump on I-70 landed sketchy until it was. To take a park over, edit the file and remove `generated`: no tool writes
 it after that. `publish_pack.py` puts a generated file in the publish PR, and never a hand-written one.
 
+Where the resort has no park and none of its runs takes one, `parks` is empty and `none` says why; the pack then has no
+`parks`, and `publish_pack.py` prints the reason.
+
+`lights` is written by the content stage too (`pipeline/park_lights.py`), from the `night` rows of the resort's
+`park-research.json`. Absent where no source names a lit run the pack has:
+
+```
+{ "sources": ["..."],                        // who says these runs are lit
+  "until"?: "HH:MM",                         // when they go off, where a source says so
+  "runs": [osmId, ...],                      // the lit runs
+  "poles": [{ "x", "y", "height",            // metres; `height` is above the snow, and a game samples its own ground
+              "aim": [x, y],                 // the place on the snow the lamp looks at
+              "found": "estimated" }] }      // no source gives the poles
+```
+
 A tree in a generated park stays, unless it blocks a line (FEAT-838, `pipeline/park_trees.py`): within 4 m of the line from
-the top of the run to the end of its last feature, or within 8 m of a medium or large jump, run-in to run-out. The content
+70 m above its first feature to 40 m below its last, or within 8 m of a medium or large jump, run-in to run-out; and past a rail or box along the way a rider
+glides who does not steer, 6 s from 15 m above it, 4 m wide at the top and 8 m at the end. The content
 stage takes those out of `trees/` and sets the stem chance to 0 in each 4 m cell of `stands/` that touches that ground, with
-their counts. A hand-written layout takes out nothing. What came out is kept in `meta.json` `parkTrees`: `trees`, per cell
+their counts. A hand-written layout takes out nothing: the stage prints a `WARNING` for each feature or pipe with trees in its way
+(4 m beside it, 8 m for a medium or large jump, a pipe's decks), so the person who wrote it can move it. What came out is kept in `meta.json` `parkTrees`: `trees`, per cell
 `[place in the file, the record's 6 numbers]`, and `stands`, per cell `[row, column, chance byte]`. The next content stage
 puts it back before it cuts again, so a changed layout leaves no hole. The game ignores the key. `cover/` and `canopy.png`
 keep the shade of what came out.

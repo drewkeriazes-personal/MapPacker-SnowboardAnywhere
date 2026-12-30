@@ -1,0 +1,97 @@
+{
+ "season": "2026-27",
+ "read": "2026-12-29",
+ "parks": {
+  "Mavericks Terrain Park": [
+   {
+    "run": 1571126932,
+    "name": "Maverick's Terrain Park",
+    "top": [
+     -1664.76,
+     285.93
+    ],
+    "source": "Steamboat winter 2022-23 trail map PDF (the resort's map, copy on snowscene.com.au, read 2026-12-29), its Terrain Park legend: 'MAVERICKS HALFPIPE & TERRAIN PARK'"
+   },
+   {
+    "lift": "Bashor",
+    "source": "Wikipedia, Steamboat Ski Resort (read 2026-12-29): the Bashor lift is the 'dedicated terrain park and race training lift'; redawning.com (undated, for 2026/27): 'Steamboat's halfpipe sits in Bashor Bowl'; putting Mavericks on it is our reading of the two"
+   },
+   {
+    "level": "advanced",
+    "source": "freeride.com, Steamboat (a guide, undated, newest review 2008, read 2026-12-29): 'progressing challenges starting at Lil' Rodeo, then Rabbit Ears, and finally Mavericks with jumps up to 70 feet'; reading the last and biggest as advanced is ours"
+   }
+  ],
+  "Mavericks Halfpipe": [
+   {
+    "run": 697652160,
+    "name": "Maverick's Half Pipe",
+    "top": [
+     -1483.869510085904,
+     280.5582807706669
+    ],
+    "source": "Steamboat winter 2022-23 trail map PDF (the resort's map, copy on snowscene.com.au, read 2026-12-29), its Terrain Park legend: 'MAVERICKS HALFPIPE & TERRAIN PARK'"
+   },
+   {
+    "lift": "Bashor",
+    "source": "Wikipedia, Steamboat Ski Resort (read 2026-12-29): the Bashor lift is the 'dedicated terrain park and race training lift'; redawning.com (undated, for 2026/27): 'Steamboat's halfpipe sits in Bashor Bowl'; putting Mavericks on it is our reading of the two"
+   }
+  ],
+  "Rabbit Ears Terrain Park": [
+   {
+    "run": 697652161,
+    "name": "Rabbit Ears Terrain Park",
+    "top": [
+     -1235.6705989943002,
+     226.48332099895924
+    ],
+    "source": "Steamboat winter 2022-23 trail map PDF (the resort's map, copy on snowscene.com.au, read 2026-12-29), its Terrain Park legend: 'RABBIT EARS TERRAIN PARK'"
+   },
+   {
+    "level": "intermediate",
+    "source": "freeride.com, Steamboat (a guide, undated, newest review 2008, read 2026-12-29): 'progressing challenges starting at Lil' Rodeo, then Rabbit Ears, and finally Mavericks with jumps up to 70 feet'; reading the middle one as intermediate is ours"
+   }
+  ],
+  "Lil' Rodeo": [
+   {
+    "run": 144866024,
+    "name": "Lil' Rodeo",
+    "top": [
+     -2399.5965137147577,
+     377.3320525530726
+    ],
+    "source": "Steamboat winter 2022-23 trail map PDF (the resort's map, copy on snowscene.com.au, read 2026-12-29), its Terrain Park legend: 'LIL' RODEO /MINI MAV'S PIPE'"
+   },
+   {
+    "lift": "Christie Peak Express",
+    "source": "redawning.com, Steamboat Resort (a lodging company's guide, undated, for 2026/27, read 2026-12-29): 'Lights cover about 1,100 vertical feet on Christie Peak, served by the Christie Peak Express, across trails including Sitz, See Me, Vogue, Stampede and Lil' Rodeo Terrain Park'"
+   },
+   {
+    "level": "easy",
+    "source": "freeride.com, Steamboat (a guide, undated, newest review 2008, read 2026-12-29): 'progressing challenges starting at Lil' Rodeo, then Rabbit Ears, and finally Mavericks with jumps up to 70 feet'; reading the first as easy is ours"
+   }
+  ]
+ },
+ "night": [
+  {
+   "open": true,
+   "runs": [
+    144866032,
+    144866031,
+    144866026,
+    144866036,
+    144866024
+   ],
+   "source": "redawning.com, Steamboat Resort (a lodging company's guide, undated, for 2026/27, read 2026-12-29): 'Lights cover about 1,100 vertical feet on Christie Peak, served by the Christie Peak Express, across trails including Sitz, See Me, Vogue, Stampede and Lil' Rodeo Terrain Park' 'Night skiing opens December 17; last season it ran Thursday to Sunday from 5:30 to 8:30 PM'; the hours are last season's",
+   "until": "20:30"
+  },
+  {
+   "open": true,
+   "until": "18:30",
+   "source": "skiresort.com, Steamboat night skiing (a guide, undated, read 2026-12-29): 'Thursday from 17:30 until 18:30', the same for Saturday, Sunday and Monday, 'Friday from 17:30'; it disagrees with the other sources"
+  },
+  {
+   "open": true,
+   "source": "uncovercolorado.com, Night skiing in Steamboat Springs (2020-02-03, old, read 2026-12-29): 'Night hours are Thursday through Monday, until 8:30pm or 9pm, depending on the date'"
+  }
+ ]
+}

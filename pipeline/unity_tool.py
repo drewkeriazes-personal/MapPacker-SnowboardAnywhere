@@ -42,6 +42,15 @@ def build(repo, project):
     return _dll(repo, project)
 
 
+def fetch(repo, ref, needs):
+    """the repo folders `needs` at commit `ref`, checked out into `repo`"""
+    git = ["git", "-C", repo]
+    for cmd in (["git", "init", "-q", repo], git + ["sparse-checkout", "set", *needs],
+                git + ["fetch", "-q", "--depth", "1", "--filter=blob:none", os.environ.get("UNITY_URL", UNITY_URL), ref],
+                git + ["checkout", "-q", "-f", "FETCH_HEAD"]):
+        _must(cmd)
+
+
 def pinned(folder, ref, project, needs):
     """`project`'s dll at commit `ref`, fetched and built the first time into <raw root>/<folder>/<ref>/ (a few MB, under a
     minute). `needs`: the repo folders its build reads"""
@@ -51,11 +60,7 @@ def pinned(folder, ref, project, needs):
     dll = _dll(repo, project)
     if os.path.isfile(dll):
         return dll
-    git = ["git", "-C", repo]
-    for cmd in (["git", "init", "-q", repo], git + ["sparse-checkout", "set", *needs],
-                git + ["fetch", "-q", "--depth", "1", "--filter=blob:none", os.environ.get("UNITY_URL", UNITY_URL), ref],
-                git + ["checkout", "-q", "-f", "FETCH_HEAD"]):
-        _must(cmd)
+    fetch(repo, ref, needs)
     return build(repo, project)
 
 

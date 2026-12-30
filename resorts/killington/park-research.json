@@ -1,0 +1,82 @@
+{
+ "season": "2026-27",
+ "read": "2026-12-29",
+ "parks": {
+  "Timberline": [
+   {
+    "lift": "Ramshead Express Quad",
+    "source": "snowbrains.com, The 7 Best Terrain Parks on the East Coast (2025-07-10, read 2026-12-29): 'The intermediate park Timberline, aka Peace Park, is also Killington's most popular', 'located off of Ramshead ... lift'"
+   },
+   {
+    "level": "intermediate",
+    "source": "snowbrains.com, The 7 Best Terrain Parks on the East Coast (2025-07-10, read 2026-12-29): 'The intermediate park Timberline, aka Peace Park'"
+   },
+   {
+    "run": 203956143,
+    "source": "snowbrains.com, The 7 Best Terrain Parks on the East Coast (2025-07-10, read 2026-12-29): it names the park Timberline off the Ramshead lift and no run; map.killington.com/conditions (the resort's status page, live and undated, read 2026-12-29) lists a trail Timberline ('Astroland to Great Northern (Timberline)'); matching the two is our reading",
+    "top": [
+     -2403.8126739588333,
+     1489.2780199469998
+    ]
+   }
+  ],
+  "Dream Maker": [
+   {
+    "level": "advanced",
+    "source": "snowbrains.com, The 7 Best Terrain Parks on the East Coast (2025-07-10, read 2026-12-29): 'Dream Maker lives up to its name, boasting the resort's largest jumps and rails'; advanced is our reading"
+   },
+   {
+    "run": 204851365,
+    "source": "snowbrains.com, The 7 Best Terrain Parks on the East Coast (2025-07-10, read 2026-12-29): it names the park Dream Maker and no run; map.killington.com/conditions (the resort's status page, live and undated, read 2026-12-29) lists a trail Dream Maker ('Superpipe Trail to Bear Base (Dream Maker)'); matching the two is our reading",
+    "top": [
+     -508.78170124813914,
+     -374.5500908354297
+    ]
+   }
+  ],
+  "Lil' Stash": [
+   {
+    "level": "easy",
+    "source": "snowbrains.com, The 7 Best Terrain Parks on the East Coast (2025-07-10, read 2026-12-29): 'For the beginners, Lil Stash will help you progress'"
+   },
+   {
+    "run": 203956140,
+    "source": "map.killington.com/conditions (the resort's status page, live and undated, read 2026-12-29) lists 'Lil Stash Terrain Park (Easy Street)' and 'Header to Lil Stash (Easy Street)'; matching it to the run Lil' Stash is our reading. A small natural-feature line",
+    "top": [
+     -1478.5887924592244,
+     1601.3392251487821
+    ]
+   }
+  ],
+  "The Stash": [
+   {
+    "run": 204851362,
+    "source": "map.killington.com/conditions (the resort's status page, live and undated, read 2026-12-29) lists 'Trail (The Stash)' and 'The Stash Woods (The Stash)'; snowbrains.com, The 7 Best Terrain Parks on the East Coast (2025-07-10, read 2026-12-29): 'filled with atypical features made of wood, concrete, and metal'. A natural-feature line; matching it to this way, the upper of the pack's two named The Stash, is our reading",
+    "top": [
+     -1136.8769051888958,
+     -574.2590127112344
+    ]
+   }
+  ],
+  "Superpipe": [
+   {
+    "run": 204851358,
+    "source": "skiclub.co.uk, Killington (its season dates are 2024-25, read 2026-12-29): 'There is an 18 foot superpipe over at Bear Mountain'; map.killington.com/conditions (the resort's status page, live and undated, read 2026-12-29) lists a 'Superpipe Trail'; matching the two is our reading. No source we could open says the pipe is built in 2026-27",
+    "top": [
+     6.477541656466201,
+     -462.91680214274675
+    ]
+   },
+   {
+    "length_m": 152,
+    "source": "onthesnow.com, Killington Resort (undated, read 2026-12-29): 'the Superpipe boasts 18-foot walls and a 500-foot length'; 500 ft is 152 m"
+   }
+  ]
+ },
+ "night": [
+  {
+   "open": false,
+   "source": "boston.com, New England ski guide 2027 (2026-12-09, read 2026-12-29), Killington: 'Night skiing: No'"
+  }
+ ]
+}

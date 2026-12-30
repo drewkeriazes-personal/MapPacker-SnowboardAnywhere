@@ -1,0 +1,169 @@
+{
+ "season": "2026-27",
+ "read": "2026-12-29",
+ "parks": {
+  "Central Park": [
+   {
+    "run": 146991651,
+    "name": "Central Park",
+    "top": [
+     -321.7881431763526,
+     1573.47066602204
+    ],
+    "source": "coppercolorado.com, Woodward Mountain Parks, Peace Park (the resort's own page, undated, read 2026-12-29): 'Access Woodward Central Park from the Woodward Express Quad out of West Village'; the page names no trail, so matching it to the pack's run Central Park is our reading"
+   },
+   {
+    "run": 146991638,
+    "name": "Loverly",
+    "top": [
+     103.13322565617273,
+     2207.958219062537
+    ],
+    "source": "api.coppercolorado.com, agent-friendly trails list (the resort's own status feed, undated, read 2026-12-29): 'Central Park on Loverly'; in the pack Loverly starts where the run Central Park ends"
+   },
+   {
+    "lift": "Woodward Express",
+    "source": "coppercolorado.com, Woodward Mountain Parks, Central Park (the resort's own page, undated, 'open for skiing & riding for the 26/27 season', read 2026-12-29): 'Access Woodward Central Park from the Woodward Express Quad out of West Village'"
+   },
+   {
+    "level": "intermediate",
+    "source": "coppercolorado.com, Woodward Mountain Parks, Central Park (the resort's own page, undated, 'open for skiing & riding for the 26/27 season', read 2026-12-29): 'from intermediate to pro level'"
+   }
+  ],
+  "Red's Backyard": [
+   {
+    "run": 146991648,
+    "name": "Loverly Lane",
+    "top": [
+     103.13322565617273,
+     2207.958219062537
+    ],
+    "source": "coppercolorado.com, Woodward Mountain Parks, Red's Backyard (the resort's own page, undated, 'open for skiing & riding for the 26/27 season', read 2026-12-29): 'Loverly Lane right after Central Park'"
+   },
+   {
+    "run": 146991648,
+    "name": "Loverly Lane",
+    "top": [
+     103.13322565617273,
+     2207.958219062537
+    ],
+    "source": "api.coppercolorado.com, agent-friendly trails list (the resort's own status feed, undated, read 2026-12-29): 'Loverly Lane Park'; that this is Red's Backyard is our reading"
+   },
+   {
+    "lift": "Woodward Express",
+    "source": "coppercolorado.com, Woodward Mountain Parks, Red's Backyard (the resort's own page, undated, 'open for skiing & riding for the 26/27 season', read 2026-12-29): 'can be accessed from either the Woodward Express lift or the American Flyer'"
+   },
+   {
+    "lift": "American Flyer",
+    "source": "coppercolorado.com, Woodward Mountain Parks, Red's Backyard (the resort's own page, undated, 'open for skiing & riding for the 26/27 season', read 2026-12-29): 'can be accessed from either the Woodward Express lift or the American Flyer'"
+   }
+  ],
+  "Peace Park": [
+   {
+    "run": 146976143,
+    "name": "American Flyer",
+    "top": [
+     -533.4599657496437,
+     358.3179696975276
+    ],
+    "source": "api.coppercolorado.com, agent-friendly trails list (the resort's own status feed, undated, read 2026-12-29): 'Peace Park on American Flyer Trail'"
+   },
+   {
+    "lift": "Woodward Express",
+    "source": "coppercolorado.com, Woodward Mountain Parks, Peace Park (the resort's own page, undated, read 2026-12-29): 'Access Woodward Peace Park from the Woodward Express Quad out of West Village'"
+   },
+   {
+    "level": "intermediate",
+    "source": "coppercolorado.com, Woodward Mountain Parks, Peace Park (the resort's own page, undated, read 2026-12-29): 'built for intermediate and advanced riders'"
+   },
+   {
+    "level": "advanced",
+    "source": "coppercolorado.com, Woodward Mountain Parks, Peace Park (the resort's own page, undated, read 2026-12-29): 'built for intermediate and advanced riders'"
+   }
+  ],
+  "Superpipe": [
+   {
+    "run": 1360139275,
+    "name": "Main Vein",
+    "top": [
+     600.7147059382405,
+     2404.37039281521
+    ],
+    "source": "api.coppercolorado.com, agent-friendly trails list (the resort's own status feed, undated, read 2026-12-29): 'Superpipe on Main Vein', 'The 22' Superpipe is a premier performance zone near Center Village'; the pack has two Main Vein ways, and taking the lower one is our reading: OSM's halfpipe Main Vein Superpipe (way 87104254) lies beside it"
+   },
+   {
+    "run": 1360139275,
+    "name": "Main Vein",
+    "top": [
+     600.7147059382405,
+     2404.37039281521
+    ],
+    "source": "coppercolorado.com, Woodward Mountain Parks, Superpipe (the resort's own page, undated, 'open for skiing & riding for the 26/27 season', read 2026-12-29): 'Above Center Village - access from the Main Vein and Carefree trails'; the lower of the pack's two Main Vein ways is our reading"
+   }
+  ],
+  "Pipe Dream": [
+   {
+    "run": 146991644,
+    "name": "Vein Glory",
+    "top": [
+     -403.6691621299833,
+     1321.3657944966108
+    ],
+    "source": "api.coppercolorado.com, agent-friendly trails list (the resort's own status feed, undated, read 2026-12-29): 'Pipe Dream on Vein Glory', 'a 13' intro half pipe for shredders to learn and progress'"
+   },
+   {
+    "lift": "Woodward Express",
+    "source": "coppercolorado.com, Woodward Mountain Parks, Pipe Dream (the resort's own page, undated, 'open for skiing & riding for the 26/27 season', read 2026-12-29): 'Access Pipe Dream from the Woodward Express Quad out of West Village'"
+   }
+  ],
+  "Koko's Progression Park": [
+   {
+    "run": 146991649,
+    "name": "Roundabout",
+    "top": [
+     -1575.9537877808907,
+     672.8876144457608
+    ],
+    "source": "api.coppercolorado.com, agent-friendly trails list (the resort's own status feed, undated, read 2026-12-29): 'Koko's Progression Park on Roundabout'"
+   },
+   {
+    "lift": "Kokomo Express",
+    "source": "coppercolorado.com, Woodward Mountain Parks, Progression Parks (the resort's own page, undated, 'open for skiing & riding for the 26/27 season', read 2026-12-29): 'In West Village, via the Kokomo Express lift'"
+   },
+   {
+    "level": "easy",
+    "source": "api.coppercolorado.com, agent-friendly trails list (the resort's own status feed, undated, read 2026-12-29): 'beginner-friendly jumps, boxes, and rails'"
+   }
+  ],
+  "Miner's Ridge Progression Park": [
+   {
+    "run": 146991649,
+    "name": "Roundabout",
+    "top": [
+     -1575.9537877808907,
+     672.8876144457608
+    ],
+    "source": "api.coppercolorado.com, agent-friendly trails list (the resort's own status feed, undated, read 2026-12-29): 'Miner's Progression Park on Roundabout'; the resort's park page calls it Miner's Ridge Progression Park"
+   },
+   {
+    "level": "easy",
+    "source": "api.coppercolorado.com, agent-friendly trails list (the resort's own status feed, undated, read 2026-12-29): 'beginner-friendly jumps, boxes, and rails'"
+   }
+  ],
+  "Green Acres Progression Park": [
+   {
+    "run": 1268061598,
+    "name": "Green Acres",
+    "top": [
+     1086.0808129744837,
+     2550.052707842551
+    ],
+    "source": "coppercolorado.com, Woodward Mountain Parks, Progression Parks (the resort's own page, undated, 'open for skiing & riding for the 26/27 season', read 2026-12-29): 'In Green Acres in Center Village, via a short walk from Eagles Landing'; four ways in the pack carry the name and the page does not say which. The pack has four ways of this name and the source does not say which: the longest is our reading"
+   },
+   {
+    "level": "easy",
+    "source": "api.coppercolorado.com, agent-friendly trails list (the resort's own status feed, undated, read 2026-12-29): 'beginner-friendly jumps, boxes, and rails'"
+   }
+  ]
+ }
+}

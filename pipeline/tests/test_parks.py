@@ -1,13 +1,18 @@
 """DATA-018: terrain parks from a resort's layout, its pack's runs and the OSM halfpipes (parks.py, pack_content.py)."""
 import json
+import math
 import os
 import sys
 
 import pytest
-from shapely.geometry import Point, Polygon
+from shapely import union_all
+from shapely.geometry import LineString, Point, Polygon, box
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pack_content as P  # noqa: E402
+import park_gen  # noqa: E402
+import park_ground as G  # noqa: E402
+import park_trees  # noqa: E402
 import parks  # noqa: E402
 
 # a straight blue run 300 m long, drawn top (z 100) to bottom, heading due north; a bent one; a snow park area
@@ -204,6 +209,10 @@ with open(os.path.join(os.path.dirname(__file__), "park_runs.json"), encoding="u
 JUMP_LENGTH = {"small": 21, "medium": 40, "large": 60}          # the Unity game's longest, run-in to run-out end
 
 
+PARKS_ON = {"vail": [("Golden Peak Terrain Park", 191547027), ("Golden Peak Terrain Park - Small Features", 191547027)],
+            "breckenridge": [("Freeway Terrain Park", 127129007), ("Eldorado Terrain Park", 129586765)]}
+
+
 def _end(f):
     return f["at"] + (JUMP_LENGTH[f["size"]] if f["type"] == "jump" else f["length"])
 
@@ -211,7 +220,9 @@ def _end(f):
 @pytest.mark.parametrize("slug", sorted(PARK_RUNS))
 def test_the_real_layouts_build_on_their_packs_runs(slug):
     block = parks.build(feats(*PARK_RUNS[slug]), P.read_parks(slug), slug)
-    assert [p["osmId"] for p in block["parks"]] == [r["osmId"] for r in PARK_RUNS[slug]]
+    assert [(p["name"], p["osmId"]) for p in block["parks"]] == PARKS_ON[slug]
+    assert {o for _, o in PARKS_ON[slug]} == {r["osmId"] for r in PARK_RUNS[slug]}
+    assert parks.on_pipes(block) == []
     for p in block["parks"]:
         length = parks.Line(p["line"]).length
         assert p["lines"] and all(_end(f) <= length for ln in p["lines"] for f in ln["features"])
@@ -277,4 +288,205 @@ def test_the_build_depends_on_which_runs_are_parks_and_on_a_generated_lineup():
     moved["parks"][0]["lines"][0]["features"][0]["at"] = 70
     assert parks.build_key(None) is None and parks.build_key({"parks": []}) is None
     assert parks.build_key(LAYOUT) == parks.build_key(moved) == [1]
-    assert parks.build_key({**LAYOUT, "generated": True}) != parks.build_key({**moved, "generated": True})
+    assert parks.build_key({**LAYOUT, "generated": True}) == parks.build_key({**moved, "generated": True}) == [1]      # FEAT-890
+
+
+def test_a_way_a_source_says_is_no_park_is_not_one():
+    assert parks.build(feats(RUN, SNOW_PARK), None, not_parks={2}) is None
+
+
+def test_a_race_course_osm_tags_a_snow_park_is_not_a_park():
+    course = {**RUN, "name": "Stade Géant", "pisteType": "snow_park"}
+    assert parks.build(feats(course), None) is None
+    assert parks.build(feats({**course, "name": "Snowpark"}), None)["parks"][0]["name"] == "Snowpark"
+
+
+# ------------------------------------------------------------------------------------------------ a line of its own
+
+OWN = [[50, 20, 95], [50, 220, 55]]                             # 50 m to the right of the run, 200 m long
+
+
+def test_a_park_with_a_line_of_its_own_is_placed_along_it_and_not_along_its_run():
+    for run, osm in ((RUN, 1), (SNOW_PARK, 2)):                 # an area run's ring is no outline of it either
+        p = parks.build(feats(run), layout(line=OWN, osm=osm, width=30))["parks"][0]
+        jump, rail = p["lines"][0]["features"]
+        assert (jump["x"], jump["y"], rail["x"], rail["y"]) == (50, 70, 40, 220) and p["osmId"] == osm
+        assert p["line"] == OWN and Polygon(p["outline"]).equals(box(35, 20, 65, 220))
+    with pytest.raises(SystemExit, match=r"at 200 is not on its run \(0 to 180 m\)"):
+        parks.build(feats(RUN), layout(line=[OWN[0], [50, 200, 55]]))
+
+
+@pytest.mark.parametrize("line, why", [
+    (OWN[:1], "is not two or more"), ([[50, 20], [50, 220]], "is not two or more"),
+    ([OWN[0], [50, 220, float("nan")]], "is not two or more"),
+    ([OWN[0], [50, "220", 55]], "is not two or more"), ("OWN", "is not two or more"), (None, "is not two or more"),
+    ([OWN[0], OWN[0], OWN[1]], "the same point twice"), (OWN[::-1], "write it from the top")])
+def test_a_bad_line_stops_with_what_is_wrong(line, why):
+    with pytest.raises(SystemExit, match=f"park Demo Park: .*{why}"):
+        parks.build(feats(RUN), layout(line=line))
+
+
+def test_a_line_and_the_top_of_a_run_do_not_go_together():
+    with pytest.raises(SystemExit, match="take one out"):
+        parks.build(feats(RUN), layout(line=OWN, top=[0, 0]))
+
+
+def two_parks(name="Kids", **park):
+    out = layout()
+    out["parks"].append({**out["parks"][0], "name": name, "line": OWN, **park})
+    return out
+
+
+def test_two_parks_on_one_run_are_two_parks_and_one_groomed_run():
+    b = parks.build(feats({**RUN, "pisteType": "snow_park"}), two_parks())
+    assert [(p["name"], p["osmId"]) for p in b["parks"]] == [("Demo Park", 1), ("Kids", 1)]
+    assert [p["lines"][0]["features"][0]["x"] for p in b["parks"]] == [0, 50]
+    assert parks.laid_out(two_parks()) == [1]
+    with pytest.raises(SystemExit, match="two parks are called 'Demo Park'"):
+        parks.build(feats(RUN), two_parks("Demo Park"))
+
+
+def test_the_ground_of_a_line_of_its_own_is_groomed_and_builds_the_pack_again():
+    jump, _ = parks.lanes(feats(RUN), layout(line=OWN))
+    assert jump[0] == pytest.approx((50, 20)) and jump[-1] == pytest.approx((50, 150))
+    moved = [[60, *OWN[0][1:]], OWN[1]]
+    assert parks.build_key(LAYOUT) == [1]                       # as before, so no other resort builds again
+    assert parks.build_key(layout(line=OWN)) == [1, OWN] != parks.build_key(layout(line=moved))
+    assert parks.build_key(layout(line=OWN, lines=[])) is None
+
+
+def with_pipe(jump=50, across=0, **pipe):
+    out = feature(type="jump", size="small", at=jump, offset=across)
+    out["pipes"] = [{"name": "Superpipe", "park": "Demo Park", "wall": 6.7, "width": 19, **pipe}]
+    return out
+
+
+def test_a_pipe_can_have_a_line_of_its_own():
+    pipe, = parks.build(feats(RUN), with_pipe(line=[[40, 100], [100, 180]]))["pipes"]
+    assert (pipe["line"], pipe["length"], pipe["heading"], pipe["park"]) == ([[40, 100], [100, 180]], 100, 36.9, "Demo Park")
+    for bad, why in (*((dict([k]), "take out its") for k in dict(at=5, offset=5, length=5, osm=9).items()),
+                     (dict(park="Nowhere"), "is not a park of the layout"),
+                     *((dict(line=q), "its top and of its bottom") for q in ([[0, 0]], [[0, 0], [0, 0]], [[0, 0], [0, None]]))):
+        lay = with_pipe(line=[[40, 100], [100, 180]])
+        lay["pipes"][0].update(bad)
+        with pytest.raises(SystemExit, match=f"pipe Superpipe: .*{why}"):
+            parks.build(feats(RUN), lay)
+
+
+@pytest.mark.parametrize("at, offset, on", [
+    (50, 0, True), (40, 0, False),                              # 45 m long; the pipe's end starts 10 m above its top at 100
+    (50, -15, True), (150, -15, True), (150, 10, True),         # its deck and its bank: 25 m from its middle, 3.5 m of jump
+    (40, -30, False), (212, 0, False), (205, 0, True)])         # beside it; past its foot, which ends 10 m below 200
+def test_a_feature_on_a_pipes_snow_stops_the_content_stage(env, at, offset, on):
+    resorts, pack = env
+    lay = with_pipe(at, offset, at=100, length=100)
+    lay["parks"][0]["width"] = 70
+    with open(os.path.join(resorts, "demo", "parks.json"), "w", encoding="utf-8") as f:
+        json.dump(lay, f)
+    if on:
+        with pytest.raises(SystemExit, match=f"Demo Park, jumps, the jump at {at} m is on the snow of Superpipe"):
+            P.apply(pack, resorts=resorts, log=lambda s: None)
+    else:
+        assert P.apply(pack, resorts=resorts, log=lambda s: None)["parks"] == 1
+
+
+with open(os.path.join(os.path.dirname(__file__), "golden_peak_ground.json"), encoding="utf-8") as _f:
+    GOLDEN_PEAK = json.load(_f)                                 # what stood round it in the pack it was laid out on
+
+
+def _blocked(lay):
+    """what of Golden Peak stands in the trees, or on a tower, another run or the pipe"""
+    block = parks.build(feats(*PARK_RUNS["vail"]), lay)
+    size = GOLDEN_PEAK["cell"]
+    trees = union_all([box(x, y - size, x + size, y) for x, y in GOLDEN_PEAK["cells"]] + [Point(c) for c in GOLDEN_PEAK["crowns"]])
+    ways = G.in_the_way(GOLDEN_PEAK, {"osmId": 191547027})
+    out = parks.on_pipes(block)
+    big = ("medium", "large")
+    placed = [(f, park_trees.JUMP_CLEAR_M if f.get("size") in big else park_trees.LANE_CLEAR_M, parks.way_of(f))
+              for p in block["parks"] for ln in p["lines"] for f in ln["features"]]
+    placed += [(p, p["width"] / 2 + parks.PIPE_DECK_M, LineString(p["line"])) for p in block["pipes"]]
+    for what, half, way in placed:
+        if way.buffer(half).intersects(trees) or way.intersects(ways):
+            out.append(what)
+    return out
+
+
+def test_golden_peak_stands_clear_of_the_trees_the_lift_the_other_runs_and_the_pipe():
+    lay = P.read_parks("vail")
+    assert _blocked(lay) == []
+    big, small = lay["parks"][0]["lines"][0]["features"], lay["parks"][0]["lines"][3]["features"]
+    for f, moved in ((big[0], dict(offset=-39)),                # into the tree island
+                     (small[0], dict(at=137)),                  # onto Ruder's Run
+                     (big[1], dict(offset=5)),                  # onto the pipe
+                     (small[0], dict(at=341))):     # round a lift tower's foot
+        was = dict(f)
+        f.update(moved)
+        assert _blocked(lay), moved
+        f.clear()
+        f.update(was)
+    lay["parks"][0].pop("line")                                 # along the mapped run, as it was, it goes into the aspens
+    assert _blocked(lay)
+
+
+def _pipe_ground(pipe, past=0):
+    return LineString(pipe["line"]).buffer(pipe["width"] / 2 + parks.PIPE_DECK_M + past, cap_style="flat")
+
+
+def test_a_pipe_with_a_line_of_its_own_is_inside_its_parks_outline_and_no_other():
+    lay = two_parks("Kids", width=30)
+    lay["pipes"] = [{"name": "Superpipe", "park": "Demo Park", "wall": 6.7, "width": 19, "line": [[10, 100], [30, 200]]}]
+    block = parks.build(feats(RUN), lay)
+    demo, kids = (Polygon(p["outline"]) for p in block["parks"])
+    assert demo.is_valid and demo.contains(_pipe_ground(block["pipes"][0], 0.9))
+    assert demo.contains(Point(-17, 5)) and not demo.contains(Point(30, 20))             # still the park's own, and no more
+    assert kids.equals(box(35, 20, 65, 220))
+    lay["pipes"][0].update(line=[[200, 100], [200, 200]])       # away from its park there is no one ring round both
+    assert Polygon(parks.build(feats(RUN), lay)["parks"][0]["outline"]).equals(
+        Polygon(parks.build(feats(RUN), two_parks())["parks"][0]["outline"]))
+
+
+def test_golden_peaks_outline_holds_its_pipe_and_not_the_race_run_or_the_aspens_past_it():
+    lay = P.read_parks("vail")
+    block = parks.build(feats(*PARK_RUNS["vail"]), lay)
+    pipe, = block["pipes"]
+    main, small = (Polygon(p["outline"]) for p in block["parks"])
+    assert main.contains(_pipe_ground(pipe))
+    by_name = {r["name"]: LineString(r["points"]) for r in GOLDEN_PEAK["runs"] if r["name"]}
+    for name in ("Slalom Alley", "Golden Peak Race", "Ruder's Run"):
+        assert not main.intersects(by_name[name]) and not small.intersects(by_name[name]), name
+    size = GOLDEN_PEAK["cell"]
+    grown = _pipe_ground(pipe, parks.OUTLINE_ROOM_M)
+    assert not any(box(x, y - size, x + size, y).intersects(grown) for x, y in GOLDEN_PEAK["cells"])
+
+
+def _uneven(lay):
+    """Golden Peak's rails and boxes on ground further off straight than the generator allows"""
+    out = []
+    for p in parks.build(feats(*PARK_RUNS["vail"]), lay)["parks"]:
+        line, lanes = parks.Line(p["line"]), GOLDEN_PEAK["heights"][p["name"]]
+        for f in (f for ln in p["lines"] for f in ln["features"] if f["type"] != "jump"):
+            start, heights = lanes[str(f["offset"])]            # KeyError: a lane moved, so record its ground from the pack
+            top = line.point(start, f["offset"])[:2]
+            ground = G.Ground(line, lambda x, y: heights[round(math.dist(top, (x, y)))], None)
+            if ground.uneven(f["at"], f["offset"], f["length"]) > park_gen.MAX_UNEVEN_M:
+                out.append(f["at"])
+    return out
+
+
+def test_golden_peaks_rails_and_boxes_stand_on_ground_as_even_as_a_generated_parks():
+    lay = P.read_parks("vail")
+    assert _uneven(lay) == []
+    small, right = (lay["parks"][0]["lines"][i]["features"] for i in (3, 4))
+    small[3]["at"], right[0]["at"] = 236, 349                   # where they first stood
+    assert _uneven(lay) == [236, 349]
+
+
+def test_two_parks_beside_each_other_share_no_ground():
+    def two(apart):
+        line = lambda x: [[x, 0, 100], [x, 300, 60]]  # noqa: E731
+        fs = [{"name": "Main", "features": [{"type": "box", "kind": "flat", "length": 6, "at": 50}]}]
+        return parks.build(feats(RUN), {"season": "a", "sources": ["b"], "parks": [
+            {"name": str(x), "osm": RUN["osmId"], "size": "small", "width": 40, "line": line(x), "lines": fs} for x in (0, apart)]})["parks"]
+    a, b = (Polygon(p["outline"]) for p in two(30))
+    assert a.area == 12000 and b.area == pytest.approx(9000) and a.intersection(b).area == 0
+    assert [len(p["outline"]) for p in two(60)] == [4, 4] and Polygon(two(60)[1]["outline"]).area == 12000

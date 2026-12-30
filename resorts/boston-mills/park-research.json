@@ -1,0 +1,68 @@
+{
+ "season": "2026-27",
+ "read": "2026-12-29",
+ "parks": {
+  "The Park": [
+   {
+    "run": 498268542,
+    "name": "The Park",
+    "source": "bmbw.com, Brandywine winter trail map PDF (winter-2026-2027/20261208_BMBW_winter-trail_map_002.pdf, read 2026-12-29): 'THE PARK' drawn in orange, the key's 'FREESTYLE TERRAIN'",
+    "top": [
+     527.6161177380709,
+     857.2049789214507
+    ]
+   }
+  ],
+  "Progression Park": [
+   {
+    "run": 498268547,
+    "name": "Progression Park",
+    "source": "bmbw.com, Brandywine winter trail map PDF (winter-2026-2027/20261208_BMBW_winter-trail_map_002.pdf, read 2026-12-29): 'PROGRESSION PARK' drawn in orange, the key's 'FREESTYLE TERRAIN'",
+    "top": [
+     208.86606365902117,
+     1244.3160067433491
+    ]
+   },
+   {
+    "lift": "Handle Tow",
+    "source": "bmbw.com, Brandywine winter trail map PDF (winter-2026-2027/20261208_BMBW_winter-trail_map_002.pdf, read 2026-12-29): the map draws the Handle Tow right beside Progression Park; that it serves the park is our reading"
+   }
+  ],
+  "Peter's Pride": [
+   {
+    "run": 1471786143,
+    "name": "Peter's Pride",
+    "source": "bmbw.com, Boston Mills winter trail map PDF (winter-2026-2027/20261208_BMBW_winter-trail_map_001.pdf, read 2026-12-29): 'PETER'S PRIDE' drawn in orange, the key's 'FREESTYLE TERRAIN', from beside Lift 4's top to the base; this way is the run's line in OpenStreetMap, which tags it a plain intermediate run",
+    "top": [
+     730.4916096397792,
+     369.7958212895319
+    ]
+   }
+  ]
+ },
+ "notParks": [
+  {
+   "run": 498268573,
+   "why": "no park of this winter: bmbw.com, Boston Mills winter trail map PDF (winter-2026-2027/20261208_BMBW_winter-trail_map_001.pdf, read 2026-12-29) draws one freestyle run, Peter's Pride, and bmbw.com, Mountain Information (undated, read 2026-12-29) says 'three terrain parks (BW offers 2 and BM offers 1)'. OpenStreetMap has this one without a name; that it is an old or stray mapping is our reading"
+  }
+ ],
+ "night": [
+  {
+   "open": true,
+   "source": "bmbw.com, Mountain Information (undated, read 2026-12-29): 'Skiing isn't just a daytime activity', with night lift tickets; it names no runs and the 2026-27 hours are not posted"
+  },
+  {
+   "open": true,
+   "until": "21:00",
+   "source": "hipcamp.com, Boston Mills and Brandywine Ski Areas (a travel guide, undated, read 2026-12-29): 'hours generally from 3:30pm to 9pm on weekdays and 9am to 9pm on weekends'"
+  },
+  {
+   "open": true,
+   "source": "snowbrains.com, What's New at Vail's Midwest Resorts for the 2025-26 Ski Season (2025-11-24, read 2026-12-29; last winter): 'Late Night at Brandywine will be held on January 31 and February 28, from 5:00 p.m. to midnight'; two special nights, so no `until` here"
+  },
+  {
+   "open": true,
+   "source": "onthesnow.com, Brandywine (undated, read 2026-12-29): Night Skiing 85 ac, the same figure as its skiable terrain, so the whole hill by that count; its Boston Mills page: Night Skiing 40 ac. Neither names runs"
+  }
+ ]
+}

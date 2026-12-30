@@ -1,0 +1,54 @@
+{
+ "season": "2026-27",
+ "read": "2026-12-29",
+ "parks": {
+  "Groove Park": [
+   {
+    "lift": "Groove",
+    "source": "skiheavenly.com, Best Lake Tahoe Terrain Parks (the resort's park page, undated, copyright 2026, read 2026-12-29): 'Location: Groove Chair on the California side'"
+   },
+   {
+    "level": "intermediate",
+    "source": "skiheavenly.com, Best Lake Tahoe Terrain Parks (the resort's park page, undated, copyright 2026, read 2026-12-29): 'Groove (Small/Medium) - A medium-to-large park offering a step up from Lakeview with over 20 features'; intermediate is our reading"
+   },
+   {
+    "level": "easy",
+    "source": "southtahoenow.com, Heavenly opens new terrain for holiday weekend (2015-01-17, old, read 2026-12-29): 'Groove Park is Heavenly's most popular progression park, providing an ideal learning environment for beginners'"
+   },
+   {
+    "lift": "Patsy's",
+    "source": "skiresort.com, Snow parks Heavenly (undated, read 2026-12-29): 'With the Groove and Patsy's chairlifts, the park is once again easy to reach'"
+   },
+   {
+    "run": 313466572,
+    "source": "skiheavenly.com, Best Lake Tahoe Terrain Parks (the resort's park page, undated, copyright 2026, read 2026-12-29): it calls the park 'Groove' at the 'Groove Chair' and names no run; matching it to the way OpenStreetMap names Groove Park and tags snow_park is our reading",
+    "top": [
+     -1624.4756283304305,
+     -1418.6234704507515
+    ]
+   }
+  ],
+  "Lakeview Park": [
+   {
+    "level": "easy",
+    "source": "skiheavenly.com, Best Lake Tahoe Terrain Parks (the resort's park page, undated, copyright 2026, read 2026-12-29): Groove is 'offering a step up from Lakeview'; easy is our reading. No source we could open says where Lakeview Park is"
+   }
+  ],
+  "Mombo Park": [
+   {
+    "level": "easy",
+    "source": "snowbrains.com, Spring Skiing Road Trip, Day 2: Heavenly Mountain (2026-03-24, last winter, read 2026-12-29): 'a smaller, progression-style setup in Mombo Park'; easy is our reading. It names no run"
+   }
+  ]
+ },
+ "night": [
+  {
+   "open": false,
+   "source": "snowboardingprofiles.com, Heavenly Ski Resort (updated 2020-05-17, old, read 2026-12-29): 'There is no night riding on Heavenly.'"
+  },
+  {
+   "open": false,
+   "source": "en.wikipedia.org, Heavenly Mountain Resort (undated, read 2026-12-29), infobox: Night skiing 'No'"
+  }
+ ]
+}

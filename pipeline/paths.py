@@ -88,6 +88,11 @@ def parks_path(slug, resorts=None) -> str:
     return os.path.join(resort_dir(slug, resorts), "parks.json")
 
 
+def research_path(slug, resorts=None) -> str:
+    """resorts/<slug>/park-research.json, what was read about its terrain parks (FEAT-890, park_research.py)"""
+    return os.path.join(resort_dir(slug, resorts), "park-research.json")
+
+
 def main_checkout(repo=REPO) -> str:
     """the main checkout of this repo (a worktree's is the folder that holds the shared .git); `repo` outside git"""
     try:

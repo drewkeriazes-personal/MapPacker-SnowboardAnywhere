@@ -306,3 +306,18 @@ def test_a_landmark_start_names_its_run(env):
 ])
 def test_the_run_a_hand_start_names(env, runs, want):
     assert _placed_run(env, runs) == want
+
+
+def test_lights_go_in_with_or_without_a_park_and_come_out_when_no_source_says_so(env, monkeypatch):
+    resorts, pack = env
+    features = os.path.join(pack, "features.json")
+    _dump(features, {"runs": [], "lifts": []})
+    lit = {"sources": ["a page"], "runs": [1], "poles": []}
+    monkeypatch.setattr(P.park_lights, "lights", lambda *a: lit)
+    P.apply_parks(pack, "demo", resorts, meta(pack), log=lambda s: None)
+    assert _load(features)["lights"] == lit and "parks" not in _load(features)
+    assert P.missing(meta(pack), "demo", resorts, pack) is None
+    monkeypatch.setattr(P.park_lights, "lights", lambda *a: None)
+    assert "lights are not what" in P.missing(meta(pack), "demo", resorts, pack)
+    P.apply_parks(pack, "demo", resorts, meta(pack), log=lambda s: None)
+    assert "lights" not in _load(features)

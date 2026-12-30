@@ -1,0 +1,86 @@
+{
+ "season": "2026-27",
+ "read": "2026-12-29",
+ "parks": {
+  "Lowdown Park": [
+   {
+    "run": 1566844037,
+    "name": "Blue Grouse",
+    "top": [
+     -818.6559917278355,
+     1548.5557591961697
+    ],
+    "source": "aspensnowmass.com, Snowmass Parks & Pipes (the resort's own page, undated, season dates November 26, 2026 to April 11, 2027, read 2026-12-29): 'Lower Blue Grouse trail along Village Express Lift'; the pack's lower Blue Grouse way, which OSM tags snow_park, is our reading of 'Lower Blue Grouse'"
+   },
+   {
+    "lift": "Village Express",
+    "source": "aspensnowmass.com, Snowmass Parks & Pipes (the resort's own page, undated, season dates November 26, 2026 to April 11, 2027, read 2026-12-29): 'Lower Blue Grouse trail along Village Express Lift'"
+   },
+   {
+    "level": "easy",
+    "source": "aspensnowmass.com, Snowmass Parks & Pipes (the resort's own page, undated, season dates November 26, 2026 to April 11, 2027, read 2026-12-29): 'Our very own introduction park, Lowdown consists of small and medium features, including a beginner halfpipe'; reading that as easy is ours"
+   },
+   {
+    "level": "easy",
+    "source": "skiresort.com, Snowmass snow park test (a guide, undated, read 2026-12-29): 'The park is easy to intermediate and also offers a halfpipe'"
+   }
+  ],
+  "Makaha Park": [
+   {
+    "run": 1566844037,
+    "name": "Blue Grouse",
+    "top": [
+     -818.6559917278355,
+     1548.5557591961697
+    ],
+    "source": "aspensnowmass.com, Snowmass Parks & Pipes (the resort's own page, undated, season dates November 26, 2026 to April 11, 2027, read 2026-12-29): 'Lower Blue Grouse trail along Village Express Lift', 'Immediately adjacent to the Lowdown Park'; the pack's lower Blue Grouse way, which OSM tags snow_park, is our reading of 'Lower Blue Grouse'"
+   },
+   {
+    "lift": "Village Express",
+    "source": "aspensnowmass.com, Snowmass Parks & Pipes (the resort's own page, undated, season dates November 26, 2026 to April 11, 2027, read 2026-12-29): 'Lower Blue Grouse trail along Village Express Lift'"
+   },
+   {
+    "lift": "Elk Camp Gondola",
+    "level": "easy",
+    "source": "skiresort.com, Snowmass snow park test (a guide, undated, read 2026-12-29): 'The easy park at the Elk Camp Gondola is ideal for your first attempts in the snowpark'; it disagrees with the resort's own page, which puts Makaha on lower Blue Grouse"
+   }
+  ],
+  "Snowmass Park": [
+   {
+    "run": 1566844032,
+    "name": "Snowmass Park",
+    "top": [
+     -1339.6326673767762,
+     500.3706590551883
+    ],
+    "source": "aspensnowmass.com, Snowmass Parks & Pipes (the resort's own page, undated, season dates November 26, 2026 to April 11, 2027, read 2026-12-29): 'The Snowmass Park flows down and between approximately 40 features', 'Below the Coney Express Lift', with 'A 22' Zaugg cut modified superpipe'; the page names no trail, so matching it to the pack's run of the same name is our reading"
+   },
+   {
+    "run": 1566844034,
+    "name": "Snowmass Park",
+    "top": [
+     -1110.8202347711194,
+     799.4954786887392
+    ],
+    "source": "aspensnowmass.com, Snowmass Parks & Pipes (the resort's own page, undated, season dates November 26, 2026 to April 11, 2027, read 2026-12-29): 'The Snowmass Park flows down and between approximately 40 features', 'Below the Coney Express Lift', with 'A 22' Zaugg cut modified superpipe'; the page names no trail, so matching it to the pack's run of the same name is our reading"
+   },
+   {
+    "run": 1566844033,
+    "name": "Snowmass Park",
+    "top": [
+     -1104.9136119971517,
+     825.26210217271
+    ],
+    "source": "aspensnowmass.com, Snowmass Parks & Pipes (the resort's own page, undated, season dates November 26, 2026 to April 11, 2027, read 2026-12-29): 'The Snowmass Park flows down and between approximately 40 features', 'Below the Coney Express Lift', with 'A 22' Zaugg cut modified superpipe'; the page names no trail, so matching it to the pack's run of the same name is our reading"
+   },
+   {
+    "lift": "Coney Express",
+    "source": "aspensnowmass.com, Snowmass Parks & Pipes (the resort's own page, undated, season dates November 26, 2026 to April 11, 2027, read 2026-12-29): 'Below the Coney Express Lift'"
+   },
+   {
+    "lift": "Coney Express",
+    "source": "skiresort.com, Snowmass snow park test (a guide, undated, read 2026-12-29): 'The park runs alongside the Coney Glade quad chairlift', 'In the lower section, you'll find the Superpipe'; that the Coney Glade chair is the pack's Coney Express is our reading"
+   }
+  ]
+ }
+}

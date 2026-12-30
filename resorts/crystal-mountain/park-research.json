@@ -1,0 +1,52 @@
+{
+ "season": "2026-27",
+ "read": "2026-12-29",
+ "parks": {
+  "Lower Arwine's jump line": [
+   {
+    "run": 127126797,
+    "name": "Lower Arwine's",
+    "source": "worldsnowboardguide.com, Crystal Mountain riding guide (undated, copyright 2026 but likely older, read 2026-12-29): 'there are two small parks; a jump line on Lower Arwines and a rail line on Quicksilver, both best accessed by the speedy Chinook Express from the base of the mountain'; it gives the parks no names, so the name here is ours",
+    "top": [
+     277.15809172799345,
+     -616.5254858946428
+    ]
+   },
+   {
+    "lift": "Chinook Express",
+    "source": "worldsnowboardguide.com, Crystal Mountain riding guide (undated, copyright 2026 but likely older, read 2026-12-29): 'there are two small parks; a jump line on Lower Arwines and a rail line on Quicksilver, both best accessed by the speedy Chinook Express from the base of the mountain'; it gives the parks no names, so the name here is ours"
+   }
+  ],
+  "Quicksilver rail line": [
+   {
+    "run": 127128767,
+    "name": "Quicksilver",
+    "source": "worldsnowboardguide.com, Crystal Mountain riding guide (undated, copyright 2026 but likely older, read 2026-12-29): 'there are two small parks; a jump line on Lower Arwines and a rail line on Quicksilver, both best accessed by the speedy Chinook Express from the base of the mountain'; it gives the parks no names, so the name here is ours",
+    "top": [
+     430.94314701785333,
+     -1070.1127894418314
+    ]
+   },
+   {
+    "lift": "Chinook Express",
+    "source": "worldsnowboardguide.com, Crystal Mountain riding guide (undated, copyright 2026 but likely older, read 2026-12-29): 'there are two small parks; a jump line on Lower Arwines and a rail line on Quicksilver, both best accessed by the speedy Chinook Express from the base of the mountain'; it gives the parks no names, so the name here is ours"
+   }
+  ]
+ },
+ "night": [
+  {
+   "open": true,
+   "until": "19:00",
+   "source": "seattleschild.com, Seattle-area night skiing with the kids (updated 2026-12-08, read 2026-12-29): 'Saturday, Dec. 26, 2026, and run on select dates through Sunday, March 14, 2027'; 'Dec. 26-Jan. 1: Daily, 4-7 p.m.' and from Jan. 2 'Fridays and Saturdays, 4-7 p.m.'; on the 'Discovery, Gold Hills, and Quicksilver chairlifts', it names no runs"
+  },
+  {
+   "open": true,
+   "until": "18:00",
+   "source": "seattleschild.com, Seattle-area night skiing with the kids (updated 2026-12-08, read 2026-12-29): 'Saturday, Dec. 26, 2026, and run on select dates through Sunday, March 14, 2027'; 'Jan. 2-March 14: Thursdays and Sundays, 4-6 p.m.'; on the 'Discovery, Gold Hills, and Quicksilver chairlifts', it names no runs"
+  },
+  {
+   "open": true,
+   "source": "ikonpass.com, Crystal Mountain Afternoon Pass (undated, read 2026-12-29): 'night skiing on Gold Hills, Discovery, and Quicksilver' 'on select nights throughout the season'; these are also the names of three lifts, so no run is given"
+  }
+ ]
+}

@@ -224,6 +224,66 @@ def test_a_pack_without_its_resorts_landmarks_is_refused(tmp_path, monkeypatch, 
     assert not any(c[:2] in (["gh", "release"], ["git", "push"]) for c in calls)
 
 
+GENERATED = {"generated": True, "parks": [{"name": "A51"}]}
+
+
+@pytest.fixture
+def parks_say(monkeypatch):
+    """the resort's parks.json and the park check's answer for each of its features (an Exception: it did not run)"""
+    import pack_content
+    import park_check
+    import park_gen
+
+    def say(layout, *features):
+        def ask(pack_dir, block):
+            if features and isinstance(features[0], Exception):
+                raise features[0]
+            return {"parks": [{"name": "A51", "lines": [{"name": "Main", "features": list(features)}]}]}
+        monkeypatch.setattr(pack_content, "read_parks", lambda *a: layout)
+        monkeypatch.setattr(pack_content, "parks_for", lambda *a: ({}, {"parks": [], "pipes": []}))
+        monkeypatch.setattr(park_check, "ask", ask)
+        monkeypatch.setattr(park_gen, "PARKS", {"demo": ("A51",)})
+        return park_check.Unavailable
+    return say
+
+
+def test_a_generated_park_goes_out_only_when_the_games_check_passes_it(parks_say, capsys):
+    """FEAT-890"""
+    good, bad = {"type": "rail", "at": 50, "ok": True}, {"type": "jump", "at": 90, "ok": False, "reason": "doesNotLand"}
+    parks_say(GENERATED, good)
+    assert publish_pack.park_refusal("", "demo") is None and "all 1 features pass" in capsys.readouterr().out
+    parks_say(GENERATED, good, bad)
+    assert "A51, Main, jump at 90 m: doesNotLand" in publish_pack.park_refusal("", "demo")
+    parks_say(GENERATED)
+    assert "no feature" in publish_pack.park_refusal("", "demo")
+
+
+def test_a_check_that_did_not_run_is_not_a_pass(parks_say):
+    unavailable = parks_say(GENERATED)
+    parks_say(GENERATED, unavailable("no .NET SDK"))
+    assert publish_pack.park_refusal("", "demo") == "the park check did not run (no .NET SDK)"
+
+
+def test_no_park_needs_its_reason_where_the_pipeline_makes_them(parks_say, capsys):
+    parks_say(None)
+    assert "does not say why" in publish_pack.park_refusal("", "demo")
+    assert publish_pack.park_refusal("", "elsewhere") is None
+    parks_say({"generated": True, "parks": [], "none": "no run is open enough"})
+    assert publish_pack.park_refusal("", "demo") is None and "no run is open enough" in capsys.readouterr().out
+    parks_say({"parks": [{"name": "By hand"}]})
+    assert publish_pack.park_refusal("", "demo") is None
+
+
+@pytest.mark.parametrize("dry", [False, True])
+def test_a_park_refusal_stops_before_the_zip_and_any_release(tmp_path, monkeypatch, dry):
+    calls = fake_gh_and_git(monkeypatch)
+    monkeypatch.setattr(publish_pack, "park_refusal", lambda d, slug: "the park check fails x")
+    monkeypatch.setattr(publish_pack, "zip_pack", lambda *a: pytest.fail("zipped"))
+    with pytest.raises(SystemExit, match="refusing to publish: the park check fails x: .*demo --force parks"):
+        publish_pack.main([str(tiny_pack_with_stamp(tmp_path)), "--status", "preview"] + (["--dry-run"] if dry else []))
+    assert not any(c[0] == "gh" or c[:2] == ["git", "push"] for c in calls)
+
+
 def test_trail_signs_made_for_something_else_are_refused(tmp_path, monkeypatch):
     """FEAT-898: nothing says what this pack's signs were made from"""
     fake_gh_and_git(monkeypatch)
