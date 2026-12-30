@@ -1,6 +1,6 @@
 # Pack report: Beaver Creek Resort (Arrowhead Mountain) (`beaver-creek-resort-arrowhead-mountain`)
 
-Build `20261230T105840Z-12fbd2`, pipeline `79389bd`, format 1. Report 2026-12-30T10:59:18Z by `pipeline/pack_report.py`.
+Build `20261230T191237Z-89975c`, pipeline `273df5a`, format 1. Report 2026-12-30T19:13:28Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -40,9 +40,9 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/beaver-creek-resort-arrowhead-mountain/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 3525 m measured; canopy.grow_ndvi 0.1224; canopy.leaf_ndvi 0.3296; canopy.veg_ndvi 0.2407; rock.bare_ndvi 0.2407; rock.dark 72.3333; rock.grey_sat 0.189; rock.ndvi 0.1503; treeline 3525 |
 | 21 | Published figures | ✅ | 1 figures match (beavercreek.com terrain status, 2026-04-18; table below) |
-| 22 | Terrain parks | ⚠️ | 0 placed, 2 estimated (a guess), 1 not placed |
-| 23 | Groomed ground | ✅ | 426.9 ha smoothed, median 5 cm, 99% under 35 cm; 790 places (4323 m2) moved over 50 cm, the largest by run: Roughlock +1.26 m at -1212, 2480; Intertwine +1.11 m at -540, 838; Everkrisp +1.06 m at -1652, 2384; Settlers Way +1.06 m at 420, 770; Charter Skiway +1.04 m at 1010, 1048; Dally +1.01 m at 1020, 104; Beaver Creek Mountain Expressway +1.00 m at -276, -1428; Tall Timber +0.98 m at -1388, 3082; Cinch +0.88 m at 1848, -268; Bear Paw +0.87 m at -1290, 2062 |
-| 24 | Trail signs | ✅ | 160 stand; 163 of 163 named downhill runs are on one (100%); rule c880a468 |
+| 22 | Terrain parks | ⚠️ | 0 placed, 2 estimated (a guess), 1 not placed; generated lineup: Park 101, Zoom Room |
+| 23 | Groomed ground | ✅ | 427.1 ha smoothed, median 5 cm, 99% under 35 cm; 790 places (4323 m2) moved over 50 cm, the largest by run: Roughlock +1.26 m at -1212, 2480; Intertwine +1.11 m at -540, 838; Everkrisp +1.06 m at -1652, 2384; Settlers Way +1.06 m at 420, 770; Charter Skiway +1.04 m at 1010, 1048; Dally +1.01 m at 1020, 104; Beaver Creek Mountain Expressway +1.00 m at -276, -1428; Tall Timber +0.98 m at -1388, 3082; Cinch +0.88 m at 1848, -268; Bear Paw +0.87 m at -1290, 2062 |
+| 24 | Trail signs | ✅ | 160 stand; 163 of 163 named downhill runs are on one (100%); rule 588abb4c |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -130,8 +130,8 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 3000 | 5.25 | 19,571 | 184,753 | 38,902 |
 | 3100 | 4.42 | 20,722 | 174,533 | 44,147 |
 | 3200 | 4.2 | 22,988 | 183,360 | 49,086 |
-| 3300 | 3.85 | 20,810 | 157,727 | 46,393 |
-| 3400 | 1.91 | 9,424 | 59,042 | 35,845 |
+| 3300 | 3.85 | 20,810 | 157,725 | 46,392 |
+| 3400 | 1.91 | 9,424 | 59,034 | 35,840 |
 | 3500 | 0.8 | 2,310 | 11,598 | 17,397 |
 
 ## Compare spots: trees per hectare within 100 m
@@ -144,7 +144,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | base-of-centennial-express-lift | 13 |
 | base-of-mccoy-park-express-lift | 36 |
 | top-of-birds-of-prey-express-lift | 333 |
-| top-of-cinch-express-lift | 132 |
+| top-of-cinch-express-lift | 131 |
 | top-of-grouse-mountain-express-lift | 193 |
 | top-of-larkspur-express-lift | 283 |
 | top-of-rose-bowl-express-lift | 55 |
