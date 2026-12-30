@@ -12,6 +12,7 @@ import zipfile
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sign_checks  # noqa: E402
 from packwriter import FORMAT_VERSION  # noqa: E402
 
 MAX_PACK_BYTES = 600_000_000   # about twice today's largest: Vail 287 MB, 2,135 files, 39,201 per km2
@@ -120,9 +121,10 @@ def lint(pack_dir: str) -> list:
     _lint_stands(pack_dir, meta, problems)
     features = _load_json(pack_dir, "features.json", problems)
     if features is not None:
-        for k in ("runs", "lifts"):
-            if not isinstance(features.get(k), list):
-                problems.append(f"features.json: {k} is not a list")
+        no_list = [k for k in ("runs", "lifts") if not isinstance(features.get(k), list)]
+        problems += [f"features.json: {k} is not a list" for k in no_list]
+        if not no_list:                 # the signs are checked against both
+            problems += [f"features.json: {p}" for p in sign_checks.problems(features, meta)]
     if os.path.isfile(os.path.join(pack_dir, "report.json")):
         report = _load_json(pack_dir, "report.json", problems)
         if report is not None and report.get("build") != meta.get("build"):

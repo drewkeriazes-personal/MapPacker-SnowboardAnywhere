@@ -1,6 +1,6 @@
 # Pack report: Vail (`vail`)
 
-Build `20261228T221947Z-579eae`, pipeline `b1c225a`, format 1. Report 2026-12-28T22:20:08Z by `pipeline/pack_report.py`.
+Build `20261229T223530Z-26ac11`, pipeline `c1d8e47`, format 1. Report 2026-12-29T22:36:06Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -162,17 +162,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 529 | 144.1 | 2026-12-28 |
-| mid heights | yes | 25 | 12.0 | 2026-12-28 |
-| far heights | yes | 16 | 2.8 | 2026-12-28 |
-| mask | yes | 144 | 12.2 | 2026-12-28 |
-| AO | yes | 144 | 9.3 | 2026-12-28 |
-| piste directions | yes | 144 | 0.5 | 2026-12-28 |
-| moguls | yes | 144 | 1.1 | 2026-12-28 |
-| afternoon bumps | yes | 36 | 0.1 | 2026-12-28 |
-| cover | yes | 4 | 23.1 | 2026-12-28 |
-| trees (crowns) | yes | 144 | 12.5 | 2026-12-28 |
-| stands (stems) | yes | 144 | 22.0 | 2026-12-28 |
-| far tree ring | yes | 363 | 31.4 | 2026-12-28 |
-| shrubs | yes | 144 | 1.1 | 2026-12-28 |
-| rocks | yes | 141 | 0.7 | 2026-12-28 |
+| fine heights | yes | 529 | 144.1 | 2026-12-29 |
+| mid heights | yes | 25 | 12.0 | 2026-12-29 |
+| far heights | yes | 16 | 2.8 | 2026-12-29 |
+| mask | yes | 144 | 12.2 | 2026-12-29 |
+| AO | yes | 144 | 9.3 | 2026-12-29 |
+| piste directions | yes | 144 | 0.5 | 2026-12-29 |
+| moguls | yes | 144 | 1.1 | 2026-12-29 |
+| afternoon bumps | yes | 36 | 0.1 | 2026-12-29 |
+| cover | yes | 4 | 23.1 | 2026-12-29 |
+| trees (crowns) | yes | 144 | 12.5 | 2026-12-29 |
+| stands (stems) | yes | 144 | 22.0 | 2026-12-29 |
+| far tree ring | yes | 363 | 31.4 | 2026-12-29 |
+| shrubs | yes | 144 | 1.1 | 2026-12-29 |
+| rocks | yes | 141 | 0.7 | 2026-12-29 |

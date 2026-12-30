@@ -12,11 +12,12 @@ import tempfile
 import threading
 
 import paths
+import unity_tool
+from unity_tool import Unavailable  # noqa: F401  (what a caller catches)
 
 # a commit of SnowboardAnywhere_Unity main (Dec 29 2026: many questions from one load of the pack, FEAT-894, its PR #1002). After moving
 # it, remake the generated parks (build_resort.py --force parks) and compare
 UNITY_REF = "47e13b1f96aeb651961f4e7ab484d37445a87b7e"
-UNITY_URL = "https://github.com/drewkeriazes-personal/SnowboardAnywhere_Unity.git"
 TOOL = "dotnet/SnowboardAnywhere.ParkCheck"
 NEEDS = (TOOL, "dotnet/SnowboardAnywhere.Pack", "dotnet/SnowboardAnywhere.Sim", "dotnet/SnowboardAnywhere.Trees",
          "unity/Packages/com.snowboardanywhere.pack/Runtime", "unity/Packages/com.snowboardanywhere.sim/Runtime",
@@ -28,40 +29,19 @@ FASTER = 0.08                             # how far a whole ride's speed at a li
                                           # the game's own test takes (Unity ParkFlowTests.TheFlowSpeedIsTheRidesOwn)
 
 
-class Unavailable(Exception):
-    """the check can't answer: no .NET SDK, no network, a pack it does not read"""
-
-
-def _run(cmd, timeout):
-    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
-    try:
-        return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=timeout, env=env)
-    except (OSError, subprocess.TimeoutExpired) as e:
-        raise Unavailable(f"{cmd[0]}: {e}")
-
-
 def tool():
     """the built check's dll, fetched and built the first time (a few MB, under a minute) and when park_ride/ changes"""
     repo = os.path.join(paths.raw_root(), "_park_check", UNITY_REF)
     source = "".join(open(os.path.join(RIDE, f), encoding="utf-8").read() for f in ("Program.cs", "ParkLaneRide.csproj"))
-    ours = os.path.join(repo, "dotnet", "ParkLaneRide-" + hashlib.sha256(source.encode()).hexdigest()[:8])
+    name = "ParkLaneRide-" + hashlib.sha256(source.encode()).hexdigest()[:8]
+    ours = os.path.join(repo, "dotnet", name)
     dll = os.path.join(ours, "bin", "Release", "net8.0", "ParkLaneRide.dll")
     if os.path.isfile(dll):
         return dll
-    git = ["git", "-C", repo]
-    for cmd in (["git", "init", "-q", repo], git + ["sparse-checkout", "set", *NEEDS],
-                git + ["fetch", "-q", "--depth", "1", "--filter=blob:none", os.environ.get("UNITY_URL", UNITY_URL), UNITY_REF],
-                git + ["checkout", "-q", "-f", "FETCH_HEAD"]):
-        _done(cmd)
+    unity_tool.fetch(repo, UNITY_REF, NEEDS)
     shutil.copytree(RIDE, ours, dirs_exist_ok=True)
-    _done(["dotnet", "build", "-c", "Release", "--nologo", "-v", "q", ours])
+    unity_tool.build(repo, f"dotnet/{name}")
     return dll
-
-
-def _done(cmd):
-    r = _run(cmd, 600)
-    if r.returncode:
-        raise Unavailable(f"{' '.join(cmd[:4])}: {(r.stderr.strip() or r.stdout.strip())[-500:]}")
 
 
 class _Loaded:
@@ -149,13 +129,8 @@ def ask(pack_dir, block):
         path = os.path.join(tmp, "candidates.json")
         with open(path, "w", encoding="utf-8") as f:
             json.dump(block, f)
-        r = _run(["dotnet", dll, pack_dir, path], 300)
-    if r.returncode not in (0, 1):             # 1: something in the list is not ok, which is an answer
-        raise Unavailable(f"the park check: {r.stderr.strip()[-500:]}")
-    try:
-        return json.loads(r.stdout)
-    except ValueError as e:
-        raise Unavailable(f"the park check's answer is not JSON: {e}")
+        # 1: something in the list is not ok, which is an answer
+        return unity_tool.answer("the park check", dll, pack_dir, path, ok=(0, 1))
 
 
 def ride(pack_dir, block):

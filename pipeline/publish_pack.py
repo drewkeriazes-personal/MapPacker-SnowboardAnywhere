@@ -17,7 +17,8 @@ main (FEAT-272). Steps:
   2. refuse a pack pack_lint.py finds problems in (the publish-check job would reject its zip), dry run included,
      and a resort pack without the hand content of `resorts/<slug>/` (pack_content.missing, BUG-156: landmarks,
      a placed start, FEAT-605: a hand-made menu), or whose generated terrain park the game's own check fails or
-     did not check, or that has no park and no reason for it (park_refusal, FEAT-890);
+     did not check, or that has no park and no reason for it (park_refusal, FEAT-890), or with trail signs made
+     for something else (sign_gen.stale);
      zip the pack, stored (PNG tiles do not compress), fixed timestamps so the same pack gives the same sha256;
      refuse a zip over 1.9 GiB (GitHub's limit per release asset is 2 GiB)
   3. `gh release create <slug>/v<N> --draft` in this repo with the zip, meta.json, report.json and the report if
@@ -528,6 +529,10 @@ def main(argv=None) -> None:
         park = park_refusal(pack_dir, slug)
         if park:
             raise SystemExit(f"refusing to publish: {park}: python pipeline/build_resort.py {slug} --force parks")
+        import sign_gen
+        signs = sign_gen.stale(pack_dir, slug)
+        if signs:
+            raise SystemExit(f"refusing to publish: {signs}")
         report = a.report or (os.path.join(pack_dir, "report.md") if os.path.isfile(os.path.join(pack_dir, "report.md")) else None)
     print(f"status {a.status} ({why})")
 

@@ -57,6 +57,9 @@ def compare(old_report: dict, new_report: dict, old_entry: dict, new_entry: dict
         a, b = old_n.get(key), new_n.get(key)
         if a is not None and b is not None:
             rows.append({"label": label, "before": a, "after": b, "share": share, "big": is_big(a, b, share)})
+    a, b = old_n.get("trailSigns") or 0, new_n.get("trailSigns")
+    if b is not None and (a or b):      # FEAT-898: a pack's first signs are no big change, losing them is
+        rows.append({"label": "Trail signs", "before": a, "after": b, "share": False, "big": bool(a) and is_big(a, b, False)})
     old_m, new_m = old_n.get("mogulScoreByDifficulty") or {}, new_n.get("mogulScoreByDifficulty") or {}
     for d in sorted(old_m.keys() & new_m.keys()):     # a difficulty one side lacks is a run change, counted in Runs
         a, b = old_m[d], new_m[d]

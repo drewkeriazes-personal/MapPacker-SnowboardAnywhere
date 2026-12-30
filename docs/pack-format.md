@@ -668,6 +668,7 @@ A hand start off every run in `features.json` (the test `pack_report.py` line 10
   "halfpipes": [{ "osmId", "name", "points": [[x,y,z],...], "area", "width", "height" }],   // DATA-018, optional (below)
   "parks":     { "season", "parks": [...], "pipes": [...] },  // DATA-018, optional (below)
   "lights":    { "runs": [...], "poles": [...] },             // FEAT-890, optional (below)
+  "trailSigns": { "version", "estimated", "signs": [...], "left": [...] },  // FEAT-898, optional (below)
   "roads":     [{ "name", "kind", "points": [[x,y,z],...], "width" }],
   "water":     [{ "name", "points": [[x,y],...], "z" }],
   "peaks":     [{ "name", "x", "y", "z" }],                 // OSM peaks, plus USGS GNIS summits OSM lacks (FEAT-235; z: the highest ground near it)
@@ -898,6 +899,43 @@ their counts. A hand-written layout takes out nothing: the stage prints a `WARNI
 `[place in the file, the record's 6 numbers]`, and `stands`, per cell `[row, column, chance byte]`. The next content stage
 puts it back before it cuts again, so a changed layout leaves no hole. The game ignores the key. `cover/` and `canopy.png`
 keep the shade of what came out.
+
+### Trail signs
+
+`features.json` `trailSigns` (FEAT-898, `pipeline/sign_gen.py`, the `signs` stage) is every sign that names the runs: at the top of a
+lift, before a split, and at the top of a run no other sign names.
+
+```
+{ "version": 1,
+  "estimated": true,                         // the places are a rule's, not a survey's
+  "signs": [{ "id",                          // from the runs it names, so it holds between builds until one is renamed
+              "reason": "liftTop|split|runTop",
+              "x", "y",                      // its middle, between the posts
+              "heading",                     // the way a rider reading it faces, whole degrees clockwise from north
+              "panels": [{ "name", "kind": "run|lift",       // 1 to 7, from the top; the name is one in `runs` or `lifts`
+                           "difficulty"?,    // the run's, as in `runs`: a game draws it by `meta.grading`
+                           "groomed"?,       // absent when it is not
+                           "leaves" }] }],   // the way that run leaves the sign, degrees clockwise from north: the arrow
+  "left": [{ "id", "x", "y",                 // signs the rule wanted and found no place for, and where
+             "why": "offMap|noGround|trees|rock|bank|run|lift|building|park|gate|sign|sight" }] }
+```
+
+The rule is the Unity game's own, asked when the pack is built, so there is one copy of it. It finds a place on the edge of the
+run, in sight of a rider coming down, and clear of the lifts, parks, buildings, gateways and trial gates. OpenStreetMap's guideposts are
+not used: none is within 30 m of a downhill run at Vail.
+
+No `trailSigns` means the rule was not asked (an older pack, or the build had no .NET SDK or no network): the Unity game then works
+the signs out itself. When a build can't ask, signs already in the pack stay only if they were made from the same build, features,
+landmarks, hand fixes and rule; any others, and any whose making is not on record, come out. An empty `signs` means there are none here. Optional, and ignored by a game that does not read it: no format
+bump. The synthetic pack has none, so its content does not depend on what the machine that built it could run.
+
+Hand fixes are in `resorts/<slug>/signs.json`: `{"<sign id>": {"x", "y", "heading", "hide", "note"}}`, each key optional, `x` and `y` together,
+`hide` takes the sign out, and `note` says why and stays in the file. `publish_pack.py` refuses a pack whose signs were made before
+any of that changed. The rule's commit, why each run has no sign, and what is wrong with a fix are in the pack folder's `.signs.json`,
+which is not published: it would make every pack look changed when only the commit moved.
+
+`pack_lint.py` checks the block (`pipeline/sign_checks.py`), report line 24 the share of named downhill runs on a sign, and
+`big_change.py` the number of signs against the last version.
 
 ## formatVersion
 

@@ -15,6 +15,7 @@ import shapely
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import build_resort as B  # noqa: E402
 import park_check  # noqa: E402
+import unity_tool  # noqa: E402
 import park_gen as G  # noqa: E402
 import park_ground as PG  # noqa: E402
 import parks  # noqa: E402
@@ -499,7 +500,7 @@ def ran(monkeypatch, tmp_path):
         if isinstance(got, Exception):
             raise got
         return subprocess.CompletedProcess(cmd, *got)
-    monkeypatch.setattr(park_check.subprocess, "run", run)
+    monkeypatch.setattr(unity_tool.subprocess, "run", run)
     monkeypatch.setenv("SBA_RAW_ROOT", str(tmp_path))
     return out
 
