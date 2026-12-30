@@ -1,0 +1,57 @@
+{
+ "generated": true,
+ "check": "47e13b1f96aeb651961f4e7ab484d37445a87b7e",
+ "season": "2026-27",
+ "sources": [
+  "onthesnow.com, Mount Bohemia (undated, read 2026-12-29): 'There are no terrain parks at Mount Bohemia, but that's by design'"
+ ],
+ "note": "Made by pipeline/park_gen.py (FEAT-824), not the resort's own lineup: the jumps the game's park check (Unity commit `check`) builds and lands, with rails and boxes. To take it over, edit it and remove `generated`. The resort has no such park: this one is invented.",
+ "parks": [
+  {
+   "name": "Snowboard Anywhere Park",
+   "found": "invented",
+   "osm": 129580085,
+   "line": [
+    [-245.58, 190.83, 442.72],
+    [-264.34, 192.6, 441.29],
+    [-298.52, 188.23, 436.87],
+    [-341.74, 188.86, 427.21],
+    [-351.82, 191.89, 423.9],
+    [-365.54, 197.06, 418.68],
+    [-381.7, 199.69, 412.86],
+    [-398.19, 202.34, 406.38],
+    [-431.08, 201.15, 393.91],
+    [-470.81, 197.62, 377.99],
+    [-503.16, 200.47, 367.32],
+    [-523.04, 207.97, 361.09],
+    [-529.76, 210.51, 359.25],
+    [-555.83, 228.11, 351.72],
+    [-569.03, 229.9, 347.91],
+    [-587.82, 229.03, 341.84],
+    [-600.32, 224.93, 338.78],
+    [-617.19, 216.32, 335.49],
+    [-649.85, 191.89, 327.89],
+    [-678.81, 167.8, 316.77],
+    [-708.78, 144.22, 308.21],
+    [-723.79, 126.34, 303.0],
+    [-733.45, 106.1, 298.81],
+    [-743.38, 82.92, 295.75],
+    [-755.62, 65.03, 292.94],
+    [-759.52, 59.75, 292.21]
+   ],
+   "size": "small",
+   "width": 48,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 300, "offset": 0},
+      {"type": "jump", "size": "small", "at": 390, "offset": 0, "length": 16.9},
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 509, "offset": 2},
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 547, "offset": 2}
+     ]
+    }
+   ]
+  }
+ ]
+}

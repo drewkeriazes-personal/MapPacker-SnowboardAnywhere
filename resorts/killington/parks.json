@@ -1,0 +1,236 @@
+{
+ "generated": true,
+ "check": "47e13b1f96aeb651961f4e7ab484d37445a87b7e",
+ "season": "2026-27",
+ "sources": [
+  "snowbrains.com, The 7 Best Terrain Parks on the East Coast (2025-07-10, read 2026-12-29): 'The intermediate park Timberline, aka Peace Park, is also Killington's most popular', 'located off of Ramshead ... lift'",
+  "snowbrains.com, The 7 Best Terrain Parks on the East Coast (2025-07-10, read 2026-12-29): 'The intermediate park Timberline, aka Peace Park'",
+  "snowbrains.com, The 7 Best Terrain Parks on the East Coast (2025-07-10, read 2026-12-29): it names the park Timberline off the Ramshead lift and no run; map.killington.com/conditions (the resort's status page, live and undated, read 2026-12-29) lists a trail Timberline ('Astroland to Great Northern (Timberline)'); matching the two is our reading",
+  "OpenStreetMap way 203956143",
+  "snowbrains.com, The 7 Best Terrain Parks on the East Coast (2025-07-10, read 2026-12-29): 'Dream Maker lives up to its name, boasting the resort's largest jumps and rails'; advanced is our reading",
+  "snowbrains.com, The 7 Best Terrain Parks on the East Coast (2025-07-10, read 2026-12-29): it names the park Dream Maker and no run; map.killington.com/conditions (the resort's status page, live and undated, read 2026-12-29) lists a trail Dream Maker ('Superpipe Trail to Bear Base (Dream Maker)'); matching the two is our reading; Killington trail map on onthesnow.com (on file since January 2026, read 2026-12-30): the freestyle marking leaves the old lower line about 630 m down, scaled off the drawing",
+  "OpenStreetMap way 204851365",
+  "Killington trail map on onthesnow.com (on file since January 2026, read 2026-12-30): freestyle marking on upper Mouse Run beside the Snowdon Six; which of OpenStreetMap's two upper ways is our reading",
+  "OpenStreetMap way 1351094131",
+  "Killington trail map on onthesnow.com (on file since January 2026, read 2026-12-30): freestyle marking on Full House",
+  "OpenStreetMap way 204492356"
+ ],
+ "note": "Made by pipeline/park_gen.py (FEAT-824), not the resort's own lineup: the jumps the game's park check (Unity commit `check`) builds and lands, with rails and boxes. To take it over, edit it and remove `generated`.",
+ "parks": [
+  {
+   "name": "Timberline",
+   "found": "placed",
+   "osm": 203956143,
+   "line": [
+    [-2403.81, 1489.28, 907.23],
+    [-2362.28, 1474.79, 900.16],
+    [-2326.59, 1467.96, 888.68],
+    [-2288.43, 1466.38, 877.61],
+    [-2255.65, 1471.55, 866.51],
+    [-2228.28, 1484.36, 855.97],
+    [-2192.92, 1490.47, 848.87],
+    [-2175.52, 1487.48, 845.31],
+    [-2155.31, 1476.78, 842.23],
+    [-2128.89, 1460.22, 836.24],
+    [-2109.74, 1456.41, 833.43],
+    [-2089.94, 1461.25, 830.62],
+    [-2060.82, 1474.1, 824.88],
+    [-2028.29, 1488.77, 816.81],
+    [-2005.86, 1491.95, 815.5],
+    [-1974.65, 1491.05, 807.38],
+    [-1946.91, 1490.05, 804.19],
+    [-1913.15, 1490.94, 797.26],
+    [-1890.84, 1499.3, 795.08],
+    [-1867.63, 1505.96, 792.26],
+    [-1836.47, 1506.78, 786.67],
+    [-1806.04, 1502.4, 781.45],
+    [-1784.45, 1504.7, 776.12],
+    [-1761.46, 1519.97, 772.27],
+    [-1737.61, 1535.29, 768.95],
+    [-1722.1, 1538.29, 766.67],
+    [-1704.6, 1531.83, 763.55],
+    [-1686.2, 1523.7, 757.77],
+    [-1670.21, 1508.58, 754.36],
+    [-1652.65, 1499.55, 751.06],
+    [-1623.1, 1496.01, 748.1],
+    [-1593.58, 1493.35, 742.14],
+    [-1563.1, 1487.24, 738.23],
+    [-1537.86, 1482.73, 734.93],
+    [-1513.67, 1485.1, 731.9],
+    [-1494.03, 1495.98, 729.61],
+    [-1465.65, 1503.63, 725.31],
+    [-1434.42, 1501.87, 718.16],
+    [-1411.14, 1505.94, 715.28],
+    [-1375.93, 1517.23, 712.13],
+    [-1345.93, 1529.24, 703.69],
+    [-1320.3, 1542.87, 700.62],
+    [-1312.29, 1545.01, 699.43]
+   ],
+   "size": "medium",
+   "width": 36,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "small", "at": 30, "offset": 5, "length": 18.6},
+      {"type": "rail", "kind": "kinked", "length": 12, "at": 77, "offset": 5},
+      {"type": "rail", "kind": "rainbow", "length": 9, "shape": "tube", "at": 109, "offset": 5},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 154, "offset": -1}
+     ]
+    },
+    {
+     "name": "Main 2",
+     "features": [
+      {"type": "jump", "size": "small", "at": 294, "offset": -1, "length": 15.0},
+      {"type": "jump", "size": "medium", "at": 350, "offset": 2, "length": 35.9},
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 406, "offset": 2},
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 533, "offset": 0},
+      {"type": "rail", "kind": "kinked", "length": 12, "at": 573, "offset": 0}
+     ]
+    },
+    {
+     "name": "Main 3",
+     "features": [
+      {"type": "jump", "size": "small", "at": 725, "offset": 2, "length": 18.2},
+      {"type": "rail", "kind": "rainbow", "length": 9, "shape": "tube", "at": 766, "offset": 2},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 864, "offset": -2},
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 897, "offset": -2}
+     ]
+    },
+    {
+     "name": "Main 4",
+     "features": [
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 1047, "offset": -7},
+      {"type": "jump", "size": "small", "at": 1099, "offset": -7, "length": 16.4}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Dream Maker",
+   "found": "placed",
+   "osm": 204851365,
+   "line": [
+    [-508.78, -374.55, 912.11],
+    [-479.78, -357.37, 907.14],
+    [-461.12, -342.2, 903.44],
+    [-444.44, -317.58, 899.31],
+    [-426.06, -292.05, 895.88],
+    [-408.98, -282.96, 892.64],
+    [-377.1, -276.07, 886.2],
+    [-336.52, -270.67, 875.9],
+    [-295.39, -267.84, 861.23],
+    [-270.03, -261.99, 861.55],
+    [-243.14, -263.01, 853.32],
+    [-218.65, -271.85, 848.67],
+    [-197.43, -287.69, 842.68],
+    [-176.85, -312.18, 834.38],
+    [-156.25, -337.54, 830.49],
+    [-129.69, -358.41, 827.17],
+    [-96.34, -374.79, 816.76],
+    [-61.1, -396.3, 806.28],
+    [-32.68, -422.32, 804.65],
+    [-3.32, -450.89, 794.36],
+    [6.2, -462.58, 792.49]
+   ],
+   "size": "medium",
+   "width": 36,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "small", "at": 80, "offset": 2, "length": 11.4},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 119, "offset": 2},
+      {"type": "jump", "size": "small", "at": 190, "offset": -2, "length": 27.2},
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 298, "offset": -2},
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 348, "offset": -2}
+     ]
+    },
+    {
+     "name": "Main 2",
+     "features": [
+      {"type": "jump", "size": "medium", "at": 500, "offset": -2, "length": 33.5},
+      {"type": "jump", "size": "medium", "at": 564, "offset": -2, "length": 33.8}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Mouse Run Park",
+   "found": "placed",
+   "osm": 1351094131,
+   "line": [
+    [-2633.05, 472.38, 1074.67],
+    [-2602.86, 477.48, 1070.19],
+    [-2563.29, 488.01, 1064.96],
+    [-2508.16, 499.83, 1051.03],
+    [-2454.64, 507.27, 1040.51],
+    [-2404.43, 508.6, 1029.6],
+    [-2367.95, 505.24, 1021.24],
+    [-2339.54, 512.04, 1015.41],
+    [-2305.46, 533.65, 1006.75],
+    [-2294.67, 537.88, 1004.5]
+   ],
+   "size": "small",
+   "width": 36,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "small", "at": 40, "offset": -5, "length": 13.9},
+      {"type": "jump", "size": "small", "at": 94, "offset": -5, "length": 26.7},
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 142, "offset": -5},
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 230, "offset": -5},
+      {"type": "rail", "kind": "kinked", "length": 12, "at": 281, "offset": -2}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Full House",
+   "found": "placed",
+   "osm": 204492356,
+   "line": [
+    [-2620.5, 456.3, 1071.73],
+    [-2594.42, 452.66, 1066.99],
+    [-2573.86, 449.25, 1062.61],
+    [-2563.09, 447.45, 1061.06],
+    [-2529.32, 448.34, 1055.9],
+    [-2487.77, 449.43, 1045.85],
+    [-2450.54, 450.41, 1038.17],
+    [-2412.25, 443.65, 1029.21],
+    [-2372.95, 431.74, 1018.82],
+    [-2340.52, 417.91, 1010.75]
+   ],
+   "size": "large",
+   "width": 36,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "small", "at": 70, "offset": 2, "length": 15.4},
+      {"type": "jump", "size": "large", "at": 116, "offset": 2, "length": 44.1},
+      {"type": "jump", "size": "medium", "at": 211, "offset": 2, "length": 47.1}
+     ]
+    }
+   ]
+  }
+ ],
+ "without": [
+  {
+   "name": "Lil' Stash",
+   "osm": 203956140,
+   "why": "a natural park: its features are logs and snow shapes, and none of ours go in it (The Stash's smaller sister by name; Killington trail map on onthesnow.com (on file since January 2026, read 2026-12-30): drawn as an oval in the woods by the Ramshead quad; natural is our reading)"
+  },
+  {
+   "name": "The Stash 1",
+   "osm": 204851362,
+   "why": "a natural park: its features are logs and snow shapes, and none of ours go in it (vermontbiz.com (2008, old, read 2026-12-30): 'local and organic materials like rocks, stumps and logs', 'wooded glades, banked turns, log slides and pillow lines')"
+  },
+  {
+   "name": "The Stash 2",
+   "osm": 1509279995,
+   "why": "a natural park: its features are logs and snow shapes, and none of ours go in it (vermontbiz.com (2008, old, read 2026-12-30): 'local and organic materials like rocks, stumps and logs', 'wooded glades, banked turns, log slides and pillow lines')"
+  }
+ ]
+}

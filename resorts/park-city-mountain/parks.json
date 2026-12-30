@@ -6,7 +6,14 @@
   "parkcitymountain.com terrain status, 2026-04-01",
   "the resort's trail list",
   "skiutah.com, Utah terrain parks (2023-04-22, read 2026-12-29): 'Three Kings has its own lift to access the park', 'the high-level intermediate to expert park-rider zone'",
-  "OpenStreetMap way 770890707"
+  "Park City Mountain 2026-27 trail map (the resort's PDF, 2026-11-30, read 2026-12-30): 3 Kings is marked M, Pick 'N Shovel and the halfpipe L; reading M as intermediate is ours",
+  "OpenStreetMap way 770890707",
+  "Park City Mountain 2026-27 trail map (the resort's PDF, 2026-11-30, read 2026-12-30): PICK 'N SHOVEL, size L, beside the 3 Kings lift; advanced is our reading",
+  "OpenStreetMap way 770890708",
+  "skiutah.com, Utah terrain parks (2023-04-22, read 2026-12-29): 'the Pick Axe terrain park located off the King Con lift', its jumps 'bigger and a little less forgiving' than Little Kings'",
+  "OpenStreetMap way 10158573",
+  "skiutah.com, Utah terrain parks (2023-04-22, read 2026-12-29): 'just off the Sun Peak lift is the Transitions terrain park', 'an intermediate level slopestyle-like course'",
+  "OpenStreetMap way 260779445"
  ],
  "note": "Made by pipeline/park_gen.py (FEAT-824), not the resort's own lineup: the jumps the game's park check (Unity commit `check`) builds and lands, with rails and boxes. To take it over, edit it and remove `generated`.",
  "parks": [
@@ -38,6 +45,102 @@
       {"type": "box", "kind": "down", "length": 7.3, "at": 162, "offset": -4},
       {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 207, "offset": -4},
       {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 262, "offset": -13}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Pick 'N Shovel",
+   "found": "placed",
+   "osm": 770890708,
+   "line": [
+    [2954.89, -620.16, 2230.25],
+    [2984.78, -569.57, 2214.93],
+    [3008.66, -519.11, 2205.7],
+    [3089.25, -387.66, 2173.81],
+    [3149.67, -292.23, 2146.16],
+    [3185.71, -234.24, 2127.36]
+   ],
+   "size": "large",
+   "width": 36,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "medium", "at": 30, "offset": 4, "length": 34.0},
+      {"type": "jump", "size": "large", "at": 115, "offset": 4, "length": 47.7},
+      {"type": "jump", "size": "large", "at": 183, "offset": 4, "length": 52.7},
+      {"type": "jump", "size": "large", "at": 256, "offset": 4, "length": 58.6},
+      {"type": "rail", "kind": "kinked", "length": 12, "at": 335, "offset": 4},
+      {"type": "rail", "kind": "rainbow", "length": 9, "shape": "tube", "at": 371, "offset": 4},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 404, "offset": 4}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Pick Axe",
+   "found": "placed",
+   "osm": 10158573,
+   "line": [
+    [2352.26, -1335.81, 2556.61],
+    [2357.96, -1312.88, 2552.62],
+    [2362.5, -1298.65, 2550.14],
+    [2365.82, -1289.5, 2548.51],
+    [2370.84, -1266.8, 2544.5],
+    [2373.75, -1242.44, 2540.5],
+    [2374.23, -1201.69, 2533.21],
+    [2372.82, -1182.11, 2529.22],
+    [2368.44, -1161.49, 2525.12],
+    [2365.95, -1150.45, 2522.77],
+    [2364.81, -1139.28, 2520.58],
+    [2367.48, -1074.48, 2508.48],
+    [2366.78, -1039.23, 2502.04],
+    [2379.98, -954.81, 2486.83],
+    [2383.45, -940.88, 2484.72]
+   ],
+   "size": "medium",
+   "width": 24,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "medium", "at": 50, "offset": 0, "length": 24.1},
+      {"type": "jump", "size": "medium", "at": 105, "offset": 0, "length": 30.1},
+      {"type": "jump", "size": "small", "at": 166, "offset": 0, "length": 27.2},
+      {"type": "jump", "size": "medium", "at": 214, "offset": 0, "length": 34.8},
+      {"type": "rail", "kind": "kinked", "length": 12, "at": 278, "offset": 0},
+      {"type": "rail", "kind": "rainbow", "length": 9, "shape": "tube", "at": 317, "offset": 0},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 347, "offset": 0}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Transitions Terrain Park",
+   "found": "placed",
+   "osm": 260779445,
+   "line": [
+    [-3522.09, 3147.46, 2611.95],
+    [-3484.67, 3126.35, 2604.57],
+    [-3433.08, 3109.39, 2599.04],
+    [-3384.61, 3097.32, 2591.52],
+    [-3343.39, 3091.61, 2584.42],
+    [-3321.18, 3091.02, 2580.47],
+    [-3303.21, 3100.79, 2578.51],
+    [-3290.71, 3114.42, 2580.11]
+   ],
+   "size": "medium",
+   "width": 48,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 9, "offset": -6},
+      {"type": "jump", "size": "small", "at": 69, "offset": -6, "length": 11.8},
+      {"type": "jump", "size": "small", "at": 101, "offset": -6, "length": 13.6},
+      {"type": "jump", "size": "medium", "at": 150, "offset": -1, "length": 28.0},
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 202, "offset": -1}
      ]
     }
    ]

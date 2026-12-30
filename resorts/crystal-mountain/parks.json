@@ -1,0 +1,169 @@
+{
+ "generated": true,
+ "check": "47e13b1f96aeb651961f4e7ab484d37445a87b7e",
+ "season": "2026-27",
+ "sources": [
+  "Crystal Mountain trail map 2026-27 (skimap.org 49278, read 2026-12-30; the same on the 2024 map): Arwine's Park, along the rider's right of the top of Lower Arwine's, above Lumpy Lane; about the first 230 m, scaled off the drawing",
+  "worldsnowboardguide.com, Crystal Mountain riding guide (undated, copyright 2026 but likely older, read 2026-12-29): 'there are two small parks; a jump line on Lower Arwines and a rail line on Quicksilver, both best accessed by the speedy Chinook Express from the base of the mountain'; it gives the parks no names, so the name here is ours",
+  "OpenStreetMap way 127126797",
+  "Crystal Mountain trail map 2026-27 (skimap.org 49278, read 2026-12-30; the same on the 2024 map): Sudden Drop Park, beside the lower middle of Lower Arwine's; OpenStreetMap's run Sudden Drop meets it there, matching the two is our reading",
+  "OpenStreetMap way 1171734302",
+  "Crystal Mountain trail map 2026-27 (skimap.org 49278, read 2026-12-30; the same on the 2024 map): Disco Park, beside Discovery Meadow and the Discovery chair"
+ ],
+ "note": "Made by pipeline/park_gen.py (FEAT-824), not the resort's own lineup: the jumps the game's park check (Unity commit `check`) builds and lands, with rails and boxes. To take it over, edit it and remove `generated`.",
+ "parks": [
+  {
+   "name": "Arwine's Park",
+   "found": "placed",
+   "osm": 127126797,
+   "line": [
+    [277.16, -616.53, 1544.6],
+    [331.83, -554.53, 1526.46],
+    [432.33, -469.42, 1493.94],
+    [443.98, -458.98, 1489.32]
+   ],
+   "size": "small",
+   "width": 52,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "small", "at": 30, "offset": 0, "length": 21.5},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 87, "offset": 0},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 133, "offset": 0}
+     ]
+    },
+    {
+     "name": "Rails",
+     "features": [
+      {"type": "rail", "kind": "down-flat-down", "length": 7.3, "at": 27, "offset": -16},
+      {"type": "box", "kind": "down", "length": 7, "at": 70, "offset": -16},
+      {"type": "rail", "kind": "flat-down", "length": 7, "shape": "double", "at": 116, "offset": -16},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "flat-bar", "at": 153, "offset": -16}
+     ]
+    },
+    {
+     "name": "Boxes",
+     "features": [
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 49, "offset": 16},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 93, "offset": 16},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 139, "offset": 16},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 177, "offset": 16}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Sudden Drop Park",
+   "found": "placed",
+   "osm": 1171734302,
+   "line": [
+    [545.62, -411.62, 1454.69],
+    [585.3, -385.35, 1437.28],
+    [627.97, -321.79, 1419.16],
+    [664.74, -257.29, 1410.08]
+   ],
+   "size": "small",
+   "width": 52,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "small", "at": 50, "offset": 0, "length": 33.9},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 122, "offset": 0},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 162, "offset": 0}
+     ]
+    },
+    {
+     "name": "Rails",
+     "features": [
+      {"type": "rail", "kind": "down-flat-down", "length": 7.3, "at": 27, "offset": -16},
+      {"type": "box", "kind": "down", "length": 7, "at": 67, "offset": -16},
+      {"type": "rail", "kind": "flat-down", "length": 7, "shape": "double", "at": 104, "offset": -16},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "flat-bar", "at": 143, "offset": -16}
+     ]
+    },
+    {
+     "name": "Boxes",
+     "features": [
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 40, "offset": 16},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 79, "offset": 16},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 123, "offset": 16},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 164, "offset": 16}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Disco Park",
+   "found": "estimated",
+   "osm": 127128466,
+   "line": [
+    [1057.6, -189.9, 1388.3],
+    [979.7, 49.7, 1361.1]
+   ],
+   "size": "small",
+   "width": 52,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 0, "offset": -16},
+      {"type": "jump", "size": "small", "at": 56, "offset": -16, "length": 17.6},
+      {"type": "jump", "size": "small", "at": 104, "offset": -16, "length": 17.1},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 161, "offset": -16}
+     ]
+    },
+    {
+     "name": "Rails",
+     "features": [
+      {"type": "box", "kind": "rainbow", "length": 6, "at": 29, "offset": 0},
+      {"type": "rail", "kind": "down-flat-down", "length": 7.3, "at": 68, "offset": 0},
+      {"type": "box", "kind": "down", "length": 7, "at": 106, "offset": 0},
+      {"type": "rail", "kind": "flat-down", "length": 7, "shape": "double", "at": 150, "offset": 0}
+     ]
+    },
+    {
+     "name": "Boxes",
+     "features": [
+      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 40, "offset": 16},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 76, "offset": 16},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 114, "offset": 16},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 159, "offset": 16},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 207, "offset": 16}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Disco Park - Lower",
+   "found": "estimated",
+   "osm": 127128466,
+   "line": [
+    [977.8, 83.8, 1359.1],
+    [1042.9, 230.0, 1343.4]
+   ],
+   "size": "small",
+   "width": 36,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "small", "at": 0, "offset": -8, "length": 11.7},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 46, "offset": -8},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 82, "offset": -8},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 120, "offset": -8}
+     ]
+    },
+    {
+     "name": "Rails",
+     "features": [
+      {"type": "rail", "kind": "down-flat-down", "length": 7.3, "at": 20, "offset": 8},
+      {"type": "box", "kind": "down", "length": 7, "at": 68, "offset": 8},
+      {"type": "rail", "kind": "flat-down", "length": 7, "shape": "double", "at": 110, "offset": 8}
+     ]
+    }
+   ]
+  }
+ ]
+}

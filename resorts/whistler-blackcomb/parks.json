@@ -1,0 +1,316 @@
+{
+ "generated": true,
+ "check": "47e13b1f96aeb651961f4e7ab484d37445a87b7e",
+ "season": "2025-26",
+ "sources": [
+  "whistlerblackcomb.com terrain status, 2026-04-02",
+  "the resort's trail list",
+  "Whistler Blackcomb trail map, winter 2025-26 (the resort's PDF, September 2025): drawn from just under the top of Catskinner Express, beside the run Catskinner",
+  "Whistler Blackcomb trail map, winter 2026-27 (the resort's PDF, 20261123): the orange line that starts highest and lies farthest from the run Catskinner; matching it to this OpenStreetMap park is our reading",
+  "OpenStreetMap way 39993422",
+  "whistlerblackcomb.com, terrain parks page (read 2026-12-22): 'designed with the expert rider in mind'",
+  "Whistler Blackcomb trail map, winter 2026-27 (the resort's PDF, 20261123): the orange line nearest the run Catskinner, marked XL; matching it to this OpenStreetMap park is our reading",
+  "OpenStreetMap way 39993423",
+  "OpenStreetMap way 48269891",
+  "Whistler Blackcomb trail map, winter 2026-27 (the resort's PDF, 20261123): 'BOBCAT AND CHIPMUNK PARK' drawn just above the run Bobcat; taking that run is our reading"
+ ],
+ "note": "Made by pipeline/park_gen.py (FEAT-824), not the resort's own lineup: the jumps the game's park check (Unity commit `check`) builds and lands, with rails and boxes. To take it over, edit it and remove `generated`.",
+ "parks": [
+  {
+   "name": "Choker",
+   "found": "placed",
+   "osm": 39993422,
+   "line": [
+    [1305.2, 1992.9, 1695.2],
+    [1007.8, 2056.1, 1612.6]
+   ],
+   "size": "large",
+   "width": 68,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "large", "at": 60, "offset": 8, "length": 55.0},
+      {"type": "jump", "size": "medium", "at": 135, "offset": 8, "length": 55.9},
+      {"type": "jump", "size": "medium", "at": 211, "offset": 8, "length": 54.3}
+     ]
+    },
+    {
+     "name": "Medium",
+     "features": [
+      {"type": "rail", "kind": "rainbow", "length": 9, "shape": "tube", "at": 2, "offset": 24},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 31, "offset": 24},
+      {"type": "jump", "size": "medium", "at": 101, "offset": 24, "length": 38.7},
+      {"type": "jump", "size": "medium", "at": 160, "offset": 24, "length": 49.1},
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 230, "offset": 24},
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 261, "offset": 24}
+     ]
+    },
+    {
+     "name": "Small",
+     "features": [
+      {"type": "jump", "size": "small", "at": 30, "offset": -8, "length": 26.4},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 96, "offset": -8},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 132, "offset": -8},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 190, "offset": -8},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 237, "offset": -8},
+      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 272, "offset": -8}
+     ]
+    },
+    {
+     "name": "Rails",
+     "features": [
+      {"type": "rail", "kind": "down-flat-down", "length": 7.3, "at": 9, "offset": -24},
+      {"type": "box", "kind": "down", "length": 7, "at": 47, "offset": -24},
+      {"type": "rail", "kind": "flat-down", "length": 7, "shape": "double", "at": 90, "offset": -24},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "flat-bar", "at": 136, "offset": -24},
+      {"type": "box", "kind": "rainbow", "length": 6, "at": 172, "offset": -24},
+      {"type": "rail", "kind": "down-flat-down", "length": 7.3, "at": 208, "offset": -24},
+      {"type": "box", "kind": "down", "length": 7, "at": 246, "offset": -24}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Highest Level",
+   "found": "placed",
+   "osm": 39993423,
+   "line": [
+    [1265.1, 1922.6, 1687.3],
+    [885.6, 2003.4, 1586.6]
+   ],
+   "size": "large",
+   "width": 68,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "rail", "kind": "kinked", "length": 12, "at": 9, "offset": 8},
+      {"type": "jump", "size": "medium", "at": 81, "offset": 8, "length": 27.5},
+      {"type": "jump", "size": "large", "at": 129, "offset": 8, "length": 46.8},
+      {"type": "jump", "size": "large", "at": 196, "offset": 8, "length": 64.8},
+      {"type": "jump", "size": "medium", "at": 281, "offset": 8, "length": 59.9}
+     ]
+    },
+    {
+     "name": "Medium",
+     "features": [
+      {"type": "jump", "size": "medium", "at": 40, "offset": 24, "length": 29.6},
+      {"type": "jump", "size": "medium", "at": 90, "offset": 24, "length": 37.7},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 148, "offset": 24},
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 181, "offset": 24},
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 222, "offset": 24},
+      {"type": "rail", "kind": "kinked", "length": 12, "at": 260, "offset": 24},
+      {"type": "rail", "kind": "rainbow", "length": 9, "shape": "tube", "at": 301, "offset": 24},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 330, "offset": 24}
+     ]
+    },
+    {
+     "name": "Small",
+     "features": [
+      {"type": "jump", "size": "small", "at": 40, "offset": -8, "length": 18.8},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 89, "offset": -8},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 131, "offset": -8},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 169, "offset": -8},
+      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 204, "offset": -8},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 240, "offset": -8},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 276, "offset": -8},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 322, "offset": -8}
+     ]
+    },
+    {
+     "name": "Rails",
+     "features": [
+      {"type": "box", "kind": "down", "length": 7, "at": 8, "offset": -24},
+      {"type": "rail", "kind": "flat-down", "length": 7, "shape": "double", "at": 45, "offset": -24},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "flat-bar", "at": 86, "offset": -24},
+      {"type": "box", "kind": "rainbow", "length": 6, "at": 128, "offset": -24},
+      {"type": "rail", "kind": "down-flat-down", "length": 7.3, "at": 170, "offset": -24},
+      {"type": "box", "kind": "down", "length": 7, "at": 208, "offset": -24},
+      {"type": "rail", "kind": "flat-down", "length": 7, "shape": "double", "at": 245, "offset": -24},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "flat-bar", "at": 282, "offset": -24}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Chipmunk Park Chipmunk",
+   "found": "placed",
+   "osm": 48269891,
+   "line": [
+    [-1267.7, -641.4, 1660.2],
+    [-1119.5, -413.2, 1601.0]
+   ],
+   "size": "large",
+   "width": 44,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "small", "at": 40, "offset": -8, "length": 15.0},
+      {"type": "jump", "size": "large", "at": 105, "offset": -8, "length": 43.9}
+     ]
+    },
+    {
+     "name": "Small",
+     "features": [
+      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 201, "offset": -4},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 237, "offset": -4}
+     ]
+    }
+   ],
+   "dropped": [
+    "Small, small jump at 150 m: built for 10.5 m/s, and the line brings 0.0"
+   ]
+  },
+  {
+   "name": "Chipmunk Park Chipmunk - Lower",
+   "found": "placed",
+   "osm": 48269891,
+   "line": [
+    [-1106.3, -399.1, 1596.1],
+    [-975.7, -293.4, 1569.9]
+   ],
+   "size": "medium",
+   "width": 36,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "medium", "at": 40, "offset": 8, "length": 25.3},
+      {"type": "jump", "size": "medium", "at": 86, "offset": 8, "length": 26.5}
+     ]
+    },
+    {
+     "name": "Small",
+     "features": [
+      {"type": "jump", "size": "small", "at": 40, "offset": -8, "length": 15.8},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 86, "offset": -8},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 129, "offset": -8}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Chipmunk Park Chipmunk 2",
+   "found": "placed",
+   "osm": 1175782807,
+   "line": [
+    [-1256.06, -756.36, 1691.69],
+    [-1255.28, -735.98, 1684.85],
+    [-1253.15, -722.26, 1680.44],
+    [-1247.53, -701.82, 1673.06],
+    [-1242.14, -684.73, 1667.32],
+    [-1229.46, -658.71, 1659.58],
+    [-1216.73, -638.74, 1655.11],
+    [-1203.8, -626.3, 1652.41],
+    [-1187.2, -615.12, 1649.1],
+    [-1159.15, -603.57, 1643.13],
+    [-1152.34, -599.56, 1641.65],
+    [-1145.81, -593.52, 1640.16],
+    [-1142.07, -587.05, 1639.32],
+    [-1138.53, -577.91, 1638.18],
+    [-1136.04, -568.72, 1637.28],
+    [-1131.89, -553.34, 1635.23],
+    [-1124.8, -523.99, 1630.25],
+    [-1121.14, -502.05, 1625.89],
+    [-1119.38, -480.93, 1620.18],
+    [-1117.35, -459.77, 1614.15],
+    [-1117.32, -458.5, 1613.78]
+   ],
+   "size": "medium",
+   "width": 36,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "small", "at": 130, "offset": -8, "length": 15.3},
+      {"type": "jump", "size": "medium", "at": 166, "offset": -8, "length": 29.0},
+      {"type": "jump", "size": "medium", "at": 245, "offset": -8, "length": 31.1},
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 297, "offset": -8}
+     ]
+    },
+    {
+     "name": "Small",
+     "features": [
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 9, "offset": 8},
+      {"type": "jump", "size": "small", "at": 75, "offset": 8, "length": 28.7},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 134, "offset": 8},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 174, "offset": 8},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 240, "offset": 8}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Bobcat Park",
+   "found": "estimated",
+   "osm": 48269900,
+   "line": [
+    [-1034.58, -556.77, 1619.41],
+    [-1019.91, -530.42, 1610.67],
+    [-1013.29, -516.94, 1606.35],
+    [-1010.08, -504.51, 1603.4],
+    [-1009.07, -495.14, 1601.68],
+    [-1009.04, -479.41, 1599.36],
+    [-1011.76, -456.52, 1596.81],
+    [-1014.43, -437.21, 1594.69],
+    [-1016.57, -420.11, 1592.36],
+    [-1015.38, -407.23, 1590.3],
+    [-1012.65, -394.49, 1588.0],
+    [-1006.82, -382.11, 1585.67],
+    [-995.56, -361.11, 1581.03],
+    [-982.54, -341.13, 1576.63],
+    [-971.68, -319.26, 1572.57],
+    [-968.39, -300.69, 1569.99],
+    [-966.93, -286.07, 1568.27],
+    [-967.41, -259.65, 1565.03],
+    [-973.6, -222.26, 1558.44],
+    [-978.17, -198.08, 1552.42],
+    [-981.75, -162.2, 1540.58],
+    [-982.48, -136.92, 1532.21],
+    [-980.8, -111.34, 1524.11],
+    [-978.14, -83.64, 1514.44],
+    [-972.0, -64.99, 1507.3],
+    [-963.35, -49.32, 1501.39],
+    [-949.48, -31.89, 1493.7],
+    [-887.62, 24.46, 1469.59],
+    [-878.03, 37.86, 1464.82],
+    [-873.06, 52.47, 1460.57],
+    [-872.49, 61.97, 1458.52],
+    [-872.93, 70.16, 1456.74],
+    [-876.4, 79.74, 1455.58]
+   ],
+   "size": "medium",
+   "width": 36,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 33, "offset": 0},
+      {"type": "jump", "size": "small", "at": 123, "offset": 0, "length": 12.2},
+      {"type": "jump", "size": "medium", "at": 176, "offset": 0, "length": 29.4},
+      {"type": "jump", "size": "small", "at": 276, "offset": 0, "length": 23.9},
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 320, "offset": 0},
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 357, "offset": 0}
+     ]
+    },
+    {
+     "name": "Main 2",
+     "features": [
+      {"type": "rail", "kind": "kinked", "length": 12, "at": 499, "offset": 0},
+      {"type": "jump", "size": "medium", "at": 561, "offset": 0, "length": 39.1},
+      {"type": "rail", "kind": "rainbow", "length": 9, "shape": "tube", "at": 624, "offset": 0}
+     ]
+    }
+   ]
+  }
+ ],
+ "without": [
+  {
+   "name": "Chipmunk Park Chipmunk 3",
+   "osm": 1283617112,
+   "why": "the mapped line: only 2 features fit"
+  }
+ ]
+}

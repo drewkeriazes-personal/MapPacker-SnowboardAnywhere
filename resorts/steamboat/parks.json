@@ -1,0 +1,182 @@
+{
+ "generated": true,
+ "check": "47e13b1f96aeb651961f4e7ab484d37445a87b7e",
+ "season": "2026-27",
+ "sources": [
+  "Steamboat winter 2022-23 trail map PDF (the resort's map, copy on snowscene.com.au, read 2026-12-29), its Terrain Park legend: 'MAVERICKS HALFPIPE & TERRAIN PARK'",
+  "Wikipedia, Steamboat Ski Resort (read 2026-12-29): the Bashor lift is the 'dedicated terrain park and race training lift'; redawning.com (undated, for 2026/27): 'Steamboat's halfpipe sits in Bashor Bowl'; putting Mavericks on it is our reading of the two",
+  "freeride.com, Steamboat (a guide, undated, newest review 2008, read 2026-12-29): 'progressing challenges starting at Lil' Rodeo, then Rabbit Ears, and finally Mavericks with jumps up to 70 feet'; reading the last and biggest as advanced is ours",
+  "OpenStreetMap way 1571126932",
+  "Steamboat winter 2022-23 trail map PDF (the resort's map, copy on snowscene.com.au, read 2026-12-29), its Terrain Park legend: 'RABBIT EARS TERRAIN PARK'",
+  "freeride.com, Steamboat (a guide, undated, newest review 2008, read 2026-12-29): 'progressing challenges starting at Lil' Rodeo, then Rabbit Ears, and finally Mavericks with jumps up to 70 feet'; reading the middle one as intermediate is ours",
+  "OpenStreetMap way 697652161",
+  "Steamboat winter 2022-23 trail map PDF (the resort's map, copy on snowscene.com.au, read 2026-12-29), its Terrain Park legend: 'LIL' RODEO /MINI MAV'S PIPE'",
+  "redawning.com, Steamboat Resort (a lodging company's guide, undated, for 2026/27, read 2026-12-29): 'Lights cover about 1,100 vertical feet on Christie Peak, served by the Christie Peak Express, across trails including Sitz, See Me, Vogue, Stampede and Lil' Rodeo Terrain Park'",
+  "freeride.com, Steamboat (a guide, undated, newest review 2008, read 2026-12-29): 'progressing challenges starting at Lil' Rodeo, then Rabbit Ears, and finally Mavericks with jumps up to 70 feet'; reading the first as easy is ours",
+  "OpenStreetMap way 144866024"
+ ],
+ "note": "Made by pipeline/park_gen.py (FEAT-824), not the resort's own lineup: the jumps the game's park check (Unity commit `check`) builds and lands, with rails and boxes. To take it over, edit it and remove `generated`.",
+ "parks": [
+  {
+   "name": "Mavericks Terrain Park",
+   "found": "placed",
+   "osm": 1571126932,
+   "line": [
+    [-1678.3, 406.4, 2342.3],
+    [-1482.5, 565.0, 2288.6]
+   ],
+   "size": "large",
+   "width": 68,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 3, "offset": -24},
+      {"type": "jump", "size": "medium", "at": 75, "offset": -24, "length": 28.7},
+      {"type": "jump", "size": "large", "at": 124, "offset": -24, "length": 44.5},
+      {"type": "jump", "size": "small", "at": 189, "offset": -24, "length": 34.5}
+     ]
+    },
+    {
+     "name": "Medium",
+     "features": [
+      {"type": "rail", "kind": "rainbow", "length": 9, "shape": "tube", "at": 10, "offset": -8},
+      {"type": "jump", "size": "small", "at": 59, "offset": -8, "length": 17.9},
+      {"type": "jump", "size": "medium", "at": 117, "offset": -8, "length": 36.8},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 174, "offset": -8},
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 204, "offset": -8}
+     ]
+    },
+    {
+     "name": "Small",
+     "features": [
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 10, "offset": 8},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 46, "offset": 8},
+      {"type": "jump", "size": "small", "at": 104, "offset": 8, "length": 23.7},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 161, "offset": 8},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 213, "offset": 8}
+     ]
+    },
+    {
+     "name": "Rails",
+     "features": [
+      {"type": "rail", "kind": "down-flat-down", "length": 7.3, "at": 2, "offset": 24},
+      {"type": "box", "kind": "down", "length": 7, "at": 50, "offset": 24},
+      {"type": "rail", "kind": "flat-down", "length": 7, "shape": "double", "at": 91, "offset": 24},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "flat-bar", "at": 128, "offset": 24},
+      {"type": "box", "kind": "rainbow", "length": 6, "at": 165, "offset": 24}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Rabbit Ears Terrain Park",
+   "found": "placed",
+   "osm": 697652161,
+   "line": [
+    [-1286.0, 192.9, 2353.6],
+    [-1390.5, 583.2, 2289.7]
+   ],
+   "size": "medium",
+   "width": 68,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "medium", "at": 40, "offset": 8, "length": 30.1},
+      {"type": "jump", "size": "medium", "at": 91, "offset": 8, "length": 32.6},
+      {"type": "jump", "size": "medium", "at": 144, "offset": 8, "length": 34.4},
+      {"type": "jump", "size": "medium", "at": 199, "offset": 8, "length": 31.2},
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 257, "offset": 8},
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 292, "offset": 8},
+      {"type": "rail", "kind": "kinked", "length": 12, "at": 326, "offset": 8},
+      {"type": "rail", "kind": "rainbow", "length": 9, "shape": "tube", "at": 358, "offset": 8}
+     ]
+    },
+    {
+     "name": "Medium",
+     "features": [
+      {"type": "jump", "size": "medium", "at": 40, "offset": 24, "length": 28.0},
+      {"type": "jump", "size": "medium", "at": 88, "offset": 24, "length": 30.7},
+      {"type": "rail", "kind": "kinked", "length": 12, "at": 139, "offset": 24},
+      {"type": "rail", "kind": "rainbow", "length": 9, "shape": "tube", "at": 181, "offset": 24},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 210, "offset": 24},
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 240, "offset": 24},
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 277, "offset": 24},
+      {"type": "rail", "kind": "kinked", "length": 12, "at": 309, "offset": 24},
+      {"type": "rail", "kind": "rainbow", "length": 9, "shape": "tube", "at": 343, "offset": 24}
+     ]
+    },
+    {
+     "name": "Small",
+     "features": [
+      {"type": "jump", "size": "small", "at": 40, "offset": -8, "length": 21.5},
+      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 100, "offset": -8},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 146, "offset": -8},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 192, "offset": -8},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 233, "offset": -8},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 271, "offset": -8},
+      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 310, "offset": -8},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 355, "offset": -8}
+     ]
+    },
+    {
+     "name": "Rails",
+     "features": [
+      {"type": "box", "kind": "rainbow", "length": 6, "at": 6, "offset": -24},
+      {"type": "rail", "kind": "down-flat-down", "length": 7.3, "at": 42, "offset": -24},
+      {"type": "box", "kind": "down", "length": 7, "at": 80, "offset": -24},
+      {"type": "rail", "kind": "flat-down", "length": 7, "shape": "double", "at": 119, "offset": -24},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "flat-bar", "at": 166, "offset": -24},
+      {"type": "box", "kind": "rainbow", "length": 6, "at": 205, "offset": -24},
+      {"type": "rail", "kind": "down-flat-down", "length": 7.3, "at": 288, "offset": -24},
+      {"type": "box", "kind": "down", "length": 7, "at": 326, "offset": -24},
+      {"type": "rail", "kind": "flat-down", "length": 7, "shape": "double", "at": 372, "offset": -24}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Lil' Rodeo",
+   "found": "placed",
+   "osm": 144866024,
+   "line": [
+    [-2514.5, 329.1, 2151.4],
+    [-2770.2, 315.7, 2106.8]
+   ],
+   "size": "small",
+   "width": 52,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "small", "at": 70, "offset": -16, "length": 14.2},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 119, "offset": -16},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 164, "offset": -16},
+      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 206, "offset": -16}
+     ]
+    },
+    {
+     "name": "Rails",
+     "features": [
+      {"type": "rail", "kind": "flat-down", "length": 7, "shape": "double", "at": 27, "offset": 0},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "flat-bar", "at": 64, "offset": 0},
+      {"type": "box", "kind": "rainbow", "length": 6, "at": 101, "offset": 0},
+      {"type": "rail", "kind": "down-flat-down", "length": 7.3, "at": 146, "offset": 0},
+      {"type": "box", "kind": "down", "length": 7, "at": 191, "offset": 0}
+     ]
+    },
+    {
+     "name": "Boxes",
+     "features": [
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 41, "offset": 16},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 79, "offset": 16},
+      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 115, "offset": 16},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 154, "offset": 16},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 214, "offset": 16}
+     ]
+    }
+   ]
+  }
+ ]
+}

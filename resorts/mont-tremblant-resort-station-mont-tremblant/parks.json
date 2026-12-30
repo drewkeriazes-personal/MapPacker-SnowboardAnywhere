@@ -1,0 +1,329 @@
+{
+ "generated": true,
+ "check": "47e13b1f96aeb651961f4e7ab484d37445a87b7e",
+ "season": "2026-27",
+ "sources": [
+  "blogue.tremblant.ca, My Day in Tremblant's Snowparks (the resort's blog, 2025-02-06, two winters old, read 2026-12-29): 'Adrénaline Park (Curé-Deslauriers and Promenade trails), also on the South Side'",
+  "skiresort.com, Snow parks Tremblant (undated, read 2026-12-29): 'located on the south side of the ski area at the Flying Mile four-seater chairlift'",
+  "skiresort.com, Snow parks Tremblant (undated, read 2026-12-29): 'mainly offers features for advanced skiers and snowboarders'",
+  "skiresort.com, Snow parks Tremblant (undated, read 2026-12-29): 'you can use the jumps and obstacles over almost a kilometer'",
+  "OpenStreetMap way 1278031536, a snow park outline named Adrénaline: 92% of Curé-Deslauriers and 88% of Promenade lie inside it (measured 2026-12-30)",
+  "OpenStreetMap way 31786842",
+  "blogue.tremblant.ca, My Day in Tremblant's Snowparks (the resort's blog, 2025-02-06, two winters old, read 2026-12-29): 'Progression Park (Alpine trail)'; the pack has two ways named Alpine, and taking the one OpenStreetMap tags snow_park is our reading",
+  "skiresort.com, Snow parks Tremblant (undated, read 2026-12-29): 'The park is easily accessible via the TGV quad chairlift'",
+  "skiresort.com, Snow parks Tremblant (undated, read 2026-12-29): 'mostly of medium difficulty and are very well suited for intermediate freestyle skiers and snowboarders'",
+  "OpenStreetMap way 1278031537, a snow park outline named Progression: 86% of Alpine lies inside it (measured 2026-12-30)",
+  "OpenStreetMap way 1252083947",
+  "blogue.tremblant.ca, My Day in Tremblant's Snowparks (the resort's blog, 2025-02-06, two winters old, read 2026-12-29): 'Mitik Park (Sissy Schuss trail), the only one on the North Side'; the pack has two ways named Sissy Schuss, and taking the one OpenStreetMap tags snow_park is our reading",
+  "skiresort.com, Snow parks Tremblant (undated, read 2026-12-29): 'ideal for beginners and families'",
+  "skiresort.com, Snow parks Tremblant (undated, read 2026-12-29): 'It is situated on the Sissy Schuss slope and stretches over 1.7 km in length'",
+  "OpenStreetMap way 1278031538, a snow park outline named Mitik: 95% of Sissy Schuss lies inside it (measured 2026-12-30)",
+  "OpenStreetMap way 31250646"
+ ],
+ "note": "Made by pipeline/park_gen.py (FEAT-824), not the resort's own lineup: the jumps the game's park check (Unity commit `check`) builds and lands, with rails and boxes. To take it over, edit it and remove `generated`.",
+ "parks": [
+  {
+   "name": "Adrénaline Park Curé-Deslauriers",
+   "found": "placed",
+   "osm": 31786842,
+   "line": [
+    [-1318.1, -469.61, 586.61],
+    [-1326.66, -461.87, 585.1],
+    [-1349.36, -444.65, 582.24],
+    [-1355.46, -439.77, 581.61],
+    [-1367.07, -430.86, 580.66],
+    [-1380.68, -420.17, 578.54],
+    [-1402.48, -403.13, 573.09],
+    [-1412.13, -395.66, 570.67],
+    [-1421.31, -390.32, 568.4],
+    [-1428.12, -386.41, 566.12],
+    [-1435.95, -383.18, 563.82],
+    [-1448.26, -380.55, 560.22],
+    [-1462.4, -380.04, 557.57],
+    [-1474.11, -384.47, 554.36],
+    [-1511.17, -408.27, 541.95],
+    [-1528.88, -421.51, 537.09],
+    [-1542.82, -433.12, 531.35],
+    [-1550.26, -441.0, 528.4],
+    [-1553.69, -446.29, 526.89],
+    [-1555.5, -453.71, 524.81],
+    [-1555.84, -462.81, 522.46],
+    [-1550.45, -497.2, 511.67],
+    [-1547.8, -523.8, 506.99],
+    [-1548.01, -540.62, 504.47],
+    [-1551.19, -555.83, 501.63],
+    [-1558.98, -569.49, 497.2],
+    [-1568.63, -588.26, 493.7],
+    [-1580.61, -613.68, 483.6],
+    [-1593.14, -636.4, 474.07],
+    [-1604.47, -655.25, 466.24],
+    [-1616.6, -671.68, 459.48],
+    [-1630.07, -689.12, 452.96],
+    [-1637.34, -697.57, 450.09],
+    [-1646.24, -705.5, 446.19],
+    [-1655.17, -712.06, 442.23],
+    [-1665.43, -717.62, 438.53],
+    [-1674.85, -720.34, 435.69],
+    [-1688.61, -722.18, 432.0],
+    [-1698.3, -723.93, 430.02],
+    [-1708.61, -726.43, 427.38],
+    [-1716.5, -730.2, 425.15],
+    [-1724.78, -735.07, 423.52],
+    [-1733.95, -742.68, 421.44],
+    [-1751.56, -759.61, 415.54],
+    [-1767.14, -774.23, 410.6],
+    [-1778.49, -785.12, 408.13],
+    [-1791.88, -797.83, 404.75],
+    [-1807.15, -810.22, 401.29],
+    [-1815.6, -818.49, 399.55],
+    [-1823.53, -826.83, 397.99],
+    [-1830.67, -834.67, 396.03],
+    [-1835.15, -840.64, 394.32],
+    [-1838.07, -845.23, 393.16],
+    [-1845.51, -859.18, 390.38],
+    [-1851.52, -872.06, 388.57],
+    [-1857.76, -882.89, 386.81],
+    [-1861.82, -889.66, 385.16],
+    [-1865.9, -894.76, 383.52],
+    [-1870.9, -898.51, 381.89],
+    [-1875.77, -901.12, 380.38],
+    [-1881.19, -902.76, 378.33],
+    [-1886.7, -903.81, 376.4],
+    [-1894.72, -904.03, 373.41],
+    [-1901.92, -903.57, 372.88],
+    [-1922.62, -899.54, 372.32],
+    [-1931.09, -898.46, 370.02],
+    [-1942.42, -898.19, 366.17],
+    [-1951.28, -898.52, 363.87],
+    [-1960.36, -899.3, 362.26],
+    [-1978.18, -902.24, 358.94],
+    [-1985.72, -904.16, 357.96]
+   ],
+   "size": "small",
+   "width": 28,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 32, "offset": 0},
+      {"type": "jump", "size": "small", "at": 94, "offset": 0, "length": 15.7},
+      {"type": "rail", "kind": "kinked", "length": 12, "at": 131, "offset": 0},
+      {"type": "rail", "kind": "rainbow", "length": 9, "shape": "tube", "at": 163, "offset": 0}
+     ]
+    },
+    {
+     "name": "Main 2",
+     "features": [
+      {"type": "jump", "size": "small", "at": 332, "offset": 0, "length": 22.6},
+      {"type": "jump", "size": "small", "at": 405, "offset": 0, "length": 27.7},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 457, "offset": 0},
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 504, "offset": 0},
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 545, "offset": 0}
+     ]
+    },
+    {
+     "name": "Main 3",
+     "features": [
+      {"type": "jump", "size": "small", "at": 687, "offset": 0, "length": 19.8},
+      {"type": "jump", "size": "small", "at": 727, "offset": 0, "length": 24.7},
+      {"type": "jump", "size": "small", "at": 782, "offset": 0, "length": 25.8},
+      {"type": "jump", "size": "small", "at": 828, "offset": 0, "length": 25.0},
+      {"type": "rail", "kind": "kinked", "length": 12, "at": 877, "offset": 0},
+      {"type": "rail", "kind": "rainbow", "length": 9, "shape": "tube", "at": 913, "offset": 0},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 942, "offset": 0}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Adrénaline Park Promenade",
+   "found": "placed",
+   "osm": 31786843,
+   "line": [
+    [-1646.24, -705.5, 446.19],
+    [-1656.38, -731.34, 439.71],
+    [-1659.56, -738.58, 438.28],
+    [-1661.58, -743.16, 437.19],
+    [-1671.05, -765.32, 432.66],
+    [-1676.32, -775.63, 430.5],
+    [-1681.0, -783.35, 428.44],
+    [-1687.72, -791.77, 426.29],
+    [-1695.54, -799.94, 423.76],
+    [-1706.89, -810.26, 420.26],
+    [-1904.93, -990.1, 360.61],
+    [-1981.5, -1051.06, 338.03],
+    [-1985.96, -1055.82, 336.29],
+    [-1989.08, -1060.1, 335.12]
+   ],
+   "size": "large",
+   "width": 36,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "small", "at": 60, "offset": 0, "length": 17.5},
+      {"type": "jump", "size": "large", "at": 138, "offset": 0, "length": 46.5},
+      {"type": "jump", "size": "large", "at": 205, "offset": 0, "length": 58.5},
+      {"type": "jump", "size": "large", "at": 284, "offset": 0, "length": 59.4},
+      {"type": "rail", "kind": "kinked", "length": 12, "at": 364, "offset": 0},
+      {"type": "rail", "kind": "rainbow", "length": 9, "shape": "tube", "at": 404, "offset": 0},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 433, "offset": 0}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Progression Park Alpine",
+   "found": "placed",
+   "osm": 1252083947,
+   "line": [
+    [-788.46, -203.02, 639.77],
+    [-791.92, -200.54, 639.32],
+    [-796.89, -198.52, 638.81],
+    [-801.86, -197.68, 638.42],
+    [-806.76, -197.48, 638.07],
+    [-815.21, -197.72, 637.52],
+    [-830.72, -198.45, 636.53],
+    [-842.59, -200.35, 634.65],
+    [-854.21, -202.89, 631.34],
+    [-860.68, -203.78, 629.46],
+    [-867.15, -204.14, 627.46],
+    [-891.86, -203.61, 621.79],
+    [-916.87, -202.3, 617.17],
+    [-940.02, -202.37, 613.72],
+    [-947.96, -202.7, 612.56],
+    [-958.34, -203.7, 610.33],
+    [-966.19, -204.49, 608.41],
+    [-972.43, -205.31, 606.81],
+    [-977.78, -206.35, 605.47],
+    [-983.69, -208.53, 603.76],
+    [-989.36, -212.2, 602.0],
+    [-993.92, -216.65, 600.94],
+    [-997.85, -221.96, 599.95],
+    [-1000.63, -226.4, 599.22],
+    [-1005.54, -234.23, 598.16],
+    [-1016.37, -251.13, 595.45],
+    [-1021.22, -259.26, 593.84],
+    [-1025.46, -266.14, 592.25],
+    [-1029.37, -272.16, 590.66],
+    [-1034.35, -277.13, 588.96],
+    [-1040.26, -282.32, 587.02],
+    [-1048.3, -287.8, 584.71],
+    [-1059.87, -295.05, 581.3],
+    [-1069.52, -300.41, 578.39],
+    [-1077.57, -306.78, 575.47],
+    [-1088.69, -317.44, 571.79],
+    [-1094.85, -325.07, 570.42]
+   ],
+   "size": "medium",
+   "width": 36,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 20, "offset": -3},
+      {"type": "jump", "size": "medium", "at": 82, "offset": -3, "length": 32.2},
+      {"type": "jump", "size": "medium", "at": 135, "offset": -3, "length": 32.7},
+      {"type": "jump", "size": "medium", "at": 218, "offset": -3, "length": 34.9},
+      {"type": "jump", "size": "small", "at": 293, "offset": -3, "length": 39.3}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Mitik Park Sissy Schuss",
+   "found": "placed",
+   "osm": 31250646,
+   "line": [
+    [1229.97, -11.9, 667.63],
+    [1226.15, 25.82, 659.71],
+    [1222.54, 70.74, 648.87],
+    [1218.4, 119.45, 638.03],
+    [1218.63, 138.88, 633.6],
+    [1220.9, 157.11, 629.29],
+    [1224.93, 176.13, 625.19],
+    [1228.35, 194.15, 621.59],
+    [1240.77, 248.93, 609.97],
+    [1252.67, 276.86, 603.83],
+    [1262.79, 299.63, 599.0],
+    [1272.92, 320.71, 594.85],
+    [1281.28, 335.83, 591.74],
+    [1289.64, 350.3, 588.8],
+    [1294.1, 356.75, 587.48],
+    [1298.56, 362.28, 586.3],
+    [1308.28, 373.09, 583.54],
+    [1321.27, 384.86, 580.41],
+    [1355.14, 417.06, 569.84],
+    [1384.69, 447.88, 561.22],
+    [1401.33, 467.19, 555.73],
+    [1417.35, 485.94, 551.09],
+    [1419.28, 488.6, 550.29],
+    [1426.7, 499.27, 547.39],
+    [1429.64, 502.92, 546.35],
+    [1440.35, 514.65, 542.47],
+    [1445.72, 519.29, 541.05],
+    [1451.4, 523.17, 539.7],
+    [1458.32, 526.63, 538.3],
+    [1463.73, 527.95, 537.47],
+    [1469.21, 529.04, 536.47],
+    [1474.7, 529.52, 535.63],
+    [1485.68, 529.12, 533.49],
+    [1486.58, 529.01, 533.32]
+   ],
+   "size": "small",
+   "width": 36,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "small", "at": 30, "offset": -2, "length": 20.2},
+      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 86, "offset": -2},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 127, "offset": -2}
+     ]
+    },
+    {
+     "name": "Main 2",
+     "features": [
+      {"type": "jump", "size": "small", "at": 273, "offset": -2, "length": 18.6},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 322, "offset": -2},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 360, "offset": -2}
+     ]
+    },
+    {
+     "name": "Main 3",
+     "features": [
+      {"type": "jump", "size": "small", "at": 508, "offset": -2, "length": 19.7},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 571, "offset": -2}
+     ]
+    }
+   ]
+  }
+ ],
+ "without": [
+  {
+   "name": "Adrénaline Park Adrénaline",
+   "osm": 1278031536,
+   "why": "the same ground as the rest of the park"
+  },
+  {
+   "name": "Progression Park Progression",
+   "osm": 1278031537,
+   "why": "the same ground as the rest of the park"
+  },
+  {
+   "name": "Mitik Park Mitik",
+   "osm": 1278031538,
+   "why": "the same ground as the rest of the park"
+  },
+  {
+   "name": "Le P'tit Parc Dernier Cri",
+   "osm": 1253099521,
+   "why": "the mapped line: only 1 feature fits"
+  },
+  {
+   "name": "Le P'tit Parc 2",
+   "osm": 1472777398,
+   "why": "the same ground as the rest of the park"
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "generated": true,
+ "check": "47e13b1f96aeb651961f4e7ab484d37445a87b7e",
+ "season": "2026-27",
+ "sources": [
+  "compagniedumontblanc.fr, Grands Montets winter piste map 2026-27 (Plan_Hiver_AGM-2027.pdf, created 2026-10-16, read 2026-12-30): the 'Snow Park' symbol on an orange strip along the TK Marmotton; matching it to OpenStreetMap's only Snowpark there is our reading",
+  "compagniedumontblanc.fr, Grands Montets winter piste map PDF (Plan_Hiver_AGM.pdf, file dated 2026-12-09, read 2026-12-29): the inset draws the snow park along the TK Marmotton; that the lift serves it is our reading",
+  "seechamonix.com, Snowparks (updated 2024-10-10, read 2026-12-29): 'Access to the snowpark is via the Marmattons chair or the Bochard gondola' (that chair is gone from this winter's map)",
+  "seechamonix.com, Snowparks (updated 2024-10-10, read 2026-12-29): 'a few rollers and small jumps, boxes and rails to practise on'; easy is our reading",
+  "OpenStreetMap way 217812984"
+ ],
+ "note": "Made by pipeline/park_gen.py (FEAT-824), not the resort's own lineup: the jumps the game's park check (Unity commit `check`) builds and lands, with rails and boxes. To take it over, edit it and remove `generated`.",
+ "parks": [
+  {
+   "name": "Grands Montets Snowpark",
+   "found": "placed",
+   "osm": 217812984,
+   "line": [
+    [3299.73, 5775.05, 2017.42],
+    [3345.18, 5956.49, 1965.43]
+   ],
+   "size": "small",
+   "width": 52,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "small", "at": 30, "offset": 0, "length": 31.1},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 102, "offset": 0}
+     ]
+    },
+    {
+     "name": "Rails",
+     "features": [
+      {"type": "rail", "kind": "flat-down", "length": 7, "shape": "double", "at": 20, "offset": -16},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "flat-bar", "at": 75, "offset": -16},
+      {"type": "box", "kind": "rainbow", "length": 6, "at": 118, "offset": -16},
+      {"type": "rail", "kind": "down-flat-down", "length": 7.3, "at": 154, "offset": -16}
+     ]
+    },
+    {
+     "name": "Boxes",
+     "features": [
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 40, "offset": 16},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 78, "offset": 16}
+     ]
+    }
+   ]
+  }
+ ]
+}

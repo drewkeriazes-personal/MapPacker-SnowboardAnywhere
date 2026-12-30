@@ -1,0 +1,71 @@
+{
+ "generated": true,
+ "check": "47e13b1f96aeb651961f4e7ab484d37445a87b7e",
+ "season": "2026-27",
+ "sources": [
+  "No winter park found for 2026-27: Wikipedia's Snowbird page lists 0 terrain parks (read 2026-12-29). What was found is old or spring only: dailyutahchronicle.com, Nobody beats the Bird (2008-02-05, very old, read 2026-12-29): 'downsized its terrain park this year to just a few jibs and the Superpipe on Big Emma'; skiutah.com, The Different Sides of Snowbird (2021-02-26, old, read 2026-12-29): 'a well-manicured terrain park with jumps, rails and a halfpipe in Gad Valley' that 'you can quickly lap from either Mid-Gad or Gadzoom'; kpcw.org, New Woodward Mountain Park coming to Snowbird this spring (2023-03-15, read 2026-12-29): 'located off Baldy Express in Mineral Basin', 'small- to medium-sized terrain park features'; skiresort.com's undated Snowbird test says it is 'only open in the spring'"
+ ],
+ "note": "Made by pipeline/park_gen.py (FEAT-824), not the resort's own lineup: the jumps the game's park check (Unity commit `check`) builds and lands, with rails and boxes. To take it over, edit it and remove `generated`. The resort has no such park: this one is invented.",
+ "parks": [
+  {
+   "name": "Snowboard Anywhere Park",
+   "found": "invented",
+   "osm": 557341977,
+   "line": [
+    [1711.6, 117.4, 3207.6],
+    [1670.3, -143.4, 3144.8]
+   ],
+   "size": "medium",
+   "width": 72,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "medium", "at": 40, "offset": 26, "length": 32.4},
+      {"type": "jump", "size": "medium", "at": 93, "offset": 26, "length": 33.3},
+      {"type": "jump", "size": "medium", "at": 147, "offset": 26, "length": 44.8},
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 215, "offset": 26}
+     ]
+    },
+    {
+     "name": "Small",
+     "features": [
+      {"type": "jump", "size": "small", "at": 40, "offset": 10, "length": 24.5},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 99, "offset": 10},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 135, "offset": 10},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 182, "offset": 10},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 229, "offset": 10}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Snowboard Anywhere Park - Lower",
+   "found": "invented",
+   "osm": 557341977,
+   "line": [
+    [1547.7, -150.1, 3116.7],
+    [1555.7, -301.9, 3085.5]
+   ],
+   "size": "medium",
+   "width": 44,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "medium", "at": 10, "offset": 4, "length": 31.9},
+      {"type": "jump", "size": "medium", "at": 62, "offset": 4, "length": 34.5}
+     ]
+    },
+    {
+     "name": "Small",
+     "features": [
+      {"type": "jump", "size": "small", "at": 0, "offset": -12, "length": 30.6},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 61, "offset": -12},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 109, "offset": -12}
+     ]
+    }
+   ]
+  }
+ ]
+}
