@@ -301,15 +301,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 10,
+    "version": 11,
     "formatVersion": 1,
-    "build": "20261230T115252Z-0ed5ce",
+    "build": "20261230T193834Z-0ba68b",
     "built": "2026-12-30",
-    "pipeline": "e3b90f4",
-    "bytes": 132633120,
-    "sha256": "e619d386c79c250d206be2470572f2d1bba48099b69f5b19ee3ba70c45dbcd27",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/killington/v10/killington.zip",
-    "content": "e2609f6aab12810a"
+    "pipeline": "6c38d86",
+    "bytes": 132706910,
+    "sha256": "0b3d9001ece989c04d5f150f26318392db86f50840ed6d812b3158aa74d1e634",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/killington/v11/killington.zip",
+    "content": "8e3925fff67466c6"
    },
    "report": "reports/killington.md"
   },
