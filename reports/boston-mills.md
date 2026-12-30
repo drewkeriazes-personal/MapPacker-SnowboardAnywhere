@@ -1,6 +1,6 @@
 # Pack report: Boston Mills / Brandywine (`boston-mills`)
 
-Build `20261229T014756Z-9e9e07`, pipeline `6d081ae`, format 1. Report 2026-12-29T01:48:06Z by `pipeline/pack_report.py`.
+Build `20261230T110432Z-7a1aff`, pipeline `79389bd`, format 1. Report 2026-12-30T11:05:07Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -40,8 +40,9 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/boston-mills/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | no treeline: forested to the top of the box (measured); canopy.grow_ndvi 0.25; canopy.leaf_ndvi 0.45; canopy.veg_ndvi 0.4276; rock.bare_ndvi 0.4276; rock.dark 67.6667; rock.grey_sat 0.1075; rock.ndvi 0.25; Brandywine relocated (turned -25 deg, height shift +3.0 m) |
 | 21 | Published figures | ✅ | 4 figures match (Wikipedia: Boston Mills/Brandywine Ski Resorts; table below) |
-| 22 | Terrain parks | ✅ | 3 placed, 0 estimated (a guess), 0 not placed |
+| 22 | Terrain parks | ⚠️ | 3 placed, 0 estimated (a guess), 0 not placed; 2 to fix |
 | 23 | Groomed ground | ✅ | 1.9 ha smoothed, median 5 cm, 99% under 32 cm; 5 places (13 m2) moved over 50 cm, the largest by run: Peter's Pride -0.71 m at 748, 328 |
+| 24 | Trail signs | ✅ | 12 stand; 16 of 18 named downhill runs are on one (88%); the rest: 2 area; rule c880a468 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -66,6 +67,8 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 **Lifts with the most crowns on the line:** Lift 1 (24), Lift 5 (12), Lift 2 (12), Ram Quad (7), Lift 3 (5)
 
+**Named downhill runs on no trail sign:** Progression Park, The Park
+
 ## Published figures (gathered 2026-11-13 by published.py)
 
 | Figure | Published | Source | This pack | | Note |
@@ -79,9 +82,12 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Park | Kind | Outcome | OpenStreetMap | Evidence |
 |---|---|---|---|---|
-| The Park | park | placed | [498268542](https://www.openstreetmap.org/way/498268542) | tagged piste:type=snow_park |
-| Progression Park | park | placed | [498268547](https://www.openstreetmap.org/way/498268547) | tagged piste:type=snow_park |
-| unnamed | park | placed | [498268573](https://www.openstreetmap.org/way/498268573) | tagged piste:type=snow_park |
+| The Park | park | placed | [498268542](https://www.openstreetmap.org/way/498268542) | the same name |
+| Progression Park | park | placed | [498268547](https://www.openstreetmap.org/way/498268547) | the same name |
+| Peter's Pride | park | placed | [1471786143](https://www.openstreetmap.org/way/1471786143) | a source names its runs |
+
+- park-research.json, The Park: the evidence moved: way 498268542 now starts at 534, 803, not [527.6161177380709, 857.2049789214507] (not counted)
+- park-research.json, Progression Park: the evidence moved: way 498268547 now starts at 285, 1099, not [208.86606365902117, 1244.3160067433491] (not counted)
 
 ## Trees by elevation band
 
@@ -109,17 +115,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 16 | 3.7 | 2026-12-29 |
-| mid heights | yes | 25 | 9.7 | 2026-12-29 |
-| far heights | yes | 16 | 1.3 | 2026-12-29 |
-| mask | yes | 4 | 0.3 | 2026-12-29 |
-| AO | yes | 4 | 0.3 | 2026-12-29 |
-| piste directions | yes | 4 | 0.0 | 2026-12-29 |
-| moguls | yes | 4 | 0.0 | 2026-12-29 |
-| afternoon bumps | yes | 1 | 0.0 | 2026-12-29 |
-| cover | yes | 4 | 8.7 | 2026-12-29 |
-| trees (crowns) | yes | 4 | 0.2 | 2026-12-29 |
-| stands (stems) | yes | 4 | 0.5 | 2026-12-29 |
-| far tree ring | yes | 238 | 13.0 | 2026-12-29 |
-| shrubs | yes | 3 | 0.0 | 2026-12-29 |
-| rocks | yes | 4 | 0.0 | 2026-12-29 |
+| fine heights | yes | 16 | 3.7 | 2026-12-30 |
+| mid heights | yes | 25 | 9.7 | 2026-12-30 |
+| far heights | yes | 16 | 1.3 | 2026-12-30 |
+| mask | yes | 4 | 0.3 | 2026-12-30 |
+| AO | yes | 4 | 0.3 | 2026-12-30 |
+| piste directions | yes | 4 | 0.0 | 2026-12-30 |
+| moguls | yes | 4 | 0.0 | 2026-12-30 |
+| afternoon bumps | yes | 1 | 0.0 | 2026-12-30 |
+| cover | yes | 4 | 8.7 | 2026-12-30 |
+| trees (crowns) | yes | 4 | 0.2 | 2026-12-30 |
+| stands (stems) | yes | 4 | 0.5 | 2026-12-30 |
+| far tree ring | yes | 238 | 13.0 | 2026-12-30 |
+| shrubs | yes | 3 | 0.0 | 2026-12-30 |
+| rocks | yes | 4 | 0.0 | 2026-12-30 |
