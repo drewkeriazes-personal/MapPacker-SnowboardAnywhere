@@ -155,7 +155,8 @@ is busy or offline, for at most 24 hours before it fails. `wait_turn.py` (the `q
 the build job) therefore leaves the PC out of `BUILD_SLOTS`: a PC run (`build_on: pc`) never waits there, and a
 cloud run does not count the runs ahead of it whose `build` job is on the PC (the job's labels name `sba-pc`, read
 from the run's jobs). A run whose build job does not exist yet (its queue and probe jobs, a few minutes) or whose
-jobs can't be read still counts, so the error is always toward waiting. So a PC build waiting for an offline PC
+jobs can't be read still counts, so the error is always toward waiting. Its jobs are read again every fifth look, to
+spare the API limit, so a build that lands on the PC can hold a cloud run about 5 minutes longer. So a PC build waiting for an offline PC
 holds no cloud build back.
 
 The data-host lane (FEAT-703, README > Refresh packs) is not a slot: a PC run started by Refresh packs carries

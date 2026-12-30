@@ -1,5 +1,7 @@
 """tools/ci/wait_turn.py (FEAT-245): build-pack runs queue in run-id order; FEAT-342: N of them at once."""
-import os, sys
+import json, os, subprocess, sys
+
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "tools", "ci"))
 import wait_turn  # noqa: E402
@@ -198,3 +200,138 @@ def test_a_pc_run_waits_its_lane_but_never_the_build_slots(monkeypatch):
 def test_the_slot_wait_alone_ignores_the_lane(monkeypatch):
     code, asked, _ = lane_main(monkeypatch, [], [])
     assert code == 0 and asked == []
+
+
+# ------------------------------------------------------------------------------- the API limit
+
+LIMIT = "gh: API rate limit exceeded for installation. (HTTP 403)"
+
+
+class GitHub:
+    """`gh api` as wait_turn calls it: the calls it got, and its answers by path"""
+
+    def __init__(self, monkeypatch, runs, jobs_of=lambda i: [], limited=lambda: False, reset=None):
+        self.calls, self.runs, self.jobs_of, self.limited, self.reset = [], runs, jobs_of, limited, reset
+        monkeypatch.setattr(wait_turn.subprocess, "run", self.run)
+
+    def run(self, cmd, **_):
+        path = cmd[2]
+        if path == "rate_limit":        # GitHub does not count this one
+            return subprocess.CompletedProcess(cmd, 0, f"{self.reset or ''}\n", "")
+        self.calls.append(path)
+        if self.limited():
+            return subprocess.CompletedProcess(cmd, 1, "", LIMIT)
+        if path.endswith("/jobs"):
+            return subprocess.CompletedProcess(cmd, 0, json.dumps({"jobs": self.jobs_of(int(path.split("/")[-2]))}), "")
+        return subprocess.CompletedProcess(cmd, 0, "".join(json.dumps(r) + "\n" for r in self.runs()), "")
+
+
+def build_job(label="ubuntu-latest"):
+    return [{"name": "queue", "labels": ["ubuntu-latest"]}, {"name": "build", "labels": [label]}]
+
+
+def fake_time():
+    t = [0]
+
+    def sleep(s):
+        t[0] += s
+    return t, sleep
+
+
+def api_env(monkeypatch, own):
+    on_pc = wait_turn.gh_on_pc
+    env(monkeypatch, own)
+    monkeypatch.setattr(wait_turn, "gh_on_pc", on_pc)       # env stubs it; these tests drive the real one
+
+
+def test_a_refresh_of_21_builds_stays_far_under_the_hourly_limit(monkeypatch):
+    """refresh 52730806264: 10 slots, 20 builds ahead for 37 minutes, none with a build job yet (the worst case)"""
+    api_env(monkeypatch, own=21)
+    t, sleep = fake_time()
+    gh = GitHub(monkeypatch, lambda: [run(i, "completed" if t[0] >= 37 * 60 else "in_progress") for i in range(1, 22)])
+    assert wait_turn.main(["--slots", "10"], sleep=sleep, clock=lambda: t[0]) == 0
+    assert len([c for c in gh.calls if "/workflows/" in c]) == 38, "one list call a look"
+    assert len(gh.calls) == 38 + 8 * 20, "each run's jobs every fifth look"
+    assert 11 * len(gh.calls) < 5000 / 2, "all 11 that can wait at once"
+
+
+def test_a_build_known_to_be_in_the_cloud_is_not_asked_about_again(monkeypatch):
+    api_env(monkeypatch, own=40)
+    t, sleep = fake_time()
+    gh = GitHub(monkeypatch, lambda: [run(30, "completed" if t[0] >= 1200 else "in_progress"), run(40)],
+                lambda i: build_job())
+    assert wait_turn.main([], sleep=sleep, clock=lambda: t[0]) == 0
+    assert len([c for c in gh.calls if c.endswith("/jobs")]) == 1
+
+
+def test_a_build_that_turns_out_to_be_on_the_pc_frees_the_wait(monkeypatch):
+    """its build job does not exist at the first look, so it is asked about again, ASK_EVERY looks later"""
+    api_env(monkeypatch, own=40)
+    t, sleep = fake_time()
+    GitHub(monkeypatch, lambda: [run(30), run(40)], lambda i: build_job("sba-pc") if t[0] >= 60 else build_job()[:1])
+    assert wait_turn.main([], sleep=sleep, clock=lambda: t[0]) == 0
+    assert t[0] == wait_turn.ASK_EVERY * 60
+
+
+def test_a_run_with_a_free_slot_reads_no_jobs(monkeypatch):
+    api_env(monkeypatch, own=40)
+    gh = GitHub(monkeypatch, lambda: [run(30), run(40)])
+    assert wait_turn.main(["--slots", "2"], sleep=lambda s: 1 / 0) == 0
+    assert len(gh.calls) == 1
+
+
+def test_a_used_up_limit_sleeps_to_its_reset_and_goes_on(monkeypatch, capsys):
+    api_env(monkeypatch, own=40)
+    t, sleep = fake_time()
+    monkeypatch.setattr(wait_turn.time, "time", lambda: 1000 + t[0])
+    gh = GitHub(monkeypatch, lambda: [run(40)], limited=lambda: t[0] < 1500, reset=1000 + 1500)
+    assert wait_turn.main([], sleep=sleep, clock=lambda: t[0]) == 0
+    assert t[0] == 1500 + wait_turn.RESET_MARGIN_S and len(gh.calls) == 2
+    out = capsys.readouterr().out
+    assert "API limit is used up: looking again in 25 min" in out and "my turn" in out
+
+
+def test_a_limit_on_a_jobs_read_is_waited_out_too(monkeypatch):
+    api_env(monkeypatch, own=40)
+    t, sleep = fake_time()
+
+    def on_pc(i):
+        if not t[0]:
+            raise wait_turn.RateLimited(LIMIT)
+        return True
+    GitHub(monkeypatch, lambda: [run(30), run(40)])
+    assert wait_turn.main([], sleep=sleep, clock=lambda: t[0], on_pc=on_pc) == 0
+    assert t[0] == 60, "GitHub gave no reset time: one poll"
+
+
+def test_a_limit_that_resets_after_max_wait_still_gives_up_on_time(monkeypatch, capsys):
+    api_env(monkeypatch, own=40)
+    t, sleep = fake_time()
+    monkeypatch.setattr(wait_turn.time, "time", lambda: t[0])
+    GitHub(monkeypatch, lambda: [], limited=lambda: True, reset=3600)
+    assert wait_turn.main(["--max-wait", "10"], sleep=sleep, clock=lambda: t[0]) == 1
+    assert t[0] == 10 * 60 + 60 and "gave up" in capsys.readouterr().out
+
+
+def test_the_lane_waits_out_the_limit_and_still_never_fails(monkeypatch, capsys):
+    api_env(monkeypatch, own=60)
+    monkeypatch.setenv("HOST_AFTER", "30")
+    t, sleep = fake_time()
+    monkeypatch.setattr(wait_turn.time, "time", lambda: t[0])
+    gh = GitHub(monkeypatch, lambda: [], lambda i: jobs("completed", "completed"), lambda: t[0] < 1800, reset=1800)
+    assert wait_turn.main(["--wait", "lane", "--max-wait", "120"], sleep=sleep, clock=lambda: t[0]) == 0
+    assert t[0] == 1800 + wait_turn.RESET_MARGIN_S and len(gh.calls) == 2
+    t[0], gh.limited, gh.reset = 0, lambda: True, 9999
+    assert wait_turn.main(["--wait", "lane", "--max-wait", "20"], sleep=sleep, clock=lambda: t[0]) == 0
+    assert "::warning::run 30 still not past the data hosts after 20 min" in capsys.readouterr().out
+
+
+def test_another_api_error_is_tried_three_times_then_fails(monkeypatch):
+    api_env(monkeypatch, own=40)
+    tries = []
+    monkeypatch.setattr(wait_turn.time, "sleep", lambda s: None)
+    monkeypatch.setattr(wait_turn.subprocess, "run", lambda cmd, **_: tries.append(1) or
+                        subprocess.CompletedProcess(cmd, 1, "", "gh: Bad Gateway (HTTP 502)"))
+    with pytest.raises(RuntimeError, match="502"):
+        wait_turn.main([])
+    assert len(tries) == 3
