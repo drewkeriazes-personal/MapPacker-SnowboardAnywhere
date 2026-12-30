@@ -213,7 +213,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Ohio Hills (custom mashup)
 
-- [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/ohio-hills/v6) (latest) 42 MB, 2026-12-29
+- [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/ohio-hills/v7) (latest) 42 MB, 2026-12-30
+- [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/ohio-hills/v6) 42 MB, 2026-12-29
 - [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/ohio-hills/v5) 42 MB, 2026-12-21
 - [v4](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/ohio-hills/v4) 42 MB, 2026-12-20
 - [v3](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/ohio-hills/v3) 42 MB, 2026-12-13
