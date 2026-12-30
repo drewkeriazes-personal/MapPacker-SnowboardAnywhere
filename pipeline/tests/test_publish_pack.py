@@ -232,7 +232,6 @@ def parks_say(monkeypatch):
     """the resort's parks.json and the park check's answer for each of its features (an Exception: it did not run)"""
     import pack_content
     import park_check
-    import park_gen
 
     def say(layout, *features):
         def ask(pack_dir, block):
@@ -242,7 +241,6 @@ def parks_say(monkeypatch):
         monkeypatch.setattr(pack_content, "read_parks", lambda *a: layout)
         monkeypatch.setattr(pack_content, "parks_for", lambda *a: ({}, {"parks": [], "pipes": []}))
         monkeypatch.setattr(park_check, "ask", ask)
-        monkeypatch.setattr(park_gen, "PARKS", {"demo": ("A51",)})
         return park_check.Unavailable
     return say
 
@@ -264,10 +262,12 @@ def test_a_check_that_did_not_run_is_not_a_pass(parks_say):
     assert publish_pack.park_refusal("", "demo") == "the park check did not run (no .NET SDK)"
 
 
-def test_no_park_needs_its_reason_where_the_pipeline_makes_them(parks_say, capsys):
+def test_every_resort_needs_a_park_or_its_reason(parks_say, capsys):
     parks_say(None)
     assert "does not say why" in publish_pack.park_refusal("", "demo")
-    assert publish_pack.park_refusal("", "elsewhere") is None
+    parks_say({"generated": True, "parks": [], "without": [{"name": "A51", "osm": 1, "why": "too narrow"}]})
+    assert "does not say why" in publish_pack.park_refusal("", "demo")          # why one park has none is not why there is none
+    assert "no lineup for A51: too narrow" in capsys.readouterr().out
     parks_say({"generated": True, "parks": [], "none": "no run is open enough"})
     assert publish_pack.park_refusal("", "demo") is None and "no run is open enough" in capsys.readouterr().out
     parks_say({"parks": [{"name": "By hand"}]})
@@ -279,7 +279,7 @@ def test_a_park_refusal_stops_before_the_zip_and_any_release(tmp_path, monkeypat
     calls = fake_gh_and_git(monkeypatch)
     monkeypatch.setattr(publish_pack, "park_refusal", lambda d, slug: "the park check fails x")
     monkeypatch.setattr(publish_pack, "zip_pack", lambda *a: pytest.fail("zipped"))
-    with pytest.raises(SystemExit, match="refusing to publish: the park check fails x: .*demo --force parks"):
+    with pytest.raises(SystemExit, match="refusing to publish: the park check fails x: .*demo --from parks"):
         publish_pack.main([str(tiny_pack_with_stamp(tmp_path)), "--status", "preview"] + (["--dry-run"] if dry else []))
     assert not any(c[0] == "gh" or c[:2] == ["git", "push"] for c in calls)
 

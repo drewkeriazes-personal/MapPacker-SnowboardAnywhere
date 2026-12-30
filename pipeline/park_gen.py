@@ -9,7 +9,10 @@ line's jumps a size smaller each section, so the way down gets easier; room to s
 the park's level. Trees are not looked at one by one: one in the park stays, and one in a line's way is taken out of the pack
 (park_trees.py, FEAT-838). Nothing is random: the same pack and the same check give the same file.
 
-build_resort.py's `parks` stage runs it. A file without `"generated": true` is a person's and is never written.
+Every park found with a run gets one, and a resort where none takes a feature gets an invented one (park_invent.py). A lineup
+that still places and passes the check stays as it is, so a rebuild lays only what is missing.
+
+build_resort.py's `parks` stage runs it (park_stage.py). A file without `"generated": true` is a person's and is never written.
 """
 import json
 import math
@@ -33,10 +36,6 @@ from park_ground import EDGE_M, OWN_ACROSS, SECTION_M, STEP_M, Ground, Stretch, 
 from park_slope import MAX_ASIDE, RAIL_DEG as JIB_PITCH_DEG, SIDEWAYS
 from stages import Failed
 
-# the parks to make a lineup for, and () where the resort has none and park_invent.py makes one: Drew rides these before any
-# other resort gets one (MapPacker#558)
-PARKS = {"park-city-mountain": ("3 Kings",), "keystone": ("A51", "Freda's Incubator"), "deer-valley": ()}
-
 JUMP_PITCH_DEG = 5                        # no jump is asked for where the ground falls less over 40 m: the game builds none
 WINDOW_M = 30                             # a jump's spots: every STEP_M, and this much further for a bigger one
 START_M = 60                              # and this much for one that fits but needs more hill above it, from a stand
@@ -51,6 +50,8 @@ LONGEST_M = 1550                          # no park goes on for longer: Golden P
 SHORT_M = 300                             # a run this short is a beginner's place: room for a third line when it is easy
 STAGGER_M = 20                            # each line of an easy park starts this much below the last, half of a small rail and its gap
 LIFT_M = 100                              # the small lines go on the side of a lift this near, as at Golden Peak (taste call)
+UNNAMED = "Terrain Park"                  # a park OSM maps with no name
+TRY = {"season": "a try", "sources": ["a try"]}      # what a layout must say, for one that is only asked about
 LOWER = " - Lower"                        # the name of a park's second slope; the third is " - Lower 2"
 
 
@@ -303,6 +304,11 @@ def season(trails):
     return f"{y}-{(y + 1) % 100:02d}"
 
 
+def built(meta):
+    """the day the pack was built, from its stamp: 2026-12-29 of 20261229T020421Z-5dc952"""
+    return re.sub(r"^(\d{4})(\d\d)(\d\d).*", r"\1-\2-\3", meta["build"])
+
+
 def text(layout):
     """the layout as JSON with a feature on each line, as the hand-written ones have it"""
     return re.sub(r'\{\s+"type"[^}]*\}|\[[^][{}"]*\]', lambda m: json.dumps(json.loads(m[0])),
@@ -318,6 +324,12 @@ def places(pack_dir, slug, resorts=None):
     return None
 
 
+def _bad(report):
+    """[(park, what the game does not build or land there and why)] of the check's report"""
+    return [(p["name"], f"{p['name']}, {ln['name']}, {f['type']} at {f['at']} m: {f.get('reason')}")
+            for p in report["parks"] for ln in p["lines"] for f in ln["features"] if not f["ok"]]
+
+
 def fails(pack_dir, slug, resorts=None):
     """what the game no longer builds or lands on this build's ground, as text, or None (also when the check cannot run)"""
     try:
@@ -325,20 +337,49 @@ def fails(pack_dir, slug, resorts=None):
     except park_check.Unavailable as e:
         print(f"  the lineup was not checked on this build: {e}")
         return None
-    bad = [f"{p['name']}, {ln['name']}, {f['type']} at {f['at']} m: {f.get('reason')}"
-           for p in report["parks"] for ln in p["lines"] for f in ln["features"] if not f["ok"]]
-    return "; ".join(bad) or None
+    return "; ".join(what for _, what in _bad(report)) or None
 
 
 def done(pack_dir, slug, resorts=None):
-    """nothing to make: a person's file, no park of PARKS here, or a generated one that places and passes the check on this
-    build's ground (a new park's first build is groomed only from the second on)"""
+    """nothing to make: a person's file, or a generated one that has each park found here, or why it has no lineup, and that
+    places and passes the check on this build's ground (a new park's first build is groomed only from the second on)"""
     have = pack_content.read_parks(slug, resorts)
-    if have is None:
-        return slug not in PARKS
-    if have.get("generated") and not have.get("parks"):
-        return have.get("check") == park_check.UNITY_REF     # `none`: asked again when the game's jumps change
-    return not have.get("generated") or (places(pack_dir, slug, resorts) is None and fails(pack_dir, slug, resorts) is None)
+    if have is not None and not have.get("generated") or not _has_runs(pack_dir):
+        return True
+    if have is None or (have.get("none") or have.get("without")) and have.get("check") != park_check.UNITY_REF:
+        return False                      # what takes no lineup is asked about again when the game's jumps change
+    entries = {(p["name"], p["osm"]): p.get("found") for p in have["parks"]}
+    without = {(w["name"], w["osm"]) for w in have.get("without") or []}
+    trails, research = _read(slug, resorts)
+    for p, name, run in wanted(read(pack_dir, "features.json"), trails, research):
+        if (name, run["osmId"]) not in without and entries.get((name, run["osmId"])) != p.outcome:
+            return False
+    if not have["parks"]:
+        return "none" in have
+    return places(pack_dir, slug, resorts) is None and fails(pack_dir, slug, resorts) is None
+
+
+def _has_runs(pack_dir):
+    return os.path.isfile(os.path.join(pack_dir, "features.json"))
+
+
+def _read(slug, resorts):
+    """-> (the resort's published trail list or None, what a person read about its parks)"""
+    return (published.load(slug, resorts) or {}).get("trails"), park_research.read(slug, resorts)
+
+
+def wanted(feats, trails, research):
+    """[(the park, its entry's name, its run)] of every park found with a run, the placed before the estimated. No two entries
+    have one name, which stops the content stage: Whistler's Chipmunk Park is three ways called Chipmunk"""
+    found = [p for p in park_find.find(feats, published.trail_entries(trails), research)[0] if p.runs and p.kind == "park"]
+    out, names = [], set()
+    for p in sorted(found, key=lambda p: p.outcome != "placed"):
+        for own, run in pieces_of(p, feats, research):
+            own = own or UNNAMED
+            name = next(n for n in (f"{own} {i}" if i > 1 else own for i in range(1, len(names) + 2)) if n not in names)
+            names.add(name)
+            out.append((p, name, run))
+    return out
 
 
 def pieces_of(found, feats, research):
@@ -396,7 +437,7 @@ def lay(pack_dir, feats, meta, park, run, level, blocked, pipes=(), log=print, k
     shape; `keep`: the line an earlier lineup had"""
     line, search = parks.Line(parks.centre_line(run["points"], run.get("area"))), blocked
     if pipes:
-        block = parks.build(feats, {"season": "a try", "sources": ["a try"], "pipes": list(pipes),
+        block = parks.build(feats, {**TRY, "pipes": list(pipes),
                                     "parks": [{**park, "osm": run["osmId"], "size": "small", "lines": []}]})
         # the game leaves out what touches a pipe's snow, so no lane goes within half a Large of it; the search adds a cell itself
         snow = shapely.union_all([parks.pipe_snow(p) for p in block["pipes"] if p.get("width") and p.get("wall")])
@@ -450,7 +491,7 @@ def _on(pack_dir, feats, meta, park, run, level, blocked, pipes, log, field, slo
     park = {**park, "osm": run["osmId"], **where, "size": "small", "width": wide}
 
     def block(lines):
-        got = parks.build(feats, {"season": "a try", "sources": ["a try"], "parks": [{**park, "lines": lines}], "pipes": list(pipes)})
+        got = parks.build(feats, {**TRY, "parks": [{**park, "lines": lines}], "pipes": list(pipes)})
         return {"parks": got["parks"][:1], "pipes": got["pipes"]}
     lines, dropped = lineup(ground, lambda lines: park_check.ask(pack_dir, block(lines))["parks"][0]["lines"], level,
                             lambda s: log("  " + s), run["osmId"] + after, pieces,
@@ -466,95 +507,122 @@ def _on(pack_dir, feats, meta, park, run, level, blocked, pipes, log, field, slo
     return (None if why else park), ground, why
 
 
-def invented(pack_dir, feats, meta, research, out, log, old=()):
-    """parks of our own in the layout `out`, or its `none`: why no run here takes one"""
+def invented(pack_dir, feats, meta, research, out, log, old=(), stays=()):
+    """parks of our own in the layout `out`, or its `none`: why no run here takes one. `stays`: the earlier ones, where they
+    still stand"""
     import park_invent                    # here: it builds on this module
-    made, why = park_invent.invent(pack_dir, feats, meta, research, log, old)
-    out["sources"].append((research.get("noPark") or {}).get("source") or "no source names a terrain park here")
+    made, why = (stays, None) if stays else park_invent.invent(pack_dir, feats, meta, research, log, old)
+    no_park = (research.get("noPark") or {}).get("source")
+    out["sources"].append(no_park or "no source places a terrain park here that takes a lineup")
     if made:
         out["parks"] += made
-        out["note"] += " The resort has no such park: this one is invented."
+        out["note"] += (" None of the resort's own parks takes a lineup (`without`): this one is invented." if "without" in out else
+                        " The resort has no such park: this one is invented." if no_park else
+                        " No source places a park of the resort's own: this one is invented.")
     else:
         out["none"] = why
         log(f"no park: {why}")
 
 
 def kept(old, name, feats):
-    """a park's entries in the earlier lineup `old`, its further sections too, that still place on these runs"""
+    """a park's entries in the earlier lineup `old`, its further sections too, that still place on these runs and off the pipes"""
     out = []
-    for p in (p for p in old if p["name"] == name or p["name"].startswith(name + LOWER)):
+    for p in _sections(old, name):
         try:
-            parks.build(feats, {"season": "a try", "sources": ["a try"], "parks": [p]})
-            out.append(p)
+            if not parks.on_pipes(parks.build(feats, {**TRY, "parks": [p]})):
+                out.append(p)
         except SystemExit:
             continue
     return out
 
 
-def make(pack_dir, slug, resorts=None, log=print):
-    """write resorts/<slug>/parks.json; -> False when a park of PARKS got no lineup (the reason is logged). A park that had one and
-    gets none now keeps it, and that raises Failed once the file is written"""
+def _sections(old, name):
+    return [p for p in old if p["name"] == name or p["name"].startswith(name + LOWER)]
+
+
+def standing(pack_dir, feats, old, ways):
+    """{name: its entries} of the earlier lineups that still place and pass the check, in the file's order. `ways`: {name: OSM way}
+    of the parks asked about. A park and its further sections stand or go together: each starts where the one above it ends"""
+    units = {p["name"]: _sections(old, p["name"]) for p in old if ways.get(p["name"]) == p["osm"]}
+    units = {name: unit for name, unit in units.items() if kept(old, name, feats) == unit}
+    if not units:
+        return {}
+    # together, as `fails` asks about them
+    report = park_check.ask(pack_dir, parks.build(feats, {**TRY, "parks": [p for unit in units.values() for p in unit]}))
+    bad = {name for name, _ in _bad(report)}
+    return {name: unit for name, unit in units.items() if not bad & {p["name"] for p in unit}}
+
+
+def make(pack_dir, slug, resorts=None, log=print, force=False):
+    """write resorts/<slug>/parks.json: the lineups of the earlier one that still stand (none with `force`), then one for every
+    other park found; -> False when the check cannot run (the reason is logged). A park that takes no lineup goes in `without`
+    with why; one that had a lineup keeps it, and that raises Failed once the file is written"""
     have = pack_content.read_parks(slug, resorts)
     if have is not None and not have.get("generated"):
         log(f"resorts/{slug}/parks.json is hand-written: left alone")
         return True
-    if slug not in PARKS:
-        log("no park here gets a generated lineup yet (park_gen.py PARKS)")
+    if not _has_runs(pack_dir):
+        log("the pack has no features.json, so no run for a park")
         return True
     feats, meta, old = read(pack_dir, "features.json"), read(pack_dir, "meta.json"), (have or {}).get("parks") or []
     lines = {(p["name"], p["osm"]): p["line"] for p in old if "line" in p}
-    trails = (published.load(slug, resorts) or {}).get("trails")
-    research = park_research.read(slug, resorts)
-    found = {p.name: p for p in park_find.find(feats, published.trail_entries(trails), research)[0] if p.runs and p.kind == "park"}
-    out = {"generated": True, "check": park_check.UNITY_REF, "season": season(trails) if trails else research.get("season"),
+    trails, research = _read(slug, resorts)
+    want, by_id = wanted(feats, trails, research), {r["osmId"]: r for r in feats["runs"]}
+    out = {"generated": True, "check": park_check.UNITY_REF,
+           "season": season(trails) if trails else research.get("season") or season({"source": built(meta)}),
            "sources": [trails["source"]] if trails else [],
            "note": "Made by pipeline/park_gen.py (FEAT-824), not the resort's own lineup: the jumps the game's park check (Unity "
                    "commit `check`) builds and lands, with rails and boxes. To take it over, edit it and remove `generated`.",
            "parks": []}
-    missing, failed, laid = [name for name in PARKS[slug] if name not in found], [], shapely.Polygon()
+    failed, without, laid = [], [], shapely.Polygon()
+
+    def put(entries, found):
+        """into the file, and the next park's lanes keep off all these groom, not only what stands there"""
+        nonlocal laid
+        for p in entries:
+            out["parks"].append({**p, "found": found})
+            line = parks.Line(parks.own_line(p, by_id[p["osm"]], slug))
+            laid = laid.union(shapely.LineString(line.p[:, :2]).buffer(p["width"] / 2 + EDGE_M, cap_style="flat"))
     try:
         park_check.tool()                 # once, before several ask at the same time
-        if not PARKS[slug]:
-            invented(pack_dir, feats, meta, research, out, log, old)
-            if "none" in out and kept(old, park_name(old), feats):
+        ours = {p["name"]: p["osm"] for p in old if p.get("found") == "invented" and LOWER not in p["name"]}
+        stays = {} if force else standing(pack_dir, feats, old, {**ours, **{name: run["osmId"] for _, name, run in want}})
+        found = {name: p.outcome for p, name, _ in want}
+        for name in (n for n in stays if n in found):      # first and in their order, which the ground's fingerprint reads
+            log(f"{name}: its lineup still places and passes, so it stays")
+            put(stays[name], found[name])
+        for p, name, run in (w for w in want if w[1] not in stays):
+            log(f"{name}, {p.outcome}:")
+            made, why = lay(pack_dir, feats, meta, {"name": name, "found": p.outcome}, run, level_of(p.name or name, run, research),
+                            in_the_way(feats, run).union(laid), log=log, keep=lines.get((name, run["osmId"])))
+            entries = [park for park, _ in made]
+            if not made:
+                log(f"  {name}: {why}")
+                if entries := kept(old, name, feats):
+                    failed.append(f"{name}: {why}")
+                if not any(q["osm"] == run["osmId"] for q in entries):
+                    without.append({"name": name, "osm": run["osmId"], "why": why})
+            put(entries, p.outcome)
+        if without:
+            out["without"] = without
+        if not out["parks"]:
+            invented(pack_dir, feats, meta, research, out, log, old, [p for n in ours if n in stays for p in stays[n]])
+            if "none" in out and (entries := kept(old, park_name(old), feats) if old else []):
                 failed.append(f"{park_name(old)}: {out.pop('none')}")
-                out["parks"] = kept(old, park_name(old), feats)
-        for p in (found[name] for name in PARKS[slug] if name in found):
-            got = 0
-            for name, run in pieces_of(p, feats, research):
-                log(f"{name}, {p.outcome}:")
-                made, why = lay(pack_dir, feats, meta, {"name": name, "found": p.outcome}, run, level_of(p.name, run, research),
-                                in_the_way(feats, run).union(laid), log=log, keep=lines.get((name, run["osmId"])))
-                if not made:
-                    log(f"  {name}: {why}")
-                    if stays := kept(old, name, feats):
-                        failed.append(f"{name}: {why}")
-                        made = [(q, Ground(parks.Line(parks.own_line(q, run, slug)), None, None)) for q in stays]
-                for park, ground in made:
-                    got += 1
-                    out["parks"].append(park)
-                    # the next park's lanes keep off all this one grooms, not only what stands there
-                    laid = laid.union(shapely.LineString(ground.line.p[:, :2]).buffer(park["width"] / 2 + EDGE_M, cap_style="flat"))
-            if not got:
-                missing.append(p.name)
-                continue
-            out["sources"] += [s for s in p.sources if s not in out["sources"]]
+                out["parks"] = entries
     except park_check.Unavailable as e:
         log(f"no lineup written: {e}")
         return False
-    if missing:
-        log(f"no lineup for {', '.join(missing)}")
+    there = {q["name"] for q in out["parks"]}
+    for p in (p for p, name, _ in want if name in there):
+        out["sources"] += [s for s in p.sources if s not in out["sources"]]
     path = paths.parks_path(slug, resorts)
-    if out["parks"] or "none" in out:
-        with open(path, "w", encoding="utf-8", newline="\n") as f:
-            f.write(text(out) + "\n")
-        log(f"wrote {path}")
-    elif have and (why := places(pack_dir, slug, resorts)):
-        os.remove(path)
-        log(f"took out the old lineup: {why}")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text(out) + "\n")
+    log(f"wrote {path}")
     if failed:
         raise Failed("NO NEW PARK, the old lineup stays: " + "; ".join(failed))
-    return not missing
+    return True
 
 
 def park_name(old):

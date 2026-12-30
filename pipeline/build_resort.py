@@ -17,8 +17,8 @@ packs/<slug>). The config is resorts/<slug>/<slug>.json, the manifest manifests/
   published published.py (FEAT-293): the resort's published figures and trail list, resorts/<slug>/<slug>-published.json,
             for the report's line 21, and (FEAT-296) the resort's own runs and lifts OpenSkiData has outside the box (Wikidata and Wikipedia; when they can't be reached the line skips, the build
             goes on, and the next run tries again)
-  parks     park_gen.py (FEAT-824): a lineup for the terrain parks it is told to make one for, checked by the game's own
-            code (park_check.py), to resorts/<slug>/parks.json. Never over a hand-written file; an existing generated one
+  parks     park_gen.py (FEAT-824): a lineup for every terrain park found, or an invented park, checked by the game's own
+            code (park_check.py), to resorts/<slug>/parks.json. Never over a hand-written file; a lineup that still passes
             stays until --force parks. Without the check it writes nothing and the build goes on
   content   gen_content.py (FEAT-175 step 4): the default start and the main menu shots, from the pack; then
             pack_content.py (FEAT-243): the hand content in resorts/<slug>/ (landmarks, a placed start, a menu) over them
@@ -67,6 +67,7 @@ import fetch_index  # noqa: E402
 import osm_check  # noqa: E402
 import paths  # noqa: E402
 import unity_attract  # noqa: E402
+from park_stage import parks_inputs, parks_present, parks_run  # noqa: E402,F401  (STAGE_FN finds them by name)
 from stages import Failed, warn  # noqa: E402
 from sign_gen import signs_inputs, signs_present, signs_run  # noqa: E402,F401  (STAGE_FN finds them by name)
 
@@ -118,7 +119,7 @@ def file_sha(path) -> str | None:
 NOT_BUILD = ("pipeline/tests", "pipeline/resorts", "pipeline/manifests", "pipeline/build_resort.py",
              "pipeline/resort.py", "pipeline/publish_pack.py", "pipeline/pack_report.py", "pipeline/contract.py",
              "pipeline/prep_textures.py", "pipeline/gen_content.py", "pipeline/published.py",
-             "pipeline/pack_content.py", "pipeline/park_find.py", "pipeline/park_research.py", "pipeline/park_gen.py", "pipeline/park_ground.py",
+             "pipeline/pack_content.py", "pipeline/park_find.py", "pipeline/park_research.py", "pipeline/park_gen.py", "pipeline/park_stage.py", "pipeline/park_ground.py",
              "pipeline/park_slope.py", "pipeline/park_blind.py", "pipeline/park_check.py", "pipeline/park_ride", "pipeline/park_invent.py", "pipeline/park_lights.py",
              "pipeline/park_trees.py", "pipeline/structures.py", "pipeline/naip_dates.py", "pipeline/flat_runs.py",
              "pipeline/sign_gen.py", "pipeline/sign_checks.py", "pipeline/unity_tool.py", "pipeline/stages.py",
@@ -640,20 +641,6 @@ def hand_content(r):
     files += sorted(glob.glob(os.path.join(d, "*")))
     return [(os.path.relpath(f, paths.resort_dir(r.slug, r.resorts)).replace(os.sep, "/"), file_sha(f))
             for f in files if os.path.isfile(f)]
-
-
-def parks_inputs(r):
-    return sha(r.slug)      # once: a park stays put between builds, and only --force parks makes it again
-
-
-def parks_present(r):
-    import park_gen
-    return park_gen.done(r.out, r.slug, r.resorts)
-
-
-def parks_run(r, ctx):
-    import park_gen           # FEAT-824
-    return park_gen.make(r.out, r.slug, r.resorts, log=lambda s: print("  " + s))
 
 
 def content_inputs(r):

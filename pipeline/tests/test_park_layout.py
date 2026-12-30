@@ -276,7 +276,8 @@ def test_a_park_that_gets_no_new_lineup_keeps_the_old_one_and_the_stage_fails_wi
         stage(resort, "parks")
     assert json.loads(resort.file.read_text(encoding="utf-8"))["parks"] == before
     resort.file.unlink()
-    assert "[parks] not done, the build goes on" in stage(resort)           # with no old lineup it is only not done
+    stage(resort)                                                           # with no old lineup the file only says why
+    assert [w["name"] for w in json.loads(resort.file.read_text(encoding="utf-8"))["without"]] == ["Demo Kings"]
 
 
 def test_of_two_lines_with_as_much_jumping_the_one_with_more_larges_is_first():
