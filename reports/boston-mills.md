@@ -1,6 +1,6 @@
 # Pack report: Boston Mills / Brandywine (`boston-mills`)
 
-Build `20261230T110432Z-7a1aff`, pipeline `79389bd`, format 1. Report 2026-12-30T11:05:07Z by `pipeline/pack_report.py`.
+Build `20261230T191758Z-4b7068`, pipeline `273df5a`, format 1. Report 2026-12-30T19:18:45Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -31,7 +31,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 11 runs of 150 m and 30 m drop or more |
 | 13 | Attribution for every data set | ✅ | 10 lines |
-| 14 | Validated | ⚠️ | 3 advanced+ runs never over 15 deg that nothing explains; 24 crowns per km within 5 m of lift lines; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
+| 14 | Validated | ⚠️ | 3 advanced+ runs never over 15 deg that nothing explains; 23 crowns per km within 5 m of lift lines; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
 | 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 19% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM) |
 | 16 | Place names | ✅ | GNIS MI, OH, PA, WV; 68 peaks, 445 town labels |
@@ -40,24 +40,24 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/boston-mills/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | no treeline: forested to the top of the box (measured); canopy.grow_ndvi 0.25; canopy.leaf_ndvi 0.45; canopy.veg_ndvi 0.4276; rock.bare_ndvi 0.4276; rock.dark 67.6667; rock.grey_sat 0.1075; rock.ndvi 0.25; Brandywine relocated (turned -25 deg, height shift +3.0 m) |
 | 21 | Published figures | ✅ | 4 figures match (Wikipedia: Boston Mills/Brandywine Ski Resorts; table below) |
-| 22 | Terrain parks | ⚠️ | 3 placed, 0 estimated (a guess), 0 not placed; 2 to fix |
-| 23 | Groomed ground | ✅ | 1.9 ha smoothed, median 5 cm, 99% under 32 cm; 5 places (13 m2) moved over 50 cm, the largest by run: Peter's Pride -0.71 m at 748, 328 |
-| 24 | Trail signs | ✅ | 12 stand; 16 of 18 named downhill runs are on one (88%); the rest: 2 area; rule c880a468 |
+| 22 | Terrain parks | ✅ | 3 placed, 0 estimated (a guess), 0 not placed; generated lineup: The Park, Progression Park, Peter's Pride |
+| 23 | Groomed ground | ✅ | 6 ha smoothed, median 3 cm, 99% under 28 cm; 6 places (24 m2) moved over 50 cm, the largest by run: Peter's Pride +0.74 m at 916, 588 |
+| 24 | Trail signs | ✅ | 12 stand; 18 of 18 named downhill runs are on one (100%); rule 588abb4c |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 3.8 |  |
-| Trees (crowns + stems) per km2 | 9,918 | 39,201 |
+| Trees (crowns + stems) per km2 | 9,916 | 39,201 |
 | Rock share | 0.1% | 1.1% |
 | Canopy share | 70% | 66% |
 | Canopy on run centre lines | 0.6% | 3.7% |
-| Groomed share | 0.4% |  |
-| Crowns per km within 5 m of lift lines | 23.5 |  |
+| Groomed share | 1.4% |  |
+| Crowns per km within 5 m of lift lines | 22.9 |  |
 | Stems per km within 5 m of lift lines | 0.0 |  |
 | Runs with a grooming record | 0% |  |
-| Runs groomed in OSM | 15% |  |
+| Runs groomed in OSM | 25% |  |
 | Green and blue run length groomed | 19% |  |
 | Groomed mask on groomed run centre lines | 97% |  |
 | Far ring crowns | 542,548 |  |
@@ -66,8 +66,6 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 **Advanced or harder runs never over 15 deg, to check on the trail map and fix in OpenStreetMap:** North Bowl (advanced, 12 deg; nothing explains it; [way 498268568](https://www.openstreetmap.org/way/498268568)), Champagne (advanced, 14 deg; nothing explains it; [way 498268551](https://www.openstreetmap.org/way/498268551)), Croyle (advanced, 14 deg; nothing explains it; [way 498268567](https://www.openstreetmap.org/way/498268567))
 
 **Lifts with the most crowns on the line:** Lift 1 (24), Lift 5 (12), Lift 2 (12), Ram Quad (7), Lift 3 (5)
-
-**Named downhill runs on no trail sign:** Progression Park, The Park
 
 ## Published figures (gathered 2026-11-13 by published.py)
 
@@ -82,19 +80,16 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Park | Kind | Outcome | OpenStreetMap | Evidence |
 |---|---|---|---|---|
-| The Park | park | placed | [498268542](https://www.openstreetmap.org/way/498268542) | the same name |
-| Progression Park | park | placed | [498268547](https://www.openstreetmap.org/way/498268547) | the same name |
+| The Park | park | placed | [498268542](https://www.openstreetmap.org/way/498268542) | a source names its runs |
+| Progression Park | park | placed | [498268547](https://www.openstreetmap.org/way/498268547) | a source names its runs |
 | Peter's Pride | park | placed | [1471786143](https://www.openstreetmap.org/way/1471786143) | a source names its runs |
-
-- park-research.json, The Park: the evidence moved: way 498268542 now starts at 534, 803, not [527.6161177380709, 857.2049789214507] (not counted)
-- park-research.json, Progression Park: the evidence moved: way 498268547 now starts at 285, 1099, not [208.86606365902117, 1244.3160067433491] (not counted)
 
 ## Trees by elevation band
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
 | 100 | 0.54 | 888 | 3,092 | 7,431 |
-| 200 | 3.26 | 8,446 | 25,264 | 10,352 |
+| 200 | 3.26 | 8,442 | 25,258 | 10,349 |
 
 ## Compare spots: trees per hectare within 100 m
 
@@ -109,7 +104,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | top-of-lift-4-2 | 17 |
 | top-of-lift-4 | 62 |
 | top-of-lift-6 | 53 |
-| top-of-ram-quad | 32 |
+| top-of-ram-quad | 31 |
 
 ## Layers
 
