@@ -31,6 +31,7 @@ import published
 from canopy_spots import run_half_width
 from park_ground import EDGE_M, OWN_ACROSS, SECTION_M, STEP_M, Ground, Stretch, in_the_way, own_stretches, read, run_stretches
 from park_slope import MAX_ASIDE, RAIL_DEG as JIB_PITCH_DEG, SIDEWAYS
+from stages import Failed
 
 # the parks to make a lineup for, and () where the resort has none and park_invent.py makes one: Drew rides these before any
 # other resort gets one (MapPacker#558)
@@ -51,10 +52,6 @@ SHORT_M = 300                             # a run this short is a beginner's pla
 STAGGER_M = 20                            # each line of an easy park starts this much below the last, half of a small rail and its gap
 LIFT_M = 100                              # the small lines go on the side of a lift this near, as at Golden Peak (taste call)
 LOWER = " - Lower"                        # the name of a park's second slope; the third is " - Lower 2"
-
-
-class Failed(Exception):
-    """a park that had a lineup got none this time: the old one stays, and somebody has to look"""
 
 
 @dataclass(frozen=True)

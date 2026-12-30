@@ -653,10 +653,7 @@ def parks_present(r):
 
 def parks_run(r, ctx):
     import park_gen           # FEAT-824
-    try:
-        return park_gen.make(r.out, r.slug, r.resorts, log=lambda s: print("  " + s))
-    except park_gen.Failed as e:
-        raise Failed(str(e))
+    return park_gen.make(r.out, r.slug, r.resorts, log=lambda s: print("  " + s))
 
 
 def content_inputs(r):
