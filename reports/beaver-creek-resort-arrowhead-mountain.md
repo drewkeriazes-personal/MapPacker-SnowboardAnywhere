@@ -1,6 +1,6 @@
 # Pack report: Beaver Creek Resort (Arrowhead Mountain) (`beaver-creek-resort-arrowhead-mountain`)
 
-Build `20261229T014826Z-ef892c`, pipeline `6d081ae`, format 1. Report 2026-12-29T01:48:42Z by `pipeline/pack_report.py`.
+Build `20261230T105840Z-12fbd2`, pipeline `79389bd`, format 1. Report 2026-12-30T10:59:18Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -42,6 +42,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 21 | Published figures | ✅ | 1 figures match (beavercreek.com terrain status, 2026-04-18; table below) |
 | 22 | Terrain parks | ⚠️ | 0 placed, 2 estimated (a guess), 1 not placed |
 | 23 | Groomed ground | ✅ | 426.9 ha smoothed, median 5 cm, 99% under 35 cm; 790 places (4323 m2) moved over 50 cm, the largest by run: Roughlock +1.26 m at -1212, 2480; Intertwine +1.11 m at -540, 838; Everkrisp +1.06 m at -1652, 2384; Settlers Way +1.06 m at 420, 770; Charter Skiway +1.04 m at 1010, 1048; Dally +1.01 m at 1020, 104; Beaver Creek Mountain Expressway +1.00 m at -276, -1428; Tall Timber +0.98 m at -1388, 3082; Cinch +0.88 m at 1848, -268; Bear Paw +0.87 m at -1290, 2062 |
+| 24 | Trail signs | ✅ | 160 stand; 163 of 163 named downhill runs are on one (100%); rule c880a468 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -152,17 +153,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 304 | 82.5 | 2026-12-29 |
-| mid heights | yes | 25 | 11.9 | 2026-12-29 |
-| far heights | yes | 16 | 2.8 | 2026-12-29 |
-| mask | yes | 80 | 8.3 | 2026-12-29 |
-| AO | yes | 80 | 5.4 | 2026-12-29 |
-| piste directions | yes | 80 | 0.4 | 2026-12-29 |
-| moguls | yes | 80 | 0.5 | 2026-12-29 |
-| afternoon bumps | yes | 20 | 0.0 | 2026-12-29 |
-| cover | yes | 4 | 16.5 | 2026-12-29 |
-| trees (crowns) | yes | 80 | 5.9 | 2026-12-29 |
-| stands (stems) | yes | 80 | 11.4 | 2026-12-29 |
-| far tree ring | yes | 288 | 23.8 | 2026-12-29 |
-| shrubs | yes | 80 | 0.3 | 2026-12-29 |
-| rocks | yes | 80 | 0.7 | 2026-12-29 |
+| fine heights | yes | 304 | 82.5 | 2026-12-30 |
+| mid heights | yes | 25 | 11.9 | 2026-12-30 |
+| far heights | yes | 16 | 2.8 | 2026-12-30 |
+| mask | yes | 80 | 8.3 | 2026-12-30 |
+| AO | yes | 80 | 5.4 | 2026-12-30 |
+| piste directions | yes | 80 | 0.4 | 2026-12-30 |
+| moguls | yes | 80 | 0.5 | 2026-12-30 |
+| afternoon bumps | yes | 20 | 0.0 | 2026-12-30 |
+| cover | yes | 4 | 16.5 | 2026-12-30 |
+| trees (crowns) | yes | 80 | 5.9 | 2026-12-30 |
+| stands (stems) | yes | 80 | 11.4 | 2026-12-30 |
+| far tree ring | yes | 288 | 23.8 | 2026-12-30 |
+| shrubs | yes | 80 | 0.3 | 2026-12-30 |
+| rocks | yes | 80 | 0.7 | 2026-12-30 |
