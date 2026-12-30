@@ -325,15 +325,15 @@
    "tier": "bronze",
    "status": "playable",
    "pack": {
-    "version": 7,
+    "version": 8,
     "formatVersion": 1,
-    "build": "20261230T114609Z-5ba491",
+    "build": "20261230T194343Z-b1543d",
     "built": "2026-12-30",
-    "pipeline": "51cc26d",
-    "bytes": 131220428,
-    "sha256": "d3f152d9b938d5d218ce521eabdf298e9594dd11b3a2500d093c63b4dca930be",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/mont-tremblant-resort-station-mont-tremblant/v7/mont-tremblant-resort-station-mont-tremblant.zip",
-    "content": "f509c6dbb75bdfbb"
+    "pipeline": "6c38d86",
+    "bytes": 131236063,
+    "sha256": "7dc5054ed36670a28d603971a26ff0e35fb0d92f327f89c52ceae4db411053c0",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/mont-tremblant-resort-station-mont-tremblant/v8/mont-tremblant-resort-station-mont-tremblant.zip",
+    "content": "13c635060fa853ae"
    },
    "report": "reports/mont-tremblant-resort-station-mont-tremblant.md"
   },
