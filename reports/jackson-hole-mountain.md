@@ -1,6 +1,6 @@
 # Pack report: Jackson Hole Mountain (`jackson-hole-mountain`)
 
-Build `20261230T114300Z-f33f7d`, pipeline `60722fa`, format 1. Report 2026-12-30T11:43:52Z by `pipeline/pack_report.py`.
+Build `20261230T193206Z-f6a5a0`, pipeline `6be9e41`, format 1. Report 2026-12-30T19:32:47Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -33,16 +33,16 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 13 | Attribution for every data set | ✅ | 9 lines |
 | 14 | Validated | ⚠️ | 2 advanced+ runs never over 15 deg that nothing explains; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
-| 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 15% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM) |
+| 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 17% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM) |
 | 16 | Place names | ✅ | GNIS ID, MT, WY; 613 peaks, 53 town labels |
 | 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them), no Unity picture (a build on Drew's PC takes it) |
 | 18 | Landmark | ❌ | none (optional: resorts/jackson-hole-mountain/landmarks.json) |
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/jackson-hole-mountain/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 2525 m measured; canopy.grow_ndvi 0.1205; canopy.leaf_ndvi 0.3889; canopy.veg_ndvi 0.3; rock.bare_ndvi 0.3; rock.dark 65.3333; rock.grey_sat 0.1375; rock.ndvi 0.18; treeline 2525 |
 | 21 | Published figures | ➖ | no English Wikipedia article with an Infobox ski area for Jackson Hole Mountain Resort |
-| 22 | Terrain parks | ⚠️ | 3 placed, 0 estimated (a guess), 4 not placed |
-| 23 | Groomed ground | ✅ | 37.3 ha smoothed, median 6 cm, 99% under 29 cm; 26 places (113 m2) moved over 50 cm, the largest by run: Perimeter Loop +0.98 m at 1904, -1958; Inner Loop +0.70 m at 1724, -2138 |
-| 24 | Trail signs | ✅ | 113 stand, 3 have no place (3 offMap); 140 of 143 named downhill runs are on one (97%); the rest: 3 noPlace; rule c880a468 |
+| 22 | Terrain parks | ⚠️ | 4 placed, 0 estimated (a guess), 3 not placed; generated lineup: Bronco Park, Antelope Flats 1, Antelope Flats 2 |
+| 23 | Groomed ground | ✅ | 44.6 ha smoothed, median 6 cm, 99% under 30 cm; 44 places (188 m2) moved over 50 cm, the largest by run: Perimeter Loop +0.98 m at 1904, -1958; Bronco +0.89 m at 1644, 238; Antelope Flats +0.75 m at 1428, 48; Beaver Tooth +0.72 m at 1410, -62; Inner Loop +0.70 m at 1724, -2138 |
+| 24 | Trail signs | ✅ | 113 stand, 3 have no place (3 offMap); 140 of 143 named downhill runs are on one (97%); the rest: 3 noPlace; rule 588abb4c |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -53,12 +53,12 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | Rock share | 10.2% | 1.1% |
 | Canopy share | 33% | 66% |
 | Canopy on run centre lines | 5.1% | 3.7% |
-| Groomed share | 0.9% |  |
+| Groomed share | 1.1% |  |
 | Crowns per km within 5 m of lift lines | 13.4 |  |
 | Stems per km within 5 m of lift lines | 0.0 |  |
 | Runs with a grooming record | 0% |  |
-| Runs groomed in OSM | 18% |  |
-| Green and blue run length groomed | 15% |  |
+| Runs groomed in OSM | 19% |  |
+| Green and blue run length groomed | 17% |  |
 | Groomed mask on groomed run centre lines | 100% |  |
 | Far ring crowns | 217,540 |  |
 | Mean mogulScore by difficulty | advanced 0.37, easy 0.0, expert 0.41, extreme 0.21, freeride 0.26, intermediate 0.12 | |
@@ -75,20 +75,20 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Park | Kind | Outcome | OpenStreetMap | Evidence |
 |---|---|---|---|---|
+| Bronco Park | park | placed | [1489631905](https://www.openstreetmap.org/way/1489631905) | a source names its runs |
 | Antelope Flats | park | placed | [1293308175](https://www.openstreetmap.org/way/1293308175), [318672235](https://www.openstreetmap.org/way/318672235) | the same name |
-| Eagle's Rest | park | placed | [318672158](https://www.openstreetmap.org/way/318672158) | the same name |
+| Campground Stash | park | placed | [1301013621](https://www.openstreetmap.org/way/1301013621) | a source names its runs |
 | Stashley Ridge | park | placed | [129586594](https://www.openstreetmap.org/way/129586594), [129586592](https://www.openstreetmap.org/way/129586592) | the same name |
-| Bronco Park | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/43.59612/-110.82962) | best guess Bronco, way 318672225 (a run of the park's name; not on the list as another trail; a park's length and pitch; starts at the park's lift), 1 ahead of the next |
-| Little Stash | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/43.59640/-110.82722) | 10 runs fit it equally well (not on the list as another trail; a park's length and pitch; the park's level) |
+| Eagle's Rest | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/43.59187/-110.83423) | 2 runs fit it equally well (not on the list as another trail; a park's length and pitch; starts at the park's lift) |
+| Little Stash | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/43.59640/-110.82722) | 9 runs fit it equally well (not on the list as another trail; a park's length and pitch; the park's level) |
 | Deer Flat Stash | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/43.60891/-110.83125) | 3 runs fit it equally well (not on the list as another trail; a park's length and pitch; starts at the park's lift; the park's level) |
-| Campground Stash | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/43.60360/-110.84524) | 2 runs fit it equally well (not on the list as another trail; a park's length and pitch; starts at the park's lift) |
 
 ## Trees by elevation band
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
-| 1900 | 8.97 | 12,573 | 105,017 | 13,109 |
-| 2000 | 2.54 | 8,283 | 67,359 | 29,827 |
+| 1900 | 8.97 | 12,573 | 105,008 | 13,108 |
+| 2000 | 2.54 | 8,281 | 67,348 | 29,820 |
 | 2100 | 1.88 | 5,185 | 26,528 | 16,883 |
 | 2200 | 2.2 | 5,424 | 21,659 | 12,290 |
 | 2300 | 2.85 | 7,523 | 26,833 | 12,061 |
@@ -127,7 +127,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | AO | yes | 42 | 3.0 | 2026-12-30 |
 | piste directions | yes | 42 | 0.1 | 2026-12-30 |
 | moguls | yes | 42 | 0.5 | 2026-12-30 |
-| afternoon bumps | no | 0 | 0.0 |  |
+| afternoon bumps | yes | 12 | 0.0 | 2026-12-30 |
 | cover | yes | 4 | 9.9 | 2026-12-30 |
 | trees (crowns) | yes | 42 | 1.8 | 2026-12-30 |
 | stands (stems) | yes | 41 | 3.6 | 2026-12-30 |
