@@ -1,6 +1,6 @@
 # Pack report: Killington (`killington`)
 
-Build `20261230T115252Z-0ed5ce`, pipeline `e3b90f4`, format 1. Report 2026-12-30T11:53:26Z by `pipeline/pack_report.py`.
+Build `20261230T193834Z-0ba68b`, pipeline `6c38d86`, format 1. Report 2026-12-30T19:39:31Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -33,32 +33,32 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 13 | Attribution for every data set | ✅ | 9 lines |
 | 14 | Validated | ⚠️ | canopy 16% on run centre lines (trail cuts missing?); 5 advanced+ runs never over 15 deg that nothing explains; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
-| 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 79% of the green and blue run length groomed |
+| 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 81% of the green and blue run length groomed |
 | 16 | Place names | ✅ | GNIS MA, NH, NY, VT; 2994 peaks, 266 town labels |
 | 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them), no Unity picture (a build on Drew's PC takes it) |
 | 18 | Landmark | ❌ | none (optional: resorts/killington/landmarks.json) |
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/killington/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 1200 m measured; canopy.grow_ndvi 0.08; canopy.leaf_ndvi 0.3; canopy.veg_ndvi 0.2185; rock.bare_ndvi 0.2185; rock.dark 88.0; rock.grey_sat 0.2; rock.ndvi 0.0927; treeline 1200 |
 | 21 | Published figures | ✅ | 5 figures match (Wikipedia: Killington Ski Resort; table below) |
-| 22 | Terrain parks | ✅ | 5 placed, 0 estimated (a guess), 0 not placed |
-| 23 | Groomed ground | ✅ | 205.3 ha smoothed, median 5 cm, 99% under 38 cm; 801 places (5498 m2) moved over 50 cm, the largest by run: Sundog +1.37 m at 52, -1650; Home Stretch - Upper +1.29 m at 1084, 244; Great Eastern +1.19 m at 1562, 100; Great Northern +1.15 m at -2534, -804; Touch Down +1.12 m at 2268, 350; Caper +1.07 m at -2506, 1314; Launch Pad +1.02 m at -1398, -272; Snowshed Crossover +1.02 m at -712, -586; Great Northern - Lower +1.01 m at -1704, 852; Sassafras +0.99 m at -1804, -1264 |
-| 24 | Trail signs | ✅ | 136 stand, 5 have no place (2 offMap, 2 trees, 1 gate); 158 of 163 named downhill runs are on one (96%); the rest: 4 noPlace, 1 flat; rule c880a468 |
+| 22 | Terrain parks | ✅ | 7 placed, 0 estimated (a guess), 0 not placed; generated lineup: Timberline, Dream Maker, Mouse Run Park, Full House |
+| 23 | Groomed ground | ✅ | 209.8 ha smoothed, median 5 cm, 99% under 38 cm; 811 places (5517 m2) moved over 50 cm, the largest by run: Sundog +1.37 m at 52, -1650; Home Stretch - Upper +1.29 m at 1084, 244; Great Eastern +1.19 m at 1562, 100; Great Northern +1.15 m at -2534, -804; Touch Down +1.12 m at 2268, 350; Caper +1.07 m at -2506, 1314; Launch Pad +1.02 m at -1398, -272; Snowshed Crossover +1.02 m at -712, -586; Great Northern - Lower +1.01 m at -1704, 852; Sassafras +0.99 m at -1804, -1264 |
+| 24 | Trail signs | ✅ | 134 stand, 7 have no place (3 park, 2 offMap, 1 gate, 1 trees); 157 of 163 named downhill runs are on one (96%); the rest: 5 noPlace, 1 flat; rule 588abb4c |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
 | Measure | This pack | Reference |
 |---|---:|---:|
 | Area, km2 | 52.9 |  |
-| Trees (crowns + stems) per km2 | 24,724 | 39,201 |
+| Trees (crowns + stems) per km2 | 24,735 | 39,201 |
 | Rock share | 0.1% | 1.1% |
 | Canopy share | 80% | 66% |
 | Canopy on run centre lines | 15.8% | 3.7% |
-| Groomed share | 2.8% |  |
-| Crowns per km within 5 m of lift lines | 11.1 |  |
+| Groomed share | 2.9% |  |
+| Crowns per km within 5 m of lift lines | 11.2 |  |
 | Stems per km within 5 m of lift lines | 0.0 |  |
 | Runs with a grooming record | 0% |  |
 | Runs groomed in OSM | 36% |  |
-| Green and blue run length groomed | 79% |  |
+| Green and blue run length groomed | 81% |  |
 | Groomed mask on groomed run centre lines | 89% |  |
 | Far ring crowns | 725,063 |  |
 | Mean mogulScore by difficulty | advanced 0.36, easy 0.0, expert 0.51, freeride 0.26, intermediate 0.16, none 0.0, novice 0.0 | |
@@ -67,9 +67,9 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 **Advanced or harder runs never over 15 deg, for a reason:** OL Express (expert, 8 deg; a traverse across 20 deg ground; [way 204852243](https://www.openstreetmap.org/way/204852243)), Nivis Walk (advanced, 9 deg; a traverse across 24 deg ground; [way 204689779](https://www.openstreetmap.org/way/204689779)), Conclusion (advanced, 11 deg; a piece of a run that reaches 23 deg; [way 1508746077](https://www.openstreetmap.org/way/1508746077))
 
-**Lifts with the most crowns on the line:** Snowshed Double (38), Snowshed Express Quad (34), Canyon Quad (33), Superstar Express Six (20), K-1 Express Gondola (20)
+**Lifts with the most crowns on the line:** Snowshed Double (39), Snowshed Express Quad (34), Canyon Quad (33), K-1 Express Gondola (21), Superstar Express Six (20)
 
-**Named downhill runs on no trail sign:** Chop Chop, Juanita, Upper Giant Killer, Upper Pike Glade, Upper Pike Glades
+**Named downhill runs on no trail sign:** Chop Chop, Royal Flush - Upper, Superpipe, Upper Giant Killer, Upper Pike Glade, Upper Pike Glades
 
 ## Published figures (gathered 2026-11-14 by published.py)
 
@@ -90,36 +90,38 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | Lil' Stash | park | placed | [203956140](https://www.openstreetmap.org/way/203956140) | the same name |
 | The Stash | park | placed | [204851362](https://www.openstreetmap.org/way/204851362), [1509279995](https://www.openstreetmap.org/way/1509279995) | the same name |
 | Superpipe | pipe | placed | [204851358](https://www.openstreetmap.org/way/204851358) | the same name |
+| Mouse Run Park | park | placed | [1351094131](https://www.openstreetmap.org/way/1351094131) | a source names its runs |
+| Full House | park | placed | [204492356](https://www.openstreetmap.org/way/204492356) | a source names its runs |
 
 ## Trees by elevation band
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
-| 300 | 3.99 | 11,352 | 25,834 | 9,329 |
-| 400 | 3.93 | 14,118 | 27,928 | 10,687 |
-| 500 | 6.0 | 21,210 | 56,046 | 12,875 |
-| 600 | 11.72 | 39,445 | 153,526 | 16,458 |
-| 700 | 8.06 | 28,333 | 160,604 | 23,431 |
-| 800 | 4.84 | 19,078 | 181,809 | 41,488 |
-| 900 | 6.01 | 27,402 | 268,513 | 49,211 |
-| 1000 | 5.22 | 26,508 | 167,097 | 37,099 |
-| 1100 | 2.84 | 14,543 | 62,818 | 27,281 |
-| 1200 | 0.25 | 771 | 1,688 | 9,737 |
+| 300 | 3.99 | 11,352 | 25,877 | 9,340 |
+| 400 | 3.93 | 14,118 | 27,986 | 10,701 |
+| 500 | 6.0 | 21,210 | 56,182 | 12,898 |
+| 600 | 11.73 | 39,445 | 153,413 | 16,448 |
+| 700 | 8.06 | 28,324 | 160,620 | 23,432 |
+| 800 | 4.84 | 19,076 | 181,948 | 41,517 |
+| 900 | 6.01 | 27,402 | 268,804 | 49,259 |
+| 1000 | 5.22 | 26,503 | 167,105 | 37,099 |
+| 1100 | 2.84 | 14,543 | 62,832 | 27,286 |
+| 1200 | 0.25 | 771 | 1,691 | 9,748 |
 
 ## Compare spots: trees per hectare within 100 m
 
 | Spot | Trees per ha |
 |---|---:|
-| base-of-k-1-express-gondola | 75 |
-| base-of-skye-peak-express-quad | 24 |
+| base-of-k-1-express-gondola | 71 |
+| base-of-skye-peak-express-quad | 23 |
 | base-of-skyeship-express-gondola-stage-2 | 78 |
-| little-killington | 185 |
-| ramshead-peak | 312 |
-| top-of-k-1-express-gondola | 34 |
-| top-of-skye-peak-express-quad | 166 |
-| top-of-snowdon-six | 227 |
-| top-of-south-ridge-quad | 129 |
-| top-of-superstar-express-six | 192 |
+| little-killington | 180 |
+| ramshead-peak | 316 |
+| top-of-k-1-express-gondola | 36 |
+| top-of-skye-peak-express-quad | 168 |
+| top-of-snowdon-six | 231 |
+| top-of-south-ridge-quad | 127 |
+| top-of-superstar-express-six | 197 |
 
 ## Layers
 
@@ -133,9 +135,9 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | piste directions | yes | 56 | 0.3 | 2026-12-30 |
 | moguls | yes | 56 | 0.2 | 2026-12-30 |
 | afternoon bumps | yes | 16 | 0.0 | 2026-12-30 |
-| cover | yes | 4 | 10.8 | 2026-12-30 |
+| cover | yes | 4 | 10.9 | 2026-12-30 |
 | trees (crowns) | yes | 56 | 4.9 | 2026-12-30 |
 | stands (stems) | yes | 56 | 9.0 | 2026-12-30 |
 | far tree ring | yes | 199 | 17.4 | 2026-12-30 |
-| shrubs | yes | 50 | 0.0 | 2026-12-30 |
+| shrubs | yes | 51 | 0.0 | 2026-12-30 |
 | rocks | yes | 45 | 0.0 | 2026-12-30 |
