@@ -871,7 +871,7 @@ Unity commit whose park check passed it), and per park `found` (`placed`, `estim
 check took something out, `dropped`. Each of its jumps has the `length` the check gave it, run-in to run-out. Only `found`
 reaches the pack. A park the generator
 puts on a slope of its own has a `line`, and its `width` is what the build grooms. The build leaves the file as it is, unless its run
-moved or went or the park check fails a feature on the new build; `--force parks` makes it again. To take a park over, edit the file and remove `generated`: no tool writes
+moved or went or the park check fails a feature on the new build; `--force parks` makes it again. A run is groomed from the first build that has its lineup, which moves the snow the jumps were fitted to, so after that build make the lineup once more with `--from parks --stop-after content --force parks`: Keystone's second large jump on I-70 landed sketchy until it was. To take a park over, edit the file and remove `generated`: no tool writes
 it after that. `publish_pack.py` puts a generated file in the publish PR, and never a hand-written one.
 
 Where the resort has no park and none of its runs takes one, `parks` is empty and `none` says why; the pack then has no
