@@ -903,7 +903,9 @@ keep the shade of what came out.
 ### Trail signs
 
 `features.json` `trailSigns` (FEAT-898, `pipeline/sign_gen.py`, the `signs` stage) is every sign that names the runs: at the top of a
-lift, before a split, and at the top of a run no other sign names.
+lift, before a split, and at the top of a run no other sign names. A lift-top sign also names the bowls, glades and parks drawn only as
+an outline (`area` in `runs`) that a rider can ride down into from there, as `run` panels (FEAT-904); how far and how steep is in the
+Unity repo's [`docs/dev/world.md`](https://github.com/drewkeriazes-personal/SnowboardAnywhere_Unity/blob/main/docs/dev/world.md) > Trail signs.
 
 ```
 { "version": 1,
