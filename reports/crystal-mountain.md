@@ -1,6 +1,6 @@
 # Pack report: Crystal Mountain (`crystal-mountain`)
 
-Build `20261229T015057Z-d10c22`, pipeline `6d081ae`, format 1. Report 2026-12-29T01:51:07Z by `pipeline/pack_report.py`.
+Build `20261230T113622Z-1de0cf`, pipeline `60722fa`, format 1. Report 2026-12-30T11:37:05Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -40,8 +40,9 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/crystal-mountain/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 1850 m measured; canopy.grow_ndvi 0.15; canopy.leaf_ndvi 0.3575; canopy.veg_ndvi 0.3; rock.bare_ndvi 0.3; rock.dark 70.6667; rock.grey_sat 0.0811; rock.ndvi 0.1879; treeline 1850 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Crystal Mountain (Washington); table below) |
-| 22 | Terrain parks | ✅ | none on the resort's trail list or in OpenStreetMap |
+| 22 | Terrain parks | ✅ | 2 placed, 0 estimated (a guess), 0 not placed |
 | 23 | Groomed ground | ✅ | 8.1 ha smoothed, median 3 cm, 99% under 29 cm; 15 places (60 m2) moved over 50 cm, the largest by run: Green Valley +0.69 m at -202, 602; Jeremy's Road +0.67 m at -952, 1002 |
+| 24 | Trail signs | ✅ | 125 stand; 134 of 139 named downhill runs are on one (96%); the rest: 5 area; rule c880a468 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -66,6 +67,8 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 **Advanced or harder runs never over 15 deg, for a reason:** 13-F (advanced, 11 deg; a traverse across 23 deg ground; [way 388926563](https://www.openstreetmap.org/way/388926563))
 
+**Named downhill runs on no trail sign:** Bear Pits, Lower Chance, Northway Bowl, Silver Basin, Snorting Elk Bowl
+
 ## Published figures (gathered 2026-11-13 by published.py)
 
 | Figure | Published | Source | This pack | | Note |
@@ -76,6 +79,13 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | Lifts | 11 | Wikipedia: Crystal Mountain (Washington) | 11 | ✅ | every lift (10 chairs and gondolas) |
 | Runs | 80 | Wikipedia: Crystal Mountain (Washington) | 143 | ✅ | 143 run names over 156 segments, 8 unnamed; 179% of the published count |
 | Skiable area | 10.5 km2 (2,600 acres) | Wikipedia: Crystal Mountain (Washington) | 8.7 km2 (2,160 acres) | ✅ | run lines widened 50 m each side, plus the area runs, 0.83 times the published |
+
+## Terrain parks (park_find.py)
+
+| Park | Kind | Outcome | OpenStreetMap | Evidence |
+|---|---|---|---|---|
+| Lower Arwine's jump line | park | placed | [127126797](https://www.openstreetmap.org/way/127126797) | a source names its runs |
+| Quicksilver rail line | park | placed | [127128767](https://www.openstreetmap.org/way/127128767) | a source names its runs |
 
 ## Trees by elevation band
 
@@ -111,17 +121,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 165 | 45.7 | 2026-12-29 |
-| mid heights | yes | 25 | 12.2 | 2026-12-29 |
-| far heights | yes | 16 | 2.6 | 2026-12-29 |
-| mask | yes | 48 | 3.0 | 2026-12-29 |
-| AO | yes | 48 | 2.7 | 2026-12-29 |
-| piste directions | yes | 48 | 0.0 | 2026-12-29 |
-| moguls | yes | 48 | 0.5 | 2026-12-29 |
-| afternoon bumps | yes | 12 | 0.0 | 2026-12-29 |
-| cover | yes | 4 | 8.7 | 2026-12-29 |
-| trees (crowns) | yes | 20 | 0.7 | 2026-12-29 |
-| stands (stems) | yes | 20 | 1.4 | 2026-12-29 |
-| far tree ring | yes | 131 | 11.3 | 2026-12-29 |
-| shrubs | yes | 46 | 0.2 | 2026-12-29 |
-| rocks | yes | 48 | 1.0 | 2026-12-29 |
+| fine heights | yes | 165 | 45.7 | 2026-12-30 |
+| mid heights | yes | 25 | 12.2 | 2026-12-30 |
+| far heights | yes | 16 | 2.6 | 2026-12-30 |
+| mask | yes | 48 | 3.0 | 2026-12-30 |
+| AO | yes | 48 | 2.7 | 2026-12-30 |
+| piste directions | yes | 48 | 0.0 | 2026-12-30 |
+| moguls | yes | 48 | 0.5 | 2026-12-30 |
+| afternoon bumps | yes | 12 | 0.0 | 2026-12-30 |
+| cover | yes | 4 | 8.7 | 2026-12-30 |
+| trees (crowns) | yes | 20 | 0.7 | 2026-12-30 |
+| stands (stems) | yes | 20 | 1.4 | 2026-12-30 |
+| far tree ring | yes | 131 | 11.3 | 2026-12-30 |
+| shrubs | yes | 46 | 0.2 | 2026-12-30 |
+| rocks | yes | 48 | 1.0 | 2026-12-30 |
