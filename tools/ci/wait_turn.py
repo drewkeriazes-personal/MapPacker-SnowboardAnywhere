@@ -25,6 +25,10 @@ probe job's first step and the build job's "still my turn" both wait, so a re-ru
 A PC run waits its lane too (its probe is on the free runner with the rest); only the slot wait skips it. No
 HOST_AFTER (a hand build): no wait. A run that is gone (404) is past; one that can't be read keeps the wait until
 --max-wait, and then the build goes on with a warning: the lane is a courtesy to the hosts, never a reason to fail.
+
+API calls: every waiting build looks once a minute and all of them, with every other workflow here, share one hourly
+limit. So a look is one list call, and a run's jobs are read only while they could end the wait, every ASK_EVERY
+looks, until its build job shows where it runs. When the limit is used up anyway, both waits sleep until it resets.
 """
 import argparse, json, os, subprocess, sys, time
 from typing import Callable
@@ -32,6 +36,34 @@ from typing import Callable
 ACTIVE = ("queued", "in_progress", "waiting", "requested", "pending")
 PC_LABEL = "sba-pc"
 GONE = "gone"             # host_jobs' answer for a run GitHub does not have (404)
+ASK_EVERY = 5             # looks between two reads of the jobs of a run whose build job does not exist yet
+RESET_MARGIN_S = 5        # past the reset time, for clocks that differ
+
+
+class RateLimited(RuntimeError):
+    """GitHub refused a call because the API limit is used up"""
+
+
+def gh_api(*args: str) -> subprocess.CompletedProcess:
+    p = subprocess.run(["gh", "api", *args], capture_output=True, text=True)
+    if p.returncode and "rate limit" in p.stderr.lower():
+        raise RateLimited(p.stderr.strip())
+    return p
+
+
+def until_reset(poll: int) -> float:
+    """seconds until the used-up hourly limit resets; `poll` when GitHub doesn't say (a secondary limit)"""
+    p = subprocess.run(["gh", "api", "rate_limit", "--jq", ".resources.core | select(.remaining == 0) | .reset"],
+                       capture_output=True, text=True)
+    reset = p.stdout.strip()
+    return max(poll, int(reset) - time.time() + RESET_MARGIN_S) if not p.returncode and reset.isdigit() else poll
+
+
+def limit_wait(poll: int, left: float) -> float:
+    """how long to sleep on a used-up limit: to its reset, but not past the `left` seconds of --max-wait"""
+    s = min(until_reset(poll), max(poll, left))
+    print(f"GitHub's API limit is used up: looking again in {s / 60:.0f} min", flush=True)
+    return s
 
 
 def order(r: dict, own: dict | None = None) -> tuple:
@@ -61,33 +93,30 @@ def blocking(runs: list, own_id: int) -> list:
 
 
 def gh_runs(repo: str, workflow: str) -> list:
-    """this workflow's runs in every not-completed status"""
-    out = []
-    for st in ACTIVE:
-        for k in range(3):     # FEAT-314: GitHub's API answers 502 at times (bigsky, run 43573684184)
-            p = subprocess.run(["gh", "api", "--paginate",
-                                f"repos/{repo}/actions/workflows/{workflow}/runs?status={st}&per_page=100",
-                                "--jq", ".workflow_runs[] | {id, status, run_number, html_url, run_started_at}"],
-                               capture_output=True, text=True)
-            if not p.returncode or k == 2:
-                break
+    """this workflow's newest 100 runs, in one call, so no run is missed while it moves from one status to the next.
+    shortcut: a re-run of a run older than those is not seen and takes no slot; revisit if 100 builds start within
+    --max-wait"""
+    for k in range(3):     # FEAT-314: GitHub's API answers 502 at times (bigsky, run 43573684184)
+        p = gh_api(f"repos/{repo}/actions/workflows/{workflow}/runs?per_page=100",
+                   "--jq", ".workflow_runs[] | {id, status, run_number, html_url, run_started_at}")
+        if not p.returncode:
+            return [json.loads(line) for line in p.stdout.splitlines() if line.strip()]
+        if k < 2:
             print(f"gh api failed, trying again in 15 s: {p.stderr.strip()}", flush=True)
             time.sleep(15)
-        if p.returncode:
-            raise RuntimeError(f"gh api failed: {p.stderr.strip()}")
-        out += [json.loads(line) for line in p.stdout.splitlines() if line.strip()]
-    return out
+    raise RuntimeError(f"gh api failed: {p.stderr.strip()}")
 
 
-def gh_on_pc(repo: str, run_id) -> bool:
-    """the run's build job is on Drew's PC (its labels); False when its jobs can't be read"""
+def gh_on_pc(repo: str, run_id) -> bool | None:
+    """whether the run's build job is on Drew's PC (its labels); None while it has no build job or can't be read"""
     jobs = host_jobs(repo, run_id)
-    return isinstance(jobs, list) and any(PC_LABEL in (j.get("labels") or []) for j in jobs)
+    build = next((j for j in jobs if j.get("name") == "build"), None) if isinstance(jobs, list) else None
+    return PC_LABEL in (build.get("labels") or []) if build else None
 
 
 def host_jobs(repo: str, run_id):
     """the jobs of the run's latest attempt; GONE for a 404; None when they can't be read"""
-    p = subprocess.run(["gh", "api", f"repos/{repo}/actions/runs/{run_id}/jobs"], capture_output=True, text=True)
+    p = gh_api(f"repos/{repo}/actions/runs/{run_id}/jobs")
     if p.returncode:
         return GONE if "HTTP 404" in p.stderr else None
     try:
@@ -114,14 +143,21 @@ def wait_lane(after: str, jobs_of: Callable, sleep: Callable, clock: Callable, p
     """wait until run `after` is past its host phase, or max_wait minutes since t0 have gone by (then go on, with a
     warning)"""
     said = False
-    while not past_hosts(jobs_of(after)):
-        if clock() - t0 > max_wait * 60:
+    while True:
+        limited = False
+        try:
+            if past_hosts(jobs_of(after)):
+                break
+        except RateLimited:
+            limited = True
+        left = max_wait * 60 - (clock() - t0)
+        if left < 0:
             print(f"::warning::run {after} still not past the data hosts after {max_wait:.0f} min: going on")
             return
         if not said:
             print(f"waiting for run {after} to finish with the data hosts (my lane, FEAT-703)", flush=True)
             said = True
-        sleep(poll)
+        sleep(limit_wait(poll, left) if limited else poll)
     waited = clock() - t0
     print("my lane is clear" + (f" after {waited / 60:.0f} min" if waited >= 60 else ""), flush=True)
 
@@ -162,26 +198,35 @@ def main(argv=None, list_runs: Callable | None = None, sleep: Callable = time.sl
         print(f"{slots} builds at a time", flush=True)
     list_runs = list_runs or (lambda: gh_runs(repo, a.workflow))
     on_pc = on_pc or (lambda i: gh_on_pc(repo, i))
-    pc = set()            # a run whose build job is on the PC stays there
-    last = None
+    where = {}            # run id -> its build is on the PC, once known: a re-run builds where the run did
+    ahead, last, look = [], None, 0
     while True:
-        ahead = blocking(list_runs(), own_id)
-        pc |= {r["id"] for r in ahead if r["id"] not in pc and on_pc(r["id"])}
-        ahead = [r for r in ahead if r["id"] not in pc]
-        if len(ahead) < slots:
-            waited = clock() - t0
+        limited = False
+        try:
+            ahead = [r for r in blocking(list_runs(), own_id) if not where.get(r["id"])]
+            if len(ahead) >= slots and look % ASK_EVERY == 0:
+                for r in ahead:
+                    if r["id"] not in where and (known := on_pc(r["id"])) is not None:
+                        where[r["id"]] = known
+                ahead = [r for r in ahead if not where.get(r["id"])]
+            look += 1
+        except RateLimited:
+            limited = True
+        waited = clock() - t0
+        if not limited and len(ahead) < slots:
             print("my turn" + (f" after {waited / 60:.0f} min" if waited >= 60 else ""), flush=True)
             return 0
         ids = [r["id"] for r in ahead]
-        if ids != last:
+        if ids != last and not limited:
             at_once = f", {slots} at a time" if slots > 1 else ""
             print(f"waiting for {len(ahead)} earlier build(s){at_once}: " + ", ".join(describe(r) for r in ahead),
                   flush=True)
             last = ids
-        if clock() - t0 > a.max_wait * 60:
+        left = a.max_wait * 60 - waited
+        if left < 0:
             print(f"gave up after {a.max_wait:.0f} min with {len(ahead)} build(s) still ahead; run it again later")
             return 1
-        sleep(a.poll)
+        sleep(limit_wait(a.poll, left) if limited else a.poll)
 
 
 if __name__ == "__main__":
