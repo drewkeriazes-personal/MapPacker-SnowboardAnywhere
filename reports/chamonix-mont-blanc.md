@@ -1,6 +1,6 @@
 # Pack report: Chamonix Mont-Blanc (`chamonix-mont-blanc`)
 
-Build `20261229T015750Z-d152e1`, pipeline `6d081ae`, format 1. Report 2026-12-29T01:58:41Z by `pipeline/pack_report.py`.
+Build `20261230T111241Z-207866`, pipeline `79389bd`, format 1. Report 2026-12-30T11:14:13Z by `pipeline/pack_report.py`.
 
 **Tier: bronze** (the weakest layer's)
 
@@ -40,8 +40,13 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/chamonix-mont-blanc/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ❌ | treeline 1800 m measured; treeline 1800; rock and canopy thresholds are Vail's |
 | 21 | Published figures | ➖ | no English Wikipedia article with an Infobox ski area for Aiguille du Midi (Chamonix), Brévent/Flégère (Chamonix), Les Grands Montets, Les Planards (Chamonix), Les Chosalets (Chamonix) |
-| 22 | Terrain parks | ✅ | 6 placed, 0 estimated (a guess), 0 not placed |
-| 23 | Groomed ground | ✅ | 229.8 ha smoothed, median 6 cm, 99% under 40 cm; 878 places (4816 m2) moved over 50 cm, the largest by run: Point de vue (sometimes groomed) +1.43 m at 4960, 4250; Point de vue +1.25 m at 4782, 3816; Liaison Plan Joran +1.13 m at 3144, 5942; Marmottons +1.10 m at 3230, 5420; Nants +1.03 m at -2462, 2920; Blanchots +1.02 m at -3462, 3416; Trappe +0.98 m at -654, 5750; Pierre à Ric +0.93 m at 2318, 7296; Evettes +0.92 m at -884, 5276; Chamois +0.90 m at 3256, 3988 |
+| 22 | Terrain parks | ⚠️ | 1 placed, 0 estimated (a guess), 1 not placed; 1 to fix |
+| 23 | Groomed ground | ✅ | 229.8 ha smoothed, median 6 cm, 99% under 40 cm; 878 places (4816 m2) moved over 50 cm, the largest by run: Point de vue (sometimes groomed) +1.43 m at 4960, 4250; Point de vue +1.25 m at 4782, 3816; Liaison Plan Joran +1.13 m at 3144, 5942; Marmottons +1.10 m at 3230, 5420; Nants +1.03 m at -2462, 2920; Blanchots +1.02 m at -3462, 3416; Trappe +0.98 m at -654, 5750; Pierre à Ric +0.93 m at 2318, 7296; Évettes +0.92 m at -884, 5276; Chamois +0.90 m at 3256, 3988 |
+| 24 | Trail signs | ✅ | 74 stand, 4 have no place (2 sight, 1 building, 1 gate); 79 of 84 named downhill runs are on one (94%); the rest: 3 area, 2 noPlace; rule c880a468 |
+
+Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
+
+- `osm/peaks_far.json` from 2026-12-29, the fetch failed
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -62,16 +67,16 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 **Advanced or harder runs never over 15 deg, for a reason:** Les Praz (advanced, 14 deg; a piece of a run that reaches 25 deg; [way 434880923](https://www.openstreetmap.org/way/434880923)), Retour Stade (freeride, 14 deg; a piece of a run that reaches 32 deg; [way 243803148](https://www.openstreetmap.org/way/243803148)), Chamois (advanced, 14 deg; a piece of a run that reaches 30 deg; [way 231687462](https://www.openstreetmap.org/way/231687462)), Les Praz (advanced, 15 deg; a piece of a run that reaches 25 deg; [way 434880930](https://www.openstreetmap.org/way/434880930))
 
+**Named downhill runs on no trail sign:** Grand Envers du Plan, Liaison Plan Joran, Snowpark, Stade Slalom filmé chronométré, Vioz
+
 ## Terrain parks (park_find.py)
 
 | Park | Kind | Outcome | OpenStreetMap | Evidence |
 |---|---|---|---|---|
 | Snowpark | park | placed | [217812984](https://www.openstreetmap.org/way/217812984) | tagged piste:type=snow_park |
-| Stade de slalom | race | placed | [369384499](https://www.openstreetmap.org/way/369384499), [251808668](https://www.openstreetmap.org/way/251808668) | tagged piste:type=snow_park |
-| Boardercross | race | placed | [369383609](https://www.openstreetmap.org/way/369383609), [741299331](https://www.openstreetmap.org/way/741299331) | tagged piste:type=snow_park |
-| Piste de vitesse | park | placed | [383423370](https://www.openstreetmap.org/way/383423370) | tagged piste:type=snow_park |
-| Stade Géant | park | placed | [441950149](https://www.openstreetmap.org/way/441950149) | tagged piste:type=snow_park |
-| Stade Slalom filmé chronométré | race | placed | [441950150](https://www.openstreetmap.org/way/441950150) | tagged piste:type=snow_park |
+| Grands Montets Snowpark | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/45.96517/6.94204) | 3 runs fit it equally well (not on the list as another trail; a park's length and pitch; starts at the park's lift; the park's level) |
+
+- park-research.json, Grands Montets Snowpark: the evidence moved: way 217812984 now starts at 3300, 5775, not [3267.3639835661743, 5789.504008807242] (not counted)
 
 ## Trees by elevation band
 
@@ -134,17 +139,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 900 | 326.9 | 2026-12-29 |
-| mid heights | yes | 25 | 12.7 | 2026-12-29 |
-| far heights | yes | 16 | 2.9 | 2026-12-29 |
-| mask | yes | 234 | 15.4 | 2026-12-29 |
-| AO | yes | 234 | 24.6 | 2026-12-29 |
-| piste directions | yes | 234 | 0.4 | 2026-12-29 |
-| moguls | yes | 234 | 0.7 | 2026-12-29 |
-| afternoon bumps | yes | 63 | 0.1 | 2026-12-29 |
-| cover | yes | 4 | 13.6 | 2026-12-29 |
+| fine heights | yes | 900 | 326.9 | 2026-12-30 |
+| mid heights | yes | 25 | 12.7 | 2026-12-30 |
+| far heights | yes | 16 | 2.9 | 2026-12-30 |
+| mask | yes | 234 | 15.4 | 2026-12-30 |
+| AO | yes | 234 | 24.6 | 2026-12-30 |
+| piste directions | yes | 234 | 0.4 | 2026-12-30 |
+| moguls | yes | 234 | 0.8 | 2026-12-30 |
+| afternoon bumps | yes | 63 | 0.1 | 2026-12-30 |
+| cover | yes | 4 | 13.6 | 2026-12-30 |
 | trees (crowns) | no | 0 | 0.0 |  |
-| stands (stems) | yes | 128 | 8.9 | 2026-12-29 |
-| far tree ring | yes | 256 | 8.3 | 2026-12-29 |
-| shrubs | yes | 127 | 0.6 | 2026-12-29 |
-| rocks | yes | 239 | 20.6 | 2026-12-29 |
+| stands (stems) | yes | 128 | 8.9 | 2026-12-30 |
+| far tree ring | yes | 256 | 8.3 | 2026-12-30 |
+| shrubs | yes | 127 | 0.6 | 2026-12-30 |
+| rocks | yes | 239 | 20.6 | 2026-12-30 |
