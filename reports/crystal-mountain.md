@@ -1,6 +1,6 @@
 # Pack report: Crystal Mountain (`crystal-mountain`)
 
-Build `20261230T113622Z-1de0cf`, pipeline `60722fa`, format 1. Report 2026-12-30T11:37:05Z by `pipeline/pack_report.py`.
+Build `20261230T192803Z-a57701`, pipeline `273df5a`, format 1. Report 2026-12-30T19:28:48Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -33,16 +33,24 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 13 | Attribution for every data set | ✅ | 9 lines |
 | 14 | Validated | ⚠️ | 1 advanced+ runs never over 15 deg that nothing explains; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
-| 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 7% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM) |
+| 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 12% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM) |
 | 16 | Place names | ✅ | GNIS OR, WA; 1097 peaks, 226 town labels |
 | 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them), no Unity picture (a build on Drew's PC takes it) |
 | 18 | Landmark | ❌ | none (optional: resorts/crystal-mountain/landmarks.json) |
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/crystal-mountain/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 1850 m measured; canopy.grow_ndvi 0.15; canopy.leaf_ndvi 0.3575; canopy.veg_ndvi 0.3; rock.bare_ndvi 0.3; rock.dark 70.6667; rock.grey_sat 0.0811; rock.ndvi 0.1879; treeline 1850 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Crystal Mountain (Washington); table below) |
-| 22 | Terrain parks | ✅ | 2 placed, 0 estimated (a guess), 0 not placed |
-| 23 | Groomed ground | ✅ | 8.1 ha smoothed, median 3 cm, 99% under 29 cm; 15 places (60 m2) moved over 50 cm, the largest by run: Green Valley +0.69 m at -202, 602; Jeremy's Road +0.67 m at -952, 1002 |
-| 24 | Trail signs | ✅ | 125 stand; 134 of 139 named downhill runs are on one (96%); the rest: 5 area; rule c880a468 |
+| 22 | Terrain parks | ⚠️ | 2 placed, 1 estimated (a guess), 0 not placed; generated lineup: Arwine's Park, Sudden Drop Park, Disco Park, Disco Park - Lower |
+| 23 | Groomed ground | ✅ | 18 ha smoothed, median 3 cm, 99% under 26 cm; 22 places (118 m2) moved over 50 cm, the largest by run: Sudden Drop +0.95 m at 634, -350; Green Valley +0.69 m at -202, 602; Jeremy's Road +0.67 m at -952, 1002; Discovery Meadow -0.65 m at 1026, -188 |
+| 24 | Trail signs | ✅ | 124 stand, 1 have no place (1 park); 137 of 139 named downhill runs are on one (98%); the rest: 1 climb, 1 noPlace; rule 588abb4c |
+
+Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
+
+- `osm/ski.json` from 2026-12-29, the OpenStreetMap change check failed
+- `osm/built.json` from 2026-12-29, the OpenStreetMap change check failed
+- `osm/natural.json` from 2026-12-12, the OpenStreetMap change check failed
+- `osm/peaks_far.json` from 2026-12-12, the OpenStreetMap change check failed
+- `osm/pistes_wide.json` from 2026-12-12, the OpenStreetMap change check failed
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -53,12 +61,12 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | Rock share | 6.9% | 1.1% |
 | Canopy share | 13% | 66% |
 | Canopy on run centre lines | 0.9% | 3.7% |
-| Groomed share | 0.2% |  |
+| Groomed share | 0.4% |  |
 | Crowns per km within 5 m of lift lines | 0.0 |  |
 | Stems per km within 5 m of lift lines | 0.0 |  |
 | Runs with a grooming record | 0% |  |
-| Runs groomed in OSM | 3% |  |
-| Green and blue run length groomed | 7% |  |
+| Runs groomed in OSM | 5% |  |
+| Green and blue run length groomed | 12% |  |
 | Groomed mask on groomed run centre lines | 100% |  |
 | Far ring crowns | 471,967 |  |
 | Mean mogulScore by difficulty | advanced 0.42, easy 0.0, expert 0.44, extreme 0.29, freeride 0.45, intermediate 0.24, none 0.0 | |
@@ -67,7 +75,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 **Advanced or harder runs never over 15 deg, for a reason:** 13-F (advanced, 11 deg; a traverse across 23 deg ground; [way 388926563](https://www.openstreetmap.org/way/388926563))
 
-**Named downhill runs on no trail sign:** Bear Pits, Lower Chance, Northway Bowl, Silver Basin, Snorting Elk Bowl
+**Named downhill runs on no trail sign:** Lower Arwine's, Silver Basin
 
 ## Published figures (gathered 2026-11-13 by published.py)
 
@@ -84,8 +92,9 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Park | Kind | Outcome | OpenStreetMap | Evidence |
 |---|---|---|---|---|
-| Lower Arwine's jump line | park | placed | [127126797](https://www.openstreetmap.org/way/127126797) | a source names its runs |
-| Quicksilver rail line | park | placed | [127128767](https://www.openstreetmap.org/way/127128767) | a source names its runs |
+| Arwine's Park | park | placed | [127126797](https://www.openstreetmap.org/way/127126797) | a source names its runs |
+| Sudden Drop Park | park | placed | [1171734302](https://www.openstreetmap.org/way/1171734302) | a source names its runs |
+| Disco Park | park | **estimated, a guess** | [127128466](https://www.openstreetmap.org/way/127128466) | not on the list as another trail; a park's length and pitch; the run a trail map draws it on |
 
 ## Trees by elevation band
 
