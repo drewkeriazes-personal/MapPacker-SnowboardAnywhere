@@ -1,6 +1,6 @@
 # Pack report: Heavenly Mountain (`heavenly`)
 
-Build `20261230T114553Z-7f53ed`, pipeline `60722fa`, format 1. Report 2026-12-30T11:46:38Z by `pipeline/pack_report.py`.
+Build `20261230T193403Z-a20621`, pipeline `6be9e41`, format 1. Report 2026-12-30T19:35:00Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -40,9 +40,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/heavenly/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 2800 m measured; canopy.grow_ndvi 0.08; canopy.leaf_ndvi 0.3; canopy.veg_ndvi 0.2; rock.bare_ndvi 0.2; rock.dark 90.0; rock.grey_sat 0.05; rock.ndvi 0.0769; treeline 2800 |
 | 21 | Published figures | ⚠️ | skiable area off (Wikipedia: Heavenly Mountain Resort; table below) |
-| 22 | Terrain parks | ⚠️ | 2 placed, 0 estimated (a guess), 2 not placed |
-| 23 | Groomed ground | ✅ | 243.7 ha smoothed, median 6 cm, 99% under 37 cm; 635 places (2934 m2) moved over 50 cm, the largest by run: World Cup +1.29 m at -2070, -588; Sky Canyon +1.13 m at -2, -2166; unnamed +1.03 m at -2418, -484; Groove Park +1.01 m at -1528, -1502; Milky Way Bowl +1.00 m at 1208, -1936; Round-a-Bout +0.97 m at -2148, -1878; Skyline Trail +0.93 m at 808, -2472; Maggie's Canyon +0.92 m at -574, -1228; Swing Trail +0.92 m at -796, -1492; Maggie's +0.88 m at -1288, -1604 |
-| 24 | Trail signs | ✅ | 105 stand, 2 have no place (1 park, 1 trees); 127 of 129 named downhill runs are on one (98%); the rest: 2 noPlace; rule c880a468 |
+| 22 | Terrain parks | ✅ | 2 placed, 0 estimated (a guess), 0 not placed; generated lineup: Groove Park 1, Lakeview Park |
+| 23 | Groomed ground | ✅ | 244.2 ha smoothed, median 6 cm, 99% under 37 cm; 638 places (2943 m2) moved over 50 cm, the largest by run: World Cup +1.29 m at -2070, -588; Sky Canyon +1.13 m at -2, -2166; unnamed +1.03 m at -2418, -484; Groove Park +1.01 m at -1528, -1502; Milky Way Bowl +1.00 m at 1208, -1936; Round-a-Bout +0.97 m at -2148, -1878; Skyline Trail +0.93 m at 808, -2472; Maggie's Canyon +0.92 m at -574, -1228; Swing Trail +0.92 m at -796, -1492; Maggie's +0.88 m at -1288, -1604 |
+| 24 | Trail signs | ✅ | 104 stand, 3 have no place (2 trees, 1 park); 126 of 129 named downhill runs are on one (97%); the rest: 3 noPlace; rule 588abb4c |
+
+Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
+
+- `osm/ski.json` from 2026-12-29, the OpenStreetMap change check failed
+- `osm/built.json` from 2026-12-15, the OpenStreetMap change check failed
+- `osm/natural.json` from 2026-11-25, the OpenStreetMap change check failed
+- `osm/peaks_far.json` from 2026-12-20, the OpenStreetMap change check failed
+- `osm/pistes_wide.json` from 2026-12-20, the OpenStreetMap change check failed
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -67,7 +75,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 **Lifts with the most crowns on the line:** Heavenly Gondola (68), Mott Canyon (37), Gunbarrel Express (32), Galaxy (26), Stagecoach Express (25)
 
-**Named downhill runs on no trail sign:** Ski Park, Southern Comfort
+**Named downhill runs on no trail sign:** Fall Line, Ski Park, Southern Comfort
 
 ## Published figures (gathered 2026-11-13 by published.py)
 
@@ -85,9 +93,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | Park | Kind | Outcome | OpenStreetMap | Evidence |
 |---|---|---|---|---|
 | Groove Park | park | placed | [313466571](https://www.openstreetmap.org/way/313466571), [313466572](https://www.openstreetmap.org/way/313466572) | the same name |
-| Upper Powder Bowl | park | placed | [313466676](https://www.openstreetmap.org/way/313466676) | tagged piste:type=snow_park |
-| Lakeview Park | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/38.93607/-119.93790) | 6 runs fit it equally well (not on the list as another trail; a park's length and pitch; the park's level) |
-| Mombo Park | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/38.92043/-119.92169) | best guess Mombo, way 313466633 (a run of the park's name; not on the list as another trail; a park's length and pitch), 1 ahead of the next |
+| Lakeview Park | park | placed | [313466676](https://www.openstreetmap.org/way/313466676) | a source names its runs |
 
 ## Trees by elevation band
 
@@ -99,8 +105,8 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 2100 | 6.89 | 20,835 | 154,316 | 25,415 |
 | 2200 | 6.52 | 18,534 | 146,073 | 25,244 |
 | 2300 | 5.08 | 16,191 | 105,594 | 23,961 |
-| 2400 | 5.49 | 17,830 | 104,089 | 22,225 |
-| 2500 | 4.99 | 17,697 | 95,694 | 22,725 |
+| 2400 | 5.49 | 17,830 | 104,087 | 22,225 |
+| 2500 | 4.99 | 17,697 | 95,693 | 22,725 |
 | 2600 | 5.4 | 16,975 | 90,728 | 19,937 |
 | 2700 | 4.12 | 14,381 | 57,579 | 17,462 |
 | 2800 | 2.61 | 8,821 | 22,807 | 12,104 |
