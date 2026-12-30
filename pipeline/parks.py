@@ -275,7 +275,7 @@ def _layout_pipe(p, halfpipes, lines, where):
 
 def build(features, layout, where="parks.json", not_parks=()):
     """the pack's `parks` block from its features (runs, halfpipes) and the resort's layout (None: no layout), or None
-    when there is no park at all. `not_parks`: ways OSM tags a snow park and a source says are none (park-research.json). Raises SystemExit naming the layout's bad entry."""
+    when there is no park at all. `not_parks`: ways OSM tags a snow park or a halfpipe and a source says are none (park-research.json). Raises SystemExit naming the layout's bad entry."""
     runs = {r.get("osmId"): r for r in features.get("runs") or [] if len(r.get("points") or []) >= 2}
     halfpipes = {h["osmId"]: h for h in features.get("halfpipes") or []}
     if layout is not None:
@@ -302,7 +302,7 @@ def build(features, layout, where="parks.json", not_parks=()):
             park = next(q for q in parks if q["name"] == p["park"])
             park["outline"] = with_pipe(park["outline"], pipe)
     used = {p.get("osmId") for p in pipes}
-    pipes += [_osm_pipe(hp) for hp in halfpipes.values() if hp["osmId"] not in used]
+    pipes += [_osm_pipe(hp) for hp in halfpipes.values() if hp["osmId"] not in used and hp["osmId"] not in not_parks]
     for pipe in pipes:
         pipe["heading"] = round(math.degrees(math.atan2(pipe["line"][-1][0] - pipe["line"][0][0],
                                                         pipe["line"][-1][1] - pipe["line"][0][1])) % 360, 1)

@@ -187,6 +187,183 @@ def test_where_no_park_found_takes_a_feature_one_is_invented_and_stays(hill, mon
     assert park_invent.NAME not in [p["name"] for p in hill.read()["parks"]] and "invented" not in hill.read()["note"]
 
 
+def edit(r, change):
+    path = os.path.join(r.out, "features.json")
+    with open(path) as f:
+        feats = json.load(f)
+    change({run["osmId"]: run for run in feats["runs"]})
+    with open(path, "w") as f:
+        json.dump(feats, f)
+
+
+def ways(monkeypatch, *found):
+    monkeypatch.setattr(park_find, "find", lambda *a: ([park_find.Found(**{"kind": "park", "outcome": "placed", **f}) for f in found], []))
+
+
+def why(r):
+    return {w["name"]: w["why"] for w in r.read().get("without", [])}
+
+
+@pytest.mark.parametrize("style, says", [("natural", "logs and snow shapes"), ("pipe", "none is made up")])
+def test_a_natural_park_or_a_halfpipe_gets_none_of_our_features_and_loses_those_it_had(hill, monkeypatch, style, says):
+    stage(hill)
+    ways(monkeypatch, {"name": "Kings", "runs": (1,), "style": (style, "a guide says so")}, {"name": "Queens", "runs": (2,)})
+    off = []
+    monkeypatch.setattr(park_invent, "invent", lambda *a: off.append(a[-1]) or ([], "no run"))
+    hill.laid.clear()
+    assert stage(hill)[0] == "[parks] run: output missing"
+    assert hill.names() == ["Queens"] and says in why(hill)["Kings"] and "a guide says so" in why(hill)["Kings"]
+    assert [p["name"] for p in hill.read()["parks"]] == ["Queens"] and G.done(hill.out, "demo", hill.resorts)
+    ways(monkeypatch, {"name": "Kings", "runs": (1,), "style": (style, "a guide says so")})
+    stage(hill, "parks")
+    assert off == [{1}]                                                         # and nothing is invented on it
+
+
+def test_a_park_is_laid_on_the_part_of_its_run_a_source_names(hill, monkeypatch):
+    ways(monkeypatch, {"name": "Kings", "runs": (1,), "parts": ((1, 100, 350),)})
+    got = []
+    monkeypatch.setattr(G, "lay", lambda pack_dir, feats, meta, park, run, level, blocked, **more: got.append(run) or ([(entry(park, run), None)], None))
+    stage(hill)
+    assert [q[:2] for q in got[0]["points"]] == [[300, 100], [300, 350]] and hill.read()["parks"][0]["line"][0][:2] == [300, 100]
+
+
+def test_a_mapped_scrap_is_no_park(hill, monkeypatch):
+    edit(hill, lambda runs: runs[2].update(points=[[600, 0, 1000], [600, 79, 990]]))
+    ways(monkeypatch, {"name": "Kings", "runs": (1, 2)})
+    stage(hill)
+    assert hill.names() == ["Kings Run 1"] and why(hill) == {"Kings Run 2": "79 m long, too short for a park"}
+
+
+def test_an_outline_round_a_parks_own_trails_is_not_laid_too_and_a_second_run_beside_the_first_is(hill, monkeypatch):
+    """Tremblant's areas; and Groove Park 1 and 2 at Heavenly, which share 0.29 of the ground"""
+    ring = [[270, 0, 1000], [330, 0, 1000], [330, 500, 940], [270, 500, 940], [270, 0, 1000]]
+    edit(hill, lambda runs: (runs[3].update(area=True, points=ring), runs[2].update(points=[[327, 0, 1000], [327, 500, 940]])))
+    ways(monkeypatch, {"name": "Kings", "runs": (1, 2, 3)})
+    stage(hill)
+    assert hill.names() == ["Kings Run 1", "Kings Run 2"] and why(hill) == {"Kings Run 3": "the same ground as the rest of the park"}
+
+
+def test_a_way_on_a_park_already_laid_is_not_laid_again(hill, monkeypatch):
+    edit(hill, lambda runs: runs[2].update(points=[[310, 0, 1000], [310, 300, 960]]))
+    ways(monkeypatch, {"name": "Kings", "runs": (1,)}, {"name": "Queens", "runs": (2,)})
+    stage(hill)
+    assert hill.names() == ["Kings"] and why(hill) == {"Queens": "the same ground as a park already laid"}
+
+
+def test_a_park_that_fails_only_in_its_whole_line_is_made_again(hill, monkeypatch):
+    stage(hill)
+    hill.write(moved(hill.read(), "Kings", 70))
+    monkeypatch.setattr(park_check, "ride", lambda pack_dir, block: [
+        [["too fast" if f["at"] == 70 else None for f in ln["features"]] for ln in p["lines"]] for p in block["parks"]])
+    assert stage(hill)[0] == "[parks] run: output missing" and hill.names() == ["Kings", "Kings"]
+
+
+def test_a_refit_makes_only_the_parks_it_is_told_and_keeps_one_that_stands_when_no_new_one_fits(hill):
+    hill.parks = {"Kings": (1, "placed"), "Queens": (2, "placed"), "Alley": (3, "placed")}
+    stage(hill)
+    hill.write(moved(moved(moved(hill.read(), "Kings", 70), "Queens", 70), "Alley", 80))
+    hill.fails.update(Queens="too narrow", Alley="too narrow")
+    hill.whole = lambda f: {"ok": f["at"] != 80}
+    hill.laid.clear()
+    assert G.make(hill.out, "demo", hill.resorts, log=lambda s: None, again=["Queens", "Alley"])
+    at = {p["name"]: p["lines"][0]["features"][0]["at"] for p in hill.read()["parks"]}
+    assert hill.names() == ["Queens", "Alley"] and at == {"Kings": 70, "Queens": 70} and why(hill) == {"Alley": "too narrow"}
+
+
+def test_a_refit_of_an_invented_park_stays_on_its_run(hill, monkeypatch):
+    hill.parks, asked = {}, []
+    with open(os.path.join(hill.out, "features.json")) as f:
+        run = json.load(f)["runs"][3]
+    monkeypatch.setattr(park_invent, "invent", lambda *a: asked.append(a[3].get("inventOn")) or ([entry(OURS, run)], None))
+    stage(hill)
+    assert G.make(hill.out, "demo", hill.resorts, log=lambda s: None, again=[park_invent.NAME])
+    assert asked[0] is None and asked[1]["run"] == 4
+    monkeypatch.setattr(park_invent, "invent", lambda *a: ([], "nothing fits"))
+    G.make(hill.out, "demo", hill.resorts, log=lambda s: None, again=[park_invent.NAME])
+    assert [p["name"] for p in hill.read()["parks"]] == [park_invent.NAME] and "none" not in hill.read()
+
+
+# ------------------------------------------------------------------------------------------------ the one refit (park_stage.py)
+
+@pytest.fixture
+def grooms(hill, monkeypatch):
+    """a build that stamps the pack anew each time its inputs change, the parks' ground among them; `hill.built` counts them"""
+    hill.built = []
+
+    def key(r):
+        with open(r.file) if r.file.exists() else open(os.devnull) as f:
+            return json.dumps(parks.build_key(json.loads(f.read() or "{}")))
+
+    def run(r, ctx):
+        hill.built.append(key(r))
+        with open(os.path.join(r.out, "meta.json"), "w") as f:
+            json.dump({"slug": "demo", "build": f"20261229T02042{len(hill.built)}Z-5dc952"}, f)
+    monkeypatch.setitem(B.STAGE_FN, "build", (key, lambda r: bool(hill.built), run))
+    monkeypatch.setitem(B.ADOPT, "build", lambda r: False)
+    monkeypatch.setitem(B.STAGE_FN, "published", (lambda r: "same", lambda r: True, lambda r, ctx: None))
+    monkeypatch.setattr(B, "built_before_move", lambda *a: False)
+    hill.go = lambda first="build", *force: B.build(hill, B.Context(force=force), first, "parks", out=lambda s: None)
+    return hill
+
+
+def test_a_first_lineup_is_fitted_once_more_on_the_ground_it_groomed_and_no_more(grooms):
+    grooms.go()
+    assert len(grooms.built) == 2 and grooms.names() == ["Kings", "Kings"]
+    grooms.go()
+    assert len(grooms.built) == 2 and grooms.names() == ["Kings", "Kings"]
+    grooms.parks["Queens"] = (2, "placed")
+    grooms.laid.clear()
+    grooms.go()
+    assert len(grooms.built) == 3 and grooms.names() == ["Queens", "Queens"]    # never the park that was there
+
+
+def test_a_refit_that_moves_the_ground_again_is_the_last(grooms, monkeypatch):
+    lay = G.lay
+
+    def wider(*a, **k):
+        made, why = lay(*a, **k)
+        return [({**p, "width": 40 + 2 * len(grooms.laid)}, g) for p, g in made], why
+    monkeypatch.setattr(G, "lay", wider)
+    grooms.go()
+    assert len(grooms.built) == 2 and grooms.names() == ["Kings", "Kings"]
+    grooms.go()
+    assert len(grooms.built) == 3 and grooms.names() == ["Kings", "Kings"]
+
+
+def test_a_run_that_starts_after_the_build_leaves_the_refit_to_the_next(grooms):
+    grooms.go()
+    grooms.parks["Queens"] = (2, "placed")
+    grooms.laid.clear()
+    grooms.go("parks")
+    assert len(grooms.built) == 2 and grooms.names() == ["Queens"]
+    grooms.go("parks")
+    assert grooms.names() == ["Queens"]
+    grooms.go()
+    assert len(grooms.built) == 3 and grooms.names() == ["Queens", "Queens"]
+
+
+def test_a_forced_stage_makes_every_park_again_once_and_refits_only_what_moved(grooms):
+    grooms.go()
+    grooms.laid.clear()
+    grooms.go("build", "parks")
+    assert len(grooms.built) == 2 and grooms.names() == ["Kings"]
+
+
+def test_a_check_that_cannot_run_leaves_the_refit_for_later(grooms):
+    grooms.go()
+    grooms.parks["Queens"] = (2, "placed")
+    grooms.go("parks")
+    good, grooms.laid[:] = grooms.check, []
+
+    def none(*a):
+        raise park_check.Unavailable("dotnet: not found")
+    grooms.check = none
+    grooms.go()
+    grooms.check = good
+    grooms.go()
+    assert grooms.names() == ["Queens"]
+
+
 def test_a_pack_with_no_runs_file_has_nothing_to_make(hill):
     os.remove(os.path.join(hill.out, "features.json"))
     assert stage(hill) == ["[parks] skip: already on disk (adopted)"]

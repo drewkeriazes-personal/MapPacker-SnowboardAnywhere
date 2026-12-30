@@ -4,8 +4,12 @@ Its own file and not the config: a config edit builds the whole pack again, and 
 
     {"season": "2026-27", "read": "2026-12-29",
      "parks": {"<park>": [{"source": "<where it says so>", and one or more of park_find.FACT_TYPES, "top", "name"}]},
+                                                            "run" is an OSM way; "part": [from, to], the metres down it, from its
+                                                            top, that are the park; "style": "natural" (logs and snow shapes in the
+                                                            woods) or "pipe", which get none of our jumps and rails
      "noPark": {"source"},                                  the resort has none
-     "notParks": [{"run", "why"}],                          OSM tags it snow_park and it is not one, or no park is invented on it
+     "notParks": [{"run", "why"}],                          OSM tags it snow_park or maps it as a halfpipe and it is not one,
+                                                            or no park is invented on it
      "inventOn": {"run", "why"},                            the run a person chose for an invented park
      "night": [{"source", "open"?, "until"?: "19:00", "runs"?: [<OSM way>]}]}
 

@@ -870,13 +870,19 @@ layout makes.
 A layout `pipeline/park_gen.py` made (FEAT-824, the `parks` stage) has the same shape plus `"generated": true`, `check` (the
 Unity commit whose park check passed it), and per park `found` (`placed`, `estimated` or `invented`) and, when the
 check took something out, `dropped`. Each of its jumps has the `length` the check gave it, run-in to run-out. Only `found`
-reaches the pack. A park the generator
-puts on a slope of its own has a `line`, and its `width` is what the build grooms. A later build keeps each park that still places and passes the park check, with its
+reaches the pack. Every generated park
+has a `line`, on a slope of its own or along its run, where it ends below the last feature (a source may name the part of a run
+that is the park: `part` in `park-research.json`), and its `width` is what the build grooms; one from before that along its run
+has a `top` and no `line`. A later build keeps each park that still places and passes the park check, with its
 further sections, and makes only the others: one that is new, whose run moved or went, or with a feature the check fails. `--force parks`
-makes them all again. A run is groomed from the first build that has its lineup, which moves the snow the jumps were fitted to, so after that build make the lineup once more with `--from parks --stop-after content --force parks`: Keystone's second large jump on I-70 landed sketchy until it was. To take a park over, edit the file and remove `generated`: no tool writes
+makes them all again. A run is groomed from the first build that has its lineup, which moves the snow the jumps were fitted to: Keystone's second large
+jump on I-70 landed sketchy until it was fitted again. So `build_resort.py` then builds once more and fits the parks it just laid
+a second time, and never a third (`park_stage.py`). To take a park over, edit the file and remove `generated`: no tool writes
 it after that. `publish_pack.py` puts a generated file in the publish PR, and never a hand-written one.
 
-`without` lists the parks that were found and take no lineup, `[{"name", "osm", "why"}]`; absent when all do. It never reaches
+`without` lists the parks that were found and take no lineup, `[{"name", "osm", "why"}]`; absent when all do. `why` is that under
+3 features fit, that the way is under 100 m or half on the ground of another park, or the park's `style` in `park-research.json`
+with its source: `natural` (logs and snow shapes in the woods) or `pipe`, which get none of our jumps and rails. It never reaches
 the pack, and those parks are tried again when `check` is no longer the pipeline's commit. Where no park of the resort's own takes
 one, `parks` holds an invented park.
 

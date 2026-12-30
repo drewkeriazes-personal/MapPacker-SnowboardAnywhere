@@ -157,20 +157,53 @@ def test_a_park_goes_on_in_a_section_on_each_open_slope_below_at_its_own_level_a
     for (a, _), (b, _) in zip(made, made[1:]):
         foot = parks.Line(a["line"]).point(G._last(a) + G.WAY_OUT_M)[1]
         assert b["line"][0][1] >= foot - 1
-    easy = lay(monkeypatch, bench, points, "easy")[0]
-    assert len(easy) > 1 and {p["size"] for p, _ in easy} == {"small"}
+    assert {p["size"] for p, _ in lay(monkeypatch, bench, points, "easy")[0]} == {"small"}
 
 
-def test_a_park_nobody_rides_all_the_way_through_fails_with_where(monkeypatch):
-    belt = field(trees=lambda x, y: np.abs(y - 200) < 12)
+@pytest.mark.parametrize("at, laid", [(200, True), (60, False)])
+def test_a_park_ends_above_where_nobody_rides_through_and_is_none_with_no_room_above_it(monkeypatch, at, laid):
+    """Transitions at Park City: two good sections, then forest"""
+    belt = field(trees=lambda x, y: np.abs(y - at) < 12)
     monkeypatch.setattr(S, "choose", lambda f, keep=None: [S.mapped(f)])
     made, why = lay(monkeypatch, belt, [[0, 0], [0, 600]])
-    assert made == [] and "across the way through at" in why
+    assert bool(made) == laid
+    if laid:
+        park = made[0][0]
+        assert G._last(park) + G.WAY_OUT_M <= at - 12 and parks.Line(park["line"]).length <= at + G.CUT_M
+    else:
+        assert "across the way through at" in why
+
+
+@pytest.mark.parametrize("points", [[[0, 0], [0, 1500]], [[0, 0], [60, 200], [-60, 400], [60, 600], [-60, 800], [0, 1500]]])
+def test_an_easy_park_is_600_m_at_most_with_its_further_sections(monkeypatch, points):
+    """Roundabout at Copper goes on for 2,939 m"""
+    f = field(points)
+    easy, hard = ([p for p, _ in lay(monkeypatch, f, points, level)[0]] for level in ("easy", None))
+    foot = lambda made: max(parks.Line(p["line"]).point(G._last(p))[1] for p in made)  # noqa: E731
+    assert foot(easy) - easy[0]["line"][0][1] <= G.EASY_M + 5 < foot(hard)
+    assert all(parks.Line(p["line"]).length <= G.EASY_M + G.CUT_M for p in easy)
+
+
+def test_a_park_along_its_run_ends_with_its_features_and_a_lineup_moves_its_end_in_steps(monkeypatch):
+    belt = field([[0, 0], [0, 900]], height=steps((300, 10), (1200, 1)))        # too mellow for anything below 300 m
+    monkeypatch.setattr(S, "choose", lambda f, keep=None: [S.mapped(f)])
+    park = lay(monkeypatch, belt, [[0, 0], [0, 900]])[0][0][0]
+    end = parks.Line(park["line"]).length
+    assert G._last(park) + G.WAY_OUT_M <= end < G._last(park) + G.WAY_OUT_M + G.CUT_M < 500 and end % G.CUT_M == 0
+    assert park["width"] / 2 >= max(abs(f["offset"]) for ln in park["lines"] for f in ln["features"]) + PG.EDGE_M
+
+
+@pytest.mark.parametrize("fits, why", [(2, "only 2 features fit"), (1, "only 1 feature fits"), (3, None)])
+def test_fewer_than_three_features_is_no_park(monkeypatch, fits, why):
+    fs = [{"type": "box", "kind": "flat", "length": 6, "at": 30 * i, "offset": 0} for i in range(fits)]
+    monkeypatch.setattr(G, "lineup", lambda *a: ([{"name": "Main", "features": fs}], []))
+    made, said = lay(monkeypatch, field(), [[0, 0], [0, 600]])
+    assert bool(made) == (why is None) and (why is None or why in said)
 
 
 def test_the_next_line_is_tried_when_nothing_fits_the_first(monkeypatch):
     f, first = field(ZIGZAG), []
-    monkeypatch.setattr(S.Field, "way", lambda self, line, to=None: first.append(line) or ("a climb" if len(first) == 1 else None))
+    monkeypatch.setattr(S.Field, "way", lambda self, line, to=None: first.append(line) or ((0.0, "a climb") if len(first) == 1 else None))
     made, _ = lay(monkeypatch, f, ZIGZAG)
     assert len(first) >= 2 and made and made[0][0].get("line") != first[0].p.tolist()
 
@@ -296,8 +329,13 @@ def test_the_next_park_is_laid_off_all_the_ground_the_last_one_grooms(resort, mo
         return [({**park, "osm": run["osmId"], "size": "small", "width": 60, "line": line.p.tolist(),
                   "lines": [{"name": "Main", "features": fs}]}, PG.Ground(line, None, None))], None
     monkeypatch.setattr(G, "lay", fake)
-    real = G.pieces_of
-    monkeypatch.setattr(G, "pieces_of", lambda *a: [(name, run) for _, run in real(*a) for name in ("one", "two")])
+    path = os.path.join(resort.out, "features.json")
+    with open(path) as f:
+        feats = json.load(f)
+    feats["runs"].append({**feats["runs"][0], "name": "Other", "osmId": 2, "points": [[900, 0, 1000], [900, 500, 940]]})
+    with open(path, "w") as f:
+        json.dump(feats, f)
+    monkeypatch.setattr(G, "pieces_of", lambda found, feats, research: list(zip(("one", "two"), feats["runs"])))
     stage(resort)
     beside = [shapely.Point(500 + d, 300) for d in (39, 41)]          # half its width and the room a lane keeps to its edge
     assert not asked[0].intersects(beside[0]) and [asked[1].intersects(p) for p in beside] == [True, False]

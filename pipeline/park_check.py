@@ -69,17 +69,23 @@ class _Loaded:
                 p, err = self._start()
             late = threading.Timer(ANSWER_S, p.kill)
             late.start()
+            got = why = None
             try:
                 p.stdin.write(json.dumps(block) + "\n")
                 p.stdin.flush()
-                got = json.loads(p.stdout.readline())
-            except (OSError, ValueError):     # no line: it stopped, and said why on stderr
+                said = p.stdout.readline()
+                got = json.loads(said) if said else None
+            except OSError:
+                pass
+            except ValueError as e:           # not UTF-8, or not JSON
+                why = f"an unreadable answer ({e})"
+            finally:
+                late.cancel()
+            if got is None:                   # no line: it stopped, and said why on stderr
                 p.kill()
                 p.wait()
                 err.seek(0)
-                raise Unavailable(f"the park check: {err.read().decode('utf-8', 'replace').strip()[-500:] or 'it stopped'}")
-            finally:
-                late.cancel()
+                raise Unavailable(f"the park check: {why or err.read().decode('utf-8', 'replace').strip()[-500:] or 'it stopped'}")
             self.idle.append((p, err))
         if "error" in got:
             raise Unavailable(f"the park check: {got['error']}")
@@ -138,6 +144,16 @@ def ride(pack_dir, block):
     is wrong at each feature, or None. Only while the pack is `loaded`"""
     got = _loaded[pack_dir].ask({**block, "ride": True})
     return [[[_off(*both) for both in zip(ln["pointed"], ln["carved"])] for ln in p["lines"]] for p in got["parks"]]
+
+
+def wrong(pack_dir, block):
+    """-> (how many features `block` has, [(its park, what is wrong and where)]): what the game does not build or land one at a
+    time, and what a rider does not land with the speed the whole line brings him"""
+    with loaded(pack_dir):
+        rows, rides = ask(pack_dir, block)["parks"], ride(pack_dir, block)
+    fs = [(p["name"], ln["name"], f, None if f["ok"] else f.get("reason") or "not ok", why) for p, lanes in zip(rows, rides)
+          for ln, whys in zip(p["lines"], lanes) for f, why in zip(ln["features"], whys)]
+    return len(fs), [(park, f"{park}, {line}, {f['type']} at {f['at']} m: {bad or why}") for park, line, f, bad, why in fs if bad or why]
 
 
 def _off(pointed, carved):

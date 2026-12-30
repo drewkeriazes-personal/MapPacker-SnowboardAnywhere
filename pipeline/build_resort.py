@@ -19,7 +19,8 @@ packs/<slug>). The config is resorts/<slug>/<slug>.json, the manifest manifests/
             goes on, and the next run tries again)
   parks     park_gen.py (FEAT-824): a lineup for every terrain park found, or an invented park, checked by the game's own
             code (park_check.py), to resorts/<slug>/parks.json. Never over a hand-written file; a lineup that still passes
-            stays until --force parks. Without the check it writes nothing and the build goes on
+            stays until --force parks. New parks groom new ground, so the build runs once more and they are fitted
+            again (park_stage.py). Without the check it writes nothing and the build goes on
   content   gen_content.py (FEAT-175 step 4): the default start and the main menu shots, from the pack; then
             pack_content.py (FEAT-243): the hand content in resorts/<slug>/ (landmarks, a placed start, a menu) over them
   signs     sign_gen.py (FEAT-898): the trail signs, by the Unity game's own rule (git, the .NET SDK and the network the
@@ -67,7 +68,7 @@ import fetch_index  # noqa: E402
 import osm_check  # noqa: E402
 import paths  # noqa: E402
 import unity_attract  # noqa: E402
-from park_stage import parks_inputs, parks_present, parks_run  # noqa: E402,F401  (STAGE_FN finds them by name)
+from park_stage import parks_inputs, parks_present, parks_run, refit  # noqa: E402,F401  (STAGE_FN finds them by name)
 from stages import Failed, warn  # noqa: E402
 from sign_gen import signs_inputs, signs_present, signs_run  # noqa: E402,F401  (STAGE_FN finds them by name)
 
@@ -943,6 +944,8 @@ def build(r, ctx, first=None, last=None, dry=False, out=print):
         if fp is not None and (go or r.state.get(stage) is None or why == MOVED_WHY):
             r.state[stage] = fp
             r.save()
+        if stage == "parks" and go and a <= STAGES.index("build"):
+            refit(r, ctx, build, out)
     return 0
 
 

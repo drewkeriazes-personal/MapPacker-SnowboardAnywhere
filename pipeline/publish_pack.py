@@ -433,14 +433,12 @@ def park_refusal(pack_dir: str, slug: str) -> str | None:
         print(f"no terrain park: {layout['none']}")
         return None
     try:
-        report = park_check.ask(pack_dir, pack_content.parks_for(pack_dir, slug)[1])
+        n, bad = park_check.wrong(pack_dir, pack_content.parks_for(pack_dir, slug)[1])
     except park_check.Unavailable as e:
         return f"the park check did not run ({e})"
-    fs = [(p, ln, f) for p in report["parks"] for ln in p["lines"] for f in ln["features"]]
-    bad = [f"{p['name']}, {ln['name']}, {f['type']} at {f['at']} m: {f.get('reason')}" for p, ln, f in fs if not f["ok"]]
-    if bad or not fs:
-        return "the park check fails " + ("; ".join(bad) or "the lineup: it has no feature")
-    print(f"park check: the .NET SDK is here, and all {len(fs)} features pass at Unity {park_check.UNITY_REF[:8]}")
+    if bad or not n:
+        return "the park check fails " + ("; ".join(what for _, what in bad) or "the lineup: it has no feature")
+    print(f"park check: the .NET SDK is here, and all {n} features pass at Unity {park_check.UNITY_REF[:8]}, alone and in whole lines")
     return None
 
 

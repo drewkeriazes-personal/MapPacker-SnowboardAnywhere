@@ -242,6 +242,7 @@ def parks_say(monkeypatch):
         monkeypatch.setattr(pack_content, "read_parks", lambda *a: layout)
         monkeypatch.setattr(pack_content, "parks_for", lambda *a: ({}, {"parks": [], "pipes": []}))
         monkeypatch.setattr(park_check, "ask", ask)
+        monkeypatch.setattr(park_check, "ride", lambda *a: [[[f.get("ride") for f in features]]])
         return park_check.Unavailable
     return say
 
@@ -253,6 +254,8 @@ def test_a_generated_park_goes_out_only_when_the_games_check_passes_it(parks_say
     assert publish_pack.park_refusal("", "demo") is None and "all 1 features pass" in capsys.readouterr().out
     parks_say(GENERATED, good, bad)
     assert "A51, Main, jump at 90 m: doesNotLand" in publish_pack.park_refusal("", "demo")
+    parks_say(GENERATED, good, {**good, "at": 120, "ride": "built for 10.0 m/s, and the line brings 11.0"})
+    assert "A51, Main, rail at 120 m: built for" in publish_pack.park_refusal("", "demo")        # it lands alone, and not in its line
     parks_say(GENERATED)
     assert "no feature" in publish_pack.park_refusal("", "demo")
 
