@@ -1,11 +1,20 @@
 {
- "season": "2025-26",
- "read": "2026-12-22",
+ "season": "2026-27",
+ "read": "2026-12-30",
  "parks": {
   "Choker": [
    {
     "lift": "Catskinner Express",
     "source": "Whistler Blackcomb trail map, winter 2025-26 (the resort's PDF, September 2025): drawn from just under the top of Catskinner Express, beside the run Catskinner"
+   },
+   {
+    "run": 39993422,
+    "name": "Blackcomb Terrain Park Intermediate Zone",
+    "top": [
+     1717.561563779309,
+     1669.715298473835
+    ],
+    "source": "Whistler Blackcomb trail map, winter 2026-27 (the resort's PDF, 20261123): the orange line that starts highest and lies farthest from the run Catskinner; matching it to this OpenStreetMap park is our reading"
    }
   ],
   "Grey Line": [
@@ -22,7 +31,48 @@
    {
     "level": "expert",
     "source": "whistlerblackcomb.com, terrain parks page (read 2026-12-22): 'designed with the expert rider in mind'"
+   },
+   {
+    "run": 39993423,
+    "name": "Blackcomb Terrain Park Expert Zone",
+    "top": [
+     1359.8504388054134,
+     1917.0811540819705
+    ],
+    "source": "Whistler Blackcomb trail map, winter 2026-27 (the resort's PDF, 20261123): the orange line nearest the run Catskinner, marked XL; matching it to this OpenStreetMap park is our reading"
+   }
+  ],
+  "Bobcat Park": [
+   {
+    "run": 48269900,
+    "top": [
+     -1034.5755475932383,
+     -556.7721445783973
+    ],
+    "source": "Whistler Blackcomb trail map, winter 2026-27 (the resort's PDF, 20261123): 'BOBCAT AND CHIPMUNK PARK' drawn just above the run Bobcat; taking that run is our reading"
    }
   ]
- }
+ },
+ "notParks": [
+  {
+   "run": 45884513,
+   "why": "the same ground as Choker and Highest Level, by a name that is not on the ail map, winter 2026-27 (the resort's PDF, 20261123), read 2026-12-30"
+  },
+  {
+   "run": 1171004996,
+   "why": "a beginner park that is not on the ail map, winter 2026-27 (the resort's PDF, 20261123), read 2026-12-30"
+  },
+  {
+   "run": 1171004995,
+   "why": "a beginner park that is not on the ail map, winter 2026-27 (the resort's PDF, 20261123), read 2026-12-30"
+  },
+  {
+   "run": 1168800864,
+   "why": "a halfpipe that is not on the ail map, winter 2026-27 (the resort's PDF, 20261123), read 2026-12-30"
+  },
+  {
+   "run": 1168800865,
+   "why": "a halfpipe that is not on the ail map, winter 2026-27 (the resort's PDF, 20261123), read 2026-12-30"
+  }
+ ]
 }

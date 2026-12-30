@@ -26,6 +26,9 @@ static class Program
 
     static int Main(string[] args)
     {
+        // on Windows the console's code page would garble a park's accents, and the reader takes UTF-8
+        Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true });
+        Console.SetError(new StreamWriter(Console.OpenStandardError(), new UTF8Encoding(false)) { AutoFlush = true });
         if (args.Length != 2 || args[1] != "--questions") return Command.Run(args, Console.OpenStandardInput(), Console.Out, Console.Error);
         var pack = new LoadedPack(PackReader.Load(args[0], PackFormats.Load(AppContext.BaseDirectory)));
         pack.Boot();

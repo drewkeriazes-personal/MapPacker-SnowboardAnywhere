@@ -1,16 +1,16 @@
 {
  "season": "2026-27",
- "read": "2026-12-29",
+ "read": "2026-12-30",
  "parks": {
   "Grands Montets Snowpark": [
    {
     "run": 217812984,
-    "name": "Snow Park",
-    "source": "compagniedumontblanc.fr, Grands Montets winter piste map PDF (Plan_Hiver_AGM.pdf, file dated 2026-12-09, read 2026-12-29): the 'Snow Park' symbol on an orange strip beside the TK Marmotton, the only one on the map; matching it to OpenStreetMap's only Snowpark, beside the same lift, is our reading",
+    "name": "Snowpark",
     "top": [
-     3267.3639835661743,
-     5789.504008807242
-    ]
+     3299.726958396739,
+     5775.053542806409
+    ],
+    "source": "compagniedumontblanc.fr, Grands Montets winter piste map 2026-27 (Plan_Hiver_AGM-2027.pdf, created 2026-10-16, read 2026-12-30): the 'Snow Park' symbol on an orange strip along the TK Marmotton; matching it to OpenStreetMap's only Snowpark there is our reading"
    },
    {
     "lift": "Marmotton",
@@ -23,10 +23,6 @@
    {
     "level": "easy",
     "source": "seechamonix.com, Snowparks (updated 2024-10-10, read 2026-12-29): 'a few rollers and small jumps, boxes and rails to practise on'; easy is our reading"
-   },
-   {
-    "level": "intermediate",
-    "source": "chamonix.net, Snowpark (last updated 2016, read 2026-12-29; old): 'for all levels: green, blue, red and black'; the middle of that range is our reading"
    }
   ]
  },

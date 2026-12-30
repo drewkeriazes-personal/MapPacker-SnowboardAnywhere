@@ -1,0 +1,156 @@
+{
+ "generated": true,
+ "check": "47e13b1f96aeb651961f4e7ab484d37445a87b7e",
+ "season": "2026-27",
+ "sources": [
+  "Big Sky trail map (the resort's PDF, read 2026-12-30): Swifty Park, L, beside Swift Current 6; OpenStreetMap's own Swifty Park since 2026-12-30",
+  "skiresort.com, Big Sky Resort snow park test (a guide, undated, read 2026-12-29): 'At the 6-seater chairlift Swift Current Express and the 10-seater gondola Explorer', with Swifty Park, The Cache, Explorer Park and Wolf Pup named together",
+  "spokesman.com, Montana's Big Sky and Moonlight Basin ski resorts (2010-11-20, old, read 2026-12-29): Swifty Terrain Park's 'Best spectator seats are aboard the Swift Current high-speed quad lift'; the quad's place is now the pack's Swift Current 6, our reading",
+  "bigskyresort.com, Mountain Info (read 2026-12-30): 'tackle Swifty, our largest park, for big jumps and complex features'; reading that as advanced is ours",
+  "OpenStreetMap way 775766998",
+  "Big Sky trail map (the resort's PDF, read 2026-12-30): Explorer Park, S, between Mr. K and Lone Wolf under the lower Explorer Gondola, which OpenStreetMap maps by this name; a 2010 article put it on White Wing",
+  "sgbonline.com, on Big Sky's parks (2015-10-05, old, read 2026-12-29): 'Explorer (beginner)'",
+  "bigskyresort.com, Mountain Info (the resort's own page, undated, read 2026-12-29): 'Start at Wolf Pup, Cowpoke, and the Explorer parks to warm up or build skills'; reading that as easy is ours",
+  "OpenStreetMap way 1463031417",
+  "Big Sky trail map (the resort's PDF, read 2026-12-30): Plain Jane, M, from the top of Swift Current 6 just rider's left of Calamity Jane, to the first cat track; no run of its own in OpenStreetMap, so Calamity Jane and how far down are our reading",
+  "Big Sky trail map (the resort's PDF, read 2026-12-30): drawn from the lift's top",
+  "bigskyresort.com, Mountain Info (the resort's own page, undated, read 2026-12-29): 'Move to The Cache and Plain Jane for more challenges', between the warm-up parks and Swifty; reading that as intermediate is ours. No source we opened says where it is"
+ ],
+ "note": "Made by pipeline/park_gen.py (FEAT-824), not the resort's own lineup: the jumps the game's park check (Unity commit `check`) builds and lands, with rails and boxes. To take it over, edit it and remove `generated`.",
+ "parks": [
+  {
+   "name": "Swifty",
+   "found": "placed",
+   "osm": 775766998,
+   "line": [
+    [-705.4, -559.6, 2555.0],
+    [-384.3, -436.3, 2481.6]
+   ],
+   "size": "large",
+   "width": 48,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "medium", "at": 30, "offset": -8, "length": 30.3},
+      {"type": "jump", "size": "large", "at": 101, "offset": -8, "length": 47.6},
+      {"type": "jump", "size": "large", "at": 199, "offset": -2, "length": 53.2},
+      {"type": "jump", "size": "medium", "at": 273, "offset": -2, "length": 39.7}
+     ]
+    },
+    {
+     "name": "Small",
+     "features": [
+      {"type": "jump", "size": "small", "at": 30, "offset": 8, "length": 23.5},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 92, "offset": 8},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 170, "offset": 8},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 210, "offset": 14},
+      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 255, "offset": 14},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 301, "offset": 14}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Explorer",
+   "found": "placed",
+   "osm": 1463031417,
+   "line": [
+    [-183.69, 121.83, 2440.72],
+    [-152.94, 118.35, 2438.89],
+    [-138.44, 118.28, 2437.71],
+    [-78.6, 112.09, 2430.58],
+    [-51.23, 108.73, 2427.37],
+    [-30.3, 106.76, 2425.51],
+    [-0.26, 102.32, 2419.87],
+    [15.04, 100.91, 2415.49],
+    [23.01, 103.02, 2412.84],
+    [31.21, 102.98, 2410.61],
+    [50.11, 96.18, 2406.67],
+    [61.67, 94.65, 2404.82],
+    [72.2, 97.74, 2401.8],
+    [79.67, 117.83, 2396.26],
+    [83.51, 128.92, 2395.83],
+    [93.65, 135.79, 2393.66],
+    [110.0, 139.14, 2390.38],
+    [129.21, 139.8, 2386.74],
+    [138.63, 138.12, 2385.9]
+   ],
+   "size": "small",
+   "width": 52,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 50, "offset": 8},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 87, "offset": 8}
+     ]
+    },
+    {
+     "name": "Main 2",
+     "features": [
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 277, "offset": 10},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 315, "offset": 10}
+     ]
+    },
+    {
+     "name": "Rails",
+     "features": [
+      {"type": "rail", "kind": "down-flat-down", "length": 7.3, "at": 36, "offset": -8},
+      {"type": "box", "kind": "down", "length": 7, "at": 75, "offset": -8}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Plain Jane",
+   "found": "estimated",
+   "osm": 260318290,
+   "line": [
+    [-1686.68, -880.26, 2799.47],
+    [-1633.23, -844.03, 2786.06],
+    [-1547.14, -833.9, 2758.97],
+    [-1398.18, -816.38, 2732.21],
+    [-1341.1, -808.01, 2723.52],
+    [-1320.27, -804.87, 2719.63]
+   ],
+   "size": "medium",
+   "width": 60,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "small", "at": 40, "offset": -2, "length": 20.7},
+      {"type": "jump", "size": "medium", "at": 81, "offset": -2, "length": 42.8},
+      {"type": "jump", "size": "medium", "at": 144, "offset": -2, "length": 43.6},
+      {"type": "jump", "size": "medium", "at": 208, "offset": -2, "length": 38.7},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 267, "offset": -2},
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 316, "offset": -2}
+     ]
+    },
+    {
+     "name": "Small",
+     "features": [
+      {"type": "jump", "size": "small", "at": 70, "offset": 14, "length": 34.3},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 135, "offset": 14},
+      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 178, "offset": 14},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 214, "offset": 14},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 253, "offset": 14}
+     ]
+    }
+   ]
+  }
+ ],
+ "without": [
+  {
+   "name": "The Cache",
+   "osm": 1598344038,
+   "why": "a natural park: its features are logs and snow shapes, and none of ours go in it (explorebigsky.com, New terrain parks, ski runs at Big Sky Resort (2015-12-09, old, read 2026-12-30): 'a new advanced natural-style park is stashed in the trees'; weski.com (undated, read 2026-12-30): 'a natural-style park tucked into the trees ... all logs, banks and side hits')"
+  },
+  {
+   "name": "Wolf Pup",
+   "osm": 1598609448,
+   "why": "the mapped line: only 2 features fit"
+  }
+ ]
+}

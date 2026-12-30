@@ -329,3 +329,30 @@ def test_a_park_that_is_not_placed_links_to_the_map():
     found, problems = find(FRONT, LIST)
     md = "\n".join(F.markdown(found, problems, lambda x, y: (-106 + x / 1e5, 39 + y / 1e5)))
     assert "[edit](https://www.openstreetmap.org/edit#map=16/39.00000/-105.99880)" in md
+
+
+# ------------------------------------------------------------------------------------------------ a part of a run, and a style
+
+KIDS = {"run": 1, "name": "Kids", "source": "a map"}
+
+
+def test_a_source_says_which_part_of_a_run_is_the_park_and_of_what_style():
+    facts = {"Kids Park": [{**KIDS, "part": [100, 250.5]}, {"style": "natural", "source": "a guide"}], "Other": [{"run": 2, "name": "Main", "source": "a map"}]}
+    found, problems = find([run(1, "Kids", length=600), run(2, "Main", x=60)], facts=facts)
+    assert not problems and (one(found, "Kids Park").parts, one(found, "Kids Park").style) == (((1, 100, 250.5),), ("natural", "a guide"))
+    assert (one(found, "Other").parts, one(found, "Other").style) == ((), ())
+
+
+@pytest.mark.parametrize("row, why", [
+    ({**KIDS, "part": [100, 700]}, "600 m long"), ({**KIDS, "part": [-1, 100]}, "is not [from, to]"), ({**KIDS, "part": [200, 100]}, "is not [from, to]"),
+    ({**KIDS, "part": [100]}, "is not [from, to]"), ({**KIDS, "part": ["a", 100]}, "is not [from, to]"), ({**KIDS, "part": 100}, "nothing readable for part"),
+    ({"part": [0, 100], "source": "a map"}, "a part needs its run"), ({"style": "rails", "source": "a map"}, "style rails is not one of natural, pipe")])
+def test_a_part_or_a_style_that_makes_no_sense_is_reported_and_not_counted(row, why):
+    found, problems = find([run(1, "Kids", length=600)], facts={"Kids Park": [row]})
+    assert len(problems) == 1 and why in problems[0] and not any(f.parts or f.style for f in found)
+
+
+def test_a_mapped_halfpipe_a_source_says_is_none_is_not_found():
+    pipe = {"osmId": 9, "name": "Old Pipe", "points": [[0, 0, 9], [0, 9, 0]], "area": False}
+    assert [f.runs for f in find(FRONT, halfpipes=[pipe])[0]] == [(9,)]
+    assert find(FRONT, halfpipes=[pipe], not_parks=[{"run": 9, "why": "not on the map"}])[0] == []

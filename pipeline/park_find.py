@@ -37,7 +37,9 @@ LIFT_NEAR_M = 150                         # as build_pack.py's "starts at a lift
 PARK_LENGTH_M, PARK_PITCH_DEG = (200, 1800), (4, 18)
 FACT_OFF = 0.25                           # how far a published length or vertical may be from the mapped run's
 LEVELS = {"novice": "easy", "freeride": "expert", "extreme": "expert"}     # OSM difficulties a trail map draws as one
-FACT_TYPES = {"run": int, "name": str, "lift": str, "level": str, "length_m": (int, float), "vertical_m": (int, float)}
+FACT_TYPES = {"run": int, "name": str, "lift": str, "level": str, "length_m": (int, float), "vertical_m": (int, float),
+              "part": list, "style": str}
+STYLES = ("natural", "pipe")              # a park with none of our jumps and rails in it (park_gen.py)
 
 
 @dataclass(frozen=True)
@@ -54,6 +56,8 @@ class Found:
     sources: tuple = ()
     why: str = ""
     score: int = 0
+    parts: tuple = ()                     # (way, from, to): the metres down a run that are the park, where a source says so
+    style: tuple = ()                     # (one of STYLES, the source that says so)
     at: tuple | None = field(default=None, compare=False)
 
 
@@ -147,15 +151,29 @@ class Resort:
                 why = "no source"
             elif wrong or not values:
                 why = f"nothing readable for {', '.join(wrong) or 'any of ' + ', '.join(FACT_TYPES)}"
+            elif f.get("style", STYLES[0]) not in STYLES:
+                why = f"style {f['style']} is not one of {', '.join(STYLES)}"
             elif "lift" in f and f["lift"] not in self.lifts:
                 why = f"the pack has no lift {f['lift']}"
             elif "run" in f and (moved := self.moved(f["run"], f.get("top"))):
                 why = f"the evidence moved: {moved}"
+            elif "part" in f and (wrong := self._no_part(f)):
+                why = wrong
             if why:
                 self.problems.append(f"park-research.json, {name}: {why} (not counted)")
             else:
                 good.append(f)
         return good
+
+    def _no_part(self, f):
+        """what is wrong with a row's `part`, or None: [from, to] in metres down its run, from its top"""
+        if "run" not in f:
+            return "a part needs its run"
+        part, length = f["part"], self.lines[f["run"]].length
+        if len(part) != 2 or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in part) or not (
+                0 <= part[0] < part[1] <= length + 1):
+            return f"part {part} is not [from, to] in metres down way {f['run']}, which is {length:.0f} m long"
+        return None
 
     def spots(self, run):
         line = self.lines[run["osmId"]]
@@ -358,7 +376,7 @@ def find(features, entries, research=None, layout=None):
     """-> ([Found], [problem]): the parks, pipes and race courses the resort lists or OSM maps. `entries` is the trail
     list (published.trail_entries); `research` the resort's park-research.json (park_research.py), whose `parks` are {park:
     [{"source": where it says so, and one or more of "run" (with its "top" [x, y], and its "name" when the source gives
-    it), "lift", "level", "length_m", "vertical_m"}]}; `layout` the resort's parks.json, or None"""
+    it), "lift", "level", "length_m", "vertical_m", "part" of its run, "style"}]}; `layout` the resort's parks.json, or None"""
     resort = Resort(features, entries, research)
     layout = None if (layout or {}).get("generated") else layout
     out = list(_hand(resort, layout)) if layout else []
@@ -380,9 +398,10 @@ def find(features, entries, research=None, layout=None):
     for f in _mapped(resort, owner):
         out.append(f)
         owner.update(dict.fromkeys(f.runs, f"{f.name or 'a park'} on OpenStreetMap"))
+    no = {n.get("run") for n in (research or {}).get("notParks") or []}
     out += [Found(h.get("name"), "pipe", "placed", (h["osmId"],), signals=("mapped as a halfpipe",),
                   sources=(f"OpenStreetMap way {h['osmId']}",), score=10)
-            for h in features.get("halfpipes") or [] if h["osmId"] not in owner]
+            for h in features.get("halfpipes") or [] if h["osmId"] not in owner and h["osmId"] not in no]
     guesses = []
     for e in todo.values():
         kind = kind_of(e["name"])
@@ -391,7 +410,14 @@ def find(features, entries, research=None, layout=None):
         else:
             guesses.append(_unplaced(resort, e, "a race course, not a park" if kind == "race" else
                                      "the hand layout leaves it out" if layout else "no run of that name"))
-    return out + list(_contested(guesses)), resort.problems
+    return [_told(resort, f) for f in out + list(_contested(guesses))], resort.problems
+
+
+def _told(resort, f):
+    """a found park with what its sources say of which part of a run it is, and of its style"""
+    rows = [row for name in f.listed for row in resort.facts.get(name, [])]
+    return replace(f, parts=tuple((r["run"], *r["part"]) for r in rows if "part" in r and r["run"] in f.runs),
+                   style=next(((r["style"], r["source"]) for r in rows if "style" in r), ()))
 
 
 def summary(found, problems, no_park=None):

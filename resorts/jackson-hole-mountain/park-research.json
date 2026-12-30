@@ -1,8 +1,21 @@
 {
  "season": "2026-27",
- "read": "2026-12-29",
+ "read": "2026-12-30",
  "parks": {
   "Bronco Park": [
+   {
+    "run": 1489631905,
+    "name": "Bronco",
+    "part": [
+     290,
+     632
+    ],
+    "top": [
+     1684.5693764078314,
+     289.32188097573817
+    ],
+    "source": "jacksonhole.com, winter trail map (undated, read 2026-12-30): 'BRONCO TERRAIN PARK' beside the Teewinot chair, from just below its top to about a third of the way up from its base; which of OpenStreetMap's two Bronco ways, and that its first 290 m are above the park, are our reading"
+   },
    {
     "lift": "Teewinot High Speed Quad",
     "source": "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): 'With easy access right next to the Teewinot lift, the Bronco Park is our most popular terrain park.' It names no run"
@@ -32,6 +45,10 @@
    {
     "level": "easy",
     "source": "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): 'Little Stash is perfect for beginners and families', 'Located next to the Antelope Flats run (in between the Sweetwater Gondola and Teewinot lift)'; a Burton Stash, a wooded line of natural and log features, not a built park"
+   },
+   {
+    "style": "natural",
+    "source": "skiresort.com, Snow parks Jackson Hole (undated, read 2026-12-30): 'Trees, rocks, hills, and natural features provide a creative freestyle experience in wooded areas'"
    }
   ],
   "Deer Flat Stash": [
@@ -46,18 +63,39 @@
    {
     "level": "intermediate",
     "source": "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): 'a perfect beginner/intermediate area'; a Burton Stash, a wooded line of natural and log features, not a built park"
+   },
+   {
+    "style": "natural",
+    "source": "skiresort.com, Snow parks Jackson Hole (undated, read 2026-12-30): 'Trees, rocks, hills, and natural features provide a creative freestyle experience in wooded areas'"
    }
   ],
   "Campground Stash": [
    {
+    "run": 1301013621,
+    "name": "The Stash",
+    "top": [
+     153.87927661609137,
+     857.9000445613638
+    ],
+    "source": "jacksonhole.com, winter trail map (undated, read 2026-12-30): the Stash logo beside Camp Ground; its park page: 'In between the Casper and Bridger lifts'; matching it to OpenStreetMap's The Stash there is our reading"
+   },
+   {
     "lift": "Casper Bowl High Speed Quad",
     "source": "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): 'In between the Casper and Bridger lifts'; the page sends riders up Casper and left off the chair; a Burton Stash, a wooded line of natural and log features, not a built park"
+   },
+   {
+    "style": "natural",
+    "source": "skiresort.com, Snow parks Jackson Hole (undated, read 2026-12-30): 'Trees, rocks, hills, and natural features provide a creative freestyle experience in wooded areas'"
    }
   ],
   "Stashley Ridge": [
    {
     "level": "advanced",
     "source": "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): ''Stashley' Ridge is our most difficult stash with large features'; advanced is our reading. 'Find this stash off the Ashley Ridge run (right between the Casper and Teton lifts)', so beside that run, not on it; a Burton Stash, a wooded line of natural and log features, not a built park"
+   },
+   {
+    "style": "natural",
+    "source": "skiresort.com, Snow parks Jackson Hole (undated, read 2026-12-30): 'Trees, rocks, hills, and natural features provide a creative freestyle experience in wooded areas'"
    }
   ]
  },
@@ -65,6 +103,12 @@
   {
    "open": false,
    "source": "en.wikipedia.org, Jackson Hole Mountain Resort (undated, read 2026-12-29), infobox: Night skiing 'No'; jacksonhole.com/help lists every lift closing by 4pm ('Teewinot: 9am - 4pm')"
+  }
+ ],
+ "notParks": [
+  {
+   "run": 318672158,
+   "why": "jacksonhole.com, winter trail map (undated, read 2026-12-30) draws Eagle's Rest Terrain Park on the other side of the Bridger Gondola, above Eagle's Rest Cutoff, not on this beginner run"
   }
  ]
 }

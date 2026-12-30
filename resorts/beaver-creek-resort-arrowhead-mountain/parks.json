@@ -1,0 +1,87 @@
+{
+ "generated": true,
+ "check": "47e13b1f96aeb651961f4e7ab484d37445a87b7e",
+ "season": "2025-26",
+ "sources": [
+  "beavercreek.com terrain status, 2026-04-18",
+  "the resort's trail list",
+  "Beaver Creek trail map 2026-27 (skimap.org 49310, read 2026-12-30; the same on the 2025 map): the Park 101 marker is between Solitude and Golden Eagle Flyway, in their upper part; choosing Solitude is our reading",
+  "skiresort.com, Beaver Creek snow park test (undated, read 2026-12-22): at the mountain station of the Cinch Express Lift, the beginner park",
+  "Beaver Creek trail map 2026-27 (skimap.org 49310, read 2026-12-30; the same on the 2025 map): the Zoom Room marker is beside the upper part of Golden Eagle Flyway",
+  "skiresort.com, Beaver Creek snow park test (undated, read 2026-12-22): at the mountain station of the Cinch Express lift, the intermediate park"
+ ],
+ "note": "Made by pipeline/park_gen.py (FEAT-824), not the resort's own lineup: the jumps the game's park check (Unity commit `check`) builds and lands, with rails and boxes. To take it over, edit it and remove `generated`.",
+ "parks": [
+  {
+   "name": "Park 101",
+   "found": "estimated",
+   "osm": 328691358,
+   "line": [
+    [1803.4, -3709.74, 3475.63],
+    [1790.9, -3699.88, 3475.28],
+    [1776.16, -3677.58, 3472.9],
+    [1767.97, -3643.94, 3467.82],
+    [1764.89, -3598.24, 3463.49],
+    [1767.15, -3491.32, 3447.83],
+    [1759.59, -3420.03, 3439.87],
+    [1731.07, -3362.16, 3429.17],
+    [1701.66, -3301.53, 3417.43],
+    [1672.61, -3220.24, 3401.03],
+    [1684.64, -3141.09, 3385.2]
+   ],
+   "size": "small",
+   "width": 40,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "box", "kind": "down", "length": 7.3, "at": 20, "offset": 4},
+      {"type": "rail", "kind": "flat-down", "length": 7.3, "at": 68, "offset": 4}
+     ]
+    },
+    {
+     "name": "Main 2",
+     "features": [
+      {"type": "jump", "size": "small", "at": 206, "offset": 4, "length": 14.7},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 251, "offset": 4},
+      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 296, "offset": 4}
+     ]
+    },
+    {
+     "name": "Main 3",
+     "features": [
+      {"type": "jump", "size": "small", "at": 442, "offset": 4, "length": 18.9},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 498, "offset": 4},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 541, "offset": 4}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Zoom Room",
+   "found": "estimated",
+   "osm": 779439402,
+   "line": [
+    [1673.5, -3537.0, 3448.3],
+    [1553.6, -3167.9, 3389.5]
+   ],
+   "size": "medium",
+   "width": 24,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "medium", "at": 40, "offset": 2, "length": 21.8},
+      {"type": "jump", "size": "medium", "at": 82, "offset": 2, "length": 26.9},
+      {"type": "jump", "size": "medium", "at": 129, "offset": 2, "length": 27.4},
+      {"type": "jump", "size": "small", "at": 177, "offset": 2, "length": 18.8},
+      {"type": "box", "kind": "down-flat-down", "length": 12, "at": 223, "offset": -2},
+      {"type": "rail", "kind": "kinked", "length": 12, "at": 255, "offset": -2},
+      {"type": "rail", "kind": "rainbow", "length": 9, "shape": "tube", "at": 287, "offset": -2},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 326, "offset": -2}
+     ]
+    }
+   ]
+  }
+ ]
+}

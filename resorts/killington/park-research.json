@@ -1,6 +1,6 @@
 {
  "season": "2026-27",
- "read": "2026-12-29",
+ "read": "2026-12-30",
  "parks": {
   "Timberline": [
    {
@@ -27,10 +27,14 @@
    },
    {
     "run": 204851365,
-    "source": "snowbrains.com, The 7 Best Terrain Parks on the East Coast (2025-07-10, read 2026-12-29): it names the park Dream Maker and no run; map.killington.com/conditions (the resort's status page, live and undated, read 2026-12-29) lists a trail Dream Maker ('Superpipe Trail to Bear Base (Dream Maker)'); matching the two is our reading",
+    "source": "snowbrains.com, The 7 Best Terrain Parks on the East Coast (2025-07-10, read 2026-12-29): it names the park Dream Maker and no run; map.killington.com/conditions (the resort's status page, live and undated, read 2026-12-29) lists a trail Dream Maker ('Superpipe Trail to Bear Base (Dream Maker)'); matching the two is our reading; Killington trail map on onthesnow.com (on file since January 2026, read 2026-12-30): the freestyle marking leaves the old lower line about 630 m down, scaled off the drawing",
     "top": [
      -508.78170124813914,
      -374.5500908354297
+    ],
+    "part": [
+     0,
+     630
     ]
    }
   ],
@@ -46,6 +50,10 @@
      -1478.5887924592244,
      1601.3392251487821
     ]
+   },
+   {
+    "style": "natural",
+    "source": "The Stash's smaller sister by name; Killington trail map on onthesnow.com (on file since January 2026, read 2026-12-30): drawn as an oval in the woods by the Ramshead quad; natural is our reading"
    }
   ],
   "The Stash": [
@@ -56,6 +64,10 @@
      -1136.8769051888958,
      -574.2590127112344
     ]
+   },
+   {
+    "style": "natural",
+    "source": "vermontbiz.com (2008, old, read 2026-12-30): 'local and organic materials like rocks, stumps and logs', 'wooded glades, banked turns, log slides and pillow lines'"
    }
   ],
   "Superpipe": [
@@ -70,6 +82,28 @@
    {
     "length_m": 152,
     "source": "onthesnow.com, Killington Resort (undated, read 2026-12-29): 'the Superpipe boasts 18-foot walls and a 500-foot length'; 500 ft is 152 m"
+   }
+  ],
+  "Mouse Run Park": [
+   {
+    "run": 1351094131,
+    "name": "Mouse Run",
+    "top": [
+     -2633.048002918833,
+     472.3761413609609
+    ],
+    "source": "Killington trail map on onthesnow.com (on file since January 2026, read 2026-12-30): freestyle marking on upper Mouse Run beside the Snowdon Six; which of OpenStreetMap's two upper ways is our reading"
+   }
+  ],
+  "Full House": [
+   {
+    "run": 204492356,
+    "name": "Full House",
+    "top": [
+     -2620.4972235168098,
+     456.3015233390033
+    ],
+    "source": "Killington trail map on onthesnow.com (on file since January 2026, read 2026-12-30): freestyle marking on Full House"
    }
   ]
  },

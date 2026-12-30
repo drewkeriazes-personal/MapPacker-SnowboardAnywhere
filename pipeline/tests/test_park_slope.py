@@ -163,12 +163,18 @@ def test_a_way_through_is_clear_round_an_island_and_shut_by_a_belt_of_trees():
     assert field().way(DOWN) is None
     assert field(trees=lambda x, y: (np.abs(x) < 40) & (np.abs(y - 300) < 10)).way(DOWN) is None
     belt = field(trees=lambda x, y: np.abs(y - 300) < 10)
-    assert "forest across the way through at 2" in belt.way(DOWN) or "forest across the way through at 3" in belt.way(DOWN)
-    assert belt.way(DOWN, to=250) is None                     # nothing below the last feature's way out counts
+    far, why = belt.way(DOWN)
+    assert 270 <= far <= 300 and why == f"forest across the way through at {far:.0f} m"
+
+
+def test_nothing_past_the_ends_of_a_part_of_a_run_is_its_park():
+    whole, part = (field([[0, 200], [0, 500]], ends=ends).clear for ends in (False, True))
+    y = field([[0, 200], [0, 500]]).y
+    assert whole[y > 510].any() and not part[(y > 502) | (y < 198)].any() and part[(y > 250) & (y < 450)].any()
 
 
 def test_a_way_through_never_climbs():
-    assert "uphill" in field(height=steps((300, 10), (340, -5), (900, 10))).way(DOWN)
+    assert "uphill" in field(height=steps((300, 10), (340, -5), (900, 10))).way(DOWN)[1]
     knoll = lambda x, y: plane()(x, y) + 12 * np.exp(-((x / 20) ** 2 + ((y - 300) / 20) ** 2))  # noqa: E731
     assert field(height=knoll).way(DOWN) is None              # a rider goes round it
 

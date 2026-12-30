@@ -73,21 +73,21 @@ def slope_score(pack_dir, feats, meta, run):
     return park_slope.choose(park_slope.Field.of(pack_dir, meta, feats, run, line, in_the_way(feats, run)))[0].score
 
 
-def invent(pack_dir, feats, meta, research, log=print, old=()):
+def invent(pack_dir, feats, meta, research, log=print, old=(), off=()):
     """-> (the park in parks.json's shape, and the one below it where there is one, None), or ([], why there is none). `old`: the
-    parks of an earlier lineup"""
+    parks of an earlier lineup; `off`: ways that are a park of another style"""
     canopy = read_mask_channel(pack_dir, meta, 3)
     ridden = read_mask_channel(pack_dir, meta, 2, "traffic") if meta.get("traffic") else None
     traffic = {} if ridden is None else {"traffic": lambda x, y: sample(ridden, meta["traffic"], x, y)}
     found = places(feats, lambda x, y: sample(canopy, meta["mask"], x, y),
-                   not_parks={n.get("run") for n in research.get("notParks") or []}, **traffic)
+                   not_parks={*off, *(n.get("run") for n in research.get("notParks") or [])}, **traffic)
     if chosen := research.get("inventOn"):
         found = [p for p in found if p.run["osmId"] == chosen["run"]]
         if not found:
             return [], f"the run chosen for the park (inventOn, way {chosen['run']}) is not open and steady enough for one"
     if not found:
         return [], f"no easy or intermediate run of {MIN_M} m is open and steady enough for a park"
-    best, lines = None, {p["osm"]: p["line"] for p in old if "line" in p and p["name"] == NAME}
+    best, lines = None, {p["osm"]: p["line"] for p in old if len(p.get("line", ())) == 2 and p["name"] == NAME}
     scores = {p.run["osmId"]: slope_score(pack_dir, feats, meta, p.run) for p in found[:SEARCHED]}
     log("open slopes: " + ", ".join(f"{p.run.get('name') or p.run['osmId']} {scores[p.run['osmId']]:.0f}" for p in found[:SEARCHED]))
     found = sorted(found[:SEARCHED], key=lambda p: -round(scores[p.run["osmId"]]))      # a tie keeps the order above

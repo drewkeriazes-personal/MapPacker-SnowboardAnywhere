@@ -1,6 +1,6 @@
 {
- "season": "2025-26",
- "read": "2026-12-22",
+ "season": "2026-27",
+ "read": "2026-12-30",
  "parks": {
   "Park 101": [
    {
@@ -9,7 +9,7 @@
      1803,
      -3710
     ],
-    "source": "Beaver Creek trail map, winter 2010-11 (the resort's PDF): the green line down the rider's left of Cinch Express from its top, next to Zoom Room; matching it to Solitude is our reading"
+    "source": "Beaver Creek trail map 2026-27 (skimap.org 49310, read 2026-12-30; the same on the 2025 map): the Park 101 marker is between Solitude and Golden Eagle Flyway, in their upper part; choosing Solitude is our reading"
    },
    {
     "lift": "Cinch Express Lift",
@@ -24,7 +24,7 @@
      1824,
      -3744
     ],
-    "source": "Beaver Creek trail map, winter 2010-11 (the resort's PDF): the blue line furthest to the rider's left from the top of Cinch Express, ending above Golden Eagle; matching it to Golden Eagle Flyway is our reading"
+    "source": "Beaver Creek trail map 2026-27 (skimap.org 49310, read 2026-12-30; the same on the 2025 map): the Zoom Room marker is beside the upper part of Golden Eagle Flyway"
    },
    {
     "lift": "Cinch Express Lift",

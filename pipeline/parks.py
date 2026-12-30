@@ -275,7 +275,7 @@ def _layout_pipe(p, halfpipes, lines, where):
 
 def build(features, layout, where="parks.json", not_parks=()):
     """the pack's `parks` block from its features (runs, halfpipes) and the resort's layout (None: no layout), or None
-    when there is no park at all. `not_parks`: ways OSM tags a snow park and a source says are none (park-research.json). Raises SystemExit naming the layout's bad entry."""
+    when there is no park at all. `not_parks`: ways OSM tags a snow park or a halfpipe and a source says are none (park-research.json). Raises SystemExit naming the layout's bad entry."""
     runs = {r.get("osmId"): r for r in features.get("runs") or [] if len(r.get("points") or []) >= 2}
     halfpipes = {h["osmId"]: h for h in features.get("halfpipes") or []}
     if layout is not None:
@@ -302,7 +302,7 @@ def build(features, layout, where="parks.json", not_parks=()):
             park = next(q for q in parks if q["name"] == p["park"])
             park["outline"] = with_pipe(park["outline"], pipe)
     used = {p.get("osmId") for p in pipes}
-    pipes += [_osm_pipe(hp) for hp in halfpipes.values() if hp["osmId"] not in used]
+    pipes += [_osm_pipe(hp) for hp in halfpipes.values() if hp["osmId"] not in used and hp["osmId"] not in not_parks]
     for pipe in pipes:
         pipe["heading"] = round(math.degrees(math.atan2(pipe["line"][-1][0] - pipe["line"][0][0],
                                                         pipe["line"][-1][1] - pipe["line"][0][1])) % 360, 1)
@@ -357,8 +357,9 @@ def build_key(layout):
     """what of a layout the build's ground depends on, for build_resort.py's fingerprint: the runs it is on and the lines of its
     own, with the width a generated one is groomed to, not where its features stand; None without a lineup. An edit to a lineup
     needs no rebuild: the game smooths its own lanes, and a generated park is groomed by its cut (park_ground.groomed_parks), so
-    a lineup never changes the ground it was fitted to."""
-    own = [[p["line"], p["width"]] if layout.get("generated") else p["line"]
+    a lineup never changes the ground it was fitted to. Nor do the heights along a generated line, which each fit reads off the snow:
+    Chamonix's moved by 4 to 10 cm in its second fit, and its next build would have run for that alone."""
+    own = [[[q[:2] for q in p["line"]], p["width"]] if layout.get("generated") else p["line"]
            for p in (layout or {}).get("parks") or [] if p.get("lines") and "line" in p]
     return laid_out(layout) + own or None
 

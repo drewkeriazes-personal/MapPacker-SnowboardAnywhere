@@ -54,8 +54,9 @@ class Slope:
 class Field:
     """the ground round a run on a grid, row 0 north: what a park may stand on, and how it falls"""
 
-    def __init__(self, line, height, canopy, blocked=None, walls=None):
-        """`height`, `canopy`: at arrays of x and y, NaN where nothing is known; `blocked`: ground no feature may touch;
+    def __init__(self, line, height, canopy, blocked=None, walls=None, ends=False):
+        """`ends`: `line` is the part of a run a park is on, so nothing past either end is it; `height`,
+        `canopy`: at arrays of x and y, NaN where nothing is known; `blocked`: ground no feature may touch;
         `walls`: other runs and roads, past which the snow is not this run's"""
         self.line = line
         lo, hi = line.p[:, :2].min(0) - ROUND_M, line.p[:, :2].max(0) + ROUND_M
@@ -77,6 +78,9 @@ class Field:
         top = self.at(self.z, *line.p[:1, :2].T)[0]
         self.clear = ((self.trees >= EDGE_M) & self.known & (self.z <= top) & self._seen(wood | self._on(walls))
                       & ~ndimage.binary_dilation(self._on(blocked)))
+        if ends:
+            down = shapely.line_locate_point(self.middle, shapely.points(self.x.ravel(), self.y.ravel())).reshape(z.shape)
+            self.clear &= (down > 0) & (down < self.middle.length)
 
     @classmethod
     def of(cls, pack_dir, meta, feats, run, line, blocked=None):
@@ -85,7 +89,7 @@ class Field:
         def height(x, y):
             return heights.window(x[0, 0] - CELL_M / 2, y[0, 0] + CELL_M / 2, x.shape[1], x.shape[0], CELL_M)
         return cls(line, height, lambda x, y: sample(canopy, meta["mask"], x, y), blocked,
-                   in_the_way({**feats, "lifts": [], "buildings": []}, run))
+                   in_the_way({**feats, "lifts": [], "buildings": []}, run), "part" in run)
 
     def _on(self, shape):
         if shape is None or shape.is_empty:
@@ -132,12 +136,12 @@ class Field:
         q, ok = self.worth(self.clear, p[:, :1] + offsets * uy, p[:, 1:2] - offsets * ux, ux, uy)
         return np.where(bent[:, None] & (d[:, None] + BEND_OVER_M <= self.line.length), 0, q), ok
 
-    def way(self, line, to=None):
-        """None when a rider gets from the top of `line` to `to` metres down it clear of the forest and never uphill, moving
-        across no faster than SIDEWAYS; else where and why not"""
+    def way(self, line):
+        """None when a rider gets from the top of `line` to its end clear of the forest and never uphill, moving across
+        no faster than SIDEWAYS; else (how far he gets, why no further)"""
         across = np.arange(-FAR_M, FAR_M + 0.1, STEP_M / SIDEWAYS)
         reached = above = None
-        for d in np.arange(0, line.length if to is None else min(to, line.length), STEP_M):
+        for d in np.arange(0, line.length, STEP_M):
             p = np.array([line.point(d, o)[:2] for o in across])
             clear = (self.at(self.trees, p[:, 0], p[:, 1]) >= TREES_M) & (self.at(self.known, p[:, 0], p[:, 1]) > 0.5)
             z = self.at(self.z, p[:, 0], p[:, 1])
@@ -149,7 +153,7 @@ class Field:
                     a, b = np.arange(max(0, -move), len(across) - max(0, move)), np.arange(max(0, move), len(across) + min(0, move))
                     here[b] |= reached[a] & clear[b] & (z[b] <= above[a])
             if not here.any():
-                return f"{'forest' if not clear.any() else 'uphill or forest'} across the way through at {d:.0f} m"
+                return float(d), f"{'forest' if not clear.any() else 'uphill or forest'} across the way through at {d:.0f} m"
             reached, above = here, z
         return None
 

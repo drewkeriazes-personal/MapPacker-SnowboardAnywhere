@@ -18,6 +18,7 @@ import park_check  # noqa: E402
 import unity_tool  # noqa: E402
 import park_gen as G  # noqa: E402
 import park_ground as PG  # noqa: E402
+import park_invent  # noqa: E402
 import parks  # noqa: E402
 
 LENGTH = {"small": 20.4, "medium": 30, "large": 40}
@@ -280,14 +281,24 @@ def test_nothing_on_moguls_or_across_a_bend():
 
 
 def test_a_rail_moves_to_even_ground_or_is_left_out():
-    hump = ground(height=lambda x, y: -0.08 * y + (0.6 if 12 <= y <= 14 else 0))
+    hump = ground(height=lambda x, y: -0.08 * y + (2 if 12 <= y <= 14 else 0))
     def walk(ground):
         w = G.Walk(ground, asker(), G.MAIN, [])
         w.offset, w.end = 0, FOOT
         return w
-    assert walk(hump).jib(6, G.jib("rail", "flat", 6))["at"] == 15
-    rough = ground(height=lambda x, y: -0.08 * y + 0.5 * (round(y) % 4 == 1))
+    assert walk(hump).jib(6, G.jib("rail", "flat", 6))["at"] == 12
+    rough = ground(height=lambda x, y: -0.08 * y + math.sin(2 * math.pi * y / 16))
     assert walk(rough).jib(8, G.jib("rail", "flat", 6)) is None
+
+
+def test_even_is_what_the_game_makes_of_the_snow_under_a_rail():
+    """it lays one on snow smoothed over 3 m, down the line to 4 m past its length: that is what its own 0.2 m is measured on"""
+    assert ground(height=lambda x, y: -0.08 * y + 0.5 * (round(y) % 4 == 1)).uneven(50, 0, 6) == 0      # a cat's length and less is gone
+    wave = ground(height=lambda x, y: math.cos(2 * math.pi * (y - 50) / 20))
+    assert wave.uneven(50, 0, 16) == pytest.approx(2 * math.exp(-2 * (math.pi * 3 / 20) ** 2), abs=0.02)
+    kink = lambda at: ground(height=lambda x, y: -0.1 * y - 0.5 * max(0, y - at)).uneven(50, 0, 10)      # noqa: E731
+    assert kink(62) > 0.5 and kink(80) == 0                                                             # below its end, and far below
+    assert ground(height=lambda x, y: math.nan).uneven(50, 0, 6) == math.inf
 
 
 def test_what_the_whole_list_fails_is_taken_out_with_why_and_asked_again():
@@ -315,22 +326,23 @@ def resort(tmp_path, monkeypatch):
     write(res / "demo" / "demo-published.json", {"slug": "demo", "trails": {
         "source": "demo.com terrain status, 2026-04-01",
         "list": [{"name": "Demo Kings", "area": None, "difficulty": "terrain park"}]}})
-    write(pack / "meta.json", {"slug": "demo"})
+    write(pack / "meta.json", {"slug": "demo", "build": "20261229T020421Z-5dc952"})
     write(pack / "features.json", {"lifts": [], "runs": [
         {"name": "Demo Kings", "difficulty": "intermediate", "osmId": 1, "area": False, "points": [[0, 0, 1000], [0, FOOT, 940]]}]})
-    monkeypatch.setattr(G, "PARKS", {"demo": ("Demo Kings",)})
+    monkeypatch.setattr(park_invent, "invent", lambda *a: ([], "no run here takes one"))
+    monkeypatch.setattr(park_check, "tool", lambda: None)
     monkeypatch.setattr(G.Ground, "of", classmethod(lambda cls, pack_dir, meta, line, blocked=None: ground(blocked=blocked)))
     monkeypatch.setattr(G.park_slope.Field, "of", classmethod(      # one even open hill: the mapped line is as good as any
         lambda cls, pack_dir, meta, feats, run, line, blocked=None: cls(line, height, lambda x, y: 0 * x, blocked)))
     r = B.Resort("demo", str(raw), str(pack), str(res), str(tmp_path / "manifests"))
     r.file = res / "demo" / "parks.json"
-    r.asked = []
+    r.asked, r.whole = [], lambda f: {}
 
     def check(pack_dir, block):
         r.asked.append(block)
         return {"parks": [{"name": p["name"], "lines": [
             {**said, "features": [{"type": f["type"], "at": f["at"], **a} for f, a in zip(ln["features"], said["features"])]}
-            for ln, said in zip(p["lines"], asker()(p["lines"]))]} for p in block["parks"]]}
+            for ln, said in zip(p["lines"], asker(whole=r.whole)(p["lines"]))]} for p in block["parks"]]}
     r.check = check
     monkeypatch.setattr(park_check, "ask", lambda *a: r.check(*a))
     monkeypatch.setattr(park_check, "ride", lambda pack_dir, block: [[[None] * len(ln["features"]) for ln in p["lines"]]
@@ -351,7 +363,7 @@ def test_the_stage_writes_a_park_the_pack_takes_and_then_leaves_it(resort):
     park = got["parks"][0]
     assert got["generated"] is True and got["season"] == "2025-26" and got["check"] == park_check.UNITY_REF
     assert "demo.com terrain status, 2026-04-01" in got["sources"] and "OpenStreetMap way 1" in got["sources"]
-    assert (park["osm"], park["top"], park["size"], park["found"]) == (1, [0, 0], "large", "placed")
+    assert (park["osm"], park["line"][0], park["size"], park["found"]) == (1, [0, 0, 1000], "large", "placed") and "top" not in park
     feats = json.load(open(os.path.join(resort.out, "features.json")))
     placed = parks.build(feats, got)["parks"][0]["lines"]
     assert all("x" in f for ln in placed for f in ln["features"]) and len(placed) >= 2
@@ -373,16 +385,12 @@ def test_an_easy_run_makes_a_small_park(resort, level):
 
 def test_a_lineup_that_fails_on_a_later_build_is_made_again(resort):
     stage(resort)
-    fine, r = resort.check, resort
-
-    def broken(pack_dir, block):
-        got = fine(pack_dir, block)
-        if len(block["parks"][0]["lines"]) > 1 and not r.asked[:-1]:
-            got["parks"][0]["lines"][0]["features"][0].update(ok=False, reason="doesNotLand")
-        return got
-    r.asked.clear()
-    r.check = broken
-    assert stage(resort)[0] == "[parks] run: output missing" and len(r.asked) > 1
+    first = json.loads(resort.file.read_text())["parks"][0]["lines"][0]["features"][0]
+    spot = lambda f: (f["type"], f["at"], f["offset"])  # noqa: E731
+    resort.whole = lambda f: {"ok": False} if spot(f) == spot(first) else {}
+    assert stage(resort)[0] == "[parks] run: output missing"
+    assert spot(first) not in [spot(f) for ln in json.loads(resort.file.read_text())["parks"][0]["lines"] for f in ln["features"]]
+    assert stage(resort) == ["[parks] skip: inputs unchanged"]
 
 
 def test_a_hand_written_file_is_never_touched(resort):
@@ -393,18 +401,19 @@ def test_a_hand_written_file_is_never_touched(resort):
     assert resort.file.read_bytes() == before and not resort.asked
 
 
-def test_a_generated_park_whose_run_moved_is_made_again_and_one_whose_run_went_is_taken_out(resort, capsys):
+def test_a_generated_park_stays_on_its_own_snow_when_its_run_is_redrawn_and_goes_when_the_run_goes(resort):
     stage(resort)
+    before = resort.file.read_bytes()
     path = os.path.join(resort.out, "features.json")
     feats = json.load(open(path))
     feats["runs"][0]["points"][0] = [0, -40, 1007]
     json.dump(feats, open(path, "w"))
-    assert stage(resort)[0] == "[parks] run: output missing"
-    assert json.loads(resort.file.read_text())["parks"][0]["top"] == [0, -40]
+    assert stage(resort) == ["[parks] skip: inputs unchanged"] and resort.file.read_bytes() == before
     feats["runs"][0].update(name="Other Run", osmId=2)
     json.dump(feats, open(path, "w"))
-    assert "[parks] not done, the build goes on" in stage(resort)
-    assert not resort.file.exists() and "is not in the pack's runs" in capsys.readouterr().out
+    stage(resort)
+    got = json.loads(resort.file.read_text())
+    assert got["parks"] == [] and got["none"] == "no run here takes one"
 
 
 def test_without_the_check_nothing_is_written_and_the_build_goes_on(resort, capsys):
@@ -421,10 +430,13 @@ def test_without_the_check_nothing_is_written_and_the_build_goes_on(resort, caps
     assert resort.file.read_bytes() == before                                # a failed remake keeps the old one
 
 
-def test_no_trail_list_or_no_park_of_that_name_writes_nothing(resort, capsys):
+def test_a_resort_nobody_read_about_takes_the_winter_it_was_built_in(resort):
+    """a new resort has no trail list and no research, and a layout with no season stops the content stage"""
     os.remove(os.path.join(resort.resorts, "demo", "demo-published.json"))
-    assert "[parks] not done, the build goes on" in stage(resort)
-    assert not resort.file.exists() and "no lineup for Demo Kings" in capsys.readouterr().out
+    stage(resort)
+    got = json.loads(resort.file.read_text())
+    assert got["season"] == "2026-27" and got["sources"] and got["none"]
+    assert G.places(resort.out, "demo", resort.resorts) is None
 
 
 def test_a_resort_with_no_trail_list_takes_its_park_and_season_from_what_was_read(resort):
@@ -439,32 +451,26 @@ def test_a_resort_with_no_trail_list_takes_its_park_and_season_from_what_was_rea
     assert block["parks"][0]["found"] == "placed" and block["sources"] == got["sources"]
 
 
-def test_a_halfpipe_gets_no_jumps_and_rails(resort, monkeypatch):
-    monkeypatch.setattr(G, "PARKS", {"demo": ("Demo Superpipe",)})
+def test_a_halfpipe_gets_no_jumps_and_rails(resort):
+    os.remove(os.path.join(resort.resorts, "demo", "demo-published.json"))
     with open(os.path.join(resort.resorts, "demo", "park-research.json"), "w") as f:
         json.dump({"season": "2026-27", "parks": {"Demo Superpipe": [{"run": 1, "name": "Demo Kings", "source": "a guide"}]}}, f)
     stage(resort)
-    assert not resort.file.exists() and not resort.asked
+    got = json.loads(resort.file.read_text())
+    assert got["parks"] == [] and "without" not in got and not resort.asked
 
 
-def test_a_resort_with_no_park_to_make_is_done(resort, monkeypatch):
-    monkeypatch.setattr(G, "PARKS", {"other": ("X",)})
-    assert stage(resort) == ["[parks] skip: already on disk (adopted)"]
-    stage(resort, "parks")
-    assert not resort.file.exists() and not resort.asked
-
-
-def invents(monkeypatch, got):
-    import park_invent
-    monkeypatch.setattr(G, "PARKS", {"demo": ()})
+def invents(resort, monkeypatch, got):
+    """a resort whose one run is no park"""
+    with open(os.path.join(resort.resorts, "demo", "park-research.json"), "w") as f:
+        json.dump({"season": "2026-27", "notParks": [{"run": 1, "why": "a trail"}]}, f)
     monkeypatch.setattr(park_invent, "invent", lambda *a: got)
-    monkeypatch.setattr(park_check, "tool", lambda: None)
 
 
 def test_a_resort_with_no_park_gets_one_that_says_it_is_invented(resort, monkeypatch):
     park = {"name": "Our Park", "osm": 1, "size": "small", "found": "invented", "lines": [{"name": "Main", "features": [
         {"type": "jump", "size": "small", "at": 100, "offset": 0}]}]}
-    invents(monkeypatch, ([park], None))
+    invents(resort, monkeypatch, ([park], None))
     stage(resort)
     got = json.loads(resort.file.read_text(encoding="utf-8"))
     assert got["parks"] == [park] and "invented" in got["note"] and got["sources"]
@@ -473,7 +479,7 @@ def test_a_resort_with_no_park_gets_one_that_says_it_is_invented(resort, monkeyp
 
 
 def test_a_resort_no_park_fits_says_why_and_is_asked_again_only_when_the_game_changes(resort, monkeypatch):
-    invents(monkeypatch, ([], "every run is a cliff"))
+    invents(resort, monkeypatch, ([], "every run is a cliff"))
     stage(resort)
     got = json.loads(resort.file.read_text(encoding="utf-8"))
     assert got["none"] == "every run is a cliff" and got["parks"] == []
@@ -485,7 +491,7 @@ def test_a_resort_no_park_fits_says_why_and_is_asked_again_only_when_the_game_ch
 
 def test_the_generator_is_not_build_code():
     """a change to it must not build every pack again"""
-    assert {"pipeline/park_gen.py", "pipeline/park_check.py", "pipeline/park_trees.py"} <= set(B.NOT_BUILD)
+    assert {"pipeline/park_gen.py", "pipeline/park_stage.py", "pipeline/park_check.py", "pipeline/park_trees.py"} <= set(B.NOT_BUILD)
 
 
 # ------------------------------------------------------------------------------------------------ the check's command
@@ -538,6 +544,10 @@ import json, os, sys
 print("loading", file=sys.stderr)
 for line in sys.stdin:
     q = json.loads(line)
+    if q.get("garble"):
+        sys.stdout.buffer.write(b'{"name": "Adr\\x82naline"}\\n' if q["garble"] == "code page" else b"Loaded\\n")
+        sys.stdout.buffer.flush()
+        continue
     if q.get("die"):
         sys.exit("the pack is gone")
     print(json.dumps({"error": q["bad"]} if "bad" in q else {"pid": os.getpid(), "q": q}), flush=True)
@@ -589,6 +599,29 @@ def test_a_question_with_no_answer_says_why_and_the_next_is_answered(holds):
         with pytest.raises(park_check.Unavailable, match="the pack is gone"):
             park_check.ask("pack", {"die": True})
         assert park_check.ask("pack", {"n": 1})["q"] == {"n": 1}
+
+
+@pytest.mark.parametrize("how", ["code page", "not JSON"])
+def test_an_answer_nobody_can_read_is_not_a_check_that_stopped(holds, how):
+    """Tremblant: Windows' code page for an accent"""
+    with park_check.loaded("pack"):
+        with pytest.raises(park_check.Unavailable, match="an unreadable answer"):
+            park_check.ask("pack", {"garble": how})
+        assert park_check.ask("pack", {"n": 1})["q"] == {"n": 1}
+
+
+def test_our_part_of_the_check_answers_in_utf_8_whichever_way_it_is_asked():
+    with open(os.path.join(park_check.RIDE, "Program.cs"), encoding="utf-8") as f:
+        main = f.read().split("static int Main")[1]
+    assert "Console.SetOut(" in main.split("Command.Run")[0] and "new UTF8Encoding(false)" in main.split("Command.Run")[0]
+
+
+def test_what_is_wrong_with_a_park_is_what_fails_alone_and_what_fails_in_its_line(monkeypatch):
+    fs = [{"type": "jump", "at": 10, "ok": True}, {"type": "jump", "at": 60, "ok": False, "reason": "doesNotLand"}, {"type": "jump", "at": 99, "ok": True}]
+    monkeypatch.setattr(park_check, "ask", lambda *a: {"parks": [{"name": "Kings", "lines": [{"name": "Main", "features": fs}]}]})
+    monkeypatch.setattr(park_check, "ride", lambda *a: [[[None, None, "the line brings 11"]]])
+    assert park_check.wrong("pack", {}) == (3, [("Kings", "Kings, Main, jump at 60 m: doesNotLand"),
+                                                ("Kings", "Kings, Main, jump at 99 m: the line brings 11")])
 
 
 @pytest.mark.parametrize("pointed, carved, says", [

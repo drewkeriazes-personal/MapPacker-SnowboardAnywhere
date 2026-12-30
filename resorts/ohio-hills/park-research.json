@@ -1,6 +1,6 @@
 {
  "season": "2026-27",
- "read": "2026-12-29",
+ "read": "2026-12-30",
  "parks": {
   "The Park": [
    {
@@ -8,8 +8,8 @@
     "name": "The Park",
     "source": "bmbw.com, Brandywine winter trail map PDF (winter-2026-2027/20261208_BMBW_winter-trail_map_002.pdf, read 2026-12-29): 'THE PARK' drawn in orange, the key's 'FREESTYLE TERRAIN'",
     "top": [
-     527.6161177380709,
-     857.2049789214507
+     533.6172102228352,
+     802.8466022011903
     ]
    }
   ],
@@ -19,8 +19,8 @@
     "name": "Progression Park",
     "source": "bmbw.com, Brandywine winter trail map PDF (winter-2026-2027/20261208_BMBW_winter-trail_map_002.pdf, read 2026-12-29): 'PROGRESSION PARK' drawn in orange, the key's 'FREESTYLE TERRAIN'",
     "top": [
-     208.86606365902117,
-     1244.3160067433491
+     284.780545536596,
+     1099.2874925884275
     ]
    },
    {
@@ -42,7 +42,7 @@
   "Capital Park": [
    {
     "run": 1126798748,
-    "name": "Capital Park",
+    "name": "Captial Park",
     "source": "skimadriver.com, Mad River Mountain winter trail map PDF (winter-2026-2027/20261208_MA_winter-trail_map_001.pdf, read 2026-12-29): 'CAPITAL PARK' drawn in orange, the key's 'FREESTYLE TERRAIN'; OpenStreetMap spells the way 'Captial Park'",
     "top": [
      926.1750850914977,

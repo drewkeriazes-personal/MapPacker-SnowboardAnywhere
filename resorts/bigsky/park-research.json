@@ -1,16 +1,16 @@
 {
  "season": "2026-27",
- "read": "2026-12-29",
+ "read": "2026-12-30",
  "parks": {
   "Swifty": [
    {
-    "run": 1366620826,
+    "run": 775766998,
     "name": "Swifty Park",
     "top": [
-     -752.4010384388384,
-     -624.1928542936221
+     -811.9,
+     -644.99
     ],
-    "source": "skiresort.com, Big Sky Resort snow park test (a guide, undated, read 2026-12-29): 'Swifty Park (L)'; the resort's Mountain Info page calls it 'Swifty, our largest park'; neither names a trail, so matching it to the pack's run Swifty Park is our reading"
+    "source": "Big Sky trail map (the resort's PDF, read 2026-12-30): Swifty Park, L, beside Swift Current 6; OpenStreetMap's own Swifty Park since 2026-12-30"
    },
    {
     "lift": "Swift Current 6",
@@ -19,9 +19,22 @@
    {
     "lift": "Swift Current 6",
     "source": "spokesman.com, Montana's Big Sky and Moonlight Basin ski resorts (2010-11-20, old, read 2026-12-29): Swifty Terrain Park's 'Best spectator seats are aboard the Swift Current high-speed quad lift'; the quad's place is now the pack's Swift Current 6, our reading"
+   },
+   {
+    "level": "advanced",
+    "source": "bigskyresort.com, Mountain Info (read 2026-12-30): 'tackle Swifty, our largest park, for big jumps and complex features'; reading that as advanced is ours"
    }
   ],
   "The Cache": [
+   {
+    "run": 1598344038,
+    "name": "The Cache",
+    "top": [
+     -629.81,
+     -520.36
+    ],
+    "source": "Big Sky trail map (the resort's PDF, read 2026-12-30): The Cache, M, leaves Swifty near its top, loops through the trees and comes back lower down; OpenStreetMap maps that line by this name"
+   },
    {
     "lift": "Swift Current 6",
     "source": "explorebigsky.com, New terrain parks, ski runs at Big Sky Resort (2015-12-09, old, read 2026-12-29): 'a new advanced natural-style park is stashed in the trees skier's left of the Swift Current chairlift': a natural-feature line in the trees, not a built jump line"
@@ -37,9 +50,29 @@
    {
     "level": "intermediate",
     "source": "bigskyresort.com, Mountain Info (the resort's own page, undated, read 2026-12-29): 'Move to The Cache and Plain Jane for more challenges', between the warm-up parks and Swifty; reading that as intermediate is ours"
+   },
+   {
+    "style": "natural",
+    "source": "explorebigsky.com, New terrain parks, ski runs at Big Sky Resort (2015-12-09, old, read 2026-12-30): 'a new advanced natural-style park is stashed in the trees'; weski.com (undated, read 2026-12-30): 'a natural-style park tucked into the trees ... all logs, banks and side hits'"
    }
   ],
   "Plain Jane": [
+   {
+    "run": 260318290,
+    "part": [
+     0,
+     380
+    ],
+    "top": [
+     -1686.68,
+     -880.26
+    ],
+    "source": "Big Sky trail map (the resort's PDF, read 2026-12-30): Plain Jane, M, from the top of Swift Current 6 just rider's left of Calamity Jane, to the first cat track; no run of its own in OpenStreetMap, so Calamity Jane and how far down are our reading"
+   },
+   {
+    "lift": "Swift Current 6",
+    "source": "Big Sky trail map (the resort's PDF, read 2026-12-30): drawn from the lift's top"
+   },
    {
     "level": "intermediate",
     "source": "bigskyresort.com, Mountain Info (the resort's own page, undated, read 2026-12-29): 'Move to The Cache and Plain Jane for more challenges', between the warm-up parks and Swifty; reading that as intermediate is ours. No source we opened says where it is"
@@ -47,13 +80,13 @@
   ],
   "Explorer": [
    {
-    "run": 1366368873,
-    "name": "White Wing",
+    "run": 1463031417,
+    "name": "Explorer Park",
     "top": [
-     -1751.9952403861098,
-     -528.8958342866972
+     -183.69,
+     121.83
     ],
-    "source": "spokesman.com, Montana's Big Sky and Moonlight Basin ski resorts (2010-11-20, old, read 2026-12-29): 'the Explorer Park for beginners' 'on White Wing run off of the Explorer lift'; the longer of the pack's two White Wing ways is our reading"
+    "source": "Big Sky trail map (the resort's PDF, read 2026-12-30): Explorer Park, S, between Mr. K and Lone Wolf under the lower Explorer Gondola, which OpenStreetMap maps by this name; a 2010 article put it on White Wing"
    },
    {
     "level": "easy",
@@ -79,6 +112,15 @@
    }
   ],
   "Wolf Pup": [
+   {
+    "run": 1598609448,
+    "name": "Wolf Pup",
+    "top": [
+     -555.22,
+     -16.08
+    ],
+    "source": "Big Sky trail map (the resort's PDF, read 2026-12-30): Wolf Pup, XS, just below the gondola's mid-station beside Porcupine; OpenStreetMap maps it by this name"
+   },
    {
     "level": "easy",
     "source": "bigskyresort.com, Mountain Info (the resort's own page, undated, read 2026-12-29): 'Start at Wolf Pup, Cowpoke, and the Explorer parks to warm up or build skills'; reading that as easy is ours. No source we opened says which run it is on"

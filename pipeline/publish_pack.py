@@ -418,29 +418,27 @@ def lint_refusal(pack_dir: str) -> None:
 
 def park_refusal(pack_dir: str, slug: str) -> str | None:
     """FEAT-890: why the pack's terrain parks may not go out, or None: a generated lineup the game's own check fails on this
-    pack or did not check at all, or a resort park_gen.py makes parks for with neither a park nor the reason (`none` in
-    its parks.json). A hand layout is its author's to check"""
+    pack or did not check at all, or a resort with neither a park nor the reason (`none` in its parks.json). A hand
+    layout is its author's to check"""
     import pack_content     # here, not at the top: it pulls in shapely (see main)
     import park_check
-    import park_gen
     layout = pack_content.read_parks(slug) or {}
     if layout and not layout.get("generated"):
         return None
+    for w in layout.get("without") or []:
+        print(f"no lineup for {w['name']}: {w['why']}")
     if not layout.get("parks"):
-        if layout.get("none"):
-            print(f"no terrain park: {layout['none']}")
-        elif slug in park_gen.PARKS:
+        if not layout.get("none"):
             return f"{slug} has no terrain park and resorts/{slug}/parks.json does not say why"
+        print(f"no terrain park: {layout['none']}")
         return None
     try:
-        report = park_check.ask(pack_dir, pack_content.parks_for(pack_dir, slug)[1])
+        n, bad = park_check.wrong(pack_dir, pack_content.parks_for(pack_dir, slug)[1])
     except park_check.Unavailable as e:
         return f"the park check did not run ({e})"
-    fs = [(p, ln, f) for p in report["parks"] for ln in p["lines"] for f in ln["features"]]
-    bad = [f"{p['name']}, {ln['name']}, {f['type']} at {f['at']} m: {f.get('reason')}" for p, ln, f in fs if not f["ok"]]
-    if bad or not fs:
-        return "the park check fails " + ("; ".join(bad) or "the lineup: it has no feature")
-    print(f"park check: the .NET SDK is here, and all {len(fs)} features pass at Unity {park_check.UNITY_REF[:8]}")
+    if bad or not n:
+        return "the park check fails " + ("; ".join(what for _, what in bad) or "the lineup: it has no feature")
+    print(f"park check: the .NET SDK is here, and all {n} features pass at Unity {park_check.UNITY_REF[:8]}, alone and in whole lines")
     return None
 
 
@@ -528,7 +526,7 @@ def main(argv=None) -> None:
                              f"or python pipeline/build_resort.py {slug} --force content")
         park = park_refusal(pack_dir, slug)
         if park:
-            raise SystemExit(f"refusing to publish: {park}: python pipeline/build_resort.py {slug} --force parks")
+            raise SystemExit(f"refusing to publish: {park}: python pipeline/build_resort.py {slug} --from parks")
         import sign_gen
         signs = sign_gen.stale(pack_dir, slug)
         if signs:

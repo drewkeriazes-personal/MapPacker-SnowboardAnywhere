@@ -1,0 +1,145 @@
+{
+ "generated": true,
+ "check": "47e13b1f96aeb651961f4e7ab484d37445a87b7e",
+ "season": "2026-27",
+ "sources": [
+  "jacksonhole.com, winter trail map (undated, read 2026-12-30): 'BRONCO TERRAIN PARK' beside the Teewinot chair, from just below its top to about a third of the way up from its base; which of OpenStreetMap's two Bronco ways, and that its first 290 m are above the park, are our reading",
+  "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): 'With easy access right next to the Teewinot lift, the Bronco Park is our most popular terrain park.' It names no run",
+  "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): 'roughly 2 dozen challenging intermediate terrain features and jumps, rails, boxes, and step-ups'",
+  "OpenStreetMap way 1489631905",
+  "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): 'The perfect learning area for skiers or riders wanting to test out the terrain park', 'small jumps and rails'; easy is our reading",
+  "jacksonhole.com, Stash & Terrain Parks (the resort's park page, undated, read 2026-12-29): it names the park Antelope Flats, and 'the Antelope Flats run' beside Little Stash; the pack has two ways of that name and the page does not say which part is the park",
+  "OpenStreetMap way 1293308175"
+ ],
+ "note": "Made by pipeline/park_gen.py (FEAT-824), not the resort's own lineup: the jumps the game's park check (Unity commit `check`) builds and lands, with rails and boxes. To take it over, edit it and remove `generated`.",
+ "parks": [
+  {
+   "name": "Bronco Park",
+   "found": "placed",
+   "osm": 1489631905,
+   "line": [
+    [1602.33, 17.53, 2034.21],
+    [1605.3, 6.35, 2032.17],
+    [1624.88, -45.48, 2020.96],
+    [1632.31, -82.14, 2016.82],
+    [1641.92, -123.11, 2011.78],
+    [1656.29, -162.79, 2006.67],
+    [1698.03, -266.01, 1989.84]
+   ],
+   "size": "medium",
+   "width": 40,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "medium", "at": 40, "offset": -3, "length": 25.7},
+      {"type": "jump", "size": "medium", "at": 86, "offset": -3, "length": 22.7},
+      {"type": "jump", "size": "medium", "at": 129, "offset": -3, "length": 22.1},
+      {"type": "jump", "size": "medium", "at": 172, "offset": -3, "length": 27.2},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 220, "offset": -3},
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 250, "offset": -3}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Antelope Flats 1",
+   "found": "placed",
+   "osm": 1293308175,
+   "line": [
+    [1469.17, 117.27, 2077.32],
+    [1450.86, 65.43, 2064.51],
+    [1432.5, 8.16, 2053.52],
+    [1428.58, -16.7, 2048.73],
+    [1425.83, -56.79, 2042.46],
+    [1426.61, -64.89, 2041.64],
+    [1432.18, -109.29, 2034.83],
+    [1435.39, -143.41, 2027.15],
+    [1452.18, -191.12, 2016.65],
+    [1470.96, -235.69, 2007.48],
+    [1483.55, -265.11, 2002.83],
+    [1484.68, -276.07, 2001.63],
+    [1483.54, -295.3, 1999.86],
+    [1460.59, -345.71, 1994.09],
+    [1459.14, -355.52, 1992.46],
+    [1459.57, -361.35, 1991.58]
+   ],
+   "size": "small",
+   "width": 40,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "small", "at": 30, "offset": 2, "length": 21.0},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 81, "offset": 2},
+      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 116, "offset": 2}
+     ]
+    },
+    {
+     "name": "Main 2",
+     "features": [
+      {"type": "jump", "size": "small", "at": 282, "offset": -2, "length": 19.2},
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 342, "offset": -2},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 445, "offset": -2}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Antelope Flats 2",
+   "found": "placed",
+   "osm": 318672235,
+   "line": [
+    [1483.54, -295.3, 1999.86],
+    [1487.6, -309.94, 1996.98],
+    [1497.29, -327.71, 1992.89],
+    [1509.62, -352.06, 1989.96],
+    [1562.94, -440.42, 1974.7],
+    [1582.82, -468.16, 1969.99],
+    [1662.65, -541.77, 1957.78],
+    [1665.95, -552.52, 1957.05],
+    [1662.06, -564.82, 1956.19],
+    [1653.72, -573.46, 1955.66],
+    [1635.16, -598.39, 1953.98],
+    [1627.71, -617.15, 1952.89],
+    [1626.42, -620.87, 1952.7]
+   ],
+   "size": "small",
+   "width": 40,
+   "lines": [
+    {
+     "name": "Main",
+     "features": [
+      {"type": "jump", "size": "small", "at": 60, "offset": 2, "length": 11.9},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 104, "offset": 2},
+      {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 144, "offset": 2}
+     ]
+    },
+    {
+     "name": "Main 2",
+     "features": [
+      {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 281, "offset": 2},
+      {"type": "box", "kind": "down", "length": 7.3, "at": 325, "offset": 2}
+     ]
+    }
+   ]
+  }
+ ],
+ "without": [
+  {
+   "name": "Campground Stash",
+   "osm": 1301013621,
+   "why": "a natural park: its features are logs and snow shapes, and none of ours go in it (skiresort.com, Snow parks Jackson Hole (undated, read 2026-12-30): 'Trees, rocks, hills, and natural features provide a creative freestyle experience in wooded areas')"
+  },
+  {
+   "name": "Stashley Ridge Ashley Ridge",
+   "osm": 129586594,
+   "why": "a natural park: its features are logs and snow shapes, and none of ours go in it (skiresort.com, Snow parks Jackson Hole (undated, read 2026-12-30): 'Trees, rocks, hills, and natural features provide a creative freestyle experience in wooded areas')"
+  },
+  {
+   "name": "Stashley Ridge Ashley Ridge 2",
+   "osm": 129586592,
+   "why": "a natural park: its features are logs and snow shapes, and none of ours go in it (skiresort.com, Snow parks Jackson Hole (undated, read 2026-12-30): 'Trees, rocks, hills, and natural features provide a creative freestyle experience in wooded areas')"
+  }
+ ]
+}

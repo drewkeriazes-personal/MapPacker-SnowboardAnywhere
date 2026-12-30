@@ -11,8 +11,10 @@ from dataclasses import dataclass
 
 import numpy as np
 import shapely
+from scipy import ndimage
 
 import parks
+from canopy_spots import run_half_width
 from pack_geom import Heights
 from pack_report import sample
 from piste_dir import read_mask_channel
@@ -39,6 +41,9 @@ SUMMER = {"path", "footway", "cycleway", "steps", "bridleway", "track"}
 RUN_M = 8                                 # from another run's middle: its riders pass the feature, not cross it
 PIPE_M = 6                                # from a pipe's edge
 RUN_OUT_M = 10                            # the way out of a feature that is kept clear too
+# how the game lays a rail or box (Unity at park_check.UNITY_REF): on snow smoothed over this many metres (SmoothSnow.cs:17), down the
+# line from its uphill end to this far past its length (PackParks.cs JibGradeExtra, LayJib)
+SMOOTH_M, GRADE_PAST_M = 3, 4
 
 
 @dataclass(frozen=True)
@@ -173,8 +178,10 @@ class Ground:
     above its top, where a rider may start for its first jump"""
     above = 0
 
-    def __init__(self, line, height, mogul, bands=None, blocked=None):
+    def __init__(self, line, height, mogul, bands=None, blocked=None, heights=None):
+        """`height` at a place, `heights` the same at arrays of them"""
         self.line, self.height, self.mogul = line, height, mogul
+        self.heights = heights or np.vectorize(height, otypes=[float])
         self.bands = bands or [(int(ACROSS[0]), int(ACROSS[-1]))] * math.ceil(line.length / STEP_M)
         self.blocked = blocked or shapely.Polygon()
         shapely.prepare(self.blocked)
@@ -187,7 +194,7 @@ class Ground:
         canopy = read_mask_channel(pack_dir, meta, 3)
         return cls(line, lambda x, y: float(heights.window(x - 0.5, y + 0.5, 1, 1, 1)[0, 0]),
                    lambda x, y: 0 if moguls is None else sample(moguls, meta["moguls"], x, y),
-                   bands(line, lambda x, y: sample(canopy, meta["mask"], x, y), across), blocked)
+                   bands(line, lambda x, y: sample(canopy, meta["mask"], x, y), across), blocked, heights.at)
 
     def ahead(self, at, offset, length):
         """[x, y] every metre straight on from a feature's uphill end"""
@@ -216,9 +223,22 @@ class Ground:
         return max(over(0, half), over(half, PITCH_OVER_M)) if stand else over(0, PITCH_OVER_M)
 
     def uneven(self, at, offset, length):
-        """how far the ground strays from the straight line from one end of a feature to the other, to the centimetre"""
-        z = np.array([self.height(*p) for p in self.ahead(at, offset, length)])
-        return round(float(np.abs(z - np.linspace(z[0], z[-1], len(z))).max()), 2)
+        """how far the snow under a rail or box strays from the line the game stands it on, to the centimetre, every half metre as its
+        own test looks (Unity ParkSmoothTests.cs:201 RailsAndBoxesStandAtTheirHeight: under 0.2 m)"""
+        x, y, h = self.line.point(at, offset)
+        far = length + GRADE_PAST_M
+        d = np.append(np.arange(0, length + 0.01, 0.5), far)
+        z = self.smooth(x + math.sin(h) * d, y + math.cos(h) * d)
+        off = np.abs(z - (z[0] + (z[-1] - z[0]) * d / far)).max()
+        return round(float(off), 2) if np.isfinite(off) else math.inf
+
+    def smooth(self, x, y):
+        """the snow's height at arrays of places close together, as the game grooms it: a Gaussian mean, cut off at three spreads"""
+        x0, y0 = (math.floor(v.min()) - 3 * SMOOTH_M - 0.5 for v in (x, y))
+        gx, gy = (v0 + np.arange(math.ceil(v.max() - v0) + 3 * SMOOTH_M + 2) for v, v0 in ((x, x0), (y, y0)))
+        px, py = np.meshgrid(gx, gy)
+        z = ndimage.gaussian_filter(self.heights(px.ravel(), py.ravel()).reshape(px.shape).astype(float), SMOOTH_M, truncate=3)
+        return ndimage.map_coordinates(z, [y - y0, x - x0], order=1)
 
     def fits(self, at, offset, length):
         """a feature here lies along the run, with no moguls under it and nothing in its way or its run-out's"""
@@ -230,6 +250,24 @@ class Ground:
     def keep_off(self, features):
         """the ground of a park already laid out, for the next one beside it: as far off as one lane is from the next"""
         return shapely.union_all([shapely.LineString(self.ahead(f["at"], f["offset"], f["length"])).buffer(LINES_APART_M) for f in features])
+
+
+def piece(line, a, b):
+    """the points of `line` from `a` to `b` metres down it, as a layout's `line` has them"""
+    at = [a, *(s for s in line.s if a + 0.5 < s < b - 0.5), b]
+    return [[round(float(np.interp(v, line.s, line.p[:, k])), 2) for k in range(3)] for v in at]
+
+
+def corridor(run):
+    """the ground of a mapped run, as one shape"""
+    if run.get("area"):
+        return shapely.Polygon([p[:2] for p in run["points"]]).buffer(0)
+    return shapely.LineString([p[:2] for p in run["points"]]).buffer(run_half_width(run), cap_style="flat")
+
+
+def share(ground, taken):
+    """how much of `ground` lies on `taken`, 0 to 1"""
+    return ground.intersection(taken).area / ground.area if ground.area else 0
 
 
 def read(pack_dir, name):

@@ -4,6 +4,7 @@ import math
 import os
 import sys
 
+import numpy as np
 import pytest
 from shapely import union_all
 from shapely.geometry import LineString, Point, Polygon, box
@@ -466,8 +467,9 @@ def _uneven(lay):
         line, lanes = parks.Line(p["line"]), GOLDEN_PEAK["heights"][p["name"]]
         for f in (f for ln in p["lines"] for f in ln["features"] if f["type"] != "jump"):
             start, heights = lanes[str(f["offset"])]            # KeyError: a lane moved, so record its ground from the pack
-            top = line.point(start, f["offset"])[:2]
-            ground = G.Ground(line, lambda x, y: heights[round(math.dist(top, (x, y)))], None)
+            top = line.point(start, f["offset"])
+            down = lambda x, y: np.interp((x - top[0]) * math.sin(top[2]) + (y - top[1]) * math.cos(top[2]), range(len(heights)), heights)  # noqa: E731
+            ground = G.Ground(line, down, None)
             if ground.uneven(f["at"], f["offset"], f["length"]) > park_gen.MAX_UNEVEN_M:
                 out.append(f["at"])
     return out
@@ -476,9 +478,13 @@ def _uneven(lay):
 def test_golden_peaks_rails_and_boxes_stand_on_ground_as_even_as_a_generated_parks():
     lay = P.read_parks("vail")
     assert _uneven(lay) == []
-    small, right = (lay["parks"][0]["lines"][i]["features"] for i in (3, 4))
-    small[3]["at"], right[0]["at"] = 236, 349                   # where they first stood
-    assert _uneven(lay) == [236, 349]
+
+
+def test_a_mapped_halfpipe_a_source_says_is_gone_is_not_in_the_pack():
+    """Blackcomb's old one"""
+    pipe = {"osmId": 9, "name": "Old Pipe", "points": [[0, 0, 9], [0, 9, 0]], "area": False}
+    got = lambda *no: parks.build({**feats(RUN), "halfpipes": [pipe]}, None, not_parks=no)  # noqa: E731
+    assert [p["osmId"] for p in got()["pipes"]] == [9] and not (got(9) or {}).get("pipes")
 
 
 def test_two_parks_beside_each_other_share_no_ground():

@@ -38,6 +38,13 @@ def test_a_run_in_the_trees_or_one_a_source_says_is_no_park():
     assert order(run(1), run(2, 300), not_parks={1}) == [2]
 
 
+def test_no_park_is_invented_on_a_natural_park_or_a_halfpipe(lay):
+    lay[1].update({1: ["jump"], 2: ["jump"]})
+    lay[2].update({1: 300, 2: 200})
+    feats = {"runs": [run(1), run(2, 300)], "lifts": []}
+    assert I.invent("", feats, META, {}, lambda s: None, (), {1})[0][0]["osm"] == 2
+
+
 def test_the_run_with_the_most_good_ground_wins_and_a_lift_to_lap_comes_first():
     assert order(run(1, length=400), run(2, 300)) == [2, 1]
     assert order(run(1, length=400), run(2, 600), lifts=[lift(0)]) == [1, 2]
