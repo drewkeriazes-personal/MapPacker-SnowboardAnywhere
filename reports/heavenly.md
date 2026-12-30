@@ -1,6 +1,6 @@
 # Pack report: Heavenly Mountain (`heavenly`)
 
-Build `20261229T015639Z-4a7b52`, pipeline `6d081ae`, format 1. Report 2026-12-29T01:57:02Z by `pipeline/pack_report.py`.
+Build `20261230T114553Z-7f53ed`, pipeline `60722fa`, format 1. Report 2026-12-30T11:46:38Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -40,8 +40,9 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/heavenly/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 2800 m measured; canopy.grow_ndvi 0.08; canopy.leaf_ndvi 0.3; canopy.veg_ndvi 0.2; rock.bare_ndvi 0.2; rock.dark 90.0; rock.grey_sat 0.05; rock.ndvi 0.0769; treeline 2800 |
 | 21 | Published figures | ⚠️ | skiable area off (Wikipedia: Heavenly Mountain Resort; table below) |
-| 22 | Terrain parks | ✅ | 2 placed, 0 estimated (a guess), 0 not placed |
+| 22 | Terrain parks | ⚠️ | 2 placed, 0 estimated (a guess), 2 not placed |
 | 23 | Groomed ground | ✅ | 243.7 ha smoothed, median 6 cm, 99% under 37 cm; 635 places (2934 m2) moved over 50 cm, the largest by run: World Cup +1.29 m at -2070, -588; Sky Canyon +1.13 m at -2, -2166; unnamed +1.03 m at -2418, -484; Groove Park +1.01 m at -1528, -1502; Milky Way Bowl +1.00 m at 1208, -1936; Round-a-Bout +0.97 m at -2148, -1878; Skyline Trail +0.93 m at 808, -2472; Maggie's Canyon +0.92 m at -574, -1228; Swing Trail +0.92 m at -796, -1492; Maggie's +0.88 m at -1288, -1604 |
+| 24 | Trail signs | ✅ | 105 stand, 2 have no place (1 park, 1 trees); 127 of 129 named downhill runs are on one (98%); the rest: 2 noPlace; rule c880a468 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -66,6 +67,8 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 **Lifts with the most crowns on the line:** Heavenly Gondola (68), Mott Canyon (37), Gunbarrel Express (32), Galaxy (26), Stagecoach Express (25)
 
+**Named downhill runs on no trail sign:** Ski Park, Southern Comfort
+
 ## Published figures (gathered 2026-11-13 by published.py)
 
 | Figure | Published | Source | This pack | | Note |
@@ -81,8 +84,10 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Park | Kind | Outcome | OpenStreetMap | Evidence |
 |---|---|---|---|---|
-| Groove Park | park | placed | [313466572](https://www.openstreetmap.org/way/313466572) | tagged piste:type=snow_park |
+| Groove Park | park | placed | [313466571](https://www.openstreetmap.org/way/313466571), [313466572](https://www.openstreetmap.org/way/313466572) | the same name |
 | Upper Powder Bowl | park | placed | [313466676](https://www.openstreetmap.org/way/313466676) | tagged piste:type=snow_park |
+| Lakeview Park | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/38.93607/-119.93790) | 6 runs fit it equally well (not on the list as another trail; a park's length and pitch; the park's level) |
+| Mombo Park | park | not placed | [edit](https://www.openstreetmap.org/edit#map=16/38.92043/-119.92169) | best guess Mombo, way 313466633 (a run of the park's name; not on the list as another trail; a park's length and pitch), 1 ahead of the next |
 
 ## Trees by elevation band
 
@@ -121,17 +126,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 272 | 70.9 | 2026-12-29 |
-| mid heights | yes | 25 | 8.8 | 2026-12-29 |
-| far heights | yes | 16 | 2.6 | 2026-12-29 |
-| mask | yes | 72 | 11.3 | 2026-12-29 |
-| AO | yes | 72 | 4.6 | 2026-12-29 |
-| piste directions | yes | 72 | 0.3 | 2026-12-29 |
-| moguls | yes | 72 | 0.4 | 2026-12-29 |
-| afternoon bumps | yes | 20 | 0.0 | 2026-12-29 |
-| cover | yes | 4 | 15.1 | 2026-12-29 |
-| trees (crowns) | yes | 70 | 4.7 | 2026-12-29 |
-| stands (stems) | yes | 70 | 10.2 | 2026-12-29 |
-| far tree ring | yes | 154 | 11.6 | 2026-12-29 |
-| shrubs | yes | 72 | 0.2 | 2026-12-29 |
-| rocks | yes | 68 | 0.8 | 2026-12-29 |
+| fine heights | yes | 272 | 70.9 | 2026-12-30 |
+| mid heights | yes | 25 | 8.8 | 2026-12-30 |
+| far heights | yes | 16 | 2.6 | 2026-12-30 |
+| mask | yes | 72 | 11.3 | 2026-12-30 |
+| AO | yes | 72 | 4.6 | 2026-12-30 |
+| piste directions | yes | 72 | 0.3 | 2026-12-30 |
+| moguls | yes | 72 | 0.4 | 2026-12-30 |
+| afternoon bumps | yes | 20 | 0.0 | 2026-12-30 |
+| cover | yes | 4 | 15.1 | 2026-12-30 |
+| trees (crowns) | yes | 70 | 4.7 | 2026-12-30 |
+| stands (stems) | yes | 70 | 10.2 | 2026-12-30 |
+| far tree ring | yes | 154 | 11.6 | 2026-12-30 |
+| shrubs | yes | 72 | 0.2 | 2026-12-30 |
+| rocks | yes | 68 | 0.8 | 2026-12-30 |
