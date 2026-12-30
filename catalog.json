@@ -61,15 +61,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 16,
+    "version": 17,
     "formatVersion": 1,
-    "build": "20261230T105031Z-b0057b",
+    "build": "20261230T192014Z-4282ab",
     "built": "2026-12-30",
-    "pipeline": "79389bd",
-    "bytes": 257832235,
-    "sha256": "146cdba482c1c97100af5f3d4ddff92792a7d7338345f238aa6f080d3ba081fb",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/bigsky/v16/bigsky.zip",
-    "content": "73369c18d6c928ce"
+    "pipeline": "273df5a",
+    "bytes": 257874893,
+    "sha256": "0ccf471a312cdeea0a2b6046f4f33395c219b96c7fc00cca22b740b58a89fa0a",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/bigsky/v17/bigsky.zip",
+    "content": "fd1672ea36e8c9ad"
    },
    "report": "reports/bigsky.md"
   },
