@@ -115,6 +115,21 @@ def test_no_sign_where_there_are_runs_fails_and_says_why():
     assert C.line({}, {})[0] == C.SKIP
 
 
+def test_a_bowl_drawn_as_an_area_is_a_run_on_a_lift_top_sign():
+    feats = pack(sign("top Chair 1", "Main", "North Bowl", reason="liftTop"))
+    feats["runs"] = [{"name": "Main"}, {"name": "North Bowl", "area": True}, {"name": "South Bowl", "area": True}]
+    assert C.problems(feats, META) == []
+    assert C.measure(feats) == (1, ["South Bowl"], {"Main", "North Bowl", "South Bowl"})
+
+
+def test_the_rest_says_why_a_bowl_has_no_sign():
+    whys = ("far", "climb", "lesson", "climb", "noPlace")
+    feats = pack(ALL)
+    feats["runs"] += [{"name": f"Bowl {i}", "area": True} for i in range(len(whys))]
+    notes = {"unsigned": [{"name": f"Bowl {i}", "why": why} for i, why in enumerate(whys)]}
+    assert "3 of 8 named downhill runs are on one (37%); the rest: 2 climb, 1 far, 1 lesson, 1 noPlace" in C.line(feats, notes)[1]
+
+
 def test_a_low_share_warns_and_says_what_the_rest_are(monkeypatch):
     notes = {"unsigned": [{"name": "Kings", "why": "flat"}]}
     status, said = C.line(pack(sign("a", "Évettes", "Main")), notes)

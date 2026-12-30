@@ -34,7 +34,7 @@ from stages import Failed, warn  # noqa: E402
 
 # a commit of SnowboardAnywhere_Unity that has SignPlan. None: no signs are made. After moving it, make the signs of every
 # published pack again and read line 24 of each: a rule tuned on open runs failed in the forest (MapPacker#572)
-UNITY_REF = "c880a4684e88897abd924e888fe49599e8b8dba5"
+UNITY_REF = "588abb4c8c42fcd457370808383bdabcb92a9d4a"
 LOCAL_ENV = "SBA_SIGNS_UNITY"
 TOOL = "dotnet/SnowboardAnywhere.SignPlan"
 NEEDS = (TOOL, "dotnet/SnowboardAnywhere.Pack", "dotnet/SnowboardAnywhere.Sim", "dotnet/SnowboardAnywhere.Trees",
