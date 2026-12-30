@@ -1,6 +1,6 @@
 # Pack report: Aspen Snowmass (`aspen-snowmass`)
 
-Build `20261230T105011Z-56eb04`, pipeline `79389bd`, format 1. Report 2026-12-30T10:50:56Z by `pipeline/pack_report.py`.
+Build `20261230T191822Z-222eb5`, pipeline `273df5a`, format 1. Report 2026-12-30T19:19:18Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -26,23 +26,23 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 7 | Trees and shrubs with species | ⚠️ | 0.05 M crowns + 0.35 M stems = 5.8 k per km2 (15% of the reference) |
 | 8 | Far terrain: cover levels pack, mid, far | ✅ | three levels |
 | 8b | Far tree ring (crowns round the resort) | ✅ | 0.28 M crowns in 124 cells |
-| 9 | features.json | ✅ | 18 lifts, 28 terminals, 1 boundary, 209 runs, 1329 buildings, 643 roads, 46 water, 994 peaks, 82 labels (1 lifts with towers spaced by the pipeline, no OSM pylons) |
+| 9 | features.json | ✅ | 18 lifts, 28 terminals, 1 boundary, 209 runs, 1329 buildings, 648 roads, 46 water, 994 peaks, 82 labels (1 lifts with towers spaced by the pipeline, no OSM pylons) |
 | 10 | Default start on a run, on snow, clear of trees | ✅ | generated (gen_content.py) on High Pass, top of Cirque T-Bar |
 | 11 | In the resort picker | ✅ | in packs/index.json, in the catalog |
 | 12 | Time trial courses | ✅ | 120 runs of 300 m and 60 m drop or more |
 | 13 | Attribution for every data set | ✅ | 9 lines |
 | 14 | Validated | ⚠️ | 3 advanced+ runs never over 15 deg that nothing explains; 10 compare spots measured; ride from the start and views from the top not checked here (shoot.mjs) |
 | | **Polish (not gated)** | | |
-| 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 14% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM) |
+| 15 | Grooming history | ❌ | 0% of runs with a grooming record, 0 reports in raw; 15% of the green and blue run length groomed (few groomers: a grooming source missing or its names not matched to OSM) |
 | 16 | Place names | ✅ | GNIS CO; 994 peaks, 82 town labels |
 | 17 | Main menu shot and ghosts | ⚠️ | generated (gen_content.py): 5 shots, no still of this build, 0 ghost takes (the game's tools/auto_attract.mjs makes them), no Unity picture (a build on Drew's PC takes it) |
 | 18 | Landmark | ❌ | none (optional: resorts/aspen-snowmass/landmarks.json) |
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/aspen-snowmass/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 3600 m measured; canopy.grow_ndvi 0.1319; canopy.leaf_ndvi 0.3263; canopy.veg_ndvi 0.2336; rock.bare_ndvi 0.2336; rock.dark 65.6667; rock.grey_sat 0.2; rock.ndvi 0.1545; treeline 3600 |
 | 21 | Published figures | ➖ | no English Wikipedia article with an Infobox ski area for Aspen Snowmass |
-| 22 | Terrain parks | ⚠️ | 3 placed, 0 estimated (a guess), 1 not placed |
-| 23 | Groomed ground | ✅ | 60.1 ha smoothed, median 2 cm, 99% under 20 cm; 4 places (10 m2) moved over 50 cm, the largest by run: 63 +0.60 m at 2518, 3570; High Pass +0.54 m at -800, -2616; 60 +0.53 m at 1752, 3298; Terminator +0.53 m at 2810, 1888 |
-| 24 | Trail signs | ✅ | 111 stand; 128 of 131 named downhill runs are on one (97%); the rest: 3 area; rule c880a468 |
+| 22 | Terrain parks | ⚠️ | 2 placed, 0 estimated (a guess), 1 not placed; generated lineup: Lowdown Park, Snowmass Park Cabin, Snowmass Park Cabin - Lower, Snowmass Park 2 |
+| 23 | Groomed ground | ✅ | 73.4 ha smoothed, median 2 cm, 99% under 21 cm; 6 places (12 m2) moved over 50 cm, the largest by run: 63 +0.60 m at 2518, 3570; High Pass +0.54 m at -800, -2616; 60 +0.53 m at 1752, 3298; Terminator +0.53 m at 2810, 1888; Cabin +0.53 m at -908, 1238 |
+| 24 | Trail signs | ✅ | 111 stand; 128 of 131 named downhill runs are on one (97%); the rest: 3 far; rule 588abb4c |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -53,12 +53,12 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | Rock share | 5.4% | 1.1% |
 | Canopy share | 11% | 66% |
 | Canopy on run centre lines | 0.0% | 3.7% |
-| Groomed share | 0.8% |  |
+| Groomed share | 0.9% |  |
 | Crowns per km within 5 m of lift lines | 0.0 |  |
 | Stems per km within 5 m of lift lines | 0.0 |  |
 | Runs with a grooming record | 0% |  |
-| Runs groomed in OSM | 23% |  |
-| Green and blue run length groomed | 14% |  |
+| Runs groomed in OSM | 24% |  |
+| Green and blue run length groomed | 15% |  |
 | Groomed mask on groomed run centre lines | 100% |  |
 | Far ring crowns | 275,208 |  |
 | Mean mogulScore by difficulty | advanced 0.47, easy 0.0, expert 0.53, extreme 0.34, intermediate 0.13 | |
@@ -75,8 +75,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 |---|---|---|---|---|
 | Lowdown Park | park | placed | [1566844037](https://www.openstreetmap.org/way/1566844037) | a source names its runs |
 | Makaha Park | park | not placed |  | Lowdown Park has the better claim to way 1566844037 |
-| Snowmass Park | park | placed | [1566844032](https://www.openstreetmap.org/way/1566844032), [1566844033](https://www.openstreetmap.org/way/1566844033), [1566844034](https://www.openstreetmap.org/way/1566844034) | a source names its runs |
-| Cabin | park | placed | [556749560](https://www.openstreetmap.org/way/556749560) | tagged piste:type=snow_park |
+| Snowmass Park | park | placed | [556749560](https://www.openstreetmap.org/way/556749560), [1566844032](https://www.openstreetmap.org/way/1566844032), [1566844033](https://www.openstreetmap.org/way/1566844033), [1566844034](https://www.openstreetmap.org/way/1566844034) | a source names its runs |
 
 ## Trees by elevation band
 
