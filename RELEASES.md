@@ -106,7 +106,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Crystal Mountain
 
-- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v11) (latest) 96 MB, 2026-12-30
+- [v12](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v12) (latest) 96 MB, 2026-12-30
+- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v11) 96 MB, 2026-12-30
 - [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v10) 96 MB, 2026-12-29
 - [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v9) 96 MB, 2026-12-21
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v8) 96 MB, 2026-12-20
@@ -133,7 +134,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Heavenly Mountain
 
-- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v10) (latest) 155 MB, 2026-12-30
+- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v11) (latest) 155 MB, 2026-12-30
+- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v10) 155 MB, 2026-12-30
 - [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v9) 154 MB, 2026-12-29
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v8) 155 MB, 2026-12-21
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v7) 155 MB, 2026-12-20
