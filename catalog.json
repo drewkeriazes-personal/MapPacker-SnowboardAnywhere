@@ -157,15 +157,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 10,
+    "version": 11,
     "formatVersion": 1,
-    "build": "20261229T015136Z-9687a0",
-    "built": "2026-12-29",
-    "pipeline": "6d081ae",
-    "bytes": 130081126,
-    "sha256": "777c11ae1bc2f950b279f395f84f930232b3774e178f2dcb38fcc443468ef66d",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/copper-mountain/v10/copper-mountain.zip",
-    "content": "8d417eaefea421fe"
+    "build": "20261230T114329Z-663836",
+    "built": "2026-12-30",
+    "pipeline": "60722fa",
+    "bytes": 130114078,
+    "sha256": "29f245bfe567babaa05b6ad34e739f74b6237cf808251f379bfd3e94201b4e33",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/copper-mountain/v11/copper-mountain.zip",
+    "content": "cafc3fbeaf2f88d0"
    },
    "report": "reports/copper-mountain.md"
   },

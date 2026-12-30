@@ -1,6 +1,6 @@
 # Pack report: Copper Mountain (`copper-mountain`)
 
-Build `20261229T015136Z-9687a0`, pipeline `6d081ae`, format 1. Report 2026-12-29T01:52:03Z by `pipeline/pack_report.py`.
+Build `20261230T114329Z-663836`, pipeline `60722fa`, format 1. Report 2026-12-30T11:44:11Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -40,8 +40,9 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/copper-mountain/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 3550 m measured; canopy.grow_ndvi 0.155; canopy.leaf_ndvi 0.4074; canopy.veg_ndvi 0.3; rock.bare_ndvi 0.3; rock.dark 53.6667; rock.grey_sat 0.2; rock.ndvi 0.1939; treeline 3550 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Copper Mountain (Colorado); table below) |
-| 22 | Terrain parks | ✅ | 1 placed, 0 estimated (a guess), 0 not placed |
+| 22 | Terrain parks | ⚠️ | 8 placed, 0 estimated (a guess), 1 not placed |
 | 23 | Groomed ground | ✅ | 17 ha smoothed, median 5 cm, 99% under 29 cm; 13 places (59 m2) moved over 50 cm, the largest by run: Bouncer +0.95 m at 672, 2430; Ptarmigan +0.69 m at 634, 956; Treble Cliff +0.57 m at 1328, 1998; Black Bear Glade +0.52 m at 1350, 1684 |
+| 24 | Trail signs | ✅ | 113 stand, 2 have no place (2 lift); 141 of 146 named downhill runs are on one (96%); the rest: 3 area, 1 flat, 1 noPlace; rule c880a468 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -66,6 +67,8 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 **Lifts with the most crowns on the line:** Timberline Express (30), Excelerator (16), Woodward Express (14), Super Bee (14), American Flyer (11)
 
+**Named downhill runs on no trail sign:** Bouncer, Spaulding Glades, Union Meadows, Upper Enchanted Forest, West Ridge Traverse
+
 ## Published figures (gathered 2026-11-13 by published.py)
 
 | Figure | Published | Source | This pack | | Note |
@@ -81,6 +84,14 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Park | Kind | Outcome | OpenStreetMap | Evidence |
 |---|---|---|---|---|
+| Central Park | park | placed | [146991651](https://www.openstreetmap.org/way/146991651), [146991638](https://www.openstreetmap.org/way/146991638) | a source names its runs |
+| Red's Backyard | park | placed | [146991648](https://www.openstreetmap.org/way/146991648) | a source names its runs |
+| Peace Park | park | placed | [146976143](https://www.openstreetmap.org/way/146976143) | a source names its runs |
+| Superpipe | pipe | placed | [1360139275](https://www.openstreetmap.org/way/1360139275) | a source names its runs |
+| Pipe Dream | park | placed | [146991644](https://www.openstreetmap.org/way/146991644) | a source names its runs |
+| Koko's Progression Park | park | placed | [146991649](https://www.openstreetmap.org/way/146991649) | a source names its runs |
+| Miner's Ridge Progression Park | park | not placed |  | Koko's Progression Park has the better claim to way 146991649 |
+| Green Acres Progression Park | park | placed | [1268061598](https://www.openstreetmap.org/way/1268061598) | a source names its runs |
 | Main Vein Superpipe | pipe | placed | [87104254](https://www.openstreetmap.org/way/87104254) | mapped as a halfpipe |
 
 ## Trees by elevation band
@@ -118,17 +129,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 224 | 56.7 | 2026-12-29 |
-| mid heights | yes | 25 | 11.6 | 2026-12-29 |
-| far heights | yes | 16 | 2.8 | 2026-12-29 |
-| mask | yes | 56 | 3.7 | 2026-12-29 |
-| AO | yes | 56 | 3.9 | 2026-12-29 |
-| piste directions | yes | 56 | 0.0 | 2026-12-29 |
-| moguls | yes | 56 | 0.5 | 2026-12-29 |
-| afternoon bumps | yes | 16 | 0.0 | 2026-12-29 |
-| cover | yes | 4 | 13.0 | 2026-12-29 |
-| trees (crowns) | yes | 56 | 4.4 | 2026-12-29 |
-| stands (stems) | yes | 55 | 7.0 | 2026-12-29 |
-| far tree ring | yes | 257 | 15.9 | 2026-12-29 |
-| shrubs | yes | 56 | 0.5 | 2026-12-29 |
-| rocks | yes | 55 | 0.3 | 2026-12-29 |
+| fine heights | yes | 224 | 56.7 | 2026-12-30 |
+| mid heights | yes | 25 | 11.6 | 2026-12-30 |
+| far heights | yes | 16 | 2.8 | 2026-12-30 |
+| mask | yes | 56 | 3.7 | 2026-12-30 |
+| AO | yes | 56 | 3.9 | 2026-12-30 |
+| piste directions | yes | 56 | 0.0 | 2026-12-30 |
+| moguls | yes | 56 | 0.5 | 2026-12-30 |
+| afternoon bumps | yes | 16 | 0.0 | 2026-12-30 |
+| cover | yes | 4 | 13.0 | 2026-12-30 |
+| trees (crowns) | yes | 56 | 4.4 | 2026-12-30 |
+| stands (stems) | yes | 55 | 7.0 | 2026-12-30 |
+| far tree ring | yes | 257 | 15.9 | 2026-12-30 |
+| shrubs | yes | 56 | 0.5 | 2026-12-30 |
+| rocks | yes | 55 | 0.3 | 2026-12-30 |
