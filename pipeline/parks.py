@@ -15,6 +15,7 @@ import math
 import re
 
 import numpy as np
+from shapely import get_parts, union_all
 from shapely.geometry import LineString, Point, Polygon
 
 from canopy_spots import run_half_width
@@ -105,6 +106,15 @@ def outline(run, line, width):
         return ring[:-1] if ring[0] == ring[-1] else ring
     poly = LineString([(p[0], p[1]) for p in line]).buffer(width / 2, cap_style="flat")
     return [[round(x, 2), round(y, 2)] for x, y in list(poly.exterior.coords)[:-1]]
+
+
+def _without(ring, others):
+    """a ring less the others: its largest piece, or as it was where nothing is shared"""
+    taken = union_all([Polygon(o).buffer(0) for o in others])
+    if not taken.intersects(Polygon(ring)):
+        return ring
+    left = max(get_parts(Polygon(ring).difference(taken)), key=lambda g: g.area)
+    return [[round(x, 2), round(y, 2)] for x, y in list(left.exterior.coords)[:-1]]
 
 
 def with_pipe(ring, pipe):
@@ -278,6 +288,8 @@ def build(features, layout, where="parks.json", not_parks=()):
         park, line = _park(p, runs, f"{where}: park {p.get('name') or i + 1}")
         if park["name"] in lines:
             _fail(where, f"two parks are called {park['name']!r}")
+        if "line" in p and park["lines"]:           # a corner of its strip on a park above it in the list is that park's
+            park["outline"] = _without(park["outline"], [q["outline"] for q in parks])
         parks.append(park)
         lines[park["name"]] = (line, park["width"] / 2)
     claimed = {p["osmId"] for p in parks}

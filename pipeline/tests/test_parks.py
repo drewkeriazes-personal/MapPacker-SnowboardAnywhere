@@ -479,3 +479,14 @@ def test_golden_peaks_rails_and_boxes_stand_on_ground_as_even_as_a_generated_par
     small, right = (lay["parks"][0]["lines"][i]["features"] for i in (3, 4))
     small[3]["at"], right[0]["at"] = 236, 349                   # where they first stood
     assert _uneven(lay) == [236, 349]
+
+
+def test_two_parks_beside_each_other_share_no_ground():
+    def two(apart):
+        line = lambda x: [[x, 0, 100], [x, 300, 60]]  # noqa: E731
+        fs = [{"name": "Main", "features": [{"type": "box", "kind": "flat", "length": 6, "at": 50}]}]
+        return parks.build(feats(RUN), {"season": "a", "sources": ["b"], "parks": [
+            {"name": str(x), "osm": RUN["osmId"], "size": "small", "width": 40, "line": line(x), "lines": fs} for x in (0, apart)]})["parks"]
+    a, b = (Polygon(p["outline"]) for p in two(30))
+    assert a.area == 12000 and b.area == pytest.approx(9000) and a.intersection(b).area == 0
+    assert [len(p["outline"]) for p in two(60)] == [4, 4] and Polygon(two(60)[1]["outline"]).area == 12000
