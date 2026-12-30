@@ -22,7 +22,9 @@ pack's own (FEAT-243: pack_content.py). No line needs the game. About a minute o
 - the start: on snow, on a run, clear of trees;
 - published figures (line 21, a warn at most): summit, base and vertical from the lift stations, the lift count,
   the distinct run names and the run footprint against the resort's own, and its trail list against the OSM names;
-- terrain parks (line 22, a warn at most, FEAT-822): where each one is, placed, estimated or not (park_find.py).
+- terrain parks (line 22, a warn at most, FEAT-822): where each one is, placed, estimated or not (park_find.py);
+- trail signs (line 24, FEAT-898): how many stand, why the others do not, and the share of the named downhill runs on one
+  (sign_checks.py). It fails without holding the pack back: the game has its own rule for a pack with none.
 """
 import argparse
 import datetime
@@ -50,6 +52,8 @@ import park_find  # noqa: E402
 import park_research  # noqa: E402
 import paths  # noqa: E402
 import published  # noqa: E402
+import sign_checks  # noqa: E402
+import sign_gen  # noqa: E402
 import tiers  # noqa: E402
 
 REPO = paths.REPO
@@ -859,6 +863,8 @@ class Report:
         self.line("22", "Terrain parks", *self.check_parks(), mvp=False)
         self.line("23", "Groomed ground", PASS if derived.get("groomed") else SKIP,
                   groom_ground.report(derived.get("groomed")), mvp=False)     # FEAT-841
+        self.line("24", "Trail signs", *sign_checks.line(self.features, sign_gen.read_notes(self.pack)), mvp=False)  # FEAT-898
+        self.numbers["trailSigns"], self.outliers["runsWithNoSign"], _ = sign_checks.measure(self.features)
 
     def to_lonlat(self):
         """pack x, y to lon, lat (meta crs and origin), or None"""
@@ -1045,7 +1051,8 @@ class Report:
         for key, label in (("easyButSteep", f"Easy runs with a {EASY_PITCH_MAX:.0f}+ deg pitch over {PITCH_M:.0f} m"),
                            ("hardButFlat", f"Advanced or harder runs never over {flat_runs.STEEP_DEG:.0f} deg, to check on the trail map and fix in OpenStreetMap"),
                            ("hardButFlatExplained", f"Advanced or harder runs never over {flat_runs.STEEP_DEG:.0f} deg, for a reason"),
-                           ("liftsWithTrees", "Lifts with the most crowns on the line")):
+                           ("liftsWithTrees", "Lifts with the most crowns on the line"),
+                           ("runsWithNoSign", "Named downhill runs on no trail sign")):
             if self.outliers.get(key):
                 more = len(self.outliers[key]) - 8
                 out += ["", f"**{label}:** " + ", ".join(self.outliers[key][:8]) + (f", and {more} more" if more > 0 else "")]
