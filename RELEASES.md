@@ -111,7 +111,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Deer Valley
 
-- [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/deer-valley/v9) (latest) 194 MB, 2026-12-29
+- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/deer-valley/v10) (latest) 194 MB, 2026-12-30
+- [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/deer-valley/v9) 194 MB, 2026-12-29
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/deer-valley/v8) 197 MB, 2026-12-21
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/deer-valley/v7) 197 MB, 2026-12-20
 - [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/deer-valley/v6) 196 MB, 2026-12-15
