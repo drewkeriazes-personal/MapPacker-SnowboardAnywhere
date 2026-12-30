@@ -1,6 +1,6 @@
 # Pack report: Vail (`vail`)
 
-Build `20261230T115547Z-99b086`, pipeline `264df7e`, format 1. Report 2026-12-30T11:56:34Z by `pipeline/pack_report.py`.
+Build `20261230T195115Z-ccb25e`, pipeline `f6e369d`, format 1. Report 2026-12-30T19:51:58Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -42,7 +42,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Vail Ski Resort; vail.com terrain status, 2026-04-01; table below) |
 | 22 | Terrain parks | ✅ | 3 placed, 0 estimated (a guess), 0 not placed |
 | 23 | Groomed ground | ✅ | 533 ha smoothed, median 4 cm, 99% under 36 cm; 1151 places (6553 m2) moved over 50 cm, the largest by run: Simba +1.32 m at -3856, 3418; Whistle Pig +1.13 m at -1346, 1326; Sundown Catwalk +1.11 m at -1588, -226; Sun Up Catwalk +1.08 m at -316, -618; Windisch Way +1.07 m at -1896, 3966; Chair 15 +1.04 m at -3106, 2306; Riva Catwalk +1.02 m at -1954, 4082; Cold Feet +0.98 m at -1984, 2018; Mill Creek Road +0.96 m at -1652, 3242; Meadows +0.95 m at -1590, 1448 |
-| 24 | Trail signs | ✅ | 192 stand; 211 of 212 named downhill runs are on one (99%); the rest: 1 area; rule c880a468 |
+| 24 | Trail signs | ✅ | 192 stand; 212 of 212 named downhill runs are on one (100%); rule 588abb4c |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -66,8 +66,6 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 **Advanced or harder runs never over 15 deg, for a reason:** Windows Road (advanced, 3 deg; the resort's trail list rates it advanced; [way 1561881363](https://www.openstreetmap.org/way/1561881363)), Resolution (advanced, 8 deg; the resort's trail list rates it advanced; [way 1543256493](https://www.openstreetmap.org/way/1543256493)), Windows Road (advanced, 12 deg; the resort's trail list rates it advanced; [way 191557306](https://www.openstreetmap.org/way/191557306)), Ptarmigan Ridge (advanced, 14 deg; the resort's trail list rates it advanced; [way 95407544](https://www.openstreetmap.org/way/95407544)), Sundown Catwalk (advanced, 15 deg; the resort's trail list rates it advanced; [way 1561881367](https://www.openstreetmap.org/way/1561881367))
 
 **Lifts with the most crowns on the line:** Orient Express Lift (102), Riva Bahn Express Lift (55), Skyline Express Lift (44), Northwoods Express Lift (36), High Noon Express Lift (36)
-
-**Named downhill runs on no trail sign:** Kangaroo Cornice
 
 ## Published figures (gathered 2026-11-13 by published.py)
 
