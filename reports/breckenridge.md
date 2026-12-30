@@ -1,6 +1,6 @@
 # Pack report: Breckenridge (`breckenridge`)
 
-Build `20261229T222141Z-536433`, pipeline `c1d8e47`, format 1. Report 2026-12-29T22:22:11Z by `pipeline/pack_report.py`.
+Build `20261230T110941Z-b0f56b`, pipeline `79389bd`, format 1. Report 2026-12-30T11:10:38Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -42,6 +42,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Breckenridge Ski Resort; breckenridge.com terrain status, 2026-04-01; table below) |
 | 22 | Terrain parks | ⚠️ | 3 placed, 0 estimated (a guess), 1 not placed |
 | 23 | Groomed ground | ✅ | 404 ha smoothed, median 4 cm, 99% under 33 cm; 617 places (3286 m2) moved over 50 cm, the largest by run: Gondola Ski Back +1.43 m at 2818, 952; Lower Sawmill +1.42 m at 2594, -240; unnamed +1.16 m at 2276, -496; Get Away +1.09 m at 2654, 1688; Upper Lehman +1.00 m at 1286, -1730; Columbine +0.99 m at -240, -78; Lower Sundown +0.99 m at 1786, -662; Pioneer +0.97 m at -1002, 734; Sawmill +0.96 m at 990, -200; Snowflake +0.94 m at 2216, -74 |
+| 24 | Trail signs | ✅ | 183 stand, 9 have no place (7 offMap, 1 lift, 1 trees); 194 of 225 named downhill runs are on one (86%); the rest: 21 area, 10 noPlace; rule c880a468 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -67,6 +68,8 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 **Advanced or harder runs never over 15 deg, for a reason:** North Bowl Traverse (advanced, 8 deg; a traverse across 23 deg ground; [way 1577504524](https://www.openstreetmap.org/way/1577504524)), unnamed (advanced, 10 deg; a traverse across 16 deg ground; [way 1572315489](https://www.openstreetmap.org/way/1572315489)), Tunnel (advanced, 10 deg; the resort's trail list rates it advanced; [way 128932724](https://www.openstreetmap.org/way/128932724)), Wanderlust (advanced, 12 deg; the resort's trail list rates it advanced; [way 776343582](https://www.openstreetmap.org/way/776343582)), Flapjack (advanced, 14 deg; the resort's trail list rates it advanced; [way 128952694](https://www.openstreetmap.org/way/128952694))
 
 **Lifts with the most crowns on the line:** BreckConnect Gondola (51), Snowflake (36), Peak 8 SuperConnect Lower (17), Freedom Superchair (14), Horseshoe Bowl T-Bar (10)
+
+**Named downhill runs on no trail sign:** Art's Bowl, Black Bear Glade, Boneyard, Cabin Chute, Contest Bowl, Cucumber Bowl, Elysian Fields, Far East, and 23 more
 
 ## Published figures (gathered 2026-11-13 by published.py)
 
@@ -134,17 +137,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 420 | 109.0 | 2026-12-29 |
-| mid heights | yes | 25 | 11.6 | 2026-12-29 |
-| far heights | yes | 16 | 2.7 | 2026-12-29 |
-| mask | yes | 110 | 10.5 | 2026-12-29 |
-| AO | yes | 110 | 7.7 | 2026-12-29 |
-| piste directions | yes | 110 | 0.4 | 2026-12-29 |
-| moguls | yes | 110 | 0.7 | 2026-12-29 |
-| afternoon bumps | yes | 30 | 0.0 | 2026-12-29 |
-| cover | yes | 4 | 17.9 | 2026-12-29 |
-| trees (crowns) | yes | 120 | 7.6 | 2026-12-29 |
-| stands (stems) | yes | 111 | 12.5 | 2026-12-29 |
-| far tree ring | yes | 332 | 24.3 | 2026-12-29 |
-| shrubs | yes | 120 | 0.6 | 2026-12-29 |
-| rocks | yes | 109 | 1.5 | 2026-12-29 |
+| fine heights | yes | 420 | 109.0 | 2026-12-30 |
+| mid heights | yes | 25 | 11.6 | 2026-12-30 |
+| far heights | yes | 16 | 2.7 | 2026-12-30 |
+| mask | yes | 110 | 10.5 | 2026-12-30 |
+| AO | yes | 110 | 7.7 | 2026-12-30 |
+| piste directions | yes | 110 | 0.4 | 2026-12-30 |
+| moguls | yes | 110 | 0.7 | 2026-12-30 |
+| afternoon bumps | yes | 30 | 0.0 | 2026-12-30 |
+| cover | yes | 4 | 17.9 | 2026-12-30 |
+| trees (crowns) | yes | 120 | 7.6 | 2026-12-30 |
+| stands (stems) | yes | 111 | 12.5 | 2026-12-30 |
+| far tree ring | yes | 332 | 24.3 | 2026-12-30 |
+| shrubs | yes | 120 | 0.6 | 2026-12-30 |
+| rocks | yes | 109 | 1.5 | 2026-12-30 |
