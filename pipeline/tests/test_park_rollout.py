@@ -13,6 +13,7 @@ import park_check  # noqa: E402
 import park_find  # noqa: E402
 import park_gen as G  # noqa: E402
 import park_invent  # noqa: E402
+import paths  # noqa: E402
 import parks  # noqa: E402
 from test_park_gen import resort, stage  # noqa: E402, F401
 
@@ -215,6 +216,7 @@ def test_a_natural_park_or_a_halfpipe_gets_none_of_our_features_and_loses_those_
     assert hill.names() == ["Queens"] and says in why(hill)["Kings"] and "a guide says so" in why(hill)["Kings"]
     assert [p["name"] for p in hill.read()["parks"]] == ["Queens"] and G.done(hill.out, "demo", hill.resorts)
     ways(monkeypatch, {"name": "Kings", "runs": (1,), "style": (style, "a guide says so")})
+    os.remove(paths.parks_path("demo", hill.resorts))                           # no earlier lineup to fall back on
     stage(hill, "parks")
     assert off == [{1}]                                                         # and nothing is invented on it
 

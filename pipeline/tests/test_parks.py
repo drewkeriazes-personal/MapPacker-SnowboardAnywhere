@@ -4,6 +4,7 @@ import math
 import os
 import sys
 
+import numpy as np
 import pytest
 from shapely import union_all
 from shapely.geometry import LineString, Point, Polygon, box

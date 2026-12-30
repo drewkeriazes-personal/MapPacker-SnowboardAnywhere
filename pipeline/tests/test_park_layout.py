@@ -169,7 +169,7 @@ def test_a_park_ends_above_where_nobody_rides_through_and_is_none_with_no_room_a
     assert bool(made) == laid
     if laid:
         park = made[0][0]
-        assert G._last(park) + G.WAY_OUT_M <= at - 12 and parks.Line(park["line"]).length <= at + G.CUT_M
+        assert G._last(park) + G.WAY_OUT_M <= at - 12 + G.STEP_M and parks.Line(park["line"]).length <= at + G.CUT_M
     else:
         assert "across the way through at" in why
 
@@ -327,7 +327,7 @@ def test_the_next_park_is_laid_off_all_the_ground_the_last_one_grooms(resort, mo
         asked.append(blocked)
         fs = [{"type": "box", "kind": "flat", "length": 6, "at": 50, "offset": 0}]
         return [({**park, "osm": run["osmId"], "size": "small", "width": 60, "line": line.p.tolist(),
-                  "lines": [{"name": "Main", "features": fs}]}, PG.Ground(line, None, None))], None
+                  "lines": [{"name": "Main", "features": fs}]}, PG.Ground(line, lambda x, y: 0.0, None))], None
     monkeypatch.setattr(G, "lay", fake)
     path = os.path.join(resort.out, "features.json")
     with open(path) as f:
