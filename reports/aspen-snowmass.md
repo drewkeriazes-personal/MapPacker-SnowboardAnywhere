@@ -1,6 +1,6 @@
 # Pack report: Aspen Snowmass (`aspen-snowmass`)
 
-Build `20261229T014349Z-95859c`, pipeline `6d081ae`, format 1. Report 2026-12-29T01:44:11Z by `pipeline/pack_report.py`.
+Build `20261230T105011Z-56eb04`, pipeline `79389bd`, format 1. Report 2026-12-30T10:50:56Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -40,8 +40,9 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ⚠️ | 0 spots with a Street View or photo in resorts/aspen-snowmass/compare, 10 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 3600 m measured; canopy.grow_ndvi 0.1319; canopy.leaf_ndvi 0.3263; canopy.veg_ndvi 0.2336; rock.bare_ndvi 0.2336; rock.dark 65.6667; rock.grey_sat 0.2; rock.ndvi 0.1545; treeline 3600 |
 | 21 | Published figures | ➖ | no English Wikipedia article with an Infobox ski area for Aspen Snowmass |
-| 22 | Terrain parks | ✅ | 3 placed, 0 estimated (a guess), 0 not placed |
+| 22 | Terrain parks | ⚠️ | 3 placed, 0 estimated (a guess), 1 not placed |
 | 23 | Groomed ground | ✅ | 60.1 ha smoothed, median 2 cm, 99% under 20 cm; 4 places (10 m2) moved over 50 cm, the largest by run: 63 +0.60 m at 2518, 3570; High Pass +0.54 m at -800, -2616; 60 +0.53 m at 1752, 3298; Terminator +0.53 m at 2810, 1888 |
+| 24 | Trail signs | ✅ | 111 stand; 128 of 131 named downhill runs are on one (97%); the rest: 3 area; rule c880a468 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -66,13 +67,16 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 **Advanced or harder runs never over 15 deg, for a reason:** Hanging Valley Exit (expert, 9 deg; a traverse across 19 deg ground; [way 1451781842](https://www.openstreetmap.org/way/1451781842))
 
+**Named downhill runs on no trail sign:** Frog Pond Glades, Powerline Glades, Sneaky's Glades
+
 ## Terrain parks (park_find.py)
 
 | Park | Kind | Outcome | OpenStreetMap | Evidence |
 |---|---|---|---|---|
+| Lowdown Park | park | placed | [1566844037](https://www.openstreetmap.org/way/1566844037) | a source names its runs |
+| Makaha Park | park | not placed |  | Lowdown Park has the better claim to way 1566844037 |
+| Snowmass Park | park | placed | [1566844032](https://www.openstreetmap.org/way/1566844032), [1566844033](https://www.openstreetmap.org/way/1566844033), [1566844034](https://www.openstreetmap.org/way/1566844034) | a source names its runs |
 | Cabin | park | placed | [556749560](https://www.openstreetmap.org/way/556749560) | tagged piste:type=snow_park |
-| Snowmass Park | park | placed | [1566844032](https://www.openstreetmap.org/way/1566844032), [1566844033](https://www.openstreetmap.org/way/1566844033), [1566844034](https://www.openstreetmap.org/way/1566844034) | tagged piste:type=snow_park |
-| Blue Grouse | park | placed | [1566844037](https://www.openstreetmap.org/way/1566844037) | tagged piste:type=snow_park |
 
 ## Trees by elevation band
 
@@ -113,17 +117,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 289 | 69.3 | 2026-12-29 |
-| mid heights | yes | 25 | 12.1 | 2026-12-29 |
-| far heights | yes | 16 | 2.8 | 2026-12-29 |
-| mask | yes | 81 | 5.1 | 2026-12-29 |
-| AO | yes | 81 | 4.2 | 2026-12-29 |
-| piste directions | yes | 81 | 0.1 | 2026-12-29 |
-| moguls | yes | 81 | 1.0 | 2026-12-29 |
-| afternoon bumps | yes | 25 | 0.0 | 2026-12-29 |
-| cover | yes | 4 | 8.9 | 2026-12-29 |
-| trees (crowns) | yes | 24 | 1.1 | 2026-12-29 |
-| stands (stems) | yes | 24 | 2.2 | 2026-12-29 |
-| far tree ring | yes | 124 | 6.6 | 2026-12-29 |
-| shrubs | yes | 80 | 0.5 | 2026-12-29 |
-| rocks | yes | 79 | 1.5 | 2026-12-29 |
+| fine heights | yes | 289 | 69.3 | 2026-12-30 |
+| mid heights | yes | 25 | 12.1 | 2026-12-30 |
+| far heights | yes | 16 | 2.8 | 2026-12-30 |
+| mask | yes | 81 | 5.1 | 2026-12-30 |
+| AO | yes | 81 | 4.2 | 2026-12-30 |
+| piste directions | yes | 81 | 0.1 | 2026-12-30 |
+| moguls | yes | 81 | 1.0 | 2026-12-30 |
+| afternoon bumps | yes | 25 | 0.0 | 2026-12-30 |
+| cover | yes | 4 | 8.9 | 2026-12-30 |
+| trees (crowns) | yes | 24 | 1.1 | 2026-12-30 |
+| stands (stems) | yes | 24 | 2.2 | 2026-12-30 |
+| far tree ring | yes | 124 | 6.6 | 2026-12-30 |
+| shrubs | yes | 80 | 0.5 | 2026-12-30 |
+| rocks | yes | 79 | 1.5 | 2026-12-30 |

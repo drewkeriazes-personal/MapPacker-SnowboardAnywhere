@@ -1,6 +1,6 @@
 # Pack report: Vail (`vail`)
 
-Build `20261229T223530Z-26ac11`, pipeline `c1d8e47`, format 1. Report 2026-12-29T22:36:06Z by `pipeline/pack_report.py`.
+Build `20261230T115547Z-99b086`, pipeline `264df7e`, format 1. Report 2026-12-30T11:56:34Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -40,8 +40,9 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 19 | Compare spots against photos | ✅ | 15 spots with a Street View or photo in resorts/vail/compare, 3 proposed waiting for a Street View link or photo (propose_spots.py) |
 | 20 | Values derived for the resort, not copied from Vail | ✅ | treeline 3550 m measured; canopy.grow_ndvi 0.15; canopy.leaf_ndvi 0.45; canopy.veg_ndvi 0.3; rock.bare_ndvi 0.3; rock.dark 60.0; rock.grey_sat 0.2; rock.ndvi 0.18; treeline 3550 |
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Vail Ski Resort; vail.com terrain status, 2026-04-01; table below) |
-| 22 | Terrain parks | ✅ | 1 placed, 0 estimated (a guess), 0 not placed |
-| 23 | Groomed ground | ✅ | 531.6 ha smoothed, median 4 cm, 99% under 36 cm; 1151 places (6556 m2) moved over 50 cm, the largest by run: Simba +1.32 m at -3856, 3418; Whistle Pig +1.13 m at -1346, 1326; Sundown Catwalk +1.11 m at -1588, -226; Sun Up Catwalk +1.08 m at -316, -618; Windisch Way +1.07 m at -1896, 3966; Chair 15 +1.04 m at -3106, 2306; Riva Catwalk +1.02 m at -1954, 4082; Cold Feet +0.98 m at -1984, 2018; Mill Creek Road +0.96 m at -1652, 3242; Golden Peak Terrain Park +0.95 m at -1744, 4072 |
+| 22 | Terrain parks | ✅ | 3 placed, 0 estimated (a guess), 0 not placed |
+| 23 | Groomed ground | ✅ | 533 ha smoothed, median 4 cm, 99% under 36 cm; 1151 places (6553 m2) moved over 50 cm, the largest by run: Simba +1.32 m at -3856, 3418; Whistle Pig +1.13 m at -1346, 1326; Sundown Catwalk +1.11 m at -1588, -226; Sun Up Catwalk +1.08 m at -316, -618; Windisch Way +1.07 m at -1896, 3966; Chair 15 +1.04 m at -3106, 2306; Riva Catwalk +1.02 m at -1954, 4082; Cold Feet +0.98 m at -1984, 2018; Mill Creek Road +0.96 m at -1652, 3242; Meadows +0.95 m at -1590, 1448 |
+| 24 | Trail signs | ✅ | 192 stand; 211 of 212 named downhill runs are on one (99%); the rest: 1 area; rule c880a468 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -65,6 +66,8 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 **Advanced or harder runs never over 15 deg, for a reason:** Windows Road (advanced, 3 deg; the resort's trail list rates it advanced; [way 1561881363](https://www.openstreetmap.org/way/1561881363)), Resolution (advanced, 8 deg; the resort's trail list rates it advanced; [way 1543256493](https://www.openstreetmap.org/way/1543256493)), Windows Road (advanced, 12 deg; the resort's trail list rates it advanced; [way 191557306](https://www.openstreetmap.org/way/191557306)), Ptarmigan Ridge (advanced, 14 deg; the resort's trail list rates it advanced; [way 95407544](https://www.openstreetmap.org/way/95407544)), Sundown Catwalk (advanced, 15 deg; the resort's trail list rates it advanced; [way 1561881367](https://www.openstreetmap.org/way/1561881367))
 
 **Lifts with the most crowns on the line:** Orient Express Lift (102), Riva Bahn Express Lift (55), Skyline Express Lift (44), Northwoods Express Lift (36), High Noon Express Lift (36)
+
+**Named downhill runs on no trail sign:** Kangaroo Cornice
 
 ## Published figures (gathered 2026-11-13 by published.py)
 
@@ -117,15 +120,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | Park | Kind | Outcome | OpenStreetMap | Evidence |
 |---|---|---|---|---|
 | Golden Peak Terrain Park | park | placed | [191547027](https://www.openstreetmap.org/way/191547027) | the hand layout |
+| Golden Peak Terrain Park - Small Features | park | placed | [191547027](https://www.openstreetmap.org/way/191547027) | the hand layout |
+| Golden Peak Superpipe | pipe | placed |  | the hand layout; in Golden Peak Terrain Park |
 
 ## Trees by elevation band
 
 | Band, m | Area, km2 | Crowns | Stems | Per km2 |
 |---|---:|---:|---:|---:|
 | 2400 | 6.34 | 11,811 | 61,171 | 11,511 |
-| 2500 | 10.0 | 24,545 | 156,602 | 18,122 |
+| 2500 | 10.0 | 24,545 | 156,600 | 18,122 |
 | 2600 | 8.35 | 28,527 | 173,065 | 24,134 |
-| 2700 | 10.03 | 41,501 | 270,314 | 31,096 |
+| 2700 | 10.03 | 41,501 | 270,312 | 31,096 |
 | 2800 | 11.94 | 53,292 | 374,583 | 35,847 |
 | 2900 | 13.43 | 59,366 | 444,103 | 37,493 |
 | 3000 | 15.39 | 64,025 | 503,109 | 36,847 |
@@ -162,17 +167,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 529 | 144.1 | 2026-12-29 |
-| mid heights | yes | 25 | 12.0 | 2026-12-29 |
-| far heights | yes | 16 | 2.8 | 2026-12-29 |
-| mask | yes | 144 | 12.2 | 2026-12-29 |
-| AO | yes | 144 | 9.3 | 2026-12-29 |
-| piste directions | yes | 144 | 0.5 | 2026-12-29 |
-| moguls | yes | 144 | 1.1 | 2026-12-29 |
-| afternoon bumps | yes | 36 | 0.1 | 2026-12-29 |
-| cover | yes | 4 | 23.1 | 2026-12-29 |
-| trees (crowns) | yes | 144 | 12.5 | 2026-12-29 |
-| stands (stems) | yes | 144 | 22.0 | 2026-12-29 |
-| far tree ring | yes | 363 | 31.4 | 2026-12-29 |
-| shrubs | yes | 144 | 1.1 | 2026-12-29 |
-| rocks | yes | 141 | 0.7 | 2026-12-29 |
+| fine heights | yes | 529 | 144.1 | 2026-12-30 |
+| mid heights | yes | 25 | 12.0 | 2026-12-30 |
+| far heights | yes | 16 | 2.8 | 2026-12-30 |
+| mask | yes | 144 | 12.2 | 2026-12-30 |
+| AO | yes | 144 | 9.3 | 2026-12-30 |
+| piste directions | yes | 144 | 0.5 | 2026-12-30 |
+| moguls | yes | 144 | 1.1 | 2026-12-30 |
+| afternoon bumps | yes | 36 | 0.1 | 2026-12-30 |
+| cover | yes | 4 | 23.1 | 2026-12-30 |
+| trees (crowns) | yes | 144 | 12.5 | 2026-12-30 |
+| stands (stems) | yes | 144 | 22.0 | 2026-12-30 |
+| far tree ring | yes | 363 | 31.4 | 2026-12-30 |
+| shrubs | yes | 144 | 1.1 | 2026-12-30 |
+| rocks | yes | 141 | 0.7 | 2026-12-30 |

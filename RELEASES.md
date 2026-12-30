@@ -4,7 +4,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Aspen Snowmass
 
-- [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v6) (latest) 128 MB, 2026-12-29
+- [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v7) (latest) 128 MB, 2026-12-30
+- [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v6) 128 MB, 2026-12-29
 - [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v5) 128 MB, 2026-12-21
 - [v4](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v4) 128 MB, 2026-12-20
 - [v3](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v3) 128 MB, 2026-12-15
@@ -13,7 +14,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Beaver Creek Resort (Arrowhead Mountain)
 
-- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/beaver-creek-resort-arrowhead-mountain/v10) (latest) 186 MB, 2026-12-29
+- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/beaver-creek-resort-arrowhead-mountain/v11) (latest) 186 MB, 2026-12-30
+- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/beaver-creek-resort-arrowhead-mountain/v10) 186 MB, 2026-12-29
 - [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/beaver-creek-resort-arrowhead-mountain/v9) 185 MB, 2026-12-21
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/beaver-creek-resort-arrowhead-mountain/v8) 185 MB, 2026-12-20
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/beaver-creek-resort-arrowhead-mountain/v7) 185 MB, 2026-12-15
@@ -26,7 +28,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Big Sky
 
-- [v15](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/bigsky/v15) (latest) 258 MB, 2026-12-29
+- [v16](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/bigsky/v16) (latest) 258 MB, 2026-12-30
+- [v15](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/bigsky/v15) 258 MB, 2026-12-29
 - [v14](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/bigsky/v14) 258 MB, 2026-12-21
 - [v13](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/bigsky/v13) 258 MB, 2026-12-20
 - [v12](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/bigsky/v12) 257 MB, 2026-12-15
@@ -44,7 +47,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Boston Mills / Brandywine
 
-- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/boston-mills/v10) (latest) 39 MB, 2026-12-29
+- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/boston-mills/v11) (latest) 39 MB, 2026-12-30
+- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/boston-mills/v10) 39 MB, 2026-12-29
 - [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/boston-mills/v9) 39 MB, 2026-12-21
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/boston-mills/v8) 39 MB, 2026-12-20
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/boston-mills/v7) 39 MB, 2026-12-13
@@ -56,7 +60,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Breckenridge
 
-- [v17](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v17) (latest) 228 MB, 2026-12-29
+- [v18](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v18) (latest) 228 MB, 2026-12-30
+- [v17](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v17) 228 MB, 2026-12-29
 - [v16](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v16) 228 MB, 2026-12-28
 - [v15](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v15) 228 MB, 2026-12-27
 - [v14](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/breckenridge/v14) 228 MB, 2026-12-23
@@ -76,12 +81,14 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Chamonix Mont-Blanc
 
-- [v2](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/chamonix-mont-blanc/v2) (latest) 474 MB, 2026-12-29
+- [v3](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/chamonix-mont-blanc/v3) (latest) 475 MB, 2026-12-30
+- [v2](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/chamonix-mont-blanc/v2) 474 MB, 2026-12-29
 - [v1](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/chamonix-mont-blanc/v1) 478 MB, 2026-12-27
 
 ## Copper Mountain
 
-- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v10) (latest) 130 MB, 2026-12-29
+- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v11) (latest) 130 MB, 2026-12-30
+- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v10) 130 MB, 2026-12-29
 - [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v9) 130 MB, 2026-12-21
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v8) 130 MB, 2026-12-20
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/copper-mountain/v7) 130 MB, 2026-12-14
@@ -94,7 +101,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Crystal Mountain
 
-- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v10) (latest) 96 MB, 2026-12-29
+- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v11) (latest) 96 MB, 2026-12-30
+- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v10) 96 MB, 2026-12-29
 - [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v9) 96 MB, 2026-12-21
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v8) 96 MB, 2026-12-20
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/crystal-mountain/v7) 96 MB, 2026-12-15
@@ -107,7 +115,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Deer Valley
 
-- [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/deer-valley/v9) (latest) 194 MB, 2026-12-29
+- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/deer-valley/v10) (latest) 194 MB, 2026-12-30
+- [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/deer-valley/v9) 194 MB, 2026-12-29
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/deer-valley/v8) 197 MB, 2026-12-21
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/deer-valley/v7) 197 MB, 2026-12-20
 - [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/deer-valley/v6) 196 MB, 2026-12-15
@@ -119,7 +128,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Heavenly Mountain
 
-- [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v9) (latest) 154 MB, 2026-12-29
+- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v10) (latest) 155 MB, 2026-12-30
+- [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v9) 154 MB, 2026-12-29
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v8) 155 MB, 2026-12-21
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v7) 155 MB, 2026-12-20
 - [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v6) 154 MB, 2026-12-15
@@ -131,7 +141,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Jackson Hole Mountain
 
-- [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/jackson-hole-mountain/v9) (latest) 96 MB, 2026-12-29
+- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/jackson-hole-mountain/v10) (latest) 96 MB, 2026-12-30
+- [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/jackson-hole-mountain/v9) 96 MB, 2026-12-29
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/jackson-hole-mountain/v8) 96 MB, 2026-12-21
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/jackson-hole-mountain/v7) 96 MB, 2026-12-20
 - [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/jackson-hole-mountain/v6) 96 MB, 2026-12-15
@@ -143,7 +154,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Keystone
 
-- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/keystone/v10) (latest) 171 MB, 2026-12-29
+- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/keystone/v11) (latest) 171 MB, 2026-12-30
+- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/keystone/v10) 171 MB, 2026-12-29
 - [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/keystone/v9) 170 MB, 2026-12-21
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/keystone/v8) 170 MB, 2026-12-20
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/keystone/v7) 170 MB, 2026-12-15
@@ -156,7 +168,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Killington
 
-- [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/killington/v9) (latest) 133 MB, 2026-12-29
+- [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/killington/v10) (latest) 133 MB, 2026-12-30
+- [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/killington/v9) 133 MB, 2026-12-29
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/killington/v8) 132 MB, 2026-12-21
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/killington/v7) 132 MB, 2026-12-20
 - [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/killington/v6) 132 MB, 2026-12-15
@@ -168,7 +181,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Mont Tremblant Resort, Station Mont Tremblant
 
-- [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mont-tremblant-resort-station-mont-tremblant/v6) (latest) 131 MB, 2026-12-28
+- [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mont-tremblant-resort-station-mont-tremblant/v7) (latest) 131 MB, 2026-12-30
+- [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mont-tremblant-resort-station-mont-tremblant/v6) 131 MB, 2026-12-28
 - [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mont-tremblant-resort-station-mont-tremblant/v5) 131 MB, 2026-12-21
 - [v4](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mont-tremblant-resort-station-mont-tremblant/v4) 131 MB, 2026-12-20
 - [v3](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/mont-tremblant-resort-station-mont-tremblant/v3) 131 MB, 2026-12-15
@@ -231,7 +245,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Vail
 
-- [v24](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v24) (latest) 307 MB, 2026-12-29
+- [v25](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v25) (latest) 307 MB, 2026-12-30
+- [v24](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v24) 307 MB, 2026-12-29
 - [v23](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v23) 307 MB, 2026-12-28
 - [v22](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v22) 306 MB, 2026-12-28
 - [v21](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/vail/v21) 307 MB, 2026-12-27

@@ -13,15 +13,15 @@
    "tier": "silver",
    "status": "playable",
    "pack": {
-    "version": 6,
+    "version": 7,
     "formatVersion": 1,
-    "build": "20261229T014349Z-95859c",
-    "built": "2026-12-29",
-    "pipeline": "6d081ae",
-    "bytes": 128157724,
-    "sha256": "f83b6ceb762d600a763621b0a1953a87363b479fb90e90a8bf3a2d98620554de",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/aspen-snowmass/v6/aspen-snowmass.zip",
-    "content": "15a34d0d00f76f72"
+    "build": "20261230T105011Z-56eb04",
+    "built": "2026-12-30",
+    "pipeline": "79389bd",
+    "bytes": 128187727,
+    "sha256": "9e3dd69a2dbbdc8f8041681b893b2579fb78762a41197f511826d16a12735a1b",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/aspen-snowmass/v7/aspen-snowmass.zip",
+    "content": "40d6d8980a974bd1"
    },
    "report": "reports/aspen-snowmass.md"
   },
@@ -37,15 +37,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 10,
+    "version": 11,
     "formatVersion": 1,
-    "build": "20261229T014826Z-ef892c",
-    "built": "2026-12-29",
-    "pipeline": "6d081ae",
-    "bytes": 186114087,
-    "sha256": "34eb568d6c984ec2e515dd49eede0790e3cd6484b530f3b62cc6e96c635b8bac",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/beaver-creek-resort-arrowhead-mountain/v10/beaver-creek-resort-arrowhead-mountain.zip",
-    "content": "45d9b7d12f31b5a2"
+    "build": "20261230T105840Z-12fbd2",
+    "built": "2026-12-30",
+    "pipeline": "79389bd",
+    "bytes": 186162891,
+    "sha256": "a359e5a8ab66b88367062175b2bd2b17096907236d63320bc3b8f9cb505618e1",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/beaver-creek-resort-arrowhead-mountain/v11/beaver-creek-resort-arrowhead-mountain.zip",
+    "content": "3d3fe28f1212c748"
    },
    "report": "reports/beaver-creek-resort-arrowhead-mountain.md"
   },
@@ -61,15 +61,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 15,
+    "version": 16,
     "formatVersion": 1,
-    "build": "20261229T015203Z-b0454f",
-    "built": "2026-12-29",
-    "pipeline": "6d081ae",
-    "bytes": 257755584,
-    "sha256": "a8ea8d88fd1ef5c3ee717178ba7831c382332a50a1ba44e94112c74aeb9c9d45",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/bigsky/v15/bigsky.zip",
-    "content": "23b97cef1abe5235"
+    "build": "20261230T105031Z-b0057b",
+    "built": "2026-12-30",
+    "pipeline": "79389bd",
+    "bytes": 257832235,
+    "sha256": "146cdba482c1c97100af5f3d4ddff92792a7d7338345f238aa6f080d3ba081fb",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/bigsky/v16/bigsky.zip",
+    "content": "73369c18d6c928ce"
    },
    "report": "reports/bigsky.md"
   },
@@ -85,15 +85,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 10,
+    "version": 11,
     "formatVersion": 1,
-    "build": "20261229T014756Z-9e9e07",
-    "built": "2026-12-29",
-    "pipeline": "6d081ae",
-    "bytes": 39206422,
-    "sha256": "9cbd3369cf3c7e49f49d8f3a63ffef82ff1227bbbf4ec0f0cfcf718fed039aac",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/boston-mills/v10/boston-mills.zip",
-    "content": "81086f501b95f451"
+    "build": "20261230T110432Z-7a1aff",
+    "built": "2026-12-30",
+    "pipeline": "79389bd",
+    "bytes": 39217653,
+    "sha256": "2ab1bead02b773f0c1003b16a82c9cfbbc50d25e46b6f80c3bd1396f7742977e",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/boston-mills/v11/boston-mills.zip",
+    "content": "e93bedc4168e357d"
    },
    "report": "reports/boston-mills.md"
   },
@@ -109,15 +109,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 17,
+    "version": 18,
     "formatVersion": 1,
-    "build": "20261229T222141Z-536433",
-    "built": "2026-12-29",
-    "pipeline": "c1d8e47",
-    "bytes": 228281275,
-    "sha256": "b2518c65f33c4bc12202bf306547f7adc630e2ebbaf5f42fdfa5ea716c2b9158",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/breckenridge/v17/breckenridge.zip",
-    "content": "1629c464eef9ae45"
+    "build": "20261230T110941Z-b0f56b",
+    "built": "2026-12-30",
+    "pipeline": "79389bd",
+    "bytes": 228332848,
+    "sha256": "dc7d14547b149c2f563a3252702236fe8567cbaae273ce6863dcdce8725fca2e",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/breckenridge/v18/breckenridge.zip",
+    "content": "ba07fe33e7b95a06"
    },
    "report": "reports/breckenridge.md"
   },
@@ -133,15 +133,15 @@
    "tier": "bronze",
    "status": "playable",
    "pack": {
-    "version": 2,
+    "version": 3,
     "formatVersion": 1,
-    "build": "20261229T015750Z-d152e1",
-    "built": "2026-12-29",
-    "pipeline": "6d081ae",
-    "bytes": 474431663,
-    "sha256": "4b6678d8d0a7248e498047d84c784c4438ae533ea1b2ae20c738f3affe22643d",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/chamonix-mont-blanc/v2/chamonix-mont-blanc.zip",
-    "content": "fa9aea077c2616ac"
+    "build": "20261230T111241Z-207866",
+    "built": "2026-12-30",
+    "pipeline": "79389bd",
+    "bytes": 474604363,
+    "sha256": "c4b2a1850aeefd2002f6d54028a58e90f64aa5a87d202180a9b50a17dd07b988",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/chamonix-mont-blanc/v3/chamonix-mont-blanc.zip",
+    "content": "b985fb470c5274ca"
    },
    "report": "reports/chamonix-mont-blanc.md"
   },
@@ -157,15 +157,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 10,
+    "version": 11,
     "formatVersion": 1,
-    "build": "20261229T015136Z-9687a0",
-    "built": "2026-12-29",
-    "pipeline": "6d081ae",
-    "bytes": 130081126,
-    "sha256": "777c11ae1bc2f950b279f395f84f930232b3774e178f2dcb38fcc443468ef66d",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/copper-mountain/v10/copper-mountain.zip",
-    "content": "8d417eaefea421fe"
+    "build": "20261230T114329Z-663836",
+    "built": "2026-12-30",
+    "pipeline": "60722fa",
+    "bytes": 130114078,
+    "sha256": "29f245bfe567babaa05b6ad34e739f74b6237cf808251f379bfd3e94201b4e33",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/copper-mountain/v11/copper-mountain.zip",
+    "content": "cafc3fbeaf2f88d0"
    },
    "report": "reports/copper-mountain.md"
   },
@@ -181,15 +181,15 @@
    "tier": "silver",
    "status": "playable",
    "pack": {
-    "version": 10,
+    "version": 11,
     "formatVersion": 1,
-    "build": "20261229T015057Z-d10c22",
-    "built": "2026-12-29",
-    "pipeline": "6d081ae",
-    "bytes": 96117767,
-    "sha256": "fb92349dc7f37d62700803a96b9a7480f3803cbdeae513703d8d5aa2e4384c1f",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/crystal-mountain/v10/crystal-mountain.zip",
-    "content": "9dce48e76073c7ee"
+    "build": "20261230T113622Z-1de0cf",
+    "built": "2026-12-30",
+    "pipeline": "60722fa",
+    "bytes": 96147014,
+    "sha256": "88980e3c4e337fd079f8a549718eb0f1a6c1e991dacbfa8cb6c33694f094aeb2",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/crystal-mountain/v11/crystal-mountain.zip",
+    "content": "9528abd65c1e3705"
    },
    "report": "reports/crystal-mountain.md"
   },
@@ -205,15 +205,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 9,
+    "version": 10,
     "formatVersion": 1,
-    "build": "20261229T015808Z-6a72b0",
-    "built": "2026-12-29",
-    "pipeline": "b084d25",
-    "bytes": 193807935,
-    "sha256": "0f7af0f9eed7a38aa8bd2a4da30946595ae58c8a5e533d4e571a2a5ce27d0472",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/deer-valley/v9/deer-valley.zip",
-    "content": "8ea7b8e54af30cb7"
+    "build": "20261230T113945Z-99c450",
+    "built": "2026-12-30",
+    "pipeline": "60722fa",
+    "bytes": 193891542,
+    "sha256": "24b97288a270bd7277f52702f0210f0b36bc28864b1301417bff60f03aede850",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/deer-valley/v10/deer-valley.zip",
+    "content": "b8ece846dd8bf12b"
    },
    "report": "reports/deer-valley.md"
   },
@@ -229,15 +229,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 9,
+    "version": 10,
     "formatVersion": 1,
-    "build": "20261229T015639Z-4a7b52",
-    "built": "2026-12-29",
-    "pipeline": "6d081ae",
-    "bytes": 154467267,
-    "sha256": "f8d5888fc8d621e4f324bab2abbc16e18d1e8616204ff4a1b7e36618d5dc21dd",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/heavenly/v9/heavenly.zip",
-    "content": "f712c4f0ee44ee22"
+    "build": "20261230T114553Z-7f53ed",
+    "built": "2026-12-30",
+    "pipeline": "60722fa",
+    "bytes": 154506232,
+    "sha256": "322a41dedc3e9664326ce6e4aeecbc51670d8f463aeeb6f3f17fa2a8d95ecbb3",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/heavenly/v10/heavenly.zip",
+    "content": "5e1949152a4f3615"
    },
    "report": "reports/heavenly.md"
   },
@@ -253,15 +253,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 9,
+    "version": 10,
     "formatVersion": 1,
-    "build": "20261229T015753Z-b89656",
-    "built": "2026-12-29",
-    "pipeline": "fcb737b",
-    "bytes": 95743420,
-    "sha256": "c12ee98d935ef93cd55dba021af0bea20ab830c8903668c111ededb7837ff6bc",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/jackson-hole-mountain/v9/jackson-hole-mountain.zip",
-    "content": "cd79ffdab2e0b339"
+    "build": "20261230T114300Z-f33f7d",
+    "built": "2026-12-30",
+    "pipeline": "60722fa",
+    "bytes": 95720677,
+    "sha256": "827eb495168308ca23a388dc31069fddd4b073e6965482a156e4cbc50ac10554",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/jackson-hole-mountain/v10/jackson-hole-mountain.zip",
+    "content": "87b6a534d890ee00"
    },
    "report": "reports/jackson-hole-mountain.md"
   },
@@ -277,15 +277,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 10,
+    "version": 11,
     "formatVersion": 1,
-    "build": "20261229T020421Z-5dc952",
-    "built": "2026-12-29",
-    "pipeline": "a6289ca",
-    "bytes": 170749679,
-    "sha256": "a20c5b0dcf6dfe7c5f39795cdb1f2be74e71b6d5f3fde9e0ad3776e4772cb4a5",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/keystone/v10/keystone.zip",
-    "content": "a161c5cd612576f4"
+    "build": "20261230T114406Z-d998b5",
+    "built": "2026-12-30",
+    "pipeline": "60722fa",
+    "bytes": 170840414,
+    "sha256": "26558ce1b9b61d650f2c085bb0e15ccfa912c27d7d1e879e6ad9d0cfffb5c47c",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/keystone/v11/keystone.zip",
+    "content": "57c803d342c62128"
    },
    "report": "reports/keystone.md"
   },
@@ -301,15 +301,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 9,
+    "version": 10,
     "formatVersion": 1,
-    "build": "20261229T015922Z-69b767",
-    "built": "2026-12-29",
-    "pipeline": "fcb737b",
-    "bytes": 132610175,
-    "sha256": "69e7dc4040d45c620e1ebc4a7d01181085dbfb3730792d26b451bd6df536a8dd",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/killington/v9/killington.zip",
-    "content": "8dca491049910678"
+    "build": "20261230T115252Z-0ed5ce",
+    "built": "2026-12-30",
+    "pipeline": "e3b90f4",
+    "bytes": 132633120,
+    "sha256": "e619d386c79c250d206be2470572f2d1bba48099b69f5b19ee3ba70c45dbcd27",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/killington/v10/killington.zip",
+    "content": "e2609f6aab12810a"
    },
    "report": "reports/killington.md"
   },
@@ -325,15 +325,15 @@
    "tier": "bronze",
    "status": "playable",
    "pack": {
-    "version": 6,
+    "version": 7,
     "formatVersion": 1,
-    "build": "20261228T214607Z-1950c8",
-    "built": "2026-12-28",
-    "pipeline": "1486bf1",
-    "bytes": 131194679,
-    "sha256": "6d37b561861c7b783924e75a72a32d862f1b610aba31ea6b7d22e30f32df7ef5",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/mont-tremblant-resort-station-mont-tremblant/v6/mont-tremblant-resort-station-mont-tremblant.zip",
-    "content": "662c5303ae060b0a"
+    "build": "20261230T114609Z-5ba491",
+    "built": "2026-12-30",
+    "pipeline": "51cc26d",
+    "bytes": 131220428,
+    "sha256": "d3f152d9b938d5d218ce521eabdf298e9594dd11b3a2500d093c63b4dca930be",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/mont-tremblant-resort-station-mont-tremblant/v7/mont-tremblant-resort-station-mont-tremblant.zip",
+    "content": "f509c6dbb75bdfbb"
    },
    "report": "reports/mont-tremblant-resort-station-mont-tremblant.md"
   },
@@ -469,15 +469,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 24,
+    "version": 25,
     "formatVersion": 1,
-    "build": "20261229T223530Z-26ac11",
-    "built": "2026-12-29",
-    "pipeline": "c1d8e47",
-    "bytes": 307374799,
-    "sha256": "c6868c396ad3f2f2eccd7b7b03da6f1c898a03a24b0e3837b9985370c1c5ae2a",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/vail/v24/vail.zip",
-    "content": "f3e11b52ba4b4c98"
+    "build": "20261230T115547Z-99b086",
+    "built": "2026-12-30",
+    "pipeline": "264df7e",
+    "bytes": 307396913,
+    "sha256": "d95aec22859c10cd2499923968daf0a26225a91b509056ffe740b45432e46126",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/vail/v25/vail.zip",
+    "content": "4b8cc669fb495f5f"
    },
    "report": "reports/vail.md"
   },
