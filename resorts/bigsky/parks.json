@@ -107,12 +107,12 @@
    "found": "estimated",
    "osm": 260318290,
    "line": [
-    [-1686.68, -880.26, 2799.47],
-    [-1633.23, -844.03, 2786.06],
-    [-1547.14, -833.9, 2758.97],
-    [-1398.18, -816.38, 2732.21],
-    [-1341.1, -808.01, 2723.52],
-    [-1320.27, -804.87, 2719.63]
+    [-1686.68, -880.26, 2799.56],
+    [-1633.23, -844.03, 2786.09],
+    [-1547.14, -833.9, 2759.08],
+    [-1398.18, -816.38, 2732.25],
+    [-1341.1, -808.01, 2723.58],
+    [-1320.27, -804.87, 2719.62]
    ],
    "size": "medium",
    "width": 60,
@@ -120,19 +120,19 @@
     {
      "name": "Main",
      "features": [
-      {"type": "jump", "size": "small", "at": 40, "offset": -2, "length": 20.7},
-      {"type": "jump", "size": "medium", "at": 81, "offset": -2, "length": 42.8},
-      {"type": "jump", "size": "medium", "at": 144, "offset": -2, "length": 43.6},
-      {"type": "jump", "size": "medium", "at": 208, "offset": -2, "length": 38.7},
-      {"type": "box", "kind": "flat-down", "length": 10, "at": 267, "offset": -2},
-      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 316, "offset": -2}
+      {"type": "jump", "size": "medium", "at": 40, "offset": -2, "length": 26.4},
+      {"type": "jump", "size": "medium", "at": 87, "offset": -2, "length": 44.0},
+      {"type": "jump", "size": "medium", "at": 151, "offset": -2, "length": 43.3},
+      {"type": "jump", "size": "medium", "at": 215, "offset": -2, "length": 37.2},
+      {"type": "box", "kind": "flat-down", "length": 10, "at": 273, "offset": -2},
+      {"type": "rail", "kind": "down", "length": 11, "shape": "flat-bar", "at": 321, "offset": -2}
      ]
     },
     {
      "name": "Small",
      "features": [
-      {"type": "jump", "size": "small", "at": 70, "offset": 14, "length": 34.3},
-      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 135, "offset": 14},
+      {"type": "jump", "size": "small", "at": 70, "offset": 14, "length": 33.8},
+      {"type": "box", "kind": "flat", "length": 4.5, "width": 0.9, "at": 134, "offset": 14},
       {"type": "box", "kind": "flat-down", "length": 6, "width": 0.7, "at": 178, "offset": 14},
       {"type": "rail", "kind": "flat", "length": 6, "shape": "double", "at": 214, "offset": 14},
       {"type": "box", "kind": "down", "length": 7.3, "at": 253, "offset": 14}

@@ -28,7 +28,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Big Sky
 
-- [v16](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/bigsky/v16) (latest) 258 MB, 2026-12-30
+- [v17](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/bigsky/v17) (latest) 258 MB, 2026-12-30
+- [v16](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/bigsky/v16) 258 MB, 2026-12-30
 - [v15](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/bigsky/v15) 258 MB, 2026-12-29
 - [v14](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/bigsky/v14) 258 MB, 2026-12-21
 - [v13](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/bigsky/v13) 258 MB, 2026-12-20
