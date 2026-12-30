@@ -277,15 +277,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 10,
+    "version": 11,
     "formatVersion": 1,
-    "build": "20261229T020421Z-5dc952",
-    "built": "2026-12-29",
-    "pipeline": "a6289ca",
-    "bytes": 170749679,
-    "sha256": "a20c5b0dcf6dfe7c5f39795cdb1f2be74e71b6d5f3fde9e0ad3776e4772cb4a5",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/keystone/v10/keystone.zip",
-    "content": "a161c5cd612576f4"
+    "build": "20261230T114406Z-d998b5",
+    "built": "2026-12-30",
+    "pipeline": "60722fa",
+    "bytes": 170840414,
+    "sha256": "26558ce1b9b61d650f2c085bb0e15ccfa912c27d7d1e879e6ad9d0cfffb5c47c",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/keystone/v11/keystone.zip",
+    "content": "57c803d342c62128"
    },
    "report": "reports/keystone.md"
   },
