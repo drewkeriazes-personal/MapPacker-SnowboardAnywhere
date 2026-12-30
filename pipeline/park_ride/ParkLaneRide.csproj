@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- pipeline/park_check.py copies this folder into dotnet/ of the Unity checkout it fetched and builds it there. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SnowboardAnywhere.ParkCheck/SnowboardAnywhere.ParkCheck.csproj" />
+  </ItemGroup>
+</Project>

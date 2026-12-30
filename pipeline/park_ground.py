@@ -169,7 +169,9 @@ def in_the_way(feats, run, pipes=()):
 
 
 class Ground:
-    """what is under and beside a park's run, by metres down it and metres to its right"""
+    """what is under and beside a park's run, by metres down it and metres to its right; `above`: the metres of open snow straight
+    above its top, where a rider may start for its first jump"""
+    above = 0
 
     def __init__(self, line, height, mogul, bands=None, blocked=None):
         self.line, self.height, self.mogul = line, height, mogul

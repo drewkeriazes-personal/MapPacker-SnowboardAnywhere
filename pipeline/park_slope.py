@@ -22,6 +22,7 @@ CELL_M = 4
 ROUND_M = 200                             # the grid goes this far past the run
 FAR_M = 80                                # and a park this far from it (a guess: Golden Peak's hand line strays 60)
 MIN_M = 250                               # as long as Eldorado, the shortest park laid out by hand
+MIN_BELOW_M = 150                         # a further section of a park already laid: two Mediums, the room between them and the way out
 PITCH_DEG = (5, 17)                       # the game builds no jump under 5; Golden Peak's steepest line is on 17
 RAIL_DEG = 4                              # and no rail or box under this, where a rider would stop (the hand layouts' mellowest is 6)
 MAX_ASIDE = 1                             # no jump where the hill falls more to a side than down the line (Ground.aside)
@@ -37,6 +38,7 @@ KEEP = 0.95                               # a line laid before stays unless the 
                                           # a little, and a new line would groom it, and so on
 TREES_M = 4                               # the way through keeps this from the forest (park_trees.LANE_CLEAR_M)
 STEP_M = 10                               # and is looked at this often
+RUN_IN_M = 70                             # where the park check starts a rider from a stand above a Large (Unity docs/dev/park.md)
 SIDEWAYS = 4                              # metres down for each one across that a rider or a line moves (taste call)
 
 
@@ -151,6 +153,16 @@ class Field:
             reached, above = here, z
         return None
 
+    def open_above(self, line, blocked):
+        """how many metres straight up from the top of `line` are open snow on the way down, to RUN_IN_M"""
+        x, y, h = line.point(0)
+        d = np.arange(0, RUN_IN_M + 1, STEP_M)
+        x, y = x - d * math.sin(h), y - d * math.cos(h)
+        z = self.at(self.z, x, y)
+        fine = ((self.at(self.trees, x, y) >= EDGE_M) & (self.at(self.known, x, y) > 0.5) & (np.diff(z, prepend=z[0] - 1) > 0)
+                & ~shapely.contains_xy(blocked, x, y))
+        return int(d[max(0, (len(d) if fine.all() else int(np.argmin(fine))) - 1)])
+
     def below(self, x, y):
         """the cells a rider reaches from the places x, y going down only, EDGE_M from the forest"""
         free, got, todo = (self.trees >= EDGE_M) & self.known, np.zeros(self.z.shape, bool), []
@@ -203,8 +215,8 @@ def _windows(q, ok, least):
     return out
 
 
-def straight(field, clear=None):
-    """the best straight line at each heading, the best first"""
+def straight(field, clear=None, least=MIN_M):
+    """the best straight line at each heading, `least` metres or longer, the best first"""
     clear = field.clear if clear is None else clear
     if not clear.any():
         return []
@@ -217,7 +229,7 @@ def straight(field, clear=None):
         s, t = cx * ux + cy * uy, cx * uy - cy * ux
         s, t = np.arange(s.min(), s.max() + CELL_M, CELL_M), np.arange(t.min(), t.max() + CELL_M, CELL_M)
         down, across = np.meshgrid(s, t, indexing="ij")
-        found = _windows(*field.worth(clear, down * ux + across * uy, down * uy - across * ux, ux, uy), math.ceil(MIN_M / CELL_M) + 1)
+        found = _windows(*field.worth(clear, down * ux + across * uy, down * uy - across * ux, ux, uy), math.ceil(least / CELL_M) + 1)
         if not found:
             continue
         score, n, j, a, b, good = max(found, key=lambda w: w[0])
@@ -286,11 +298,12 @@ def choose(field, keep=None):
     return own + [run]
 
 
-def lower(field, slope, to):
-    """the best open slope a rider reaches from `to` metres down `slope` without forest or a climb, or None"""
+def lower(field, slope, last, to):
+    """the best open slope for a further section, or None: below `to` metres down `slope`, and where a rider gets from `last` metres
+    down it, the last feature's end, without forest or a climb"""
     line = parks.Line(slope.line)
-    ends = np.array([line.point(to, o)[:2] for o in range(-LINES_APART_M, LINES_APART_M + 1, CELL_M)])
+    ends = np.array([line.point(last, o)[:2] for o in range(-LINES_APART_M, LINES_APART_M + 1, CELL_M)])
     z = field.at(field.z, *np.array(line.point(to)[:2])[:, None])
     clear = field.clear & field.below(ends[:, 0], ends[:, 1]) & (field.z < z[0])
-    found = straight(field, clear)
+    found = straight(field, clear, MIN_BELOW_M)
     return longer(field, found[0], clear) if found else None

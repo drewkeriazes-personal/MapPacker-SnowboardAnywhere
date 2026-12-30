@@ -332,6 +332,8 @@ def resort(tmp_path, monkeypatch):
             for ln, said in zip(p["lines"], asker()(p["lines"]))]} for p in block["parks"]]}
     r.check = check
     monkeypatch.setattr(park_check, "ask", lambda *a: r.check(*a))
+    monkeypatch.setattr(park_check, "ride", lambda pack_dir, block: [[[None] * len(ln["features"]) for ln in p["lines"]]
+                                                                     for p in block["parks"]])
     return r
 
 
@@ -586,3 +588,27 @@ def test_a_question_with_no_answer_says_why_and_the_next_is_answered(holds):
         with pytest.raises(park_check.Unavailable, match="the pack is gone"):
             park_check.ask("pack", {"die": True})
         assert park_check.ask("pack", {"n": 1})["q"] == {"n": 1}
+
+
+@pytest.mark.parametrize("pointed, carved, says", [
+    ((10, 10.7, "Clean"), (10, 10.5, "Clean"), None),
+    ((10, 11, "Clean"), (10, 10.5, "Clean"), "built for 10.0 m/s, and the line brings 11.0"),
+    ((10, 10, "Sketchy"), (10, 10, "Clean"), "no clean landing pointed in a whole line"),
+    ((10, 10, "Clean"), None, "no clean landing with setup carves in a whole line")])
+def test_a_whole_ride_says_what_is_wrong_at_a_jump(monkeypatch, pointed, carved, says):
+    row = lambda r: r and dict(zip(("Built", "Lip", "Quality"), r))  # noqa: E731
+    answer = {"parks": [{"lines": [{"pointed": [None, row(pointed)], "carved": [None, row(carved)]}]}]}
+    asked = []
+    monkeypatch.setitem(park_check._loaded, "pack", types.SimpleNamespace(ask=lambda block: asked.append(block) or answer))
+    assert park_check.ride("pack", {"parks": []}) == [[[None, says]]] and asked == [{"parks": [], "ride": True}]
+
+
+def test_our_part_of_the_check_is_built_again_when_it_changes(ran, tmp_path, monkeypatch):
+    ours = tmp_path / "park_ride"
+    ours.mkdir()
+    for name in ("Program.cs", "ParkLaneRide.csproj"):
+        (ours / name).write_text("one")
+    monkeypatch.setattr(park_check, "RIDE", str(ours))
+    first = park_check.tool()
+    (ours / "Program.cs").write_text("two")
+    assert park_check.tool() != first

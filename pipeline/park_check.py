@@ -1,10 +1,12 @@
 """FEAT-824: the Unity game's park check (its docs/dev/park.md > The park check): what the game builds of a proposed park and
 whether a rider lands each jump. It is the game's own code, fetched at UNITY_REF and built once with the .NET SDK, so this
-repo holds no jump number.
+repo holds no jump number. park_ride/ is ours: built beside the check on the same code, it asks it and rides whole lanes too.
 """
 import contextlib
+import hashlib
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -21,6 +23,9 @@ NEEDS = (TOOL, "dotnet/SnowboardAnywhere.Pack", "dotnet/SnowboardAnywhere.Sim", 
          "unity/Assets/Game/Ride", "unity/Assets/Game/World", "unity/Assets/Game/Trees", "unity/Assets/StreamingAssets/pack")
 AT_ONCE = 4                               # checks of a pack side by side, half a gigabyte or more each
 ANSWER_S = 300                            # a check that takes longer hangs
+RIDE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "park_ride")
+FASTER = 0.08                             # how far a whole ride's speed at a lip may be off the one the jump was built for: what
+                                          # the game's own test takes (Unity ParkFlowTests.TheFlowSpeedIsTheRidesOwn)
 
 
 class Unavailable(Exception):
@@ -36,20 +41,27 @@ def _run(cmd, timeout):
 
 
 def tool():
-    """the built check's dll, fetched and built the first time (a few MB, under a minute)"""
+    """the built check's dll, fetched and built the first time (a few MB, under a minute) and when park_ride/ changes"""
     repo = os.path.join(paths.raw_root(), "_park_check", UNITY_REF)
-    dll = os.path.join(repo, *TOOL.split("/"), "bin", "Release", "net8.0", "SnowboardAnywhere.ParkCheck.dll")
+    source = "".join(open(os.path.join(RIDE, f), encoding="utf-8").read() for f in ("Program.cs", "ParkLaneRide.csproj"))
+    ours = os.path.join(repo, "dotnet", "ParkLaneRide-" + hashlib.sha256(source.encode()).hexdigest()[:8])
+    dll = os.path.join(ours, "bin", "Release", "net8.0", "ParkLaneRide.dll")
     if os.path.isfile(dll):
         return dll
     git = ["git", "-C", repo]
     for cmd in (["git", "init", "-q", repo], git + ["sparse-checkout", "set", *NEEDS],
                 git + ["fetch", "-q", "--depth", "1", "--filter=blob:none", os.environ.get("UNITY_URL", UNITY_URL), UNITY_REF],
-                git + ["checkout", "-q", "-f", "FETCH_HEAD"],
-                ["dotnet", "build", "-c", "Release", "--nologo", "-v", "q", os.path.join(repo, *TOOL.split("/"))]):
-        r = _run(cmd, 600)
-        if r.returncode:
-            raise Unavailable(f"{' '.join(cmd[:4])}: {(r.stderr.strip() or r.stdout.strip())[-500:]}")
+                git + ["checkout", "-q", "-f", "FETCH_HEAD"]):
+        _done(cmd)
+    shutil.copytree(RIDE, ours, dirs_exist_ok=True)
+    _done(["dotnet", "build", "-c", "Release", "--nologo", "-v", "q", ours])
     return dll
+
+
+def _done(cmd):
+    r = _run(cmd, 600)
+    if r.returncode:
+        raise Unavailable(f"{' '.join(cmd[:4])}: {(r.stderr.strip() or r.stdout.strip())[-500:]}")
 
 
 class _Loaded:
@@ -144,3 +156,19 @@ def ask(pack_dir, block):
         return json.loads(r.stdout)
     except ValueError as e:
         raise Unavailable(f"the park check's answer is not JSON: {e}")
+
+
+def ride(pack_dir, block):
+    """every lane of `block` ridden whole, straight and with setup carves between its jumps: for each park, a row a lane of what
+    is wrong at each feature, or None. Only while the pack is `loaded`"""
+    got = _loaded[pack_dir].ask({**block, "ride": True})
+    return [[[_off(*both) for both in zip(ln["pointed"], ln["carved"])] for ln in p["lines"]] for p in got["parks"]]
+
+
+def _off(pointed, carved):
+    if pointed is None:
+        return None
+    if abs(pointed["Lip"] / pointed["Built"] - 1) > FASTER:
+        return f"built for {pointed['Built']:.1f} m/s, and the line brings {pointed['Lip']:.1f}"
+    bad = [how for how, r in (("pointed", pointed), ("with setup carves", carved)) if not r or r["Quality"] != "Clean"]
+    return f"no clean landing {bad[0]} in a whole line" if bad else None

@@ -189,9 +189,33 @@ def upper(f):
 
 def test_an_open_slope_below_is_found_and_not_past_trees_or_a_climb():
     f = field(FAR, TWO)
-    low = S.lower(f, upper(f), 276)
+    low = S.lower(f, upper(f), 251, 276)
     assert low and low.line[0][1] > 270 and low.line[0][2] < upper(f).line[-1][2] + 1
     shut = field(FAR, TWO, trees=lambda x, y: np.abs(y - 320) < 10)
-    assert S.lower(shut, upper(shut), 276) is None
+    assert S.lower(shut, upper(shut), 251, 276) is None
     climb = field(FAR, steps((290, 10), (330, -4), (1200, 10)))
-    assert S.lower(climb, upper(climb), 276) is None
+    assert S.lower(climb, upper(climb), 251, 276) is None
+
+
+def test_a_further_section_may_be_shorter_than_a_park_but_not_than_a_section():
+    """the snow ends `more` metres below the first slope's foot"""
+    def low(more):
+        f = field([[0, 0], [0, 280 + more]], plane(), trees=lambda x, y: y > 290 + more)
+        return S.lower(f, upper(f), 251, 276)
+    got = low(180)
+    assert got and 150 <= parks.Line(got.line).length < S.MIN_M
+    assert low(100) is None
+
+
+def test_the_way_on_starts_at_the_last_feature_and_not_among_the_trees_below_it():
+    """a wood on the way out with snow round it, as below Keystone's Park Lane"""
+    f = field(FAR, plane(), trees=lambda x, y: (np.abs(x) < 18) & (np.abs(y - 285) < 12))
+    assert not f.below(np.array([0.0]), np.array([276.0])).any()
+    assert S.lower(f, upper(f), 240, 276)
+
+
+def test_the_snow_above_a_section_is_its_run_in_up_to_the_trees_or_the_park_above():
+    f, line = field(FAR, plane()), parks.Line([[0, 200, 1965], [0, 500, 1912]])
+    assert f.open_above(line, shapely.Polygon()) == S.RUN_IN_M
+    assert f.open_above(line, shapely.box(-5, 100, 5, 155)) == 40
+    assert field(FAR, plane(), trees=lambda x, y: np.abs(y - 150) < 6).open_above(line, shapely.Polygon()) == 30

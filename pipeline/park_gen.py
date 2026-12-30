@@ -39,6 +39,8 @@ PARKS = {"park-city-mountain": ("3 Kings",), "keystone": ("A51", "Freda's Incuba
 JUMP_PITCH_DEG = 5                        # no jump is asked for where the ground falls less over 40 m: the game builds none
 WINDOW_M = 30                             # a jump's spots: every STEP_M, and this much further for a bigger one
 START_M = 60                              # and this much for one that fits but needs more hill above it, from a stand
+SLOWER_M = 60                             # and this much where the line brings him too fast: he comes off a jump faster than the
+                                          # check has it, and the snow has taken most of that by here (measured, FEAT-890)
 JOIN_M = 120                              # the game carries a rider's speed this far to the next jump; past it a new line starts
 JIB_WINDOW_M = 10                         # a rail or box may move this far for even ground (MapPacker#490)
 MAX_UNEVEN_M = 0.15                       # the ground off the straight line under a rail or box
@@ -48,7 +50,7 @@ LONGEST_M = 1550                          # no park goes on for longer: Golden P
 SHORT_M = 300                             # a run this short is a beginner's place: room for a third line when it is easy
 STAGGER_M = 20                            # each line of an easy park starts this much below the last, half of a small rail and its gap
 LIFT_M = 100                              # the small lines go on the side of a lift this near, as at Golden Peak (taste call)
-LOWER = " - Lower"                        # the name of a park's second slope
+LOWER = " - Lower"                        # the name of a park's second slope; the third is " - Lower 2"
 
 
 class Failed(Exception):
@@ -62,6 +64,7 @@ class Level:
     gap: float                            # metres from a feature's end to the next one
     section: str                          # what one is, from the top: J a jump, or a rail or box where none fits; R a rail or box
     jibs: tuple                           # the rails and boxes, taken in turn
+    big: int = 9                          # how many jumps of a section may be the biggest size, the rest a size smaller
 
 
 def jib(kind, profile, length, **make):
@@ -87,14 +90,14 @@ NAMED = ((re.compile(r"beginner|progression|learn|first|little|kids|family", re.
          (re.compile(r"intermediate", re.I), "intermediate"), (re.compile(r"expert|advanced", re.I), "advanced"))
 
 
-def levels(level, short=False, lanes=2):
+def levels(level, short=False, lanes=2, after=0):
     """the lines of a park of this level (`level_of`), the biggest first; a third on an easy, `short` one, as at Eldorado, and
-    on any other where its slope has room for `lanes`"""
+    on any other where its slope has room for `lanes`. `after`: the park's sections above these lines"""
     if level == EASY:
         # as Eldorado's hand layout: a line of a jump and a box by turns, and lines with no jump beside it
         return (replace(SIDE, name=MAIN.name, section="JRJR"), RAILS, replace(RAILS, name="Boxes", jibs=SIDE.jibs))[:3 if short else 2]
     top = parks.SIZES.index(BIGGEST.get(level, parks.SIZES[-1]))
-    return tuple(replace(ln, sizes=tuple(tuple(s for s in row if parks.SIZES.index(s) <= top) for row in ln.sizes))
+    return tuple(replace(ln, sizes=tuple(tuple(s for s in row if parks.SIZES.index(s) <= top) for row in ln.sizes[after:] or ln.sizes[-1:]))
                  for ln in ((MAIN, SIDE) if lanes < 3 else (MAIN, MID, SIDE, RAILS)[:lanes]))
 
 
@@ -108,12 +111,13 @@ def flows(answer):
 class Walk:
     """one line, laid from the top down: a jump's speed comes from the jump above it"""
 
-    def __init__(self, ground, ask, level, pieces, seed=0, top=0, rests=True):
+    def __init__(self, ground, ask, level, pieces, seed=0, top=0, rests=True, ride=None):
         """`pieces`: (start, end, the line's offset) of each stretch it runs through; `seed`: where its rails and boxes start in
         the level's list, so two runs of a park are not the same; `top`: nothing stands above this; `rests`: False on an open slope
-        of its own, which ends where the slope does, so it is no place to leave open snow with no room for a section below it"""
+        of its own, which ends where the slope does, so it is no place to leave open snow with no room for a section below it;
+        `ride`: the lines ridden whole (park_check.ride)"""
         self.ground, self.ask, self.level, self.pieces, self.seed, self.top, self.rests = ground, ask, level, pieces, seed, top, rests
-        self.features, self.free = [], 0
+        self.features, self.free, self.ride = [], 0, ride
 
     def section(self, n):
         """what the line's section `n` is made of: "J", and rails and boxes from where the last section stopped in the list"""
@@ -123,7 +127,8 @@ class Walk:
 
     def down(self):
         section, todo, offset = 0, self.section(0), None
-        at, stand = self.top, 0      # where a rider starts with no speed for the check: the top, or below a rail, which it leaves out
+        # where a rider starts with no speed for the check: the top or the snow above it, or below a rail, which it leaves out
+        at, stand = self.top, -self.ground.above
         for start, end, self.offset in self.pieces:
             if offset not in (None, self.offset) and self.features:
                 at = max(at, STEP_M * math.ceil((self.free + SIDEWAYS * abs(self.offset - offset)) / STEP_M))
@@ -133,6 +138,8 @@ class Walk:
                 if stand is None and at - self.free > JOIN_M:
                     stand = self.free
                 sizes = self.level.sizes[min(section, len(self.level.sizes) - 1)] if todo[0] == "J" else ()
+                if self.level.section.count("J") - todo.count("J") >= self.level.big:
+                    sizes = sizes[1:] or sizes
                 f, length = self.jump(at, stand, sizes)
                 if f:
                     stand = None
@@ -158,13 +165,16 @@ class Walk:
     def jump(self, at, stand, sizes):
         """(the biggest jump of `sizes` within WINDOW_M of `at`, its length), or (None, 0). From a stand, its speed mark must
         be below `stand`"""
-        best, last, answers = (None, 0), at + WINDOW_M, {}
+        best, last, slower, answers = (None, 0), at + WINDOW_M, at + SLOWER_M, {}
         above = split("", self.features)[-1]["features"] if self.features and at - self.free <= JOIN_M else []
         end = reach(above)
 
+        def above_at(a):
+            return above if a - self.free <= JOIN_M else []
+
         def asked(a):
             f = {"type": "jump", "size": sizes[0], "at": a, "offset": self.offset}
-            line = {"name": self.level.name, "features": (above if a - self.free <= JOIN_M else []) + [f]}
+            line = {"name": self.level.name, "features": above_at(a) + [f]}
             return self.ask([line])[0]["features"][-1]["sizes"]
         while sizes and at <= min(last, end) and at < self.end and self.ground.pitch(at, self.offset) >= JUMP_PITCH_DEG:
             f = {"type": "jump", "size": sizes[0], "at": at, "offset": self.offset}
@@ -182,6 +192,9 @@ class Walk:
                     if mark is None or mark > at - stand:
                         wait += [] if mark is None else [STEP_M * math.ceil((mark - (at - stand)) / STEP_M)]
                         continue
+                if self.ride and any(self.ride([{"name": self.level.name, "features": above_at(at) + [{**f, "size": size}]}])[0]):
+                    last = slower
+                    continue
                 best = {**f, "size": size}, length
                 break
             if best[0] and best[0]["size"] == sizes[0]:
@@ -235,15 +248,16 @@ def whole(lines):
 
 
 def jumped(features):
-    """how much jumping a line has: a Large counts three Smalls"""
-    return sum(1 + parks.SIZES.index(f["size"]) for f in features if f["type"] == "jump")
+    """how much jumping a line has: a Large counts three Smalls, and of two lines with as much the one with more Larges is first"""
+    sizes = [1 + parks.SIZES.index(f["size"]) for f in features if f["type"] == "jump"]
+    return sum(sizes), sizes.count(3)
 
 
-def lineup(ground, ask, level=None, log=print, seed=0, pieces=None):
+def lineup(ground, ask, level=None, log=print, seed=0, pieces=None, ride=None, after=0):
     """-> (lines, what the whole list's check took out, with why); no lines when nothing fits. `pieces`: the stretches of a park on
-    a line of its own; any other's are its run's"""
+    a line of its own; any other's are its run's. `ride`: the lines ridden whole; `after`: the park's sections above this one"""
     own = pieces is not None
-    across = levels(level, ground.line.length < SHORT_M, max((len(s.offsets) for s in pieces or ()), default=2))
+    across = levels(level, ground.line.length < SHORT_M, max((len(s.offsets) for s in pieces or ()), default=2), after)
     if pieces is None:
         pieces = run_stretches(ground.bands, len(across))
     bottom = pieces[0].start + LONGEST_M if pieces else 0
@@ -253,12 +267,13 @@ def lineup(ground, ask, level=None, log=print, seed=0, pieces=None):
     easy, first = level == EASY, []
 
     def down(level, lane, i=0):
-        return Walk(ground, ask, level, lane, seed, STAGGER_M * i if easy else 0, not own).down()
+        return Walk(ground, ask, level, lane, seed, STAGGER_M * i if easy else 0, not own, ride).down()
     with ThreadPoolExecutor(len(across)) as ex:         # no line's jumps are asked about beside another's, so the order is free
-        if own and not easy:                            # a pipe or a side slope takes from some: the main line gets the best
-            tried = list(ex.map(lambda lane: down(across[0], lane), lanes))
-            best = max(range(len(lanes)), key=lambda i: (jumped(tried[i]), -i))
-            first, lanes, across = [(across[0], tried[best])], lanes[:best] + lanes[best + 1:], across[1:]
+        if not easy:                      # a pipe or a side slope takes from some lanes: the main line gets the best. And after two
+            # of the biggest jumps he may come too fast for a third, but not for smaller ones
+            tried = [(i, ex.submit(down, lv, lane)) for lv in (across[0], replace(across[0], big=2)) for i, lane in enumerate(lanes)]
+            best, features = max(((i, t.result()) for i, t in tried), key=lambda t: jumped(t[1]), default=(0, []))
+            first, lanes, across = [(across[0], features)], lanes[:best] + lanes[best + 1:], across[1:]
         rest = ex.map(down, across, lanes, range(len(across)))
         lines = [part for lv, fs in [*first, *zip(across, rest)] for part in split(lv.name, fs)]
     lines = whole(lines)
@@ -269,6 +284,8 @@ def lineup(ground, ask, level=None, log=print, seed=0, pieces=None):
         got = [(ln, i, a) for ln, row in zip(lines, ask(lines)) for i, a in enumerate(row["features"])]
         bad = [(ln, i, a) for ln, i, a in got
                if not flows(a) or "jump" in a and ln["features"][i]["at"] > reach(ln["features"][:i])]
+        if not bad and ride:
+            bad = [(ln, i, {"reason": why}) for ln, row in zip(lines, ride(lines)) for i, why in enumerate(row) if why]
         if not bad:
             for ln, i, a in got:          # a jump's length, for the trees in its way (park_trees.py); no pack or game reads it
                 if "jump" in a:
@@ -277,7 +294,7 @@ def lineup(ground, ask, level=None, log=print, seed=0, pieces=None):
         ln, i, a = bad[0]                 # one at a time: taking it out changes the speed of what is below
         f = ln["features"].pop(i)
         dropped.append(f"{ln['name']}, {f.get('size') or f['kind']} {f['type']} at {f['at']} m: "
-                       f"{a.get('reason') or ('pointed, slower than its sign' if not flows(a) else 'too far below the last jump')}")
+                       f"{a.get('reason') or ('too far below the last jump' if flows(a) else 'pointed, slower than its sign')}")
         log("left out " + dropped[-1])
     return [], []
 
@@ -377,9 +394,9 @@ def open_lanes(ground, pieces):
 
 
 def lay(pack_dir, feats, meta, park, run, level, blocked, pipes=(), log=print, keep=None):
-    """-> ([(a park with its lines, size and width, its Ground)], None), the park on the best slope round `run` and maybe one on
-    the next slope below it; or ([], why there is none). `pipes` stand beside it, in a layout's shape; `keep`: the line an
-    earlier lineup had"""
+    """-> ([(a park with its lines, size and width, its Ground)], None), the park on the best slope round `run` and its further
+    sections, each straight down the next slope below; or ([], why there is none). `pipes` stand beside it, in a layout's
+    shape; `keep`: the line an earlier lineup had"""
     line, search = parks.Line(parks.centre_line(run["points"], run.get("area"))), blocked
     if pipes:
         block = parks.build(feats, {"season": "a try", "sources": ["a try"], "pipes": list(pipes),
@@ -399,29 +416,31 @@ def lay(pack_dir, feats, meta, park, run, level, blocked, pipes=(), log=print, k
             log("  " + whys[-1])
         else:
             return [], "; ".join(whys)
-        out = [(got, ground)]
-        below = park_slope.lower(field, slope, _foot(got)) if slope.own and level != EASY else None
-        if below:
-            name = park["name"] + LOWER
-            log(f"{name}, {parks.Line(below.line).length:.0f} m, score {below.score:.0f}:")
-            off = blocked.union(ground.keep_off(f for ln in got["lines"] for f in ln["features"]))
-            low, ground, why = _on(pack_dir, feats, meta, {**park, "name": name}, run, EASY, off, (), log, field, below)
-            if low:
-                out.append((low, ground))
-            else:
-                log(f"  no lower park: {why}")
+        out, off = [(got, ground)], blocked
+        while slope.own and (slope := park_slope.lower(field, slope, _last(got), _last(got) + WAY_OUT_M)):
+            name = park["name"] + LOWER + (f" {len(out)}" if len(out) > 1 else "")
+            log(f"{name}, {parks.Line(slope.line).length:.0f} m, score {slope.score:.0f}:")
+            off = off.union(ground.keep_off(f for ln in got["lines"] for f in ln["features"]))
+            got, ground, why = _on(pack_dir, feats, meta, {**park, "name": name}, run, level, off,
+                                   [{**p, "park": name} for p in pipes], log, field, slope, len(out))
+            if not got:
+                log(f"  no further section: {why}")
+                break
+            out.append((got, ground))
     return out, None
 
 
-def _foot(park):
-    """how far down its line a park's last way out ends"""
-    return max(f["at"] + f["length"] for ln in park["lines"] for f in ln["features"]) + WAY_OUT_M
+def _last(park):
+    """how far down its line a park's last feature ends"""
+    return max(f["at"] + f["length"] for ln in park["lines"] for f in ln["features"])
 
 
-def _on(pack_dir, feats, meta, park, run, level, blocked, pipes, log, field, slope):
-    """-> (the park laid on `slope`, its Ground, None), or (None, its Ground, why)"""
+def _on(pack_dir, feats, meta, park, run, level, blocked, pipes, log, field, slope, after=0):
+    """-> (the park laid on `slope`, its Ground, None), or (None, its Ground, why); `after`: the park's sections above it"""
     line = parks.Line(slope.line)
     ground = Ground.of(pack_dir, meta, line, blocked, *([OWN_ACROSS] if slope.own else []))
+    if after:
+        ground.above = field.open_above(line, blocked)
     if slope.own:
         pieces = open_lanes(ground, own_stretches(ground.bands, small_side(feats, line), len(levels(level, line.length < SHORT_M, 4))))
         wide = 2 * max([abs(o) + EDGE_M for s in pieces for o in s.offsets], default=EDGE_M)
@@ -433,10 +452,12 @@ def _on(pack_dir, feats, meta, park, run, level, blocked, pipes, log, field, slo
         where = {"top": [round(float(v), 1) for v in line.p[0, :2]]}
     park = {**park, "osm": run["osmId"], **where, "size": "small", "width": wide}
 
-    def ask(lines):
-        block = parks.build(feats, {"season": "a try", "sources": ["a try"], "parks": [{**park, "lines": lines}], "pipes": list(pipes)})
-        return park_check.ask(pack_dir, {"parks": block["parks"][:1], "pipes": block["pipes"]})["parks"][0]["lines"]
-    lines, dropped = lineup(ground, ask, level, lambda s: log("  " + s), run["osmId"], pieces)
+    def block(lines):
+        got = parks.build(feats, {"season": "a try", "sources": ["a try"], "parks": [{**park, "lines": lines}], "pipes": list(pipes)})
+        return {"parks": got["parks"][:1], "pipes": got["pipes"]}
+    lines, dropped = lineup(ground, lambda lines: park_check.ask(pack_dir, block(lines))["parks"][0]["lines"], level,
+                            lambda s: log("  " + s), run["osmId"] + after, pieces,
+                            lambda lines: park_check.ride(pack_dir, block(lines))[0], after)
     if not lines:
         return None, ground, "no jump, rail or box fits"
     fs = [f for ln in lines for f in ln["features"]]
@@ -444,7 +465,7 @@ def _on(pack_dir, feats, meta, park, run, level, blocked, pipes, log, field, slo
     park.update(size=max((f["size"] for f in fs if f["type"] == "jump"), key=parks.SIZES.index, default="small"), lines=lines,
                 width=wide if slope.own else 2 * max(run_half_width(run), *(abs(f["offset"]) + EDGE_M for f in fs)),
                 **({"dropped": dropped} if dropped else {}))
-    why = field.way(line, _foot(park))
+    why = field.way(line, _last(park) + WAY_OUT_M)
     return (None if why else park), ground, why
 
 
@@ -462,9 +483,9 @@ def invented(pack_dir, feats, meta, research, out, log, old=()):
 
 
 def kept(old, name, feats):
-    """a park's entries in the earlier lineup `old`, its lower one too, that still place on these runs"""
+    """a park's entries in the earlier lineup `old`, its further sections too, that still place on these runs"""
     out = []
-    for p in (p for p in old if p["name"] in (name, name + LOWER)):
+    for p in (p for p in old if p["name"] == name or p["name"].startswith(name + LOWER)):
         try:
             parks.build(feats, {"season": "a try", "sources": ["a try"], "parks": [p]})
             out.append(p)
@@ -515,7 +536,8 @@ def make(pack_dir, slug, resorts=None, log=print):
                 for park, ground in made:
                     got += 1
                     out["parks"].append(park)
-                    laid = laid.union(ground.keep_off(f for ln in park["lines"] for f in ln["features"]))
+                    # the next park's lanes keep off all this one grooms, not only what stands there
+                    laid = laid.union(shapely.LineString(ground.line.p[:, :2]).buffer(park["width"] / 2 + EDGE_M, cap_style="flat"))
             if not got:
                 missing.append(p.name)
                 continue
