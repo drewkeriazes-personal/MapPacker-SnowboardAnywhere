@@ -1,6 +1,6 @@
 # Pack report: Whistler Blackcomb (`whistler-blackcomb`)
 
-Build `20261230T200055Z-04a24d`, pipeline `9b27760`, format 1. Report 2026-12-30T20:02:34Z by `pipeline/pack_report.py`.
+Build `20261231T211922Z-512978`, pipeline `87ed894`, format 1. Report 2026-12-31T21:20:33Z by `pipeline/pack_report.py`.
 
 **Tier: bronze** (the weakest layer's)
 
@@ -42,7 +42,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 21 | Published figures | ✅ | 1 figures match (whistlerblackcomb.com terrain status, 2026-04-02; table below) |
 | 22 | Terrain parks | ⚠️ | 3 placed, 1 estimated (a guess), 2 not placed; generated lineup: Choker, Highest Level, Chipmunk Park Chipmunk, Chipmunk Park Chipmunk - Lower, Chipmunk Park Chipmunk 2, Bobcat Park |
 | 23 | Groomed ground | ✅ | 760.5 ha smoothed, median 2 cm, 99% under 13 cm; 0 places (0 m2) moved over 50 cm |
-| 24 | Trail signs | ✅ | 460 stand, 9 have no place (4 trees, 2 park, 2 sign, 1 rock); 496 of 534 named downhill runs are on one (92%); the rest: 22 far, 9 noPlace, 7 lesson; rule 588abb4c |
+| 24 | Trail signs | ✅ | 460 stand, 9 have no place (4 trees, 2 park, 2 sign, 1 rock); 496 of 534 named downhill runs are on one (92%); the rest: 22 far, 9 noPlace, 7 lesson; rule 996b1de9 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -169,17 +169,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 552 | 120.8 | 2026-12-30 |
-| mid heights | yes | 25 | 12.0 | 2026-12-30 |
-| far heights | yes | 16 | 2.9 | 2026-12-30 |
-| mask | yes | 144 | 4.3 | 2026-12-30 |
-| AO | yes | 144 | 4.9 | 2026-12-30 |
-| piste directions | yes | 144 | 0.8 | 2026-12-30 |
-| moguls | yes | 144 | 0.7 | 2026-12-30 |
-| afternoon bumps | yes | 36 | 0.1 | 2026-12-30 |
-| cover | yes | 4 | 11.2 | 2026-12-30 |
+| fine heights | yes | 552 | 120.8 | 2026-12-31 |
+| mid heights | yes | 25 | 12.0 | 2026-12-31 |
+| far heights | yes | 16 | 2.9 | 2026-12-31 |
+| mask | yes | 144 | 4.3 | 2026-12-31 |
+| AO | yes | 144 | 4.9 | 2026-12-31 |
+| piste directions | yes | 144 | 0.8 | 2026-12-31 |
+| moguls | yes | 144 | 0.7 | 2026-12-31 |
+| afternoon bumps | yes | 36 | 0.1 | 2026-12-31 |
+| cover | yes | 4 | 11.2 | 2026-12-31 |
 | trees (crowns) | no | 0 | 0.0 |  |
-| stands (stems) | yes | 142 | 13.7 | 2026-12-30 |
-| far tree ring | yes | 321 | 19.4 | 2026-12-30 |
-| shrubs | yes | 115 | 0.3 | 2026-12-30 |
-| rocks | yes | 115 | 5.2 | 2026-12-30 |
+| stands (stems) | yes | 142 | 13.7 | 2026-12-31 |
+| far tree ring | yes | 321 | 19.4 | 2026-12-31 |
+| shrubs | yes | 115 | 0.3 | 2026-12-31 |
+| rocks | yes | 115 | 5.2 | 2026-12-31 |
