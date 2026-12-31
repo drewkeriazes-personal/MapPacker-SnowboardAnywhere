@@ -1,6 +1,6 @@
 # Pack report: Jackson Hole Mountain (`jackson-hole-mountain`)
 
-Build `20261230T193206Z-f6a5a0`, pipeline `6be9e41`, format 1. Report 2026-12-30T19:32:47Z by `pipeline/pack_report.py`.
+Build `20261231T210242Z-8027e0`, pipeline `fcd2629`, format 1. Report 2026-12-31T21:03:39Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -42,7 +42,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 21 | Published figures | ➖ | no English Wikipedia article with an Infobox ski area for Jackson Hole Mountain Resort |
 | 22 | Terrain parks | ⚠️ | 4 placed, 0 estimated (a guess), 3 not placed; generated lineup: Bronco Park, Antelope Flats 1, Antelope Flats 2 |
 | 23 | Groomed ground | ✅ | 44.6 ha smoothed, median 6 cm, 99% under 30 cm; 44 places (188 m2) moved over 50 cm, the largest by run: Perimeter Loop +0.98 m at 1904, -1958; Bronco +0.89 m at 1644, 238; Antelope Flats +0.75 m at 1428, 48; Beaver Tooth +0.72 m at 1410, -62; Inner Loop +0.70 m at 1724, -2138 |
-| 24 | Trail signs | ✅ | 113 stand, 3 have no place (3 offMap); 140 of 143 named downhill runs are on one (97%); the rest: 3 noPlace; rule 588abb4c |
+| 24 | Trail signs | ✅ | 113 stand, 3 have no place (3 offMap); 140 of 143 named downhill runs are on one (97%); the rest: 3 noPlace; rule 996b1de9 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -120,17 +120,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 156 | 40.5 | 2026-12-30 |
-| mid heights | yes | 25 | 11.1 | 2026-12-30 |
-| far heights | yes | 16 | 2.5 | 2026-12-30 |
-| mask | yes | 42 | 6.2 | 2026-12-30 |
-| AO | yes | 42 | 3.0 | 2026-12-30 |
-| piste directions | yes | 42 | 0.1 | 2026-12-30 |
-| moguls | yes | 42 | 0.5 | 2026-12-30 |
-| afternoon bumps | yes | 12 | 0.0 | 2026-12-30 |
-| cover | yes | 4 | 9.9 | 2026-12-30 |
-| trees (crowns) | yes | 42 | 1.8 | 2026-12-30 |
-| stands (stems) | yes | 41 | 3.6 | 2026-12-30 |
-| far tree ring | yes | 121 | 5.2 | 2026-12-30 |
-| shrubs | yes | 42 | 0.5 | 2026-12-30 |
-| rocks | yes | 39 | 1.6 | 2026-12-30 |
+| fine heights | yes | 156 | 40.5 | 2026-12-31 |
+| mid heights | yes | 25 | 11.1 | 2026-12-31 |
+| far heights | yes | 16 | 2.5 | 2026-12-31 |
+| mask | yes | 42 | 6.2 | 2026-12-31 |
+| AO | yes | 42 | 3.0 | 2026-12-31 |
+| piste directions | yes | 42 | 0.1 | 2026-12-31 |
+| moguls | yes | 42 | 0.5 | 2026-12-31 |
+| afternoon bumps | yes | 12 | 0.0 | 2026-12-31 |
+| cover | yes | 4 | 9.9 | 2026-12-31 |
+| trees (crowns) | yes | 42 | 1.8 | 2026-12-31 |
+| stands (stems) | yes | 41 | 3.6 | 2026-12-31 |
+| far tree ring | yes | 121 | 5.2 | 2026-12-31 |
+| shrubs | yes | 42 | 0.5 | 2026-12-31 |
+| rocks | yes | 39 | 1.6 | 2026-12-31 |
