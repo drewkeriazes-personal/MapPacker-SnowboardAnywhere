@@ -1,6 +1,6 @@
 # Pack report: Heavenly Mountain (`heavenly`)
 
-Build `20261230T193403Z-a20621`, pipeline `6be9e41`, format 1. Report 2026-12-30T19:35:00Z by `pipeline/pack_report.py`.
+Build `20261231T210344Z-75c865`, pipeline `fcd2629`, format 1. Report 2026-12-31T21:04:58Z by `pipeline/pack_report.py`.
 
 **Tier: gold** (the weakest layer's)
 
@@ -42,15 +42,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 21 | Published figures | ⚠️ | skiable area off (Wikipedia: Heavenly Mountain Resort; table below) |
 | 22 | Terrain parks | ✅ | 2 placed, 0 estimated (a guess), 0 not placed; generated lineup: Groove Park 1, Lakeview Park |
 | 23 | Groomed ground | ✅ | 244.2 ha smoothed, median 6 cm, 99% under 37 cm; 638 places (2943 m2) moved over 50 cm, the largest by run: World Cup +1.29 m at -2070, -588; Sky Canyon +1.13 m at -2, -2166; unnamed +1.03 m at -2418, -484; Groove Park +1.01 m at -1528, -1502; Milky Way Bowl +1.00 m at 1208, -1936; Round-a-Bout +0.97 m at -2148, -1878; Skyline Trail +0.93 m at 808, -2472; Maggie's Canyon +0.92 m at -574, -1228; Swing Trail +0.92 m at -796, -1492; Maggie's +0.88 m at -1288, -1604 |
-| 24 | Trail signs | ✅ | 104 stand, 3 have no place (2 trees, 1 park); 126 of 129 named downhill runs are on one (97%); the rest: 3 noPlace; rule 588abb4c |
-
-Built on cached copies (this run could not refresh them, so the pack has their last good fetch):
-
-- `osm/ski.json` from 2026-12-29, the OpenStreetMap change check failed
-- `osm/built.json` from 2026-12-15, the OpenStreetMap change check failed
-- `osm/natural.json` from 2026-11-25, the OpenStreetMap change check failed
-- `osm/peaks_far.json` from 2026-12-20, the OpenStreetMap change check failed
-- `osm/pistes_wide.json` from 2026-12-20, the OpenStreetMap change check failed
+| 24 | Trail signs | ✅ | 104 stand, 3 have no place (2 trees, 1 park); 126 of 129 named downhill runs are on one (97%); the rest: 3 noPlace; rule 996b1de9 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -132,17 +124,17 @@ Built on cached copies (this run could not refresh them, so the pack has their l
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 272 | 70.9 | 2026-12-30 |
-| mid heights | yes | 25 | 8.8 | 2026-12-30 |
-| far heights | yes | 16 | 2.6 | 2026-12-30 |
-| mask | yes | 72 | 11.3 | 2026-12-30 |
-| AO | yes | 72 | 4.6 | 2026-12-30 |
-| piste directions | yes | 72 | 0.3 | 2026-12-30 |
-| moguls | yes | 72 | 0.4 | 2026-12-30 |
-| afternoon bumps | yes | 20 | 0.0 | 2026-12-30 |
-| cover | yes | 4 | 15.1 | 2026-12-30 |
-| trees (crowns) | yes | 70 | 4.7 | 2026-12-30 |
-| stands (stems) | yes | 70 | 10.2 | 2026-12-30 |
-| far tree ring | yes | 154 | 11.6 | 2026-12-30 |
-| shrubs | yes | 72 | 0.2 | 2026-12-30 |
-| rocks | yes | 68 | 0.8 | 2026-12-30 |
+| fine heights | yes | 272 | 70.9 | 2026-12-31 |
+| mid heights | yes | 25 | 8.8 | 2026-12-31 |
+| far heights | yes | 16 | 2.6 | 2026-12-31 |
+| mask | yes | 72 | 11.3 | 2026-12-31 |
+| AO | yes | 72 | 4.6 | 2026-12-31 |
+| piste directions | yes | 72 | 0.3 | 2026-12-31 |
+| moguls | yes | 72 | 0.4 | 2026-12-31 |
+| afternoon bumps | yes | 20 | 0.0 | 2026-12-31 |
+| cover | yes | 4 | 15.1 | 2026-12-31 |
+| trees (crowns) | yes | 70 | 4.7 | 2026-12-31 |
+| stands (stems) | yes | 70 | 10.2 | 2026-12-31 |
+| far tree ring | yes | 154 | 11.6 | 2026-12-31 |
+| shrubs | yes | 72 | 0.2 | 2026-12-31 |
+| rocks | yes | 68 | 0.8 | 2026-12-31 |
