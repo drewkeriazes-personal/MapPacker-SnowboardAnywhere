@@ -141,7 +141,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Heavenly Mountain
 
-- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v11) (latest) 155 MB, 2026-12-30
+- [v12](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v12) (latest) 155 MB, 2026-12-31
+- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v11) 155 MB, 2026-12-30
 - [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v10) 155 MB, 2026-12-30
 - [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v9) 154 MB, 2026-12-29
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/heavenly/v8) 155 MB, 2026-12-21
