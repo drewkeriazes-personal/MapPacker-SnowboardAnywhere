@@ -249,7 +249,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Snowbird
 
-- [v12](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v12) (latest) 132 MB, 2026-12-30
+- [v13](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v13) (latest) 132 MB, 2026-12-31
+- [v12](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v12) 132 MB, 2026-12-30
 - [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v11) 132 MB, 2026-12-29
 - [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v10) 125 MB, 2026-12-21
 - [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/snowbird/v9) 125 MB, 2026-12-20
