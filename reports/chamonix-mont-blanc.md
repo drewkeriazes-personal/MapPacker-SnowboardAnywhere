@@ -1,6 +1,6 @@
 # Pack report: Chamonix Mont-Blanc (`chamonix-mont-blanc`)
 
-Build `20261230T193540Z-fa6b99`, pipeline `273df5a`, format 1. Report 2026-12-30T19:37:47Z by `pipeline/pack_report.py`.
+Build `20261231T204704Z-b158b0`, pipeline `fcd2629`, format 1. Report 2026-12-31T20:48:47Z by `pipeline/pack_report.py`.
 
 **Tier: bronze** (the weakest layer's)
 
@@ -42,7 +42,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 21 | Published figures | ➖ | no English Wikipedia article with an Infobox ski area for Aiguille du Midi (Chamonix), Brévent/Flégère (Chamonix), Les Grands Montets, Les Planards (Chamonix), Les Chosalets (Chamonix) |
 | 22 | Terrain parks | ✅ | 1 placed, 0 estimated (a guess), 0 not placed; generated lineup: Grands Montets Snowpark |
 | 23 | Groomed ground | ✅ | 230.9 ha smoothed, median 6 cm, 99% under 40 cm; 879 places (4817 m2) moved over 50 cm, the largest by run: Point de vue (sometimes groomed) +1.43 m at 4960, 4250; Point de vue +1.25 m at 4782, 3816; Liaison Plan Joran +1.13 m at 3144, 5942; Marmottons +1.10 m at 3230, 5420; Nants +1.03 m at -2462, 2920; Blanchots +1.02 m at -3462, 3416; Trappe +0.98 m at -654, 5750; Pierre à Ric +0.93 m at 2318, 7296; Évettes +0.92 m at -884, 5276; Chamois +0.90 m at 3256, 3988 |
-| 24 | Trail signs | ✅ | 74 stand, 4 have no place (2 sight, 1 building, 1 gate); 81 of 84 named downhill runs are on one (96%); the rest: 2 noPlace, 1 lesson; rule 588abb4c |
+| 24 | Trail signs | ✅ | 74 stand, 4 have no place (2 sight, 1 building, 1 gate); 81 of 84 named downhill runs are on one (96%); the rest: 2 noPlace, 1 lesson; rule 996b1de9 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -132,17 +132,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 900 | 326.9 | 2026-12-30 |
-| mid heights | yes | 25 | 12.7 | 2026-12-30 |
-| far heights | yes | 16 | 2.9 | 2026-12-30 |
-| mask | yes | 234 | 15.4 | 2026-12-30 |
-| AO | yes | 234 | 24.6 | 2026-12-30 |
-| piste directions | yes | 234 | 0.4 | 2026-12-30 |
-| moguls | yes | 234 | 0.8 | 2026-12-30 |
-| afternoon bumps | yes | 63 | 0.1 | 2026-12-30 |
-| cover | yes | 4 | 13.6 | 2026-12-30 |
+| fine heights | yes | 900 | 326.9 | 2026-12-31 |
+| mid heights | yes | 25 | 12.7 | 2026-12-31 |
+| far heights | yes | 16 | 2.9 | 2026-12-31 |
+| mask | yes | 234 | 15.4 | 2026-12-31 |
+| AO | yes | 234 | 24.6 | 2026-12-31 |
+| piste directions | yes | 234 | 0.4 | 2026-12-31 |
+| moguls | yes | 234 | 0.8 | 2026-12-31 |
+| afternoon bumps | yes | 63 | 0.1 | 2026-12-31 |
+| cover | yes | 4 | 13.6 | 2026-12-31 |
 | trees (crowns) | no | 0 | 0.0 |  |
-| stands (stems) | yes | 128 | 8.9 | 2026-12-30 |
-| far tree ring | yes | 256 | 8.3 | 2026-12-30 |
-| shrubs | yes | 127 | 0.6 | 2026-12-30 |
-| rocks | yes | 239 | 20.6 | 2026-12-30 |
+| stands (stems) | yes | 128 | 8.9 | 2026-12-31 |
+| far tree ring | yes | 256 | 8.3 | 2026-12-31 |
+| shrubs | yes | 127 | 0.6 | 2026-12-31 |
+| rocks | yes | 239 | 20.6 | 2026-12-31 |
