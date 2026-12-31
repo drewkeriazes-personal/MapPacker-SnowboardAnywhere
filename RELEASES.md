@@ -153,7 +153,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Jackson Hole Mountain
 
-- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/jackson-hole-mountain/v11) (latest) 96 MB, 2026-12-30
+- [v12](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/jackson-hole-mountain/v12) (latest) 96 MB, 2026-12-31
+- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/jackson-hole-mountain/v11) 96 MB, 2026-12-30
 - [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/jackson-hole-mountain/v10) 96 MB, 2026-12-30
 - [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/jackson-hole-mountain/v9) 96 MB, 2026-12-29
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/jackson-hole-mountain/v8) 96 MB, 2026-12-21
