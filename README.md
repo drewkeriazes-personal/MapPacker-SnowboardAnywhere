@@ -2,22 +2,22 @@
 
 Written by `tools/ci/build_failures.py record` on every Build pack attempt; the rows are in `build-failures.jsonl`.
 
-444 attempts logged, 189 failed, 55 passed on a last good copy. Recovered inline: 404 calls; job re-runs: 93 (the PC's free retry: 1); real failures: 58. Retried runs: 53, of them passed in the end: 5 (9%).
+445 attempts logged, 189 failed, 55 passed on a last good copy. Recovered inline: 404 calls; job re-runs: 93 (the PC's free retry: 1); real failures: 58. Retried runs: 53, of them passed in the end: 5 (9%).
 
 **Inline retries by host** (a host that needs more and more of them is getting worse)
 
 | host | calls | retried | recovered | failed |
 |---|---|---|---|---|
-| overpass-api.de | 903 | 369 | 265 | 104 |
-| libdrive.ethz.ch | 529 | 167 | 1 | 166 |
-| elevation.nationalmap.gov | 2837 | 87 | 87 | 0 |
-| download.geofabrik.de | 361 | 47 | 0 | 47 |
-| tnmaccess.nationalmap.gov | 361 | 41 | 18 | 23 |
+| overpass-api.de | 904 | 369 | 265 | 104 |
+| libdrive.ethz.ch | 530 | 167 | 1 | 166 |
+| elevation.nationalmap.gov | 2838 | 87 | 87 | 0 |
+| download.geofabrik.de | 362 | 47 | 0 | 47 |
+| tnmaccess.nationalmap.gov | 362 | 41 | 18 | 23 |
 | overpass.private.coffee | 38 | 38 | 2 | 36 |
 | lz4.overpass-api.de | 34 | 23 | 7 | 16 |
 | maps.vk.com | 35 | 12 | 11 | 1 |
-| web.archive.org | 361 | 9 | 4 | 5 |
-| planetarycomputer.microsoft.com | 1991 | 8 | 8 | 126 |
+| web.archive.org | 362 | 9 | 4 | 5 |
+| planetarycomputer.microsoft.com | 1993 | 8 | 8 | 126 |
 
 **Fallbacks by host** (items built on their last good copy: a host here keeps failing its fetches)
 
