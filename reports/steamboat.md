@@ -1,6 +1,6 @@
 # Pack report: Steamboat (`steamboat`)
 
-Build `20261230T194813Z-ae882b`, pipeline `f6e369d`, format 1. Report 2026-12-30T19:49:32Z by `pipeline/pack_report.py`.
+Build `20261231T211834Z-87b4ce`, pipeline `6b6b227`, format 1. Report 2026-12-31T21:19:51Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -42,7 +42,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 21 | Published figures | ➖ | no English Wikipedia article with an Infobox ski area for Steamboat Ski Resort |
 | 22 | Terrain parks | ✅ | 4 placed, 0 estimated (a guess), 0 not placed; generated lineup: Mavericks Terrain Park, Rabbit Ears Terrain Park, Lil' Rodeo |
 | 23 | Groomed ground | ✅ | 9.9 ha smoothed, median 5 cm, 99% under 37 cm; 28 places (102 m2) moved over 50 cm, the largest by run: Rabbit Ears Terrain Park +1.01 m at -1376, 520; Maverick's Terrain Park +0.79 m at -1482, 562; Calf Roper +0.74 m at 1524, -52; Lil' Rodeo Park +0.55 m at -2764, 310; Bear Claw +0.52 m at -1402, 534 |
-| 24 | Trail signs | ✅ | 132 stand; 187 of 190 named downhill runs are on one (98%); the rest: 3 far; rule 588abb4c |
+| 24 | Trail signs | ✅ | 132 stand; 187 of 190 named downhill runs are on one (98%); the rest: 3 far; rule 996b1de9 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -114,17 +114,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 256 | 66.0 | 2026-12-30 |
-| mid heights | yes | 25 | 11.1 | 2026-12-30 |
-| far heights | yes | 16 | 2.6 | 2026-12-30 |
-| mask | yes | 64 | 6.0 | 2026-12-30 |
-| AO | yes | 64 | 4.5 | 2026-12-30 |
-| piste directions | yes | 64 | 0.0 | 2026-12-30 |
-| moguls | yes | 64 | 0.6 | 2026-12-30 |
-| afternoon bumps | yes | 16 | 0.0 | 2026-12-30 |
-| cover | yes | 4 | 12.2 | 2026-12-30 |
-| trees (crowns) | yes | 42 | 2.9 | 2026-12-30 |
-| stands (stems) | yes | 42 | 6.6 | 2026-12-30 |
-| far tree ring | yes | 143 | 11.9 | 2026-12-30 |
-| shrubs | yes | 64 | 0.3 | 2026-12-30 |
-| rocks | yes | 64 | 0.3 | 2026-12-30 |
+| fine heights | yes | 256 | 66.0 | 2026-12-31 |
+| mid heights | yes | 25 | 11.1 | 2026-12-31 |
+| far heights | yes | 16 | 2.6 | 2026-12-31 |
+| mask | yes | 64 | 6.0 | 2026-12-31 |
+| AO | yes | 64 | 4.5 | 2026-12-31 |
+| piste directions | yes | 64 | 0.0 | 2026-12-31 |
+| moguls | yes | 64 | 0.6 | 2026-12-31 |
+| afternoon bumps | yes | 16 | 0.0 | 2026-12-31 |
+| cover | yes | 4 | 12.2 | 2026-12-31 |
+| trees (crowns) | yes | 42 | 2.9 | 2026-12-31 |
+| stands (stems) | yes | 42 | 6.6 | 2026-12-31 |
+| far tree ring | yes | 143 | 11.9 | 2026-12-31 |
+| shrubs | yes | 64 | 0.3 | 2026-12-31 |
+| rocks | yes | 64 | 0.3 | 2026-12-31 |
