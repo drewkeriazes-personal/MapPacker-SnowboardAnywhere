@@ -110,5 +110,8 @@ def test_the_line_speed_board_is_the_games(unity_file):
     ride = source(unity_file, *SIM_RUNTIME, "Rider", "Ride.cs")
     assert float(found(NUM + r" \* snow\.chop", ride, "the chop share of powder")[1]) == line_speed.CHOP_POWDER
     brake = source(unity_file, *SIM_RUNTIME, "Rider", "Brake.cs")
-    m = found(r"Math\.Max\(" + NUM + r", r\.SlopeDeg \+ " + NUM + r"\)\) \* D2R;\s*double cut = " + NUM + r" \* D2R", brake, "the snow cut")
-    assert math.degrees(line_speed.BRAKE_CUT) == pytest.approx(float(m[3]) + (float(m[1]) - float(m[3])) * 0.5)
+    found(r"double cutMax = Steepest\(r\);\s*double cut = Shallow \+ \(cutMax - Shallow\) \* swing;", brake, "the snow cut")
+    shallow = float(found(r"double Shallow = " + NUM + r" \* D2R;", brake, "the snow cut's start")[1])
+    steepest = found(r"double Steepest\(Rider r\) => Math\.Min\(Deepest, Math\.Max\(" + NUM + r", r\.SlopeDeg \+ " + NUM + r"\)\) \* D2R;",
+                     brake, "the snow cut's full swing")
+    assert math.degrees(line_speed.BRAKE_CUT) == pytest.approx(shallow + (float(steepest[1]) - shallow) * 0.5)
