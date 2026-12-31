@@ -349,15 +349,15 @@
    "tier": "gold",
    "status": "playable",
    "pack": {
-    "version": 10,
+    "version": 11,
     "formatVersion": 1,
-    "build": "20261230T194313Z-16af8a",
-    "built": "2026-12-30",
-    "pipeline": "3911252",
+    "build": "20261231T210428Z-097b80",
+    "built": "2026-12-31",
+    "pipeline": "5296877",
     "bytes": 38216191,
-    "sha256": "c35b6fb7a66e49cc5c7beae43b27572d1f6fe7331090b62a31a40484fdcaedc1",
-    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/mount-bohemia/v10/mount-bohemia.zip",
-    "content": "63fec19dd5e46c85"
+    "sha256": "f7948c8d669a6b9a65f399396be6da9ab5592b4dfd004edf22c0597621c30fa4",
+    "url": "https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/download/mount-bohemia/v11/mount-bohemia.zip",
+    "content": "c5f5c6c8abeed8f5"
    },
    "report": "reports/mount-bohemia.md"
   },
