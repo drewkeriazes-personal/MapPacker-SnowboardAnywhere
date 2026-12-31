@@ -164,7 +164,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Keystone
 
-- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/keystone/v11) (latest) 171 MB, 2026-12-30
+- [v12](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/keystone/v12) (latest) 171 MB, 2026-12-31
+- [v11](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/keystone/v11) 171 MB, 2026-12-30
 - [v10](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/keystone/v10) 171 MB, 2026-12-29
 - [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/keystone/v9) 170 MB, 2026-12-21
 - [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/keystone/v8) 170 MB, 2026-12-20
