@@ -70,6 +70,10 @@ def test_an_id_is_there_once_among_both_lists():
     assert "twice" in C.problems(pack(sign("a", "Main"), left=[left]), META)[0]
 
 
+def test_a_sign_with_no_place_clear_of_the_lamps_is_sound():
+    assert C.problems(pack(left=[{"id": "a", "x": 0, "y": 0, "why": "lamp"}]), META) == []
+
+
 @pytest.mark.parametrize("bad, said", [({"why": "noRoom"}, "noRoom"), ({"x": None}, "no x and y")])
 def test_a_sign_left_out_says_where_and_a_known_why(bad, said):
     assert said in C.problems(pack(left=[{"id": "a", "x": 0, "y": 0, "why": "trees", **bad}]), META)[0]

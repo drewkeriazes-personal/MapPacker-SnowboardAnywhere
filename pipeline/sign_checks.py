@@ -7,7 +7,8 @@ import math
 BLOCK = "trailSigns"
 VERSION = 1
 REASONS = ("liftTop", "split", "runTop")
-WHYS = ("offMap", "noGround", "trees", "rock", "bank", "run", "lift", "building", "park", "gate", "sign", "sight")
+WHYS = ("offMap", "noGround", "trees", "rock", "bank", "run", "lift", "building", "park", "gate", "sign", "sight",
+        "lamp")
 MAX_PANELS = 7
 # line 24 warns when a smaller share of the named runs is on a sign. On the 21 packs of Dec 29 it was 82% (Snowbird) to
 # 100%; a rule that failed in forest gave Mount Bohemia 40%. Bowls drawn as areas count too, signed or not: the rest are
