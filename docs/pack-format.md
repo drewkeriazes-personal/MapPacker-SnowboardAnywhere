@@ -930,12 +930,12 @@ Unity repo's [`docs/dev/world.md`](https://github.com/drewkeriazes-personal/Snow
                            "groomed"?,       // absent when it is not
                            "leaves" }] }],   // the way that run leaves the sign, degrees clockwise from north: the arrow
   "left": [{ "id", "x", "y",                 // signs the rule wanted and found no place for, and where
-             "why": "offMap|noGround|trees|rock|bank|run|lift|building|park|gate|sign|sight" }] }
+             "why": "offMap|noGround|trees|rock|bank|run|lift|building|park|gate|sign|sight|lamp" }] }
 ```
 
 The rule is the Unity game's own, asked when the pack is built, so there is one copy of it. It finds a place on the edge of the
-run, in sight of a rider coming down, and clear of the lifts, parks, buildings, gateways and trial gates. OpenStreetMap's guideposts are
-not used: none is within 30 m of a downhill run at Vail.
+run, in sight of a rider coming down, and clear of the lifts, parks, buildings, lamp poles, gateways and trial gates.
+OpenStreetMap's guideposts are not used: none is within 30 m of a downhill run at Vail.
 
 No `trailSigns` means the rule was not asked (an older pack, or the build had no .NET SDK or no network): the Unity game then works
 the signs out itself. When a build can't ask, signs already in the pack stay only if they were made from the same build, features,
