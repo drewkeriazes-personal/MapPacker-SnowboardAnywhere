@@ -1,6 +1,6 @@
 # Pack report: Snowbird (`snowbird`)
 
-Build `20261230T195251Z-fd4801`, pipeline `744e9f2`, format 1. Report 2026-12-30T19:54:01Z by `pipeline/pack_report.py`.
+Build `20261231T211232Z-8e6137`, pipeline `ef3ba88`, format 1. Report 2026-12-31T21:13:23Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -42,7 +42,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 21 | Published figures | ✅ | 6 figures match (Wikipedia: Snowbird, Utah; table below) |
 | 22 | Terrain parks | ✅ | the resort has none (No winter park found for 2026-27: Wikipedia's Snowbird page lists 0 terrain parks (read 2026-12-29). What was found is old or spring only: dailyutahchronicle.com, Nobody beats the Bird (2008-02-05, very old, read 2026-12-29): 'downsized its terrain park this year to just a few jibs and the Superpipe on Big Emma'; skiutah.com, The Different Sides of Snowbird (2021-02-26, old, read 2026-12-29): 'a well-manicured terrain park with jumps, rails and a halfpipe in Gad Valley' that 'you can quickly lap from either Mid-Gad or Gadzoom'; kpcw.org, New Woodward Mountain Park coming to Snowbird this spring (2023-03-15, read 2026-12-29): 'located off Baldy Express in Mineral Basin', 'small- to medium-sized terrain park features'; skiresort.com's undated Snowbird test says it is 'only open in the spring'); generated lineup: Snowboard Anywhere Park, Snowboard Anywhere Park - Lower |
 | 23 | Groomed ground | ✅ | 9 ha smoothed, median 6 cm, 99% under 43 cm; 44 places (452 m2) moved over 50 cm, the largest by run: Bird's Nest +1.09 m at 1660, -140; Chip's Run +0.95 m at 250, 566; Chip's Bypass +0.73 m at 240, 562; Luckey Boy +0.73 m at 1534, -224; Upper Chip's Run +0.61 m at 556, -8; Ski Patrol Gully +0.52 m at 1716, -76 |
-| 24 | Trail signs | ✅ | 156 stand, 11 have no place (9 offMap, 1 run, 1 sight); 181 of 218 named downhill runs are on one (83%); the rest: 15 noPlace, 11 climb, 10 far, 1 flat; rule 588abb4c |
+| 24 | Trail signs | ✅ | 156 stand, 11 have no place (9 offMap, 1 run, 1 sight); 181 of 218 named downhill runs are on one (83%); the rest: 15 noPlace, 11 climb, 10 far, 1 flat; rule 996b1de9 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -118,17 +118,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 210 | 62.8 | 2026-12-30 |
-| mid heights | yes | 25 | 11.5 | 2026-12-30 |
-| far heights | yes | 16 | 2.2 | 2026-12-30 |
-| mask | yes | 56 | 8.6 | 2026-12-30 |
-| AO | yes | 56 | 4.5 | 2026-12-30 |
-| piste directions | yes | 56 | 0.0 | 2026-12-30 |
-| moguls | yes | 56 | 0.7 | 2026-12-30 |
-| afternoon bumps | yes | 16 | 0.0 | 2026-12-30 |
-| cover | yes | 4 | 10.7 | 2026-12-30 |
-| trees (crowns) | yes | 56 | 1.7 | 2026-12-30 |
-| stands (stems) | yes | 55 | 4.1 | 2026-12-30 |
-| far tree ring | yes | 176 | 10.9 | 2026-12-30 |
-| shrubs | yes | 64 | 0.6 | 2026-12-30 |
-| rocks | yes | 64 | 2.7 | 2026-12-30 |
+| fine heights | yes | 210 | 62.8 | 2026-12-31 |
+| mid heights | yes | 25 | 11.5 | 2026-12-31 |
+| far heights | yes | 16 | 2.2 | 2026-12-31 |
+| mask | yes | 56 | 8.6 | 2026-12-31 |
+| AO | yes | 56 | 4.5 | 2026-12-31 |
+| piste directions | yes | 56 | 0.0 | 2026-12-31 |
+| moguls | yes | 56 | 0.7 | 2026-12-31 |
+| afternoon bumps | yes | 16 | 0.0 | 2026-12-31 |
+| cover | yes | 4 | 10.7 | 2026-12-31 |
+| trees (crowns) | yes | 56 | 1.7 | 2026-12-31 |
+| stands (stems) | yes | 55 | 4.1 | 2026-12-31 |
+| far tree ring | yes | 176 | 10.9 | 2026-12-31 |
+| shrubs | yes | 64 | 0.6 | 2026-12-31 |
+| rocks | yes | 64 | 2.7 | 2026-12-31 |
