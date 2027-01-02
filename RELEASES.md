@@ -4,7 +4,8 @@ Every published pack, grouped by resort, newest version first. The game download
 
 ## Aspen Snowmass
 
-- [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v8) (latest) 128 MB, 2026-12-30
+- [v9](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v9) (latest) 128 MB, 2027-01-02
+- [v8](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v8) 128 MB, 2026-12-30
 - [v7](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v7) 128 MB, 2026-12-30
 - [v6](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v6) 128 MB, 2026-12-29
 - [v5](https://github.com/drewkeriazes-personal/MapPacker-SnowboardAnywhere/releases/tag/aspen-snowmass/v5) 128 MB, 2026-12-21
