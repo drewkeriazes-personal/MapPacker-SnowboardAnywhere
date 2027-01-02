@@ -1,6 +1,6 @@
 # Pack report: Aspen Snowmass (`aspen-snowmass`)
 
-Build `20261230T191822Z-222eb5`, pipeline `273df5a`, format 1. Report 2026-12-30T19:19:18Z by `pipeline/pack_report.py`.
+Build `20270102T030007Z-4ae6c3`, pipeline `fbef4b1`, format 1. Report 2027-01-02T03:01:06Z by `pipeline/pack_report.py`.
 
 **Tier: silver** (the weakest layer's)
 
@@ -42,7 +42,7 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 | 21 | Published figures | ➖ | no English Wikipedia article with an Infobox ski area for Aspen Snowmass |
 | 22 | Terrain parks | ⚠️ | 2 placed, 0 estimated (a guess), 1 not placed; generated lineup: Lowdown Park, Snowmass Park Cabin, Snowmass Park Cabin - Lower, Snowmass Park 2 |
 | 23 | Groomed ground | ✅ | 73.4 ha smoothed, median 2 cm, 99% under 21 cm; 6 places (12 m2) moved over 50 cm, the largest by run: 63 +0.60 m at 2518, 3570; High Pass +0.54 m at -800, -2616; 60 +0.53 m at 1752, 3298; Terminator +0.53 m at 2810, 1888; Cabin +0.53 m at -908, 1238 |
-| 24 | Trail signs | ✅ | 111 stand; 128 of 131 named downhill runs are on one (97%); the rest: 3 far; rule 588abb4c |
+| 24 | Trail signs | ✅ | 111 stand; 128 of 131 named downhill runs are on one (97%); the rest: 3 far; rule 996b1de9 |
 
 ## Numbers (reference: vail `20261111T145558Z-c2847e`)
 
@@ -116,17 +116,17 @@ Canopy height: Lang et al. 2023, ETH Global Sentinel-2 10m Canopy Height 2020 (C
 
 | Layer | In meta | Files | MB | Modified |
 |---|---|---:|---:|---|
-| fine heights | yes | 289 | 69.3 | 2026-12-30 |
-| mid heights | yes | 25 | 12.1 | 2026-12-30 |
-| far heights | yes | 16 | 2.8 | 2026-12-30 |
-| mask | yes | 81 | 5.1 | 2026-12-30 |
-| AO | yes | 81 | 4.2 | 2026-12-30 |
-| piste directions | yes | 81 | 0.1 | 2026-12-30 |
-| moguls | yes | 81 | 1.0 | 2026-12-30 |
-| afternoon bumps | yes | 25 | 0.0 | 2026-12-30 |
-| cover | yes | 4 | 8.9 | 2026-12-30 |
-| trees (crowns) | yes | 24 | 1.1 | 2026-12-30 |
-| stands (stems) | yes | 24 | 2.2 | 2026-12-30 |
-| far tree ring | yes | 124 | 6.6 | 2026-12-30 |
-| shrubs | yes | 80 | 0.5 | 2026-12-30 |
-| rocks | yes | 79 | 1.5 | 2026-12-30 |
+| fine heights | yes | 289 | 69.3 | 2027-01-02 |
+| mid heights | yes | 25 | 12.1 | 2027-01-02 |
+| far heights | yes | 16 | 2.8 | 2027-01-02 |
+| mask | yes | 81 | 5.1 | 2027-01-02 |
+| AO | yes | 81 | 4.2 | 2027-01-02 |
+| piste directions | yes | 81 | 0.1 | 2027-01-02 |
+| moguls | yes | 81 | 1.0 | 2027-01-02 |
+| afternoon bumps | yes | 25 | 0.0 | 2027-01-02 |
+| cover | yes | 4 | 8.9 | 2027-01-02 |
+| trees (crowns) | yes | 24 | 1.1 | 2027-01-02 |
+| stands (stems) | yes | 24 | 2.2 | 2027-01-02 |
+| far tree ring | yes | 124 | 6.6 | 2027-01-02 |
+| shrubs | yes | 80 | 0.5 | 2027-01-02 |
+| rocks | yes | 79 | 1.5 | 2027-01-02 |
